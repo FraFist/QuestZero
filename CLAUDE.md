@@ -11,6 +11,7 @@ Progetto universitario (Ingegneria del Software), team di 3, consegna MVP entro 
 - Account del partecipante per consultare i propri risultati (RF-20, RF-21).
 - Area di studio del partecipante (formazione ibrida): lezioni e domande dello scenario prima e dopo il visore, ripasso degli errori (RF-24–RF-26). È un supporto allo studio, non un corso e-learning certificato.
 - Debriefing con linea del tempo, vista per l'aula, export CSV e riepilogo PDF per l'azienda (RF-27–RF-30). xAPI è uno dei formati di uscita.
+- Classi del formatore, ognuna con uno scenario; uno studente può stare in più classi (RF-31).
 - FUORI dall'MVP: certificati, gestione corsi (iscrizioni, calendari, ore di frequenza), SCORM/cmi5, gioco web, avvio da LMS, più visori insieme, interruzione dalla dashboard. Non implementarli. L'elenco completo è in `docs/requisiti.md`.
 - Gli scenari devono essere aggiungibili in seguito senza toccare backend e dashboard.
 
