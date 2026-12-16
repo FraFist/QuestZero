@@ -13,7 +13,7 @@ const LINE: [number, number, number] = [214, 217, 225]
 const MARGIN = 18
 
 /** Il logo è un SVG: lo si disegna su un canvas e diventa PNG, il formato che jsPDF accetta. */
-async function logoPng(): Promise<{ data: string; ratio: number } | null> {
+export async function logoPng(): Promise<{ data: string; ratio: number } | null> {
   try {
     const img = new Image()
     img.src = logoUrl
