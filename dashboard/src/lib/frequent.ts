@@ -38,3 +38,45 @@ export function toBars(rows: FrequentRow[]): Bar[] {
 export function countText(occurrences: number, sessions: number): string {
   return `${occurrences} ${occurrences === 1 ? 'volta' : 'volte'} in ${sessions} ${sessions === 1 ? 'sessione' : 'sessioni'}`
 }
+
+export interface GroupBar {
+  key: string
+  text: string
+  kind: 'errore' | 'zona'
+  occurrences: number
+  /** Studenti diversi che hanno commesso l'errore. */
+  students: number
+  share: number
+}
+
+/**
+ * Errori di un gruppo (la classe, RF-31) dai suoi tentativi: volte e studenti per errore,
+ * dal più frequente. Gli errori di tentativi fuori dal gruppo si ignorano.
+ */
+export function groupBars(
+  attempts: { attempt_id: string | null; participant_id: string | null }[],
+  errors: { attempt_id: string | null; kind: string | null; code: string | null; label: string | null }[],
+): GroupBar[] {
+  const studentOf = new Map(attempts.filter((a) => a.attempt_id).map((a) => [a.attempt_id as string, a.participant_id]))
+  const counts = new Map<string, { text: string; kind: 'errore' | 'zona'; occurrences: number; students: Set<string> }>()
+  for (const e of errors) {
+    if (!e.attempt_id || !e.code || !studentOf.has(e.attempt_id)) continue
+    const key = `${e.kind}:${e.code}`
+    const c = counts.get(key) ?? { text: e.label ?? e.code, kind: e.kind === 'zone' ? 'zona' : 'errore', occurrences: 0, students: new Set<string>() }
+    c.occurrences++
+    const s = studentOf.get(e.attempt_id)
+    if (s) c.students.add(s)
+    counts.set(key, c)
+  }
+  const max = Math.max(0, ...[...counts.values()].map((c) => c.occurrences))
+  return [...counts.entries()]
+    .map(([key, c]) => ({
+      key,
+      text: c.text,
+      kind: c.kind,
+      occurrences: c.occurrences,
+      students: c.students.size,
+      share: max > 0 ? c.occurrences / max : 0,
+    }))
+    .sort((a, b) => b.occurrences - a.occurrences || a.text.localeCompare(b.text, 'it'))
+}

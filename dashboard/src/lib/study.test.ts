@@ -1,6 +1,6 @@
 // Test dell'area di studio (RF-24, RF-25, RF-26).
 import { describe, expect, it } from 'vitest'
-import { lessonsForReview, parseMaterial, scoreAnswers, studyLine, studyShort, summarizeStudy, type ProgressRow } from './study'
+import { lessonsForReview, parseMaterial, reviewFor, scoreAnswers, studyLine, studyShort, summarizeStudy, type ProgressRow } from './study'
 
 const raw = {
   scenarioId: 'incendio-magazzino',
@@ -97,5 +97,26 @@ describe('studyShort (RF-26)', () => {
     expect(studyShort([material], rows, 'p')).toBe('1 di 3 lezioni')
     expect(studyShort([material], rows, 'nessuno')).toBe('Non iniziato')
     expect(studyShort([], rows, 'p')).toBe('—')
+  })
+})
+
+describe('reviewFor (RF-25: ripasso del corso)', () => {
+  const errors = [
+    { attempt_id: 't2', kind: 'error', code: 'acqua-su-quadro', label: 'Acqua sul quadro' },
+    { attempt_id: 't1', kind: 'zone', code: 'fumo', label: 'Fumo' },
+  ]
+  it("usa solo l'ultimo tentativo concluso", () => {
+    const attempts = [
+      { attempt_id: 't3', ended_at: null },
+      { attempt_id: 't2', ended_at: '2026-12-16T10:00:00Z' },
+      { attempt_id: 't1', ended_at: '2026-12-15T10:00:00Z' },
+    ]
+    const r = reviewFor(material, attempts, errors)
+    expect(r?.at).toBe('2026-12-16T10:00:00Z')
+    expect(r?.items.map((i) => i.lesson.id)).toEqual(['b', 'c'])
+  })
+  it('null senza materiale o senza tentativi conclusi', () => {
+    expect(reviewFor(null, [{ attempt_id: 't1', ended_at: 'x' }], errors)).toBeNull()
+    expect(reviewFor(material, [{ attempt_id: 't1', ended_at: null }], errors)).toBeNull()
   })
 })

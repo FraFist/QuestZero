@@ -122,14 +122,14 @@ export function NuovaSessione() {
             <div className="campo">
               <label htmlFor="classe">Classe (facoltativa)</label>
               <select id="classe" className="select" value={classId} onChange={(e) => chooseClass(e.target.value)}>
-                <option value="">Nessuna classe</option>
+                <option value="">Nessuna classe (sessione di prova)</option>
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
               </select>
-              <span className="aiuto">Con una classe la sessione finisce nei suoi risultati e nel suo riepilogo.</span>
+              <span className="aiuto">Con una classe la sessione finisce nei suoi risultati e nel suo riepilogo. Senza classe è una prova, per esempio una demo.</span>
             </div>
           )}
           <div className="campo">

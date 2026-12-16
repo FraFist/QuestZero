@@ -28,18 +28,29 @@ interface Data {
   error: boolean
 }
 
-export function Riepilogo() {
+/** Classe fissa: il riepilogo dentro la pagina della classe, senza scelta di classe e scenario. */
+export interface FixedClass {
+  id: string
+  name: string
+  scenario_id: string
+  created_at: string
+}
+
+export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
   const auth = useAuth()
   const author =
     auth.status === 'signed_in' ? (auth.profile.display_name ?? (auth.profile.role === 'admin' ? 'Amministratore' : 'Formatore')) : ''
-  const [from, setFrom] = useState(() => isoDay(new Date(Date.now() - 30 * 86400000)))
+  // Nella classe si parte dalla sua creazione: prima non può avere tentativi.
+  const [from, setFrom] = useState(() =>
+    isoDay(fixedClass ? new Date(fixedClass.created_at) : new Date(Date.now() - 30 * 86400000)),
+  )
   const [to, setTo] = useState(() => isoDay(new Date()))
   const [scenarioSel, setScenarioId] = useState('')
   // Classe (RF-31): se scelta, il riepilogo è il fascicolo di quella classe.
   const [params, setParams] = useSearchParams()
-  const classId = params.get('classe') ?? ''
+  const classId = fixedClass?.id ?? params.get('classe') ?? ''
   const [classes, setClasses] = useState<ClassItem[]>([])
-  const cls = classes.find((c) => c.id === classId)
+  const cls = fixedClass ?? classes.find((c) => c.id === classId)
   const scenarioId = cls ? cls.scenario_id : scenarioSel
   const [names, setNames] = useState<Map<string, string>>(new Map())
   const [data, setData] = useState<Data | null>(null)
@@ -47,8 +58,8 @@ export function Riepilogo() {
   const [pdfError, setPdfError] = useState(false)
 
   useEffect(() => {
-    void loadClasses().then((c) => setClasses(c.classes))
-  }, [])
+    if (!fixedClass) void loadClasses().then((c) => setClasses(c.classes))
+  }, [fixedClass])
 
   useEffect(() => {
     void loadScenarioNames().then((n) => {
@@ -129,10 +140,16 @@ export function Riepilogo() {
 
   return (
     <>
-      <div className="pagina-testa">
+      <div className={fixedClass ? 'sezione-testa' : 'pagina-testa'}>
         <div>
-          <h1>{cls ? `Riepilogo: ${cls.name}` : "Riepilogo per l'azienda"}</h1>
-          <p>I risultati di un gruppo in un periodo, da allegare al fascicolo del corso o da caricare in un gestionale.</p>
+          {fixedClass ? (
+            <h2>Riepilogo della classe</h2>
+          ) : (
+            <h1>{cls ? `Riepilogo: ${cls.name}` : "Riepilogo per l'azienda"}</h1>
+          )}
+          <p className={fixedClass ? 'muted' : undefined}>
+            I risultati di un gruppo in un periodo, da allegare al fascicolo del corso o da caricare in un gestionale.
+          </p>
         </div>
         <div className="azioni-pagina">
           <button className="btn btn-secondario" type="button" onClick={csv} disabled={empty}>
@@ -149,8 +166,8 @@ export function Riepilogo() {
         </div>
       </div>
 
-      <form className={`carta filtri-riepilogo${classes.length ? ' con-classe' : ''}`} onSubmit={(e) => e.preventDefault()}>
-        {classes.length > 0 && (
+      <form className={`carta filtri-riepilogo${classes.length ? ' con-classe' : ''}${fixedClass ? ' solo-date' : ''}`} onSubmit={(e) => e.preventDefault()}>
+        {!fixedClass && classes.length > 0 && (
           <div className="campo">
             <label htmlFor="riepilogo-classe">Classe</label>
             <select
@@ -169,6 +186,7 @@ export function Riepilogo() {
             </select>
           </div>
         )}
+        {!fixedClass && (
         <div className="campo">
           <label htmlFor="riepilogo-scenario">Scenario</label>
           <select
@@ -185,6 +203,7 @@ export function Riepilogo() {
             ))}
           </select>
         </div>
+        )}
         <div className="campo">
           <label htmlFor="riepilogo-dal">Dal</label>
           <input id="riepilogo-dal" className="input" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
@@ -206,7 +225,7 @@ export function Riepilogo() {
       ) : summary.attempts === 0 ? (
         <section className="carta vuoto">
           <h2>Nessun tentativo nel periodo</h2>
-          <p>Cambia le date o lo scenario.</p>
+          <p>{fixedClass ? 'Cambia le date, oppure crea una sessione per la classe.' : 'Cambia le date o lo scenario.'}</p>
         </section>
       ) : (
         <>

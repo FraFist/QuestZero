@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
+import { supabase } from '../../lib/supabase'
+import { staffLabel } from '../../lib/admin'
 import { loadScenarioNames } from '../../lib/sessions'
 import { createClass, loadClasses } from '../../lib/classesData'
 import { membersLabel, validateClassName, type ClassItem } from '../../lib/classes'
@@ -14,19 +16,32 @@ export function Classi() {
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
   const [names, setNames] = useState<Map<string, string>>(new Map())
   const [loadError, setLoadError] = useState(false)
+  // Amministratore: nome del formatore su ogni classe e filtro per formatore (RF-22).
+  const [trainers, setTrainers] = useState<Map<string, string>>(new Map())
+  const [trainerFilter, setTrainerFilter] = useState('')
 
   useEffect(() => {
     let current = true
-    void Promise.all([loadClasses(), loadScenarioNames()]).then(([c, n]) => {
+    void Promise.all([
+      loadClasses(),
+      loadScenarioNames(),
+      isTrainer ? Promise.resolve(null) : supabase.from('profiles').select('id, display_name').eq('role', 'trainer'),
+    ]).then(([c, n, t]) => {
       if (!current) return
       setClasses(c.classes)
       setLoadError(c.error)
       setNames(n)
+      if (t) setTrainers(new Map((t.data ?? []).map((p) => [p.id, staffLabel(p.display_name, p.id)])))
     })
     return () => {
       current = false
     }
-  }, [])
+  }, [isTrainer])
+
+  const shown = classes?.filter((c) => !trainerFilter || c.trainer_id === trainerFilter) ?? null
+  const trainerOptions = [...trainers.entries()]
+    .filter(([id]) => classes?.some((c) => c.trainer_id === id))
+    .sort((a, b) => a[1].localeCompare(b[1], 'it'))
 
   return (
     <>
@@ -40,25 +55,46 @@ export function Classi() {
       {isTrainer && <NuovaClasse scenarios={names} />}
 
       <section className="sezione">
-        <h2>{isTrainer ? 'Le tue classi' : 'Tutte le classi'}</h2>
+        <div className="sezione-testa">
+          <h2>{isTrainer ? 'Le tue classi' : 'Tutte le classi'}</h2>
+          {!isTrainer && trainerOptions.length > 1 && (
+            <div className="campo filtro-classe">
+              <label htmlFor="filtro-formatore-classi">Formatore</label>
+              <select
+                id="filtro-formatore-classi"
+                className="select"
+                value={trainerFilter}
+                onChange={(e) => setTrainerFilter(e.target.value)}
+              >
+                <option value="">Tutti i formatori</option>
+                {trainerOptions.map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
         {loadError ? (
           <div className="avviso avviso-errore" role="alert">
             Classi non caricate: controlla la connessione e ricarica la pagina.
           </div>
-        ) : classes === null ? (
+        ) : shown === null ? (
           <p className="muted">Caricamento…</p>
-        ) : classes.length === 0 ? (
+        ) : shown.length === 0 ? (
           <div className="carta vuoto">
             <h3>Nessuna classe</h3>
             <p>{isTrainer ? 'Crea la prima con il modulo qui sopra.' : 'I formatori non hanno ancora creato classi.'}</p>
           </div>
         ) : (
           <ul className="elenco-classi">
-            {classes.map((c) => (
+            {shown.map((c) => (
               <li key={c.id}>
                 <Link className="carta classe-carta" to={`/classi/${c.id}`}>
                   <span className="classe-nome">{c.name}</span>
                   <span className="muted">{names.get(c.scenario_id) ?? c.scenario_id}</span>
+                  {!isTrainer && <span className="muted">{trainers.get(c.trainer_id) ?? 'Formatore'}</span>}
                   <span className="muted">
                     {membersLabel(c.memberIds.length)} · dal {formatDate(c.created_at)}
                   </span>

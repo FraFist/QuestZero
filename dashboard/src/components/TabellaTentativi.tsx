@@ -17,14 +17,14 @@ export function TabellaTentativi({
   attempts,
   errors,
   sessionLink = true,
-  reviewLink = false,
+  reviewLink,
 }: {
   attempts: AttemptOverview[]
   errors: Map<string, ErrorItem[]>
   /** Il formatore può aprire la sessione; lo studente no. */
   sessionLink?: boolean
-  /** Lo studente può passare al ripasso degli errori (RF-25). */
-  reviewLink?: boolean
+  /** Pagina del ripasso (studente, RF-25); senza, il link non compare. */
+  reviewLink?: string
 }) {
   const [open, setOpen] = useState<Set<string>>(new Set())
   const toggle = (id: string) =>
@@ -98,7 +98,7 @@ export function TabellaTentativi({
                           startedAt={a.started_at}
                         />
                         {reviewLink && list.length > 0 && (
-                          <Link className="link" to="/studio">
+                          <Link className="link" to={reviewLink}>
                             Ripassa le lezioni su questi errori
                           </Link>
                         )}

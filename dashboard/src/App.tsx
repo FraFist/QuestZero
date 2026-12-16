@@ -1,55 +1,75 @@
 // Pagine e permessi: senza login si va a /login; con il login il ruolo (profiles.role)
 // decide quale insieme di pagine si vede. I dati restano comunque protetti dalla RLS.
 import { useState } from 'react'
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './lib/AuthProvider'
 import { useAuth } from './lib/auth-context'
 import { mustSetPassword, supabase } from './lib/supabase'
-import { Layout, type MenuItem } from './components/Layout'
+import { Layout } from './components/Layout'
+import { ADMIN_MENU, PARTICIPANT_MENU, TRAINER_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
 import { Aula } from './pages/Aula'
-import { TrainerHome } from './pages/trainer/Home'
+import { Oggi } from './pages/trainer/Oggi'
 import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
 import { ErroriFrequenti } from './pages/trainer/ErroriFrequenti'
 import { Riepilogo } from './pages/trainer/Riepilogo'
 import { Classi } from './pages/trainer/Classi'
-import { Classe } from './pages/trainer/Classe'
+import { ClasseLayout } from './pages/trainer/classe/ClasseLayout'
+import { Panoramica } from './pages/trainer/classe/Panoramica'
+import { StudentiClasse } from './pages/trainer/classe/StudentiClasse'
+import { SessioniClasse } from './pages/trainer/classe/SessioniClasse'
+import { ErroriClasse } from './pages/trainer/classe/ErroriClasse'
+import { RiepilogoClasse } from './pages/trainer/classe/RiepilogoClasse'
+import { Report } from './pages/trainer/Report'
 import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
 import { ImpostaPassword } from './pages/ImpostaPassword'
-import { MieiRisultati } from './pages/student/MieiRisultati'
-import { Studio } from './pages/student/Studio'
+import { LeMieClassi } from './pages/student/LeMieClassi'
+import { Corso } from './pages/student/Corso'
+import { CorsoStudia } from './pages/student/CorsoStudia'
+import { CorsoRipasso } from './pages/student/CorsoRipasso'
+import { CorsoRisultati } from './pages/student/CorsoRisultati'
+import { Profilo } from './pages/student/Profilo'
 import { Lezione } from './pages/student/Lezione'
 import { InformativaPrivacy } from './components/InformativaPrivacy'
-import { AdminSessioni } from './pages/admin/AdminSessioni'
 import { AdminStudenti } from './pages/admin/AdminStudenti'
 import { AdminFormatori } from './pages/admin/AdminFormatori'
 
-const TRAINER_MENU: MenuItem[] = [
-  { to: '/', label: 'Sessioni' },
-  { to: '/classi', label: 'Classi' },
-  { to: '/studenti', label: 'Studenti' },
-  { to: '/errori', label: 'Errori frequenti' },
-  { to: '/riepilogo', label: 'Riepilogo' },
-]
+// Classe con le sue sotto-schede (RF-31), uguale per formatore e amministratore.
+const classRoutes = (
+  <>
+    <Route path="classi" element={<Classi />} />
+    <Route path="classi/:id" element={<ClasseLayout />}>
+      <Route index element={<Panoramica />} />
+      <Route path="studenti" element={<StudentiClasse />} />
+      <Route path="sessioni" element={<SessioniClasse />} />
+      <Route path="errori" element={<ErroriClasse />} />
+      <Route path="riepilogo" element={<RiepilogoClasse />} />
+    </Route>
+  </>
+)
 
-// Formazione ibrida: lo studente studia qui prima e dopo il visore (RF-24, RF-25).
-const PARTICIPANT_MENU: MenuItem[] = [
-  { to: '/', label: 'I miei risultati' },
-  { to: '/studio', label: 'Studia' },
-]
+// Report su più classi: riepilogo per l'azienda ed errori frequenti dello scenario.
+// I vecchi indirizzi (/riepilogo, /errori) portano alla scheda nuova.
+const reportRoutes = (
+  <>
+    <Route path="report" element={<Report />}>
+      <Route index element={<Riepilogo />} />
+      <Route path="errori" element={<ErroriFrequenti />} />
+    </Route>
+    <Route path="riepilogo" element={<RedirectWithSearch to="/report" />} />
+    <Route path="errori" element={<Navigate to="/report/errori" replace />} />
+  </>
+)
 
-const ADMIN_MENU: MenuItem[] = [
-  { to: '/', label: 'Sessioni' },
-  { to: '/classi', label: 'Classi' },
-  { to: '/studenti', label: 'Studenti' },
-  { to: '/formatori', label: 'Formatori' },
-  { to: '/errori', label: 'Errori frequenti' },
-  { to: '/riepilogo', label: 'Riepilogo' },
-]
+/** Redirect che conserva i parametri (es. /riepilogo?classe=… → /report?classe=…). */
+function RedirectWithSearch({ to }: { to: string }) {
+  const { search } = useLocation()
+  return <Navigate to={`${to}${search}`} replace />
+}
 
 function Pages() {
   const auth = useAuth()
@@ -96,13 +116,11 @@ function Pages() {
       {(role === 'trainer' || role === 'admin') && <Route path="aula/:id" element={<Aula />} />}
       {role === 'trainer' && (
         <Route element={<Layout menu={TRAINER_MENU} />}>
-          <Route index element={<TrainerHome />} />
+          <Route index element={<Oggi />} />
+          {classRoutes}
           <Route path="studenti" element={<Studenti />} />
           <Route path="studenti/:id" element={<Studente />} />
-          <Route path="errori" element={<ErroriFrequenti />} />
-          <Route path="riepilogo" element={<Riepilogo />} />
-          <Route path="classi" element={<Classi />} />
-          <Route path="classi/:id" element={<Classe />} />
+          {reportRoutes}
           <Route path="sessioni/nuova" element={<NuovaSessione />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
@@ -116,22 +134,28 @@ function Pages() {
               </InformativaPrivacy>
             }
           >
-            <Route index element={<MieiRisultati />} />
-            <Route path="studio" element={<Studio />} />
+            <Route index element={<LeMieClassi />} />
+            {/* Il corso: una classe (RF-31) o uno scenario fatto fuori dalle classi. */}
+            {['classi/:id', 'percorso/:scenarioId'].map((path) => (
+              <Route key={path} path={path} element={<Corso />}>
+                <Route index element={<CorsoStudia />} />
+                <Route path="ripasso" element={<CorsoRipasso />} />
+                <Route path="risultati" element={<CorsoRisultati />} />
+              </Route>
+            ))}
             <Route path="studio/:scenarioId/:lessonId" element={<Lezione />} />
+            <Route path="profilo" element={<Profilo />} />
           </Route>
         </Route>
       )}
       {role === 'admin' && (
         <Route element={<Layout menu={ADMIN_MENU} />}>
-          <Route index element={<AdminSessioni />} />
+          <Route index element={<Oggi />} />
+          {classRoutes}
           <Route path="studenti" element={<AdminStudenti />} />
           <Route path="studenti/:id" element={<Studente />} />
           <Route path="formatori" element={<AdminFormatori />} />
-          <Route path="errori" element={<ErroriFrequenti />} />
-          <Route path="riepilogo" element={<Riepilogo />} />
-          <Route path="classi" element={<Classi />} />
-          <Route path="classi/:id" element={<Classe />} />
+          {reportRoutes}
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
       )}

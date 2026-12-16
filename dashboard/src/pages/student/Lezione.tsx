@@ -2,16 +2,20 @@
 // spiegazione di ogni risposta. Alla verifica la lezione risulta completata (vale l'ultima volta).
 // Le domande servono a capire, non sono un test d'esame: si possono ripetere.
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { loadMaterials, saveLessonDone } from '../../lib/studyData'
 import { PHASE_LABELS, scoreAnswers, type StudyMaterial } from '../../lib/study'
+import { lessonLink, safeBack } from '../../lib/navigation'
 
 export function Lezione() {
   const { scenarioId = '', lessonId = '' } = useParams()
   const auth = useAuth()
   const userId = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [material, setMaterial] = useState<StudyMaterial | null | undefined>(undefined)
+  // Si torna al corso da cui si è aperta la lezione (?da=), solo percorsi interni.
+  const [params] = useSearchParams()
+  const back = safeBack(params.get('da'))
 
   useEffect(() => {
     let current = true
@@ -30,17 +34,27 @@ export function Lezione() {
       <section className="carta vuoto">
         <h1>Lezione non trovata</h1>
         <p>Forse il materiale è stato aggiornato.</p>
-        <Link className="btn btn-secondario" to="/studio">
+        <Link className="btn btn-secondario" to={back}>
           Torna alle lezioni
         </Link>
       </section>
     )
   }
   // key: cambiando lezione si riparte con le risposte vuote.
-  return <Contenuto key={lessonId} material={material} index={index} userId={userId} />
+  return <Contenuto key={lessonId} material={material} index={index} userId={userId} back={back} />
 }
 
-function Contenuto({ material, index, userId }: { material: StudyMaterial; index: number; userId: string }) {
+function Contenuto({
+  material,
+  index,
+  userId,
+  back,
+}: {
+  material: StudyMaterial
+  index: number
+  userId: string
+  back: string
+}) {
   const lesson = material.lessons[index]
   const next = material.lessons[index + 1]
   const [answers, setAnswers] = useState<(number | null)[]>(() => lesson.questions.map(() => null))
@@ -75,8 +89,8 @@ function Contenuto({ material, index, userId }: { material: StudyMaterial; index
       <div className="pagina-testa">
         <div>
           <p className="sopratitolo">
-            <Link className="link" to="/studio">
-              Studia
+            <Link className="link" to={back}>
+              {back.endsWith('/ripasso') ? 'Ripasso' : 'Studia'}
             </Link>{' '}
             · {PHASE_LABELS[lesson.phase]} · lezione {index + 1} di {material.lessons.length}
           </p>
@@ -165,13 +179,13 @@ function Contenuto({ material, index, userId }: { material: StudyMaterial; index
       {checked && (
         <div className="lezione-fine">
           {next ? (
-            <Link className="btn btn-primario" to={`/studio/${material.scenarioId}/${next.id}`}>
+            <Link className="btn btn-primario" to={lessonLink(material.scenarioId, next.id, back)}>
               Lezione successiva
             </Link>
           ) : (
             <p>Hai finito le lezioni. Sei pronto per la simulazione nel visore.</p>
           )}
-          <Link className="btn btn-secondario" to="/studio">
+          <Link className="btn btn-secondario" to={back}>
             Torna alle lezioni
           </Link>
         </div>

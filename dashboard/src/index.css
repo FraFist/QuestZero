@@ -1919,7 +1919,7 @@ input.input-strumenti {
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--s-4);
 }
-.classe-carta {
+a.carta.classe-carta {
   display: grid;
   gap: var(--s-1);
   justify-items: start;
@@ -1975,4 +1975,97 @@ input.input-strumenti {
   font-weight: 500;
   color: var(--p-action);
   margin-bottom: var(--s-1);
+}
+
+/* ---------------------------------------------------------------------------
+   Sotto-schede (classe, report, corso dello studente)
+   --------------------------------------------------------------------------- */
+.schede {
+  display: flex;
+  gap: var(--s-5);
+  border-bottom: 1px solid var(--p-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.schede a {
+  position: relative;
+  padding: var(--s-3) 0;
+  color: var(--p-muted);
+  text-decoration: none;
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.schede a:hover {
+  color: var(--p-ink);
+}
+.schede a[aria-current='page'] {
+  color: var(--p-action);
+}
+.schede a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--p-action);
+}
+.filtri-riepilogo.solo-date {
+  grid-template-columns: repeat(2, minmax(0, 220px));
+}
+@media (max-width: 767px) {
+  .filtri-riepilogo.solo-date {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.prossimi-passi {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* Stato del corso dello studente: cosa fare adesso */
+.stato-corso {
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.classe-carta .stato-corso {
+  margin-top: var(--s-2);
+}
+.stato-corso-azione {
+  color: var(--p-action);
+}
+.stato-corso-ok {
+  color: var(--ok-ink);
+}
+.stato-corso-neutro {
+  color: var(--p-muted);
+}
+
+/* Profilo dello studente */
+.dati-profilo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+}
+.dati-profilo dt {
+  font-size: var(--t-small);
+  color: var(--p-muted);
+}
+.dati-profilo dd {
+  margin: var(--s-1) 0 0;
+  font-size: var(--t-h3);
+}
+.informativa-dettagli {
+  padding: var(--s-4) var(--s-5);
+}
+.informativa-dettagli summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.informativa-dettagli .informativa-testo {
+  margin-top: var(--s-4);
 }

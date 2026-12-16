@@ -24,10 +24,13 @@ const STATE_OPTIONS: ListState[] = ['superato', 'non-superato', 'interrotto', 'i
 export function ElencoSessioni({
   sessions,
   showTrainer = false,
+  showClass = false,
   scenarioNames,
 }: {
   sessions: SessionListItem[]
   showTrainer?: boolean
+  /** Colonna Classe (RF-31): utile dove ci sono sessioni di più classi. */
+  showClass?: boolean
   scenarioNames: Map<string, string>
 }) {
   const navigate = useNavigate()
@@ -146,6 +149,7 @@ export function ElencoSessioni({
               <tr>
                 <th scope="col">Studente</th>
                 {showTrainer && <th scope="col">Formatore</th>}
+                {showClass && <th scope="col">Classe</th>}
                 {manyScenarios && <th scope="col">Scenario</th>}
                 <th scope="col">Data</th>
                 <th scope="col">Esito</th>
@@ -170,6 +174,7 @@ export function ElencoSessioni({
                       </Link>
                     </td>
                     {showTrainer && <td>{s.trainerName}</td>}
+                    {showClass && <td className={s.className ? undefined : 'muted'}>{s.className ?? 'Senza classe'}</td>}
                     {manyScenarios && <td>{scenarioNames.get(s.scenarioId) ?? s.scenarioId}</td>}
                     <td className="muted">{formatDateTime(s.createdAt)}</td>
                     <td>
