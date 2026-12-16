@@ -14,6 +14,7 @@ import { TrainerHome } from './pages/trainer/Home'
 import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
 import { ErroriFrequenti } from './pages/trainer/ErroriFrequenti'
+import { Riepilogo } from './pages/trainer/Riepilogo'
 import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
 import { ImpostaPassword } from './pages/ImpostaPassword'
@@ -29,6 +30,7 @@ const TRAINER_MENU: MenuItem[] = [
   { to: '/', label: 'Sessioni' },
   { to: '/studenti', label: 'Studenti' },
   { to: '/errori', label: 'Errori frequenti' },
+  { to: '/riepilogo', label: 'Riepilogo' },
 ]
 
 // Formazione ibrida: lo studente studia qui prima e dopo il visore (RF-24, RF-25).
@@ -42,6 +44,7 @@ const ADMIN_MENU: MenuItem[] = [
   { to: '/studenti', label: 'Studenti' },
   { to: '/formatori', label: 'Formatori' },
   { to: '/errori', label: 'Errori frequenti' },
+  { to: '/riepilogo', label: 'Riepilogo' },
 ]
 
 function Pages() {
@@ -93,6 +96,7 @@ function Pages() {
           <Route path="studenti" element={<Studenti />} />
           <Route path="studenti/:id" element={<Studente />} />
           <Route path="errori" element={<ErroriFrequenti />} />
+          <Route path="riepilogo" element={<Riepilogo />} />
           <Route path="sessioni/nuova" element={<NuovaSessione />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
@@ -119,6 +123,7 @@ function Pages() {
           <Route path="studenti/:id" element={<Studente />} />
           <Route path="formatori" element={<AdminFormatori />} />
           <Route path="errori" element={<ErroriFrequenti />} />
+          <Route path="riepilogo" element={<Riepilogo />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
       )}

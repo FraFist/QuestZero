@@ -1861,3 +1861,49 @@ input.input-strumenti {
 .aula :focus-visible {
   outline-color: #fff;
 }
+
+/* ---------------------------------------------------------------------------
+   Riepilogo per l'azienda (RF-29, RF-30)
+   --------------------------------------------------------------------------- */
+.filtri-riepilogo {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+@media (max-width: 767px) {
+  .filtri-riepilogo {
+    grid-template-columns: 1fr;
+  }
+}
+.cifre-riepilogo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin: 0;
+}
+.cifre-riepilogo > div {
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  display: grid;
+  gap: var(--s-2);
+}
+.cifre-riepilogo dt {
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--p-muted);
+}
+.cifre-riepilogo dd {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+@media (max-width: 767px) {
+  .cifre-riepilogo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
