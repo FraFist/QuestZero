@@ -16,11 +16,15 @@ import {
   type StudyMaterial,
 } from '../../lib/study'
 import { formatDateTime } from '../../lib/format'
+import { loadClasses } from '../../lib/classesData'
+import type { ClassItem } from '../../lib/classes'
 
 interface Data {
   materials: StudyMaterial[]
   progress: ProgressRow[]
   review: { scenarioId: string; at: string; items: ReviewItem[] } | null
+  /** Classi dello studente (RF-31): il materiale si mostra classe per classe. */
+  classes: ClassItem[]
   error: boolean
 }
 
@@ -32,7 +36,7 @@ export function Studio() {
   useEffect(() => {
     let current = true
     void (async () => {
-      const [m, p, last] = await Promise.all([
+      const [m, p, last, cl] = await Promise.all([
         loadMaterials(),
         loadProgress([userId]),
         supabase
@@ -42,6 +46,7 @@ export function Studio() {
           .order('ended_at', { ascending: false })
           .limit(1)
           .maybeSingle(),
+        loadClasses(),
       ])
       let review: Data['review'] = null
       const material = last.data && m.materials.find((x) => x.scenarioId === last.data!.scenario_id)
@@ -53,7 +58,9 @@ export function Studio() {
           items: lessonsForReview(material, errs.data ?? []),
         }
       }
-      if (current) setData({ materials: m.materials, progress: p.rows, review, error: m.error || p.error })
+      if (current) {
+        setData({ materials: m.materials, progress: p.rows, review, classes: cl.classes, error: m.error || p.error })
+      }
     })()
     return () => {
       current = false
@@ -101,6 +108,12 @@ export function Studio() {
           <h2>Nessun materiale di studio</h2>
           <p>Il materiale per prepararti compare qui quando viene pubblicato.</p>
         </section>
+      ) : data.classes.length > 0 ? (
+        // Studente iscritto a classi: il materiale di ogni classe, con il nome della classe.
+        data.classes.map((c) => {
+          const m = data.materials.find((x) => x.scenarioId === c.scenario_id)
+          return m ? <Materiale key={c.id} material={m} progress={data.progress} className={c.name} /> : null
+        })
       ) : (
         data.materials.map((m) => <Materiale key={m.scenarioId} material={m} progress={data.progress} />)
       )}
@@ -108,7 +121,15 @@ export function Studio() {
   )
 }
 
-function Materiale({ material, progress }: { material: StudyMaterial; progress: ProgressRow[] }) {
+function Materiale({
+  material,
+  progress,
+  className,
+}: {
+  material: StudyMaterial
+  progress: ProgressRow[]
+  className?: string
+}) {
   const s = summarizeStudy(material, progress)
   const done = new Map(progress.filter((r) => r.scenario_id === material.scenarioId).map((r) => [r.lesson_id, r]))
   const phases: LessonPhase[] = ['prima', 'approfondimento']
@@ -118,6 +139,7 @@ function Materiale({ material, progress }: { material: StudyMaterial; progress: 
     <section className="sezione" aria-labelledby={`materiale-${material.scenarioId}`}>
       <div className="materiale-testa">
         <div>
+          {className && <p className="sopratitolo-classe">Classe {className}</p>}
           <h2 id={`materiale-${material.scenarioId}`}>{material.title}</h2>
           <p className="muted">
             {s.completed} di {s.lessons} lezioni completate

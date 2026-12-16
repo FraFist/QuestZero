@@ -3,6 +3,7 @@ import { groupErrors, outcomeOf, summarize, yesNo, type AttemptError, type Attem
 
 const attempt = (over: Partial<AttemptOverview>): AttemptOverview => ({
   attempt_id: 'a',
+  class_id: null,
   attempt_number: 1,
   completion_time_ms: 400_000,
   end_reason: 'completed',

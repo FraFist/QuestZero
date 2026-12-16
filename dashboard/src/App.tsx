@@ -15,6 +15,8 @@ import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
 import { ErroriFrequenti } from './pages/trainer/ErroriFrequenti'
 import { Riepilogo } from './pages/trainer/Riepilogo'
+import { Classi } from './pages/trainer/Classi'
+import { Classe } from './pages/trainer/Classe'
 import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
 import { ImpostaPassword } from './pages/ImpostaPassword'
@@ -28,6 +30,7 @@ import { AdminFormatori } from './pages/admin/AdminFormatori'
 
 const TRAINER_MENU: MenuItem[] = [
   { to: '/', label: 'Sessioni' },
+  { to: '/classi', label: 'Classi' },
   { to: '/studenti', label: 'Studenti' },
   { to: '/errori', label: 'Errori frequenti' },
   { to: '/riepilogo', label: 'Riepilogo' },
@@ -41,6 +44,7 @@ const PARTICIPANT_MENU: MenuItem[] = [
 
 const ADMIN_MENU: MenuItem[] = [
   { to: '/', label: 'Sessioni' },
+  { to: '/classi', label: 'Classi' },
   { to: '/studenti', label: 'Studenti' },
   { to: '/formatori', label: 'Formatori' },
   { to: '/errori', label: 'Errori frequenti' },
@@ -97,6 +101,8 @@ function Pages() {
           <Route path="studenti/:id" element={<Studente />} />
           <Route path="errori" element={<ErroriFrequenti />} />
           <Route path="riepilogo" element={<Riepilogo />} />
+          <Route path="classi" element={<Classi />} />
+          <Route path="classi/:id" element={<Classe />} />
           <Route path="sessioni/nuova" element={<NuovaSessione />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
@@ -124,6 +130,8 @@ function Pages() {
           <Route path="formatori" element={<AdminFormatori />} />
           <Route path="errori" element={<ErroriFrequenti />} />
           <Route path="riepilogo" element={<Riepilogo />} />
+          <Route path="classi" element={<Classi />} />
+          <Route path="classi/:id" element={<Classe />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
       )}

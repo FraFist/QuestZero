@@ -15,6 +15,8 @@ const MARGIN = 18
 
 export interface GroupReportInfo {
   scenarioName: string
+  /** Classe (RF-31), se il riepilogo è di una classe. */
+  className?: string
   from: string
   to: string
   /** Chi lo genera: nome del formatore o "Amministratore". */
@@ -36,7 +38,7 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
   doc.setDrawColor(...LINE).setLineWidth(0.3).line(MARGIN, 26, pageWidth - MARGIN, 26)
 
   doc.setFont('helvetica', 'bold').setFontSize(18).setTextColor(...INK)
-  doc.text(info.scenarioName, MARGIN, 40)
+  doc.text(info.className ?? info.scenarioName, MARGIN, 40)
 
   const plain = {
     theme: 'plain' as const,
@@ -48,6 +50,7 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
     ...plain,
     startY: 46,
     body: [
+      ...(info.className ? [['Scenario', info.scenarioName]] : []),
       ['Periodo', `dal ${formatDate(`${info.from}T12:00:00`)} al ${formatDate(`${info.to}T12:00:00`)}`],
       ['Formatore', info.author],
       ['Studenti', String(summary.students)],
@@ -100,5 +103,6 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
     doc.text(`Pagina ${i} di ${pages}`, pageWidth - MARGIN, pageHeight - 16, { align: 'right' })
   }
 
-  doc.save(`riepilogo-${info.from}-${info.to}.pdf`)
+  const slug = (info.className ?? 'riepilogo').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  doc.save(`${slug || 'riepilogo'}-${info.from}-${info.to}.pdf`)
 }

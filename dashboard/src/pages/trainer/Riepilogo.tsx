@@ -2,7 +2,7 @@
 // in CSV (Excel, gestionali) o in PDF per il fascicolo del corso. Il formatore vede i propri
 // studenti, l'amministratore tutti (RLS, RF-22). Solo codici studente (RNF-19).
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { loadScenarioNames } from '../../lib/sessions'
@@ -10,6 +10,8 @@ import { loadMaterials, loadProgress } from '../../lib/studyData'
 import { attemptsCsv, downloadText } from '../../lib/csv'
 import { buildGroupSummary, dayRange } from '../../lib/riepilogo'
 import { formatDate } from '../../lib/format'
+import { loadClasses } from '../../lib/classesData'
+import type { ClassItem } from '../../lib/classes'
 import type { AttemptError, AttemptOverview } from '../../lib/results'
 import type { ProgressRow, StudyMaterial } from '../../lib/study'
 
@@ -32,11 +34,21 @@ export function Riepilogo() {
     auth.status === 'signed_in' ? (auth.profile.display_name ?? (auth.profile.role === 'admin' ? 'Amministratore' : 'Formatore')) : ''
   const [from, setFrom] = useState(() => isoDay(new Date(Date.now() - 30 * 86400000)))
   const [to, setTo] = useState(() => isoDay(new Date()))
-  const [scenarioId, setScenarioId] = useState('')
+  const [scenarioSel, setScenarioId] = useState('')
+  // Classe (RF-31): se scelta, il riepilogo è il fascicolo di quella classe.
+  const [params, setParams] = useSearchParams()
+  const classId = params.get('classe') ?? ''
+  const [classes, setClasses] = useState<ClassItem[]>([])
+  const cls = classes.find((c) => c.id === classId)
+  const scenarioId = cls ? cls.scenario_id : scenarioSel
   const [names, setNames] = useState<Map<string, string>>(new Map())
   const [data, setData] = useState<Data | null>(null)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfError, setPdfError] = useState(false)
+
+  useEffect(() => {
+    void loadClasses().then((c) => setClasses(c.classes))
+  }, [])
 
   useEffect(() => {
     void loadScenarioNames().then((n) => {
@@ -50,14 +62,14 @@ export function Riepilogo() {
     let current = true
     const { fromIso, toIso } = dayRange(from, to)
     void (async () => {
-      const attempts = await supabase
+      let query = supabase
         .from('attempt_overview')
         .select('*')
         .eq('scenario_id', scenarioId)
         .gte('started_at', fromIso)
         .lt('started_at', toIso)
-        .order('started_at')
-        .limit(5000)
+      if (classId) query = query.eq('class_id', classId)
+      const attempts = await query.order('started_at').limit(5000)
       const list = attempts.data ?? []
       const ids = list.map((a) => a.attempt_id)
       const pids = [...new Set(list.map((a) => a.participant_id).filter((x): x is string => Boolean(x)))]
@@ -78,7 +90,7 @@ export function Riepilogo() {
     return () => {
       current = false
     }
-  }, [scenarioId, from, to])
+  }, [scenarioId, from, to, classId])
 
   const material = data?.materials.find((m) => m.scenarioId === scenarioId) ?? null
   const summary = useMemo(
@@ -89,7 +101,7 @@ export function Riepilogo() {
 
   function csv() {
     if (!data) return
-    downloadText(`tentativi-${scenarioId}-${from}-${to}.csv`, attemptsCsv(data.attempts, data.materials, data.progress))
+    downloadText(`tentativi-${cls ? 'classe' : scenarioId}-${from}-${to}.csv`, attemptsCsv(data.attempts, data.materials, data.progress))
   }
 
   async function pdf() {
@@ -98,7 +110,14 @@ export function Riepilogo() {
     setPdfError(false)
     try {
       const { downloadGroupPdf } = await import('../../lib/riepilogoPdf')
-      await downloadGroupPdf(summary, { scenarioName, from, to, author, generatedAt: new Date().toISOString() })
+      await downloadGroupPdf(summary, {
+        scenarioName,
+        className: cls?.name,
+        from,
+        to,
+        author,
+        generatedAt: new Date().toISOString(),
+      })
     } catch {
       setPdfError(true)
     } finally {
@@ -112,7 +131,7 @@ export function Riepilogo() {
     <>
       <div className="pagina-testa">
         <div>
-          <h1>Riepilogo per l'azienda</h1>
+          <h1>{cls ? `Riepilogo: ${cls.name}` : "Riepilogo per l'azienda"}</h1>
           <p>I risultati di un gruppo in un periodo, da allegare al fascicolo del corso o da caricare in un gestionale.</p>
         </div>
         <div className="azioni-pagina">
@@ -130,10 +149,35 @@ export function Riepilogo() {
         </div>
       </div>
 
-      <form className="carta filtri-riepilogo" onSubmit={(e) => e.preventDefault()}>
+      <form className={`carta filtri-riepilogo${classes.length ? ' con-classe' : ''}`} onSubmit={(e) => e.preventDefault()}>
+        {classes.length > 0 && (
+          <div className="campo">
+            <label htmlFor="riepilogo-classe">Classe</label>
+            <select
+              id="riepilogo-classe"
+              className="select"
+              value={classId}
+              onChange={(e) => setParams(e.target.value ? { classe: e.target.value } : {}, { replace: true })}
+            >
+              <option value="">Tutte (per scenario)</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                  {c.archived_at ? ' (archiviata)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <div className="campo">
           <label htmlFor="riepilogo-scenario">Scenario</label>
-          <select id="riepilogo-scenario" className="select" value={scenarioId} onChange={(e) => setScenarioId(e.target.value)}>
+          <select
+            id="riepilogo-scenario"
+            className="select"
+            value={scenarioId}
+            disabled={Boolean(cls)}
+            onChange={(e) => setScenarioId(e.target.value)}
+          >
             {[...names.entries()].map(([id, name]) => (
               <option key={id} value={id}>
                 {name}
