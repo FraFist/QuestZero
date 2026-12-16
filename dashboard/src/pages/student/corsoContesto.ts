@@ -13,6 +13,8 @@ export interface CourseContext {
   attempts: AttemptOverview[]
   errors: Map<string, ErrorItem[]>
   review: { at: string; items: ReviewItem[] } | null
+  /** Cosa deve fare adesso lo studente (stato del corso). */
+  status: { text: string; tone: 'azione' | 'ok' | 'neutro' }
 }
 
 export function useCorso(): CourseContext {

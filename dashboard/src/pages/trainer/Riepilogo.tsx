@@ -143,7 +143,7 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
       <div className={fixedClass ? 'sezione-testa' : 'pagina-testa'}>
         <div>
           {fixedClass ? (
-            <h2>Riepilogo della classe</h2>
+            <h2>Risultati della classe</h2>
           ) : (
             <h1>{cls ? `Riepilogo: ${cls.name}` : "Riepilogo per l'azienda"}</h1>
           )}

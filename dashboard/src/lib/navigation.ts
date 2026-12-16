@@ -19,16 +19,16 @@ export function isActive(item: MenuItem, pathname: string): boolean {
   return (item.also ?? []).some(under)
 }
 
+// Le classi sono la pagina iniziale, a carte, come in un'aula virtuale: si entra in una classe
+// e lì dentro c'è tutto. Le altre voci servono per ciò che riguarda più classi.
 export const TRAINER_MENU: MenuItem[] = [
-  { to: '/', label: 'Oggi' },
-  { to: '/classi', label: 'Classi' },
+  { to: '/', label: 'Classi', also: ['/classi', '/sessioni'] },
   { to: '/studenti', label: 'Studenti' },
   { to: '/report', label: 'Report' },
 ]
 
 export const ADMIN_MENU: MenuItem[] = [
-  { to: '/', label: 'Oggi' },
-  { to: '/classi', label: 'Classi' },
+  { to: '/', label: 'Classi', also: ['/classi', '/sessioni'] },
   { to: '/studenti', label: 'Studenti' },
   { to: '/formatori', label: 'Formatori' },
   { to: '/report', label: 'Report' },
@@ -39,15 +39,14 @@ export const PARTICIPANT_MENU: MenuItem[] = [
   { to: '/profilo', label: 'Profilo' },
 ]
 
-/** Sotto-schede della classe per il formatore e l'amministratore. */
+/** Schede della classe per il formatore e l'amministratore. */
 export function classTabs(classId: string): MenuItem[] {
   const base = `/classi/${classId}`
   return [
-    { to: base, label: 'Panoramica' },
-    { to: `${base}/studenti`, label: 'Studenti' },
-    { to: `${base}/sessioni`, label: 'Sessioni' },
-    { to: `${base}/errori`, label: 'Errori frequenti' },
-    { to: `${base}/riepilogo`, label: 'Riepilogo' },
+    { to: base, label: 'Bacheca' },
+    { to: `${base}/lezioni`, label: 'Lezioni' },
+    { to: `${base}/persone`, label: 'Persone' },
+    { to: `${base}/risultati`, label: 'Risultati' },
   ]
 }
 
@@ -64,11 +63,11 @@ export function courseBase(course: { classId: string | null; scenarioId: string 
   return course.classId ? `/classi/${course.classId}` : `/percorso/${encodeURIComponent(course.scenarioId)}`
 }
 
-/** Sotto-schede del corso per lo studente. */
+/** Schede del corso per lo studente. */
 export function courseTabs(base: string): MenuItem[] {
   return [
-    { to: base, label: 'Studia' },
-    { to: `${base}/ripasso`, label: 'Ripasso' },
+    { to: base, label: 'Bacheca' },
+    { to: `${base}/lezioni`, label: 'Lezioni' },
     { to: `${base}/risultati`, label: 'Risultati' },
   ]
 }

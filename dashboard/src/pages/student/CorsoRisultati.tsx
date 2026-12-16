@@ -20,7 +20,7 @@ export function CorsoRisultati() {
       <p className="muted">
         {s.total} {s.total === 1 ? 'simulazione' : 'simulazioni'}, {s.passed} {s.passed === 1 ? 'superata' : 'superate'}.
       </p>
-      <TabellaTentativi attempts={attempts} errors={errors} sessionLink={false} reviewLink={`${base}/ripasso`} />
+      <TabellaTentativi attempts={attempts} errors={errors} sessionLink={false} reviewLink={`${base}/lezioni`} />
     </section>
   )
 }

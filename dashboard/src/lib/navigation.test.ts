@@ -16,11 +16,12 @@ import {
 } from './navigation'
 
 describe('menu per ruolo', () => {
-  it('formatore: Oggi, Classi, Studenti, Report', () => {
-    expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Oggi', 'Classi', 'Studenti', 'Report'])
+  it('formatore: le classi sono la pagina iniziale', () => {
+    expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Report'])
+    expect(TRAINER_MENU[0].to).toBe('/')
   })
   it("l'amministratore ha in più Formatori", () => {
-    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Oggi', 'Classi', 'Studenti', 'Formatori', 'Report'])
+    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Formatori', 'Report'])
   })
   it('studente: Le mie classi e Profilo', () => {
     expect(PARTICIPANT_MENU.map((m) => m.to)).toEqual(['/', '/profilo'])
@@ -28,11 +29,13 @@ describe('menu per ruolo', () => {
 })
 
 describe('isActive', () => {
-  it('la pagina iniziale solo su "/"; le altre anche sulle sotto-pagine', () => {
+  it('Classi resta accesa dentro la classe e la sessione; le altre voci sulle sotto-pagine', () => {
     expect(isActive(TRAINER_MENU[0], '/')).toBe(true)
-    expect(isActive(TRAINER_MENU[0], '/classi')).toBe(false)
-    expect(isActive(TRAINER_MENU[1], '/classi/abc/studenti')).toBe(true)
-    expect(isActive(TRAINER_MENU[1], '/classiche')).toBe(false)
+    expect(isActive(TRAINER_MENU[0], '/classi/abc/persone')).toBe(true)
+    expect(isActive(TRAINER_MENU[0], '/sessioni/s1')).toBe(true)
+    expect(isActive(TRAINER_MENU[0], '/studenti')).toBe(false)
+    expect(isActive(TRAINER_MENU[1], '/studenti/p1')).toBe(true)
+    expect(isActive(TRAINER_MENU[0], '/classiche')).toBe(false)
   })
   it('per lo studente "Le mie classi" resta acceso dentro la classe e nella lezione', () => {
     expect(isActive(PARTICIPANT_MENU[0], '/classi/c1/ripasso')).toBe(true)
@@ -42,19 +45,18 @@ describe('isActive', () => {
 })
 
 describe('sotto-schede', () => {
-  it('della classe partono dalla panoramica', () => {
+  it('della classe partono dalla bacheca', () => {
     expect(classTabs('abc').map((t) => t.to)).toEqual([
       '/classi/abc',
-      '/classi/abc/studenti',
-      '/classi/abc/sessioni',
-      '/classi/abc/errori',
-      '/classi/abc/riepilogo',
+      '/classi/abc/lezioni',
+      '/classi/abc/persone',
+      '/classi/abc/risultati',
     ])
   })
   it('del corso dello studente: classe oppure scenario senza classe', () => {
     expect(courseBase({ classId: 'c1', scenarioId: 'incendio' })).toBe('/classi/c1')
     expect(courseBase({ classId: null, scenarioId: 'incendio magazzino' })).toBe('/percorso/incendio%20magazzino')
-    expect(courseTabs('/classi/c1').map((t) => t.label)).toEqual(['Studia', 'Ripasso', 'Risultati'])
+    expect(courseTabs('/classi/c1').map((t) => t.label)).toEqual(['Bacheca', 'Lezioni', 'Risultati'])
   })
 })
 

@@ -1,6 +1,6 @@
 // Test delle classi (RF-31): testi e ordine, senza database.
 import { describe, expect, it } from 'vitest'
-import { classOverview, membersLabel, sortClasses, validateClassName } from './classes'
+import { CLASS_COLORS, classColor, classOverview, membersLabel, sortClasses, validateClassName } from './classes'
 
 describe('validateClassName (RF-31)', () => {
   it('rifiuta nomi vuoti o troppo lunghi', () => {
@@ -46,5 +46,14 @@ describe('classOverview (RF-31, RF-26)', () => {
   })
   it('senza materiale "pronti" non si calcola', () => {
     expect(classOverview([], null, []).ready).toBeNull()
+  })
+})
+
+describe('classColor', () => {
+  it('stesso colore per la stessa classe, sempre dalla tavolozza', () => {
+    expect(classColor('abc')).toBe(classColor('abc'))
+    const used = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(classColor))
+    for (const c of used) expect(CLASS_COLORS).toContain(c)
+    expect(used.size).toBeGreaterThan(1)
   })
 })

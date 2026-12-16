@@ -90,7 +90,7 @@ function Contenuto({
         <div>
           <p className="sopratitolo">
             <Link className="link" to={back}>
-              {back.endsWith('/ripasso') ? 'Ripasso' : 'Studia'}
+              {back.endsWith('/lezioni') ? 'Lezioni' : 'La classe'}
             </Link>{' '}
             · {PHASE_LABELS[lesson.phase]} · lezione {index + 1} di {material.lessons.length}
           </p>
