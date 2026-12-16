@@ -7,6 +7,8 @@ import { useAuth } from '../../lib/auth-context'
 import { loadMaterials, saveLessonDone } from '../../lib/studyData'
 import { PHASE_LABELS, scoreAnswers, type StudyMaterial } from '../../lib/study'
 import { lessonLink, safeBack } from '../../lib/navigation'
+import { loadCourses } from '../../lib/coursesData'
+import { materialForCourse } from '../../lib/courses'
 
 export function Lezione() {
   const { scenarioId = '', lessonId = '' } = useParams()
@@ -16,16 +18,21 @@ export function Lezione() {
   // Si torna al corso da cui si è aperta la lezione (?da=), solo percorsi interni.
   const [params] = useSearchParams()
   const back = safeBack(params.get('da'))
+  // Con un corso (RF-32) contano solo le sue lezioni, nel suo ordine.
+  const courseId = params.get('corso')
 
   useEffect(() => {
     let current = true
-    void loadMaterials().then(({ materials }) => {
-      if (current) setMaterial(materials.find((m) => m.scenarioId === scenarioId) ?? null)
+    void Promise.all([loadMaterials(), courseId ? loadCourses() : null]).then(([{ materials }, c]) => {
+      if (!current) return
+      const m = materials.find((x) => x.scenarioId === scenarioId) ?? null
+      const course = c?.courses.find((x) => x.courseId === courseId && x.scenarioId === scenarioId) ?? null
+      setMaterial(m ? materialForCourse(m, course) : null)
     })
     return () => {
       current = false
     }
-  }, [scenarioId])
+  }, [scenarioId, courseId])
 
   if (material === undefined) return <p className="muted">Caricamento…</p>
   const index = material ? material.lessons.findIndex((l) => l.id === lessonId) : -1
@@ -41,7 +48,7 @@ export function Lezione() {
     )
   }
   // key: cambiando lezione si riparte con le risposte vuote.
-  return <Contenuto key={lessonId} material={material} index={index} userId={userId} back={back} />
+  return <Contenuto key={lessonId} material={material} index={index} userId={userId} back={back} courseId={courseId} />
 }
 
 function Contenuto({
@@ -49,11 +56,13 @@ function Contenuto({
   index,
   userId,
   back,
+  courseId,
 }: {
   material: StudyMaterial
   index: number
   userId: string
   back: string
+  courseId: string | null
 }) {
   const lesson = material.lessons[index]
   const next = material.lessons[index + 1]
@@ -179,7 +188,7 @@ function Contenuto({
       {checked && (
         <div className="lezione-fine">
           {next ? (
-            <Link className="btn btn-primario" to={lessonLink(material.scenarioId, next.id, back)}>
+            <Link className="btn btn-primario" to={lessonLink(material.scenarioId, next.id, back, courseId)}>
               Lezione successiva
             </Link>
           ) : (

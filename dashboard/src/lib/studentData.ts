@@ -6,6 +6,8 @@ import { loadMaterials, loadProgress } from './studyData'
 import type { ProgressRow, StudyMaterial } from './study'
 import type { ClassItem } from './classes'
 import type { AttemptError, AttemptOverview } from './results'
+import { loadCourses, loadEntryQuiz } from './coursesData'
+import type { CourseModel, EntryQuizRow } from './courses'
 
 export interface StudentData {
   classes: ClassItem[]
@@ -14,16 +16,21 @@ export interface StudentData {
   /** Tutti i tentativi dello studente, dal più recente. */
   attempts: AttemptOverview[]
   scenarioNames: Map<string, string>
+  /** Corsi pubblicati (RF-32) e quiz d'ingresso fatti dallo studente (RF-33). */
+  courses: CourseModel[]
+  entryQuiz: EntryQuizRow[]
   error: boolean
 }
 
 export async function loadStudentData(userId: string): Promise<StudentData> {
-  const [cl, m, p, a, s] = await Promise.all([
+  const [cl, m, p, a, s, k, q] = await Promise.all([
     loadClasses(),
     loadMaterials(),
     loadProgress([userId]),
     supabase.from('attempt_overview').select('*').order('started_at', { ascending: false }),
     supabase.from('scenarios_latest').select('scenario_id, name'),
+    loadCourses(),
+    loadEntryQuiz([userId]),
   ])
   return {
     classes: cl.classes,
@@ -31,6 +38,8 @@ export async function loadStudentData(userId: string): Promise<StudentData> {
     progress: p.rows,
     attempts: a.data ?? [],
     scenarioNames: new Map((s.data ?? []).map((x) => [x.scenario_id, x.name ?? x.scenario_id])),
+    courses: k.courses,
+    entryQuiz: q,
     error: cl.error || m.error || p.error || Boolean(a.error),
   }
 }

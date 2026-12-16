@@ -30,6 +30,7 @@ import { Corso } from './pages/student/Corso'
 import { CorsoBacheca } from './pages/student/CorsoBacheca'
 import { CorsoLezioni } from './pages/student/CorsoLezioni'
 import { CorsoRisultati } from './pages/student/CorsoRisultati'
+import { QuizIngresso } from './pages/student/QuizIngresso'
 import { Profilo } from './pages/student/Profilo'
 import { Lezione } from './pages/student/Lezione'
 import { InformativaPrivacy } from './components/InformativaPrivacy'
@@ -139,6 +140,7 @@ function Pages() {
                 <Route index element={<CorsoBacheca />} />
                 <Route path="lezioni" element={<CorsoLezioni />} />
                 <Route path="risultati" element={<CorsoRisultati />} />
+                <Route path="quiz" element={<QuizIngresso />} />
               </Route>
             ))}
             <Route path="studio/:scenarioId/:lessonId" element={<Lezione />} />

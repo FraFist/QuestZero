@@ -3,7 +3,7 @@
 // (tabella study_materials): la dashboard non contiene testi dello scenario (RNF-14) e
 // tollera campi mancanti, come per il catalogo.
 
-export type LessonPhase = 'prima' | 'approfondimento'
+export type LessonPhase = 'prima' | 'dopo' | 'approfondimento'
 
 export interface LessonSection {
   heading: string
@@ -39,8 +39,12 @@ export interface StudyMaterial {
 
 export const PHASE_LABELS: Record<LessonPhase, string> = {
   prima: 'Prima del visore',
+  dopo: 'Dopo il corso',
   approfondimento: 'Approfondimento',
 }
+
+/** Ordine dei gruppi di lezioni nelle pagine. "dopo" c'è solo nelle classi con un corso (RF-32). */
+export const PHASE_ORDER: LessonPhase[] = ['prima', 'dopo', 'approfondimento']
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)

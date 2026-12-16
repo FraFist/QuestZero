@@ -9,6 +9,8 @@ import { supabase } from '../../lib/supabase'
 import { staffLabel } from '../../lib/admin'
 import { SESSION_COLUMNS, loadScenarioNames, statusLabel, type SessionRow } from '../../lib/sessions'
 import { createClass, loadClasses } from '../../lib/classesData'
+import { loadCourses } from '../../lib/coursesData'
+import { courseMeta, type CourseModel } from '../../lib/courses'
 import { membersLabel, validateClassName, type ClassItem } from '../../lib/classes'
 import { formatDate, formatDateTime } from '../../lib/format'
 import type { SessionListItem } from '../../lib/sessionList'
@@ -23,6 +25,7 @@ export function Classi() {
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
   const [sessions, setSessions] = useState<Row[]>([])
   const [names, setNames] = useState<Map<string, string>>(new Map())
+  const [courses, setCourses] = useState<CourseModel[]>([])
   const [trainers, setTrainers] = useState<Map<string, string>>(new Map())
   const [trainerFilter, setTrainerFilter] = useState('')
   const [loadError, setLoadError] = useState(false)
@@ -40,8 +43,10 @@ export function Classi() {
         .order('created_at', { ascending: false })
         .limit(200),
       isTrainer ? Promise.resolve(null) : supabase.from('profiles').select('id, display_name').eq('role', 'trainer'),
-    ]).then(([c, n, s, t]) => {
+      loadCourses(),
+    ]).then(([c, n, s, t, k]) => {
       if (!current) return
+      setCourses(k.courses)
       setClasses(c.classes)
       setLoadError(c.error || Boolean(s.error))
       setNames(n)
@@ -88,7 +93,11 @@ export function Classi() {
   const trainerOptions = [...trainers.entries()]
     .filter(([id]) => classes?.some((c) => c.trainer_id === id))
     .sort((a, b) => a[1].localeCompare(b[1], 'it'))
-  const scenario = (id: string) => names.get(id) ?? id
+  // Sottotitolo della carta: il corso se c'è (RF-32), altrimenti lo scenario.
+  const subtitle = (c: ClassItem) => {
+    const course = courses.find((k) => k.courseId === c.course_id)
+    return course ? course.title : (names.get(c.scenario_id) ?? c.scenario_id)
+  }
 
   return (
     <>
@@ -126,7 +135,7 @@ export function Classi() {
         </div>
       </div>
 
-      {isTrainer && showForm && <NuovaClasse scenarios={names} onCancel={() => setShowForm(false)} />}
+      {isTrainer && showForm && <NuovaClasse scenarios={names} courses={courses} onCancel={() => setShowForm(false)} />}
 
       {loadError && (
         <div className="avviso avviso-errore" role="alert">
@@ -171,7 +180,7 @@ export function Classi() {
           <ul className="elenco-classi">
             {active.map((c) => (
               <li key={c.id}>
-                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={scenario(c.scenario_id)}>
+                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={subtitle(c)}>
                   <span>{membersLabel(c.memberIds.length)}</span>
                   {!isTrainer && <span className="muted">{trainers.get(c.trainer_id) ?? 'Formatore'}</span>}
                   {openByClass(c.id) > 0 ? (
@@ -194,7 +203,7 @@ export function Classi() {
           <ul className="elenco-classi">
             {archived.map((c) => (
               <li key={c.id}>
-                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={scenario(c.scenario_id)} archived>
+                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={subtitle(c)} archived>
                   <span>{membersLabel(c.memberIds.length)}</span>
                 </ClasseCarta>
               </li>
@@ -216,25 +225,37 @@ export function Classi() {
   )
 }
 
-function NuovaClasse({ scenarios, onCancel }: { scenarios: Map<string, string>; onCancel: () => void }) {
+function NuovaClasse({
+  scenarios,
+  courses,
+  onCancel,
+}: {
+  scenarios: Map<string, string>
+  courses: CourseModel[]
+  onCancel: () => void
+}) {
   const auth = useAuth()
   const navigate = useNavigate()
   const [name, setName] = useState('')
-  const [scenarioId, setScenarioId] = useState('')
+  // "corso:<id>" oppure "scenario:<id>" (classe senza corso, solo lo scenario).
+  const [choice, setChoice] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
-  const chosen = scenarioId || ([...scenarios.keys()][0] ?? '')
+  const first = courses[0] ? `corso:${courses[0].courseId}` : [...scenarios.keys()][0] ? `scenario:${[...scenarios.keys()][0]}` : ''
+  const chosen = choice || first
+  const course = chosen.startsWith('corso:') ? courses.find((c) => `corso:${c.courseId}` === chosen) : undefined
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (auth.status !== 'signed_in') return
     const invalid = validateClassName(name)
     if (invalid || !chosen) {
-      setError(invalid ?? 'Scegli lo scenario.')
+      setError(invalid ?? 'Scegli il corso.')
       return
     }
+    const scenarioId = course ? course.scenarioId : chosen.slice('scenario:'.length)
     setSending(true)
-    const id = await createClass(auth.session.user.id, name, chosen)
+    const id = await createClass(auth.session.user.id, name, scenarioId, course?.courseId ?? null)
     setSending(false)
     if (!id) {
       setError('Classe non creata. Riprova tra poco.')
@@ -247,7 +268,7 @@ function NuovaClasse({ scenarios, onCancel }: { scenarios: Map<string, string>; 
     <section className="carta sezione">
       <div>
         <h2>Nuova classe</h2>
-        <p className="muted">Ad esempio il gruppo di un'azienda in un mese. Lo scenario non si cambia dopo.</p>
+        <p className="muted">Ad esempio il gruppo di un'azienda in un mese. Il corso non si cambia dopo.</p>
       </div>
       <form className="modulo-riga" onSubmit={(e) => void onSubmit(e)} noValidate>
         <div className="campo">
@@ -270,13 +291,24 @@ function NuovaClasse({ scenarios, onCancel }: { scenarios: Map<string, string>; 
           )}
         </div>
         <div className="campo">
-          <label htmlFor="classe-scenario">Scenario</label>
-          <select id="classe-scenario" className="select" value={chosen} onChange={(e) => setScenarioId(e.target.value)}>
-            {[...scenarios.entries()].map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
+          <label htmlFor="classe-corso">Corso</label>
+          <select id="classe-corso" className="select" value={chosen} onChange={(e) => setChoice(e.target.value)}>
+            {courses.length > 0 && (
+              <optgroup label="Corsi">
+                {courses.map((c) => (
+                  <option key={c.courseId} value={`corso:${c.courseId}`}>
+                    {c.title}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            <optgroup label="Solo lo scenario, senza corso">
+              {[...scenarios.entries()].map(([id, label]) => (
+                <option key={id} value={`scenario:${id}`}>
+                  {label}
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
         <div className="azioni-modulo">
@@ -288,6 +320,12 @@ function NuovaClasse({ scenarios, onCancel }: { scenarios: Map<string, string>; 
           </button>
         </div>
       </form>
+      {course && (
+        <p className="muted descrizione-corso">
+          {courseMeta(course)} · {course.lessons.length} lezioni
+          {course.entryQuiz.length > 0 && ` · quiz d’ingresso di ${course.entryQuiz.length} domande`}. {course.description}
+        </p>
+      )}
     </section>
   )
 }

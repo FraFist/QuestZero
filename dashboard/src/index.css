@@ -2286,3 +2286,143 @@ a.attivita-riga:hover {
   display: grid;
   gap: var(--s-3);
 }
+
+/* ---------------------------------------------------------------------------
+   Corsi (RF-32), quiz d'ingresso (RF-33), incontri (RF-34), percorso a tappe
+   --------------------------------------------------------------------------- */
+.bacheca-centro {
+  gap: var(--s-6);
+}
+.descrizione-corso {
+  font-size: var(--t-small);
+}
+.incontri {
+  display: grid;
+  gap: var(--s-3);
+}
+.elenco-incontri {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.incontro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-md);
+  font-size: var(--t-small);
+}
+.incontro-quando {
+  font-weight: 600;
+}
+.incontro-cosa,
+.incontro-nota {
+  grid-column: 1;
+}
+.incontro-togli {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.incontri-passati summary {
+  cursor: pointer;
+  font-size: var(--t-small);
+  color: var(--p-muted);
+}
+.incontri-passati .elenco-incontri {
+  margin-top: var(--s-2);
+  opacity: 0.75;
+}
+.modulo-incontro {
+  display: grid;
+  gap: var(--s-3);
+}
+.argomenti-deboli {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+}
+.argomenti-deboli li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--err-ink);
+}
+.percorso {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  counter-reset: tappa;
+}
+@media (max-width: 999px) {
+  .percorso {
+    grid-template-columns: 1fr;
+  }
+}
+.tappa {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  background: var(--p-card);
+  border: 1px solid var(--p-line);
+  border-top: 4px solid var(--p-line);
+  border-radius: var(--r-lg);
+}
+.tappa-adesso {
+  border-top-color: var(--p-action);
+  box-shadow: 0 6px 20px rgb(43 80 255 / 0.1);
+}
+.tappa-fatta {
+  border-top-color: var(--ok-ink);
+}
+.tappa-poi {
+  color: var(--p-muted);
+}
+.tappa-testa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+.tappa-testa h3 {
+  margin: 0;
+  counter-increment: tappa;
+}
+.tappa-testa h3::before {
+  content: counter(tappa) '. ';
+  color: var(--p-muted);
+}
+.tappa p {
+  margin: 0;
+}
+.tappa-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  font-size: var(--t-small);
+}
+.tappa-moduli {
+  font-size: var(--t-small);
+}
+.quiz-fatto {
+  padding: var(--s-5);
+}
+.argomenti-deboli li > .muted {
+  white-space: nowrap;
+}
+.esito-quiz {
+  display: grid;
+  gap: var(--s-3);
+}

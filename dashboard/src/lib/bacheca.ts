@@ -93,6 +93,8 @@ export function studentFeed(
     attempts: AttemptLike[]
     lessons: { id: string; title: string; completedAt: string; correct: number; total: number }[]
     base: string
+    /** Quiz d'ingresso del corso (RF-33), se fatto. */
+    quiz?: { completedAt: string; correct: number; total: number } | null
   },
   limit = 20,
 ): FeedItem[] {
@@ -116,6 +118,16 @@ export function studentFeed(
       detail: l.total > 0 ? `${l.correct} di ${l.total} risposte giuste` : undefined,
       tone: 'neutro',
       link: `${input.base}/lezioni`,
+    })
+  }
+  if (input.quiz) {
+    items.push({
+      key: 'quiz',
+      at: input.quiz.completedAt,
+      text: 'Hai fatto il quiz d’ingresso',
+      detail: `${input.quiz.correct} di ${input.quiz.total} risposte giuste`,
+      tone: 'neutro',
+      link: `${input.base}/quiz`,
     })
   }
   return sortFeed(items).slice(0, limit)

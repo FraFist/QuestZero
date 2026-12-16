@@ -1,7 +1,7 @@
 // Corso dello studente: una sua classe (RF-31), oppure uno scenario fatto fuori dalle classi.
 // Testata colorata e schede Bacheca, Lezioni (RF-24, ripasso RF-25) e Risultati (RF-21).
 // I dati comuni si caricano qui e passano alle sotto-schede con useOutletContext.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useParams } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { loadAttemptErrors, loadStudentData } from '../../lib/studentData'
@@ -10,9 +10,11 @@ import { reviewFor, summarizeStudy } from '../../lib/study'
 import { groupErrors, outcomeOf } from '../../lib/results'
 import type { CourseContext } from './corsoContesto'
 import { Schede } from '../../components/Schede'
+import { materialForCourse } from '../../lib/courses'
+import { loadMeetings } from '../../lib/coursesData'
 import { ClasseTestata } from '../../components/ClasseCarta'
 
-interface Loaded extends Omit<CourseContext, 'status'> {
+interface Loaded extends Omit<CourseContext, 'status' | 'reload'> {
   title: string
   subtitle: string
   archived: boolean
@@ -24,6 +26,8 @@ export function Corso() {
   const auth = useAuth()
   const userId = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [data, setData] = useState<Loaded | null | undefined>(undefined)
+  const [version, setVersion] = useState(0)
+  const reload = useCallback(() => setVersion((v) => v + 1), [])
 
   useEffect(() => {
     let current = true
@@ -35,23 +39,31 @@ export function Corso() {
         return
       }
       const course: Course = cls
-        ? { classId: cls.id, scenarioId: cls.scenario_id, className: cls.name }
+        ? { classId: cls.id, scenarioId: cls.scenario_id, className: cls.name, ...(cls.course_id ? { courseId: cls.course_id } : {}) }
         : { classId: null, scenarioId: scenarioId ?? '', className: null }
+      const model = d.courses.find((c) => c.courseId === course.courseId) ?? null
       const attempts = d.attempts.filter((a) => inCourse(course, a))
-      const errors = await loadAttemptErrors(attempts.map((a) => a.attempt_id))
-      const material = d.materials.find((m) => m.scenarioId === course.scenarioId) ?? null
+      const [errors, meetings] = await Promise.all([
+        loadAttemptErrors(attempts.map((a) => a.attempt_id)),
+        cls ? loadMeetings([cls.id]) : Promise.resolve([]),
+      ])
+      const full = d.materials.find((m) => m.scenarioId === course.scenarioId) ?? null
+      const material = full ? materialForCourse(full, model) : null
       const scenarioName = d.scenarioNames.get(course.scenarioId) ?? course.scenarioId
       if (!current) return
       setData({
         course,
         base: courseBase(course),
+        model,
         material,
+        meetings,
+        quiz: model ? (d.entryQuiz.find((q) => q.course_id === model.courseId) ?? null) : null,
         progress: d.progress,
         attempts,
         errors: groupErrors(errors),
         review: reviewFor(material, attempts, errors),
         title: course.className ?? scenarioName,
-        subtitle: course.className ? scenarioName : 'Senza classe',
+        subtitle: model ? model.title : course.className ? scenarioName : 'Senza classe',
         archived: Boolean(cls?.archived_at),
         error: d.error,
       })
@@ -59,7 +71,7 @@ export function Corso() {
     return () => {
       current = false
     }
-  }, [userId, id, scenarioId])
+  }, [userId, id, scenarioId, version])
 
   if (data === undefined) return <p className="muted">Caricamento…</p>
   if (data === null) {
@@ -79,9 +91,10 @@ export function Corso() {
     missingBefore: data.material ? summarizeStudy(data.material, data.progress).missingBefore : null,
     lastOutcome: last ? outcomeOf(last) : null,
     toReview: data.review?.items.length ?? 0,
+    quizToDo: Boolean(data.model && data.model.entryQuiz.length > 0 && !data.quiz),
   })
   const { title: _t, subtitle: _s, archived: _a, error: _e, ...rest } = data
-  const context: CourseContext = { ...rest, status }
+  const context: CourseContext = { ...rest, status, reload }
 
   return (
     <>
