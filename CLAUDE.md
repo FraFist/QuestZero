@@ -9,7 +9,9 @@ Progetto universitario (Ingegneria del Software), team di 3, consegna MVP entro 
 - Tracciamento sessione ed esito (indicatori calcolati nel client VR).
 - Invio dei risultati in formato xAPI a un LRS di prova.
 - Account del partecipante per consultare i propri risultati (RF-20, RF-21).
-- FUORI dall'MVP: certificati, gestione corsi, avvio da LMS, più visori insieme, interruzione dalla dashboard. Non implementarli. L'elenco completo è in `docs/requisiti.md`.
+- Area di studio del partecipante (formazione ibrida): lezioni e domande dello scenario prima e dopo il visore, ripasso degli errori (RF-24–RF-26). È un supporto allo studio, non un corso e-learning certificato.
+- Debriefing con linea del tempo, vista per l'aula, export CSV e riepilogo PDF per l'azienda (RF-27–RF-30). xAPI è uno dei formati di uscita.
+- FUORI dall'MVP: certificati, gestione corsi (iscrizioni, calendari, ore di frequenza), SCORM/cmi5, gioco web, avvio da LMS, più visori insieme, interruzione dalla dashboard. Non implementarli. L'elenco completo è in `docs/requisiti.md`.
 - Gli scenari devono essere aggiungibili in seguito senza toccare backend e dashboard.
 
 ## Struttura del repository
