@@ -15,11 +15,12 @@ Fonte: specifica dei requisiti consegnata il 18/11/2026 (ISO/IEC/IEEE 29148). Qu
 > - Formazione ibrida (16/12/2026): la dashboard diventa anche supporto allo studio del partecipante, prima e dopo il visore; la prova pratica resta in presenza nel visore (nuovi RU-9, RF-24, RF-25, RF-26). Non è un corso e-learning certificato.
 > - Debriefing, vista per l'aula ed export (16/12/2026): linea del tempo del tentativo, vista da proiettare dalla dashboard, export CSV e riepilogo PDF di gruppo per l'azienda (nuovi RF-27, RF-28, RF-29, RF-30). xAPI resta uno dei formati di uscita, non l'unico (modificato RF-15).
 > - Classi (16/12/2026): il formatore divide i propri studenti in classi, ognuna legata a uno scenario; uno studente può stare in più classi (nuovo RF-31; i gruppi erano fuori perimetro). Restano fuori iscrizioni, calendari e ore di frequenza.
+> - Corsi per livello (16/12/2026): i corsi antincendio di livello 1, 2 e 3 (DM 2/9/2021) sono modelli caricati come dati; la classe sceglie un corso, ha uno o più incontri (data e luogo) e lo studente segue un percorso Prima, In aula, Dopo con un quiz d'ingresso (nuovi RF-32, RF-33, RF-34). Restano fuori presenze, ore, lezioni legate al singolo incontro, esito della prova pratica reale e ripassi programmati.
 
 ## Perimetro
 Dentro: un solo scenario decisionale in VR (emergenza incendio con estintore) per un partecipante alla volta, con obiettivi intermedi, punti e livello; proiezione della vista in aula; tracciamento e valutazione dell'esito; dashboard del formatore in tempo reale; account del partecipante per consultare i propri risultati e studiare il materiale dello scenario (lezioni e domande di autoverifica, prima e dopo il visore); debriefing con linea del tempo; export dei risultati (xAPI verso un sistema esterno, CSV, PDF); struttura che permette di aggiungere scenari senza modificare il resto.
 
-Fuori (non implementare): altri scenari, gestione di corsi (calendari, iscrizioni, ore di frequenza, test finale certificato; il materiale di studio di RF-24 è un supporto, non un corso e-learning), profili dei partecipanti oltre all'account di RF-20 e RF-21 e alle classi di RF-31 (anagrafiche, registrazione libera), interruzione della sessione dalla dashboard, attestati, avvio da LMS, prova di richiamo a distanza, sessioni con più visori, aula virtuale condivisa, misurazione fisiologica dello stress.
+Fuori (non implementare): altri scenari, gestione di corsi oltre a RF-32–RF-34 (presenze, ore di frequenza, iscrizioni con calendario, modifica dei corsi dalla dashboard, test finale certificato, esito della prova pratica reale, ripassi programmati; il materiale di studio di RF-24 è un supporto, non un corso e-learning), profili dei partecipanti oltre all'account di RF-20 e RF-21 e alle classi di RF-31 (anagrafiche, registrazione libera), interruzione della sessione dalla dashboard, attestati, avvio da LMS, prova di richiamo a distanza, sessioni con più visori, aula virtuale condivisa, misurazione fisiologica dello stress.
 
 ## Ruoli
 - **Partecipante**: svolge lo scenario nel visore; con il proprio account consulta i propri risultati nella dashboard.
@@ -76,6 +77,9 @@ Componente indicativo: **VR** = client Unity, **BE** = backend, **DB** = dashboa
 | RF-29 | Dashboard | Consentire di scaricare in CSV (apribile con Excel) i tentativi dei propri partecipanti. | RU-5, RU-7 | DB |
 | RF-30 | Dashboard | Consentire di scaricare un riepilogo PDF per un gruppo di partecipanti, da allegare al fascicolo del corso: esiti, errori più frequenti del gruppo e avanzamento nello studio. | RU-5, RU-7 | DB |
 | RF-31 | Account | Consentire al formatore di creare classi, ciascuna con un nome e uno scenario, e di iscrivervi i propri partecipanti (anche a più classi); legare una sessione a una classe; filtrare per classe studenti, sessioni, studio e riepilogo (RF-30). Il partecipante vede il materiale di studio delle proprie classi. | RU-5, RU-9 | BE, DB |
+| RF-32 | Corsi | Gestire i corsi come modelli caricati nel database (titolo, livello, ore, scenario, lezioni da fare prima e dopo l'aula, moduli VR); consentire al formatore di scegliere il corso quando crea una classe; mostrare a formatore e partecipante solo le lezioni del corso della classe. | RU-5, RU-9, RU-6 | BE, DB |
+| RF-33 | Corsi | Proporre al partecipante, prima del corso, un quiz d'ingresso sulle lezioni del corso, con la correzione e la spiegazione di ogni risposta; mostrare al formatore chi è preparato e gli argomenti deboli della classe (quiz d'ingresso e domande delle lezioni), senza classifiche. | RU-5, RU-9 | BE, DB |
+| RF-34 | Corsi | Consentire al formatore di indicare gli incontri in aula della classe (data, luogo, tipo); mostrare al partecipante il percorso a tappe Prima (quiz e lezioni), In aula (incontri e simulazioni), Dopo (ripasso e approfondimento). | RU-5, RU-9 | BE, DB |
 
 ## Requisiti non funzionali
 | ID | Caratteristica (ISO 25010) | Requisito | Fonte |
@@ -117,6 +121,7 @@ Gli ID P-n sono aggiunti qui per comodità; nella specifica le prove non sono nu
 | P-1 | Esecuzione dello scenario davanti al formatore | Dimostrazione | RF-1, RF-2, RF-3, RF-5, RF-9, RF-10, RNF-7, RNF-18 | Ogni funzione è mostrata funzionante, lo scenario si svolge solo con i controller e l'informativa compare al primo accesso. |
 | P-2 | Sessioni di prova con risultati attesi noti | Test | RF-4, RF-6, RF-7, RF-11, RF-12, RF-13, RF-14, RF-23 | Eventi, indicatori, punti, livello ed esiti coincidono con i valori attesi. |
 | P-3 | Dashboard | Test, dimostrazione | RF-16, RF-17, RF-18, RF-19, RF-21, RF-27, RF-28, RF-29, RF-30, RNF-8 | Dati attesi in tempo reale, vista live in non più di 3 clic, vista per l'aula senza dati personali, linea del tempo coerente con gli eventi, report PDF e CSV scaricati; il partecipante vede i propri tentativi. |
+| P-12 | Corsi | Test, dimostrazione | RF-32, RF-33, RF-34 | Il formatore crea una classe del livello 2 e ne aggiunge l'incontro; lo studente vede solo le 11 lezioni del livello 2, fa il quiz d'ingresso e vede il percorso a tappe; il formatore vede chi è preparato e gli argomenti deboli; il database conta le risposte giuste del quiz. |
 | P-11 | Area di studio e classi | Test, dimostrazione | RF-24, RF-25, RF-26, RF-31 | Il partecipante completa una lezione con le domande e vede il ripasso degli errori del proprio tentativo; il formatore vede l'avanzamento solo dei propri studenti; un formatore crea una classe, iscrive solo i propri studenti e ne vede il riepilogo; lo studente vede il materiale delle proprie classi. |
 | P-4 | Invio a un sistema di tracciamento di prova | Test | RF-15, RNF-5 | I risultati arrivano al sistema di prova in formato xAPI. |
 | P-5 | Misure di prestazione | Test | RNF-2, RNF-3, RNF-4 | Soglie rispettate durante lo scenario e sulla dashboard. |
@@ -143,6 +148,8 @@ Le prove si svolgono sul prototipo dell'MVP, senza utenti esterni al gruppo; que
 ## Glossario
 - **Scenario**: situazione simulata in cui il partecipante prende decisioni di sicurezza.
 - **Obiettivo intermedio**: tappa dello scenario (es. raggiungere l'estintore).
+- **Corso**: modello di formazione (es. "Addetto antincendio, livello 2") con le sue lezioni, il quiz d'ingresso e i moduli VR; caricato come dato, non modificabile dalla dashboard (RF-32).
+- **Incontro**: giornata in aula di una classe, con data, luogo e tipo (RF-34).
 - **Classe**: gruppo di partecipanti di un formatore che segue uno scenario (es. i magazzinieri di un'azienda in un mese); un partecipante può stare in più classi (RF-31).
 - **Lezione**: unità di studio dello scenario, con testo e domande di autoverifica; può essere da fare prima del visore o di ripasso (RF-24).
 - **Indicatori**: numero di errori, tempo di completamento, rispetto della sequenza di sicurezza (RF-13).
