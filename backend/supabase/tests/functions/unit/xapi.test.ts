@@ -24,11 +24,17 @@ function event(type: VrEvent["type"], payload: Record<string, unknown>, timestam
 }
 
 Deno.test("RF-15: lo statement di fine scenario coincide con l'esempio del contratto", () => {
-  const [statement] = buildStatements(event("scenario.ended", {
+  const [statement, passed] = buildStatements(event("scenario.ended", {
     reason: "completed",
     indicators: { errors: 2, completionTimeMs: 412300, sequenceRespected: true },
     outcome: "passed", pointsTotal: 85, level: 3, objectivesCompleted: 5, objectivesTotal: 5,
   }), { ...ctx, newId: () => "id-fisso" });
+
+  // Contratto 0.8: segue lo statement passed, identico tranne il verbo.
+  assertEquals(passed, {
+    ...statement,
+    verb: { id: "http://adlnet.gov/expapi/verbs/passed", display: { "it-IT": "ha superato" } },
+  });
 
   // Esempio di docs/eventi-xapi.md ("Statement di fine scenario"), più id e objectType.
   assertEquals(statement, {
@@ -47,7 +53,7 @@ Deno.test("RF-15: lo statement di fine scenario coincide con l'esempio del contr
       success: true,
       completion: true,
       duration: "PT6M52.3S",
-      score: { raw: 85 },
+      score: { scaled: 1, raw: 85 },
       extensions: {
         "https://w3id.org/xapi/seriousgames/extensions/progress": 1,
         "https://questzero.it/xapi/ext/errors": 2,
@@ -167,4 +173,37 @@ Deno.test("durata ISO 8601", () => {
   assertEquals(isoDuration(0), "PT0S");
   assertEquals(isoDuration(3_600_000), "PT1H");
   assertEquals(isoDuration(3_725_500), "PT1H2M5.5S");
+});
+
+Deno.test("RF-15: tentativo non superato, statement failed sullo scenario con score.scaled", () => {
+  const statements = buildStatements(event("scenario.ended", {
+    reason: "completed",
+    indicators: { errors: 4, completionTimeMs: 300000, sequenceRespected: false },
+    outcome: "failed", pointsTotal: 90, level: 3, objectivesCompleted: 2, objectivesTotal: 3,
+  }), ctx);
+  assertEquals(statements.length, 2);
+  assertEquals(statements[1].verb.id, "http://adlnet.gov/expapi/verbs/failed");
+  assertEquals(statements[1].object.id, scenarioIri);
+  assertEquals(statements[1].result.success, false);
+  assertEquals(statements[1].result.score, { scaled: 0.667, raw: 90 });
+});
+
+Deno.test("RF-15: senza obiettivi totali niente score.scaled", () => {
+  const [statement] = buildStatements(event("scenario.ended", {
+    reason: "completed",
+    indicators: { errors: 0, completionTimeMs: 1000, sequenceRespected: true },
+    outcome: "passed", pointsTotal: 10, level: 1, objectivesCompleted: 0, objectivesTotal: 0,
+  }), ctx);
+  assertEquals(statement.result.score, { raw: 10 });
+});
+
+Deno.test("RNF-19: homePage dell'attore configurabile, il nome resta il codice", () => {
+  const [statement] = buildStatements(event("scenario.started", { attemptNumber: 1 }), {
+    ...ctx,
+    actorHomePage: "https://lms.azienda.example",
+  });
+  assertEquals(statement.actor, {
+    objectType: "Agent",
+    account: { homePage: "https://lms.azienda.example", name: "P-0042" },
+  });
 });

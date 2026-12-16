@@ -79,6 +79,7 @@ Deno.serve(async (req) => {
     event,
     statements: buildStatements(event, {
       participantCode,
+      actorHomePage: Deno.env.get("XAPI_ACTOR_HOMEPAGE") ?? undefined,
       scenarioName: scenarioNames.get(`${event.scenarioId}@${event.scenarioVersion}`) ??
         scenarioNames.get(event.scenarioId),
     }),

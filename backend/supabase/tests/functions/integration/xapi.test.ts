@@ -117,29 +117,35 @@ Deno.test({
       await t.step("RF-15: xapi-sender invia la coda; lo statement sbagliato non blocca gli altri", async () => {
         const res = await post("xapi-sender", {}, `Bearer ${SERVICE}`);
         assertEquals(res.status, 200, JSON.stringify(res.body));
-        assert(res.body.sent >= 3, JSON.stringify(res.body));
+        assert(res.body.sent >= 4, JSON.stringify(res.body));
 
         const { data: rows } = await admin.from("xapi_outbox")
           .select("id, status, last_error").in("event_id", events.map((e) => e.eventId));
         const good = rows!.filter((r) => r.id !== bad!.id);
-        assertEquals(good.length, 3);
+        // initialized, failed (errore), completed e passed (fine, contratto 0.8)
+        assertEquals(good.length, 4);
         assert(good.every((r) => r.status === "sent"), JSON.stringify(good));
         const wrong = rows!.find((r) => r.id === bad!.id)!;
         assertEquals(wrong.status, "pending");
         assert(wrong.last_error?.startsWith("LRS 400"), wrong.last_error ?? "");
       });
 
-      await t.step("RNF-5: l'LRS ha i 3 statement del tentativo, con i verbi del contratto", async () => {
+      await t.step("RNF-5: l'LRS ha i 4 statement del tentativo, con i verbi del contratto", async () => {
         const statements = await lrsStatements(`registration=${attemptId}&ascending=true`);
-        assertEquals(statements.map((s) => s.verb.id), [
-          "http://adlnet.gov/expapi/verbs/initialized",
-          "http://adlnet.gov/expapi/verbs/failed",
+        // completed e passed hanno lo stesso timestamp: l'ordine tra i due non è garantito.
+        assertEquals(statements.map((s) => s.verb.id).sort(), [
           "http://adlnet.gov/expapi/verbs/completed",
+          "http://adlnet.gov/expapi/verbs/failed",
+          "http://adlnet.gov/expapi/verbs/initialized",
+          "http://adlnet.gov/expapi/verbs/passed",
         ]);
-        const final = statements[2];
-        assertEquals(final.result.success, true);
-        assertEquals(final.result.duration, "PT6M52.3S");
-        assertEquals(final.object.definition.name["it-IT"], "Emergenza incendio in magazzino");
+        for (const verb of ["completed", "passed"]) {
+          const final = statements.find((s) => s.verb.id === `http://adlnet.gov/expapi/verbs/${verb}`)!;
+          assertEquals(final.result.success, true);
+          assertEquals(final.result.duration, "PT6M52.3S");
+          assertEquals(final.result.score.scaled, 1);
+          assertEquals(final.object.definition.name["it-IT"], "Emergenza incendio in magazzino");
+        }
       });
 
       await t.step("RNF-19: nell'LRS lo studente è solo il suo codice", async () => {
@@ -156,7 +162,7 @@ Deno.test({
         await admin.from("xapi_outbox").update({ next_attempt_at: new Date(0).toISOString() })
           .in("event_id", events.map((e) => e.eventId));
         await post("xapi-sender", {}, `Bearer ${SERVICE}`);
-        assertEquals((await lrsStatements(`registration=${attemptId}`)).length, 3);
+        assertEquals((await lrsStatements(`registration=${attemptId}`)).length, 4);
       });
     } finally {
       for (const id of ids) await admin.auth.admin.deleteUser(id);

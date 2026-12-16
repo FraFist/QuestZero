@@ -2,6 +2,7 @@
 // Requisiti: RF-15, RNF-5, RNF-13, RNF-19. Fonte: docs/eventi-xapi.md, "Mappatura in xAPI".
 //
 // IRI verificati il 24/11/2026 sul profilo xAPI-SG ufficiale (contratto, bozza 0.6).
+// Dalla bozza 0.8: passed/failed sullo scenario, score.scaled e homePage configurabile.
 // Sono tutti raccolti qui sotto, in un solo posto.
 
 import type { VrEvent } from "./contract.ts";
@@ -18,6 +19,9 @@ export const VERBS = {
   // Fuori dal profilo xAPI-SG (vocabolario ADL), vedi contratto:
   // failed per gli errori di sicurezza, terminated per i tentativi interrotti.
   failed: { id: "http://adlnet.gov/expapi/verbs/failed", it: "ha sbagliato" },
+  // Esito dello scenario per i gestionali (LMS, cmi5), dalla bozza 0.8.
+  passed: { id: "http://adlnet.gov/expapi/verbs/passed", it: "ha superato" },
+  failedScenario: { id: "http://adlnet.gov/expapi/verbs/failed", it: "non ha superato" },
   terminated: { id: "http://adlnet.gov/expapi/verbs/terminated", it: "ha interrotto" },
 } as const;
 
@@ -44,6 +48,7 @@ export type Statement = Record<string, any>;
 export interface StatementContext {
   participantCode: string; // mai email o nome (RNF-19)
   scenarioName?: string;   // dal catalogo, se pubblicato
+  actorHomePage?: string;  // XAPI_ACTOR_HOMEPAGE; di default https://questzero.it
   newId?: () => string;    // per i test; di default crypto.randomUUID
 }
 
@@ -96,7 +101,7 @@ export function buildStatements(event: VrEvent, ctx: StatementContext): Statemen
       id: newId(),
       actor: {
         objectType: "Agent",
-        account: { homePage: BASE, name: ctx.participantCode },
+        account: { homePage: ctx.actorHomePage || BASE, name: ctx.participantCode },
       },
       verb: verb(v),
       object,
@@ -159,19 +164,30 @@ export function buildStatements(event: VrEvent, ctx: StatementContext): Statemen
       };
       if (p.reason === "completed") {
         // success dipende solo dall'esito, deciso dagli indicatori (RF-8);
-        // score.raw è solo informativo.
-        return [make(VERBS.completed, scenario, {
-          success: p.outcome === "passed",
+        // score.raw è solo informativo, score.scaled è la parte di procedura completata.
+        const passed = p.outcome === "passed";
+        const total = p.objectivesTotal;
+        const score: Statement = { raw: p.pointsTotal };
+        if (typeof total === "number" && total > 0 && typeof p.objectivesCompleted === "number") {
+          score.scaled = Math.round(Math.min(1, p.objectivesCompleted / total) * 1000) / 1000;
+        }
+        const result = (): Statement => ({
+          success: passed,
           completion: true,
           duration: isoDuration(indicators.completionTimeMs),
-          score: { raw: p.pointsTotal },
+          score: { ...score },
           extensions: {
             [EXT.progress]: 1,
             [EXT.errors]: indicators.errors,
             [EXT.sequenceRespected]: indicators.sequenceRespected,
             [EXT.level]: p.level,
           },
-        }, false)];
+        });
+        // completed per il profilo xAPI-SG, poi passed/failed per i gestionali (contratto 0.8).
+        return [
+          make(VERBS.completed, scenario, result(), false),
+          make(passed ? VERBS.passed : VERBS.failedScenario, scenario, result(), false),
+        ];
       }
       return [make(VERBS.terminated, scenario, {
         completion: false,

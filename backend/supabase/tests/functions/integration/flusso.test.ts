@@ -222,8 +222,9 @@ Deno.test({
       await t.step("RF-15: statement in coda con il codice studente, mai l'email (RNF-19)", async () => {
         const ids = [...first, ...second].map((e) => e.eventId);
         const { data } = await admin.from("xapi_outbox").select("statement").in("event_id", ids);
-        // started 1 + objective 2 + choice 1 + error 1 + zone 1 + ended 1 (privacy: nessuno)
-        assertEquals(data!.length, 7);
+        // started 1 + objective 2 + choice 1 + error 1 + zone 1 + ended 2 (completed e
+        // passed, contratto 0.8); privacy: nessuno
+        assertEquals(data!.length, 8);
         for (const row of data!) {
           assertEquals(row.statement.actor.account.name, participantCode);
           assert(!JSON.stringify(row.statement).includes(studentEmail));
