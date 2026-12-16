@@ -103,7 +103,7 @@ export function Studenti() {
           </div>
         ) : (
           <div className="tabella-contenitore">
-            <table className="tabella">
+            <table className="tabella tabella-carte">
               <thead>
                 <tr>
                   <th scope="col">Codice studente</th>
@@ -125,14 +125,14 @@ export function Studenti() {
                         {s.participant_code}
                       </Link>
                     </td>
-                    <td className="muted">{formatDate(s.created_at)}</td>
-                    <td className="muted">
+                    <td data-label="Registrato il" className="muted">{formatDate(s.created_at)}</td>
+                    <td data-label="Classi" className="muted">
                       {classes
                         .filter((c) => c.memberIds.includes(s.id))
                         .map((c) => c.name)
                         .join(', ') || '—'}
                     </td>
-                    <td className="muted">{study ? studyShort(study.materials, study.rows, s.id) : ''}</td>
+                    <td data-label="Studio" className="muted">{study ? studyShort(study.materials, study.rows, s.id) : ''}</td>
                     <td className="azioni">
                       <Link className="btn btn-secondario btn-piccolo" to={`/sessioni/nuova?studente=${s.id}`}>
                         Crea sessione

@@ -13,6 +13,7 @@ import { Schede } from '../../components/Schede'
 import { materialForCourse } from '../../lib/courses'
 import { loadMeetings } from '../../lib/coursesData'
 import { ClasseTestata } from '../../components/ClasseCarta'
+import { Icona } from '../../components/Icona'
 
 interface Loaded extends Omit<CourseContext, 'status' | 'reload'> {
   title: string
@@ -100,12 +101,18 @@ export function Corso() {
     <>
       <div className="classe-inizio">
         <p className="sopratitolo">
-          <Link className="link" to="/">
+          <Link className="link-indietro" to="/">
+            <Icona name="freccia" size={16} className="icona-indietro" />
             Le mie classi
           </Link>
           {data.archived && <span className="esito esito-neutro"> Corso finito</span>}
         </p>
-        <ClasseTestata id={data.course.classId ?? data.course.scenarioId} name={data.title} subtitle={data.subtitle} />
+        <ClasseTestata
+          id={data.course.classId ?? data.course.scenarioId}
+          name={data.title}
+          subtitle={data.subtitle}
+          level={data.model?.level}
+        />
       </div>
       {data.error && (
         <div className="avviso avviso-errore" role="alert">

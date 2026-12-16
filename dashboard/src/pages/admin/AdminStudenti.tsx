@@ -96,7 +96,7 @@ export function AdminStudenti() {
         </section>
       ) : (
         <div className="tabella-contenitore">
-          <table className="tabella">
+          <table className="tabella tabella-carte">
             <thead>
               <tr>
                 <th scope="col">Codice studente</th>
@@ -112,8 +112,8 @@ export function AdminStudenti() {
                       {s.participant_code}
                     </Link>
                   </td>
-                  <td className="muted">{formatDate(s.created_at)}</td>
-                  <td>
+                  <td data-label="Registrato il" className="muted">{formatDate(s.created_at)}</td>
+                  <td data-label="Formatore">
                     <label className="sr-only" htmlFor={`formatore-${s.id}`}>
                       Formatore di {s.participant_code}
                     </label>
