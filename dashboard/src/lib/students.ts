@@ -3,6 +3,7 @@
 // all'Edge Function "invite-participant" è registerStudent().
 import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
+import { passwordError } from './accounts'
 
 // Stesse regole dell'Edge Function e del database (profiles_participant_code_format).
 const PARTICIPANT_CODE = /^[A-Za-z0-9_-]{1,32}$/
@@ -11,10 +12,11 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export interface StudentFormErrors {
   participantCode?: string
   email?: string
+  password?: string
 }
 
 /** Controlla il modulo prima dell'invio; restituisce un errore per campo, vuoto se va tutto bene. */
-export function validateStudentForm(participantCode: string, email: string): StudentFormErrors {
+export function validateStudentForm(participantCode: string, email: string, password = ''): StudentFormErrors {
   const errors: StudentFormErrors = {}
   const code = participantCode.trim()
   const mail = email.trim()
@@ -26,6 +28,10 @@ export function validateStudentForm(participantCode: string, email: string): Stu
   if (mail && !EMAIL.test(mail)) {
     errors.email = "Scrivi un indirizzo email completo, con la @, oppure lascia il campo vuoto."
   }
+  // RF-35: password iniziale facoltativa, solo insieme all'email.
+  const p = passwordError(password)
+  if (p) errors.password = p
+  else if (password && !mail) errors.password = "La password serve solo se scrivi l'email."
   return errors
 }
 
@@ -41,16 +47,26 @@ export function registerErrorFromResponse(status: number, code: string | undefin
     case 'email_taken':
       return { ok: false, field: 'email', message: 'Esiste già un account con questa email.' }
     case 'bad_request':
-      return { ok: false, message: 'Controlla codice ed email: il server non li ha accettati.' }
+      return { ok: false, message: 'Controlla i dati: il server non li ha accettati.' }
   }
   if (status === 401) return { ok: false, message: 'La sessione di accesso è scaduta: esci e rientra.' }
-  if (status === 403) return { ok: false, message: 'Solo un formatore può registrare studenti.' }
+  if (status === 403) return { ok: false, message: 'Solo un formatore o l’amministratore può registrare studenti.' }
   return { ok: false, message: 'Registrazione non riuscita. Riprova tra poco.' }
 }
 
-export async function registerStudent(participantCode: string, email: string): Promise<RegisterResult> {
+/**
+ * Registra uno studente. `password`: iniziale, con l'email (account subito attivo, senza invito).
+ * `trainerId`: solo per l'amministratore, che sceglie il formatore dello studente (RF-35).
+ */
+export async function registerStudent(
+  participantCode: string,
+  email: string,
+  options: { password?: string; trainerId?: string } = {},
+): Promise<RegisterResult> {
   const body: Record<string, string> = { participantCode: participantCode.trim() }
   if (email.trim()) body.email = email.trim()
+  if (options.password && email.trim()) body.password = options.password
+  if (options.trainerId) body.trainerId = options.trainerId
 
   const { data, error } = await supabase.functions.invoke('invite-participant', { body })
   if (!error) {

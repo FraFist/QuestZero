@@ -2426,3 +2426,25 @@ a.attivita-riga:hover {
   display: grid;
   gap: var(--s-3);
 }
+
+/* Moduli con più campi (RF-35): campi affiancati che vanno a capo, pulsante in fondo alla riga */
+.modulo-griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--s-4);
+  align-items: end;
+}
+.modulo-griglia > .btn {
+  height: 48px;
+  align-self: start;
+  margin-top: 28px;
+}
+.input-con-azione {
+  display: flex;
+  gap: var(--s-2);
+  align-items: center;
+}
+.input-con-azione .input {
+  flex: 1;
+  min-width: 0;
+}
