@@ -5,9 +5,13 @@
 import type { Outcome } from './results'
 import { OUTCOME_LABELS } from './results'
 
+import type { IconName } from './icons'
+
 export interface MenuItem {
   to: string
   label: string
+  /** Icona nel menu laterale (le schede interne non ne hanno). */
+  icon?: IconName
   /** Altri percorsi in cui la voce resta evidenziata (es. dentro una classe dello studente). */
   also?: string[]
 }
@@ -22,22 +26,22 @@ export function isActive(item: MenuItem, pathname: string): boolean {
 // Le classi sono la pagina iniziale, a carte, come in un'aula virtuale: si entra in una classe
 // e lì dentro c'è tutto. Le altre voci servono per ciò che riguarda più classi.
 export const TRAINER_MENU: MenuItem[] = [
-  { to: '/', label: 'Classi', also: ['/classi', '/sessioni'] },
-  { to: '/studenti', label: 'Studenti' },
-  { to: '/report', label: 'Report' },
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/sessioni'] },
+  { to: '/studenti', label: 'Studenti', icon: 'studenti' },
+  { to: '/report', label: 'Report', icon: 'report' },
 ]
 
 export const ADMIN_MENU: MenuItem[] = [
-  { to: '/', label: 'Classi', also: ['/classi', '/sessioni'] },
-  { to: '/studenti', label: 'Studenti' },
-  { to: '/formatori', label: 'Formatori' },
-  { to: '/enti', label: 'Enti' },
-  { to: '/report', label: 'Report' },
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/sessioni'] },
+  { to: '/studenti', label: 'Studenti', icon: 'studenti' },
+  { to: '/formatori', label: 'Formatori', icon: 'formatori' },
+  { to: '/enti', label: 'Enti', icon: 'enti' },
+  { to: '/report', label: 'Report', icon: 'report' },
 ]
 
 export const PARTICIPANT_MENU: MenuItem[] = [
-  { to: '/', label: 'Le mie classi', also: ['/classi', '/percorso', '/studio'] },
-  { to: '/profilo', label: 'Profilo' },
+  { to: '/', label: 'Le mie classi', icon: 'classi', also: ['/classi', '/percorso', '/studio'] },
+  { to: '/profilo', label: 'Profilo', icon: 'profilo' },
 ]
 
 /** Schede della classe per il formatore e l'amministratore. */

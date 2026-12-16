@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { MEETING_KINDS, meetingKindLabel, splitMeetings, type Meeting, type MeetingKind } from '../lib/courses'
 import { addMeeting, deleteMeeting } from '../lib/coursesData'
-import { formatDateTime } from '../lib/format'
+import { formatDateTime, formatTime } from '../lib/format'
 
 export function Incontri({
   meetings,
@@ -65,13 +65,23 @@ export function Incontri({
 }
 
 function Riga({ m, onRemove }: { m: Meeting; onRemove?: () => void }) {
+  const d = new Date(m.starts_at)
   return (
     <li className="incontro">
-      <span className="incontro-quando">{formatDateTime(m.starts_at)}</span>
-      <span className="incontro-cosa">
-        {meetingKindLabel(m.kind)} · {m.place}
+      <span className="agenda-data tono-lavanda" aria-hidden="true">
+        <span className="agenda-giorno">{d.getDate()}</span>
+        <span className="agenda-mese">{d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')}</span>
       </span>
-      {m.note && <span className="muted incontro-nota">{m.note}</span>}
+      <span className="incontro-testo">
+        <span className="incontro-quando">
+          {meetingKindLabel(m.kind)}
+          <span className="sr-only">, {formatDateTime(m.starts_at)}</span>
+        </span>
+        <span className="muted">
+          {formatTime(m.starts_at)} · {m.place}
+        </span>
+        {m.note && <span className="muted incontro-nota">{m.note}</span>}
+      </span>
       {onRemove && (
         <button className="link-pulsante incontro-togli" type="button" onClick={onRemove} aria-label={`Togli l'incontro del ${formatDateTime(m.starts_at)}`}>
           Togli

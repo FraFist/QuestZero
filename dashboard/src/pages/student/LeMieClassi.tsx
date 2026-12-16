@@ -9,11 +9,14 @@ import { reviewFor, summarizeStudy } from '../../lib/study'
 import { outcomeOf, type AttemptError } from '../../lib/results'
 import { ClasseCarta } from '../../components/ClasseCarta'
 import { materialForCourse } from '../../lib/courses'
+import { greeting } from '../../lib/format'
 
 export function LeMieClassi() {
   const auth = useAuth()
   const userId = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [data, setData] = useState<(StudentData & { errors: AttemptError[] }) | null>(null)
+  const [now] = useState(() => new Date())
+  const code = auth.status === 'signed_in' ? auth.profile.participant_code : null
 
   useEffect(() => {
     let current = true
@@ -39,9 +42,12 @@ export function LeMieClassi() {
 
   return (
     <>
-      <div className="pagina-testa">
+      <div className="benvenuto">
         <div>
-          <h1>Le mie classi</h1>
+          <h1>
+            {greeting(now)}
+            {code ? `, ${code}` : ''}
+          </h1>
           <p>Entra in una classe per le lezioni da studiare, il ripasso dopo il visore e i tuoi risultati.</p>
         </div>
       </div>
@@ -98,6 +104,7 @@ function ElencoCorsi({ courses, data }: { courses: Course[]; data: StudentData &
               name={c.className ?? scenario}
               subtitle={model ? model.title : c.className ? scenario : 'Senza classe'}
               archived={archived}
+              level={model?.level}
             >
               <span className={`stato-corso stato-corso-${status.tone}`}>{status.text}</span>
             </ClasseCarta>

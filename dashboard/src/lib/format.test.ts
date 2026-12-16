@@ -28,3 +28,20 @@ describe('date nel fuso di Roma', () => {
     expect(formatClock('2026-12-10T10:15:32.481Z')).toBe('11:15:32')
   })
 })
+
+describe('avatar e saluto', () => {
+  it('iniziali di nome e cognome, cifre del codice studente', async () => {
+    const { initials } = await import('./format')
+    expect(initials('Anna Bianchi')).toBe('AB')
+    expect(initials('Formatore di prova')).toBe('FP')
+    expect(initials('Admin')).toBe('AD')
+    expect(initials('MR-004')).toBe('04')
+    expect(initials('')).toBe('·')
+  })
+  it('saluto secondo l\'ora', async () => {
+    const { greeting } = await import('./format')
+    expect(greeting(new Date(2026, 11, 16, 9))).toBe('Buongiorno')
+    expect(greeting(new Date(2026, 11, 16, 15))).toBe('Buon pomeriggio')
+    expect(greeting(new Date(2026, 11, 16, 20))).toBe('Buonasera')
+  })
+})

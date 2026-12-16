@@ -17,6 +17,7 @@ import type { ClassContext, ClassData } from './contesto'
 import { formatDate } from '../../../lib/format'
 import { Schede } from '../../../components/Schede'
 import { ClasseTestata } from '../../../components/ClasseCarta'
+import { Icona } from '../../../components/Icona'
 
 export function ClasseLayout() {
   const { id = '' } = useParams()
@@ -105,13 +106,15 @@ export function ClasseLayout() {
     <>
       <div className="classe-inizio">
         <p className="sopratitolo">
-          <Link className="link" to="/">
+          <Link className="link-indietro" to="/">
+            <Icona name="freccia" size={16} className="icona-indietro" />
             Classi
           </Link>
           {cls.archived_at && <span className="esito esito-neutro"> Archiviata</span>}
         </p>
         <ClasseTestata
           id={cls.id}
+          level={data.course?.level}
           name={cls.name}
           subtitle={data.course?.title ?? data.scenarioName}
           meta={
@@ -124,6 +127,7 @@ export function ClasseLayout() {
           actions={
             canEdit && !cls.archived_at ? (
               <Link className="btn btn-testata" to={`/sessioni/nuova?classe=${cls.id}`}>
+                <Icona name="visore" />
                 Nuova sessione
               </Link>
             ) : undefined
