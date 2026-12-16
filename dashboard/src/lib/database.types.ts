@@ -199,6 +199,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"study_materials": {
+                  Row: {
+                    "content": NonNullable<Json>,"published_at": string,"scenario_id": string,"title": string | null,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"published_at"?: string,"scenario_id": string,"title"?: never,"version": string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"published_at"?: string,"scenario_id"?: string,"title"?: never,"version"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"study_progress": {
+                  Row: {
+                    "completed_at": string,"correct_answers": number,"lesson_id": string,"material_version": string,"participant_id": string,"scenario_id": string,"total_questions": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string,"correct_answers": number,"lesson_id": string,"material_version": string,"participant_id": string,"scenario_id": string,"total_questions": number
+                  }
+                  Update: {
+                    "completed_at"?: string,"correct_answers"?: number,"lesson_id"?: string,"material_version"?: string,"participant_id"?: string,"scenario_id"?: string,"total_questions"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "study_progress_participant_id_fkey"
+      columns: ["participant_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "study_progress_scenario_id_material_version_fkey"
+      columns: ["scenario_id","material_version"]
+isOneToOne: false
+      referencedRelation: "study_materials"
+      referencedColumns: ["scenario_id","version"]
+    },{
+      foreignKeyName: "study_progress_scenario_id_material_version_fkey"
+      columns: ["scenario_id","material_version"]
+isOneToOne: false
+      referencedRelation: "study_materials_latest"
+      referencedColumns: ["scenario_id","version"]
+    }
+                  ]
                 },"xapi_outbox": {
                   Row: {
                     "created_at": string,"event_id": string,"id": number,"last_error": string | null,"next_attempt_at": string,"send_attempts": number,"sent_at": string | null,"statement": NonNullable<Json>,"statement_id": string,"status": Database["public"]['Enums']["xapi_status"]
@@ -271,6 +317,14 @@ isOneToOne: false
                 },"scenarios_latest": {
                   Row: {
                     "catalog": NonNullable<Json>,"name": string | null,"published_at": string,"scenario_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"study_materials_latest": {
+                  Row: {
+                    "content": NonNullable<Json>,"published_at": string,"scenario_id": string,"title": string | null,"version": string
                   }
                   ComputedFields: never
                   Relationships: [
