@@ -1021,3 +1021,77 @@
 .modulo-stretto {
   max-width: 680px;
 }
+
+/* ---------------------------------------------------------------------------
+   Accesso sul telefono: in alto il blu con logo e titolo, sotto un foglio
+   bianco con il modulo, come la schermata di accesso di un'app.
+   --------------------------------------------------------------------------- */
+@media (max-width: 639px) {
+  .accesso {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+    row-gap: 0;
+  }
+  .accesso-logo {
+    padding: var(--s-5) var(--s-5) 0;
+  }
+  .accesso-logo img {
+    height: 24px;
+  }
+  .accesso-titolo {
+    font-size: 2.4rem;
+    padding: var(--s-7) var(--s-5) 0;
+    max-width: none;
+  }
+  .accesso-sottotitolo {
+    margin-top: 0;
+    padding: var(--s-3) var(--s-5) var(--s-7);
+    font-size: 1rem;
+    color: rgb(255 255 255 / 0.9);
+  }
+  .accesso-punti {
+    display: none;
+  }
+  .accesso-rilievo {
+    width: 64vw;
+    left: auto;
+    right: -14vw;
+    top: 8px;
+    bottom: auto;
+    opacity: 0.1;
+  }
+  .accesso-colonna {
+    flex: 1;
+    align-self: stretch;
+    align-content: start;
+    gap: var(--s-5);
+    background: var(--p-card);
+    color: var(--p-ink);
+    border-radius: 28px 28px 0 0;
+    padding: var(--s-6) var(--s-5) calc(var(--s-6) + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 32px -20px rgb(11 16 38 / 0.5);
+  }
+  .accesso-targa {
+    padding: 0;
+    box-shadow: none;
+    border-radius: 0;
+    background: none;
+  }
+  .accesso-intesta h1 {
+    font-size: 1.5rem;
+  }
+  .accesso-targa .btn {
+    height: 52px;
+    font-size: 1rem;
+  }
+  .accesso-nota {
+    color: var(--p-muted);
+    text-align: center;
+  }
+  .accesso .accesso-colonna :focus-visible {
+    outline-color: var(--p-action);
+  }
+}
