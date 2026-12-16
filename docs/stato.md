@@ -1,10 +1,10 @@
 # Stato del progetto
 
-Aggiornato al **25/11/2026**. Serve a chi riprende il lavoro (anche in una nuova chat): cosa c'è, cosa manca, cosa è stato deciso.
-Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.7), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
+Aggiornato al **16/12/2026**. Serve a chi riprende il lavoro (anche in una nuova chat): cosa c'è, cosa manca, cosa è stato deciso.
+Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.8), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
 
 ## In una riga
-Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
+Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, vista per l'aula, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali); il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
 
 ## Fatto
 
@@ -21,8 +21,9 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 8 — invio automatico | pg_cron ogni minuto chiama `xapi-sender` (indirizzo e chiave nel Vault) | RF-15 |
 | Migrazione 9 — chiusura sessioni | Chiusura dal formatore o dopo 30 minuti di inattività (pg_cron ogni minuto) | RF-23 |
 | Migrazione 10 — nomi dei formatori | Colonna display_name per formatori e amministratori, impostata dall'amministratore; mai per gli studenti | RF-22, RNF-19 |
+| Migrazione 11 — area di studio | `study_materials`: lezioni e domande di autoverifica per scenario (JSON versionato e immutabile, pubblicato dall'amministratore); `study_progress`: lezioni completate dallo studente, lette dal formatore per i propri studenti | RF-24, RF-26, RNF-11, RNF-14 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
-| Edge Function `events` | Controllo degli eventi, traduzione xAPI, salvataggio | RF-12, RF-15, RNF-13 |
+| Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
 | Edge Function `invite-participant` | Il formatore registra uno studente: con email (invito) o con il solo codice | RF-20, RF-22 |
 | Edge Function `xapi-sender` | Invio della coda all'LRS (xAPI 1.0.3), statement sbagliati isolati | RF-15, RNF-5 |
 
@@ -41,19 +42,24 @@ Regole di accesso nel database (RLS): lo studente vede solo i propri dati, il fo
 | Report PDF | Dalla pagina della sessione: dati, indicatori ed errori di ogni tentativo, generato nel browser (jsPDF) | RF-19, RNF-19 |
 | Studente | Password scelta dal link d'invito, informativa al primo accesso, i propri tentativi | RF-20, RF-21, RNF-18 |
 | Amministratore | Tutte le sessioni; studenti con spostamento tra formatori; formatori con nome e ruolo | RF-22 |
+| Studia (studente) | Lezioni da fare prima del visore e di approfondimento, con domande di autoverifica e spiegazioni; ripasso delle lezioni collegate agli errori dell'ultima simulazione | RF-24, RF-25 |
+| Studio (formatore) | Colonna "Studio" nell'elenco studenti e tabella lezione per lezione nella pagina dello studente | RF-26 |
+| Debriefing | Aprendo un tentativo: linea del tempo degli eventi, errori in rosso, primo errore | RF-27 |
+| Vista per l'aula | Dalla sessione, in una nuova scheda: numeri grandi e ultimi eventi, senza dati personali | RF-28 |
+| Riepilogo per l'azienda | Scenario e periodo; cifre del gruppo, tabella per studente, errori più frequenti del gruppo; download CSV (Excel) e PDF per il fascicolo | RF-29, RF-30 |
 
-Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 64 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
+Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 95 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
 
 Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministratore di prova, solo in locale) e `npm run visore:finto -- <codice>` (simula il client Unity).
 
 ### Test del backend (tutti passano)
-- **174** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
-- **31** test unitari delle funzioni (Deno): `npm run test:unit`
+- **191** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
+- **34** test unitari delle funzioni (Deno): `npm run test:unit`
 - **2** test completi contro Supabase locale e LRS di prova (15 passaggi): `npm run test:functions` — coprono anche la prova **P-4** (statement accettati da un LRS reale).
 
 ### Documenti
 - `requisiti.md` aggiornato con le decisioni del gruppo (vedi "Differenze rispetto alla specifica").
-- `eventi-xapi.md` bozza 0.7: nessun punto aperto; IRI xAPI-SG verificati sul profilo ufficiale.
+- `eventi-xapi.md` bozza 0.8: cambia solo la mappatura xAPI (passed/failed, score.scaled, homePage configurabile); gli eventi del visore restano quelli della 0.7.
 - `guida-unity.md`: abbinamento, invio eventi con esempio completo, coda offline, indirizzi.
 
 ### Online (progetto Supabase `xqwcjnvbptrcjjsnmnjc`, regione eu-west-1)
@@ -63,7 +69,7 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 ## Cosa resta
 
 ### Passaggi manuali online, in ordine
-1. **Aggiornare il backend online** — fatto il 24/11. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
+1. **Aggiornare il backend online** — fatto il 24/11; **da rifare** per la migrazione 11 e la funzione `events` del 16/12. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
    `npx supabase db push --remote --dry-run` (controllo), poi `npx supabase db push --remote` e `npx supabase functions deploy`.
 2. **Chiudere la registrazione libera** — fatto da Francesco (26/11): sito Supabase → Authentication → Sign In / Providers → disattivare "Allow new users to sign up" (RF-20: si entra solo su invito).
 3. **Account amministratore**: Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User"). Poi in SQL Editor:
@@ -79,6 +85,9 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
    `select vault.create_secret('<service role key, da Project Settings → API>', 'xapi_sender_key');`
 9. **Email degli inviti** (quando il dominio `questzero.it` su register.it sarà attivo): servizio SMTP esterno (es. Resend) con mittente `@questzero.it`, collegato in Authentication → Emails → SMTP. Finché manca, online gli inviti arrivano solo agli indirizzi del team Supabase; la registrazione con il solo codice funziona comunque.
 10. **Indirizzo della dashboard** (quando sarà pubblicata su `dashboard.questzero.it`): Authentication → URL Configuration (Site URL e Redirect URLs) e `npx supabase secrets set DASHBOARD_URL=https://dashboard.questzero.it DASHBOARD_ORIGIN=https://dashboard.questzero.it`.
+
+11. **Materiale di studio online** (dopo il passaggio 1): in SQL Editor lo stesso `insert into public.study_materials ...` che sta in fondo a `backend/supabase/seed.sql`, dopo averne fatto rivedere i testi all'esperto di sicurezza (D2). Per correggere una lezione si pubblica una nuova `version`.
+12. **Facoltativo, xAPI verso il gestionale di un'azienda**: `npx supabase secrets set XAPI_ACTOR_HOMEPAGE=<indirizzo del gestionale>` se i codici partecipante sono gli username di quel gestionale.
 
 ### Da sviluppare
 - **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. Un formatore si aggiunge dal sito di Supabase (passaggi 3–4), poi gli si dà un nome dalla pagina Formatori.
@@ -97,7 +106,9 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 | Privacy | Informativa accettata una volta per persona, di nuovo se cambia versione |
 | Errori più frequenti | Contano errori e zone, su tutte le sessioni, solo come conteggi |
 | Catalogo scenari | Nel database (`scenarios`): un nuovo scenario non tocca backend e dashboard |
-| xAPI | Profilo xAPI-SG; errori con il verbo ADL `failed`; attore = solo il codice studente |
+| xAPI | Profilo xAPI-SG; errori con il verbo ADL `failed`; attore = solo il codice studente; dalla 0.8 anche `passed`/`failed` sullo scenario per i gestionali |
+| Formazione ibrida (16/12) | La dashboard è supporto allo studio (prima e dopo il visore), la prova pratica resta in presenza nel visore; non è un corso e-learning certificato |
+| Formati di uscita (16/12) | xAPI è uno dei formati: anche CSV (Excel) e riepilogo PDF di gruppo; SCORM/cmi5 dopo l'MVP |
 | LRS | In locale SQL LRS (Docker); online LRS.io di Veracity, piano gratuito |
 | Hosting | Backend su Supabase (UE, Irlanda); dashboard su `dashboard.questzero.it` |
 
@@ -109,6 +120,7 @@ Da segnalare al docente e nella relazione (elenco completo in testa a `requisiti
 - Studente registrabile con il solo codice, email facoltativa (RF-20, A8).
 - Interruzione dalla dashboard esplicitamente fuori dall'MVP.
 - LRS di prova scelto (D1).
+- Formazione ibrida: area di studio, debriefing, vista per l'aula, export CSV e PDF di gruppo (RU-9, RF-24–RF-30).
 
 ## Cose da sapere sull'ambiente locale (Windows)
 - Porte di Supabase spostate su 4432x: Windows riserva il blocco 54282–54381.
