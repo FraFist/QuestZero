@@ -27,15 +27,26 @@ export function ClasseCarta({
   return (
     <Link className={`classe-carta${archived ? ' classe-archiviata' : ''}`} to={to}>
       <span className="classe-testata-piccola" style={{ backgroundColor: classColor(id) }}>
-        {level != null && (
+        {level != null ? (
           <span className="classe-livello" aria-label={`Livello ${level}`}>
             {level}
+          </span>
+        ) : (
+          <span className="classe-livello senza-livello" aria-hidden="true">
+            {name.trim().charAt(0).toUpperCase()}
           </span>
         )}
         <span className="classe-nome">{name}</span>
         <span className="classe-sotto">{subtitle}</span>
       </span>
-      <span className="classe-corpo">{children}</span>
+      <span className="classe-corpo">
+        {/* Sul telefono nome e corso stanno qui, accanto al riquadro colorato. */}
+        <span className="classe-corpo-titolo" aria-hidden="true">
+          <span className="classe-corpo-nome">{name}</span>
+          <span className="muted">{subtitle}</span>
+        </span>
+        {children}
+      </span>
     </Link>
   )
 }
