@@ -4,7 +4,7 @@ Aggiornato al **16/12/2026**. Serve a chi riprende il lavoro (anche in una nuova
 Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.8), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
 
 ## In una riga
-Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, vista per l'aula, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali); il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
+Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, vista per l'aula, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali) e le **classi** del formatore; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11, la 12 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
 
 ## Fatto
 
@@ -22,6 +22,7 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 9 — chiusura sessioni | Chiusura dal formatore o dopo 30 minuti di inattività (pg_cron ogni minuto) | RF-23 |
 | Migrazione 10 — nomi dei formatori | Colonna display_name per formatori e amministratori, impostata dall'amministratore; mai per gli studenti | RF-22, RNF-19 |
 | Migrazione 11 — area di studio | `study_materials`: lezioni e domande di autoverifica per scenario (JSON versionato e immutabile, pubblicato dall'amministratore); `study_progress`: lezioni completate dallo studente, lette dal formatore per i propri studenti | RF-24, RF-26, RNF-11, RNF-14 |
+| Migrazione 12 — classi | `classes` (nome, scenario, formatore, archiviabile) e `class_members` (solo studenti del formatore, anche in più classi); `sessions.class_id` facoltativo e controllato; `attempt_overview` con la classe | RF-31, RF-22, RNF-11 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
 | Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
 | Edge Function `invite-participant` | Il formatore registra uno studente: con email (invito) o con il solo codice | RF-20, RF-22 |
@@ -47,13 +48,14 @@ Regole di accesso nel database (RLS): lo studente vede solo i propri dati, il fo
 | Debriefing | Aprendo un tentativo: linea del tempo degli eventi, errori in rosso, primo errore | RF-27 |
 | Vista per l'aula | Dalla sessione, in una nuova scheda: numeri grandi e ultimi eventi, senza dati personali | RF-28 |
 | Riepilogo per l'azienda | Scenario e periodo; cifre del gruppo, tabella per studente, errori più frequenti del gruppo; download CSV (Excel) e PDF per il fascicolo | RF-29, RF-30 |
+| Classi | Elenco e creazione; pagina della classe con iscritti, studio, ultimo esito, sessione e riepilogo della classe; filtro per classe in Studenti, Nuova sessione, Riepilogo; Studia diviso per classe | RF-31 |
 
-Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 95 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
+Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 98 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
 
 Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministratore di prova, solo in locale) e `npm run visore:finto -- <codice>` (simula il client Unity).
 
 ### Test del backend (tutti passano)
-- **191** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
+- **209** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
 - **34** test unitari delle funzioni (Deno): `npm run test:unit`
 - **2** test completi contro Supabase locale e LRS di prova (15 passaggi): `npm run test:functions` — coprono anche la prova **P-4** (statement accettati da un LRS reale).
 
@@ -69,7 +71,7 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 ## Cosa resta
 
 ### Passaggi manuali online, in ordine
-1. **Aggiornare il backend online** — fatto il 24/11; **da rifare** per la migrazione 11 e la funzione `events` del 16/12. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
+1. **Aggiornare il backend online** — fatto il 24/11; **da rifare** per le migrazioni 11 e 12 e la funzione `events` del 16/12. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
    `npx supabase db push --remote --dry-run` (controllo), poi `npx supabase db push --remote` e `npx supabase functions deploy`.
 2. **Chiudere la registrazione libera** — fatto da Francesco (26/11): sito Supabase → Authentication → Sign In / Providers → disattivare "Allow new users to sign up" (RF-20: si entra solo su invito).
 3. **Account amministratore**: Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User"). Poi in SQL Editor:
@@ -108,6 +110,7 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 | Catalogo scenari | Nel database (`scenarios`): un nuovo scenario non tocca backend e dashboard |
 | xAPI | Profilo xAPI-SG; errori con il verbo ADL `failed`; attore = solo il codice studente; dalla 0.8 anche `passed`/`failed` sullo scenario per i gestionali |
 | Formazione ibrida (16/12) | La dashboard è supporto allo studio (prima e dopo il visore), la prova pratica resta in presenza nel visore; non è un corso e-learning certificato |
+| Classi (16/12) | Il formatore divide gli studenti in classi, ognuna con uno scenario; uno studente può stare in più classi. Niente iscrizioni, calendari, ore di frequenza |
 | Formati di uscita (16/12) | xAPI è uno dei formati: anche CSV (Excel) e riepilogo PDF di gruppo; SCORM/cmi5 dopo l'MVP |
 | LRS | In locale SQL LRS (Docker); online LRS.io di Veracity, piano gratuito |
 | Hosting | Backend su Supabase (UE, Irlanda); dashboard su `dashboard.questzero.it` |
@@ -121,6 +124,7 @@ Da segnalare al docente e nella relazione (elenco completo in testa a `requisiti
 - Interruzione dalla dashboard esplicitamente fuori dall'MVP.
 - LRS di prova scelto (D1).
 - Formazione ibrida: area di studio, debriefing, vista per l'aula, export CSV e PDF di gruppo (RU-9, RF-24–RF-30).
+- Classi del formatore (RF-31): i gruppi erano fuori perimetro.
 
 ## Cose da sapere sull'ambiente locale (Windows)
 - Porte di Supabase spostate su 4432x: Windows riserva il blocco 54282–54381.
