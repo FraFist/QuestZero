@@ -6,7 +6,7 @@ import { useClasse } from './contesto'
 import { addMember, removeMember } from '../../../lib/classesData'
 import { studyLine, summarizeStudy } from '../../../lib/study'
 import { OUTCOME_CLASSES, OUTCOME_LABELS, outcomeOf, type AttemptOverview } from '../../../lib/results'
-import { formatDateTime } from '../../../lib/format'
+import { formatDateTime, initials } from '../../../lib/format'
 
 export function Persone() {
   const { data, canEdit, reload } = useClasse()
@@ -35,7 +35,12 @@ export function Persone() {
     <>
       <section className="sezione">
         <h2>Formatore</h2>
-        <p className="persona">{data.trainerName}</p>
+        <p className="persona persona-formatore">
+          <span className="avatar" aria-hidden="true">
+            {initials(data.trainerName)}
+          </span>
+          {data.trainerName}
+        </p>
       </section>
 
       {canEdit && !cls.archived_at && (
@@ -87,7 +92,7 @@ export function Persone() {
           </div>
         ) : (
           <div className="tabella-contenitore">
-            <table className="tabella">
+            <table className="tabella tabella-carte">
               <thead>
                 <tr>
                   <th scope="col">Codice</th>
@@ -109,10 +114,10 @@ export function Persone() {
                           {m.code}
                         </Link>
                       </td>
-                      <td className="muted">
+                      <td data-label="Studio" className="muted">
                         {data.material ? studyLine(summarizeStudy(data.material, data.progress.filter((p) => p.participant_id === m.id))) : '—'}
                       </td>
-                      <td>
+                      <td data-label="Ultima simulazione">
                         {last && outcome ? (
                           <>
                             <span className={`esito ${OUTCOME_CLASSES[outcome]}`}>{OUTCOME_LABELS[outcome]}</span>{' '}

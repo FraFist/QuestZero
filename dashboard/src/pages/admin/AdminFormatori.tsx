@@ -124,7 +124,7 @@ export function AdminFormatori() {
         <p className="muted">Caricamento…</p>
       ) : (
         <div className="tabella-contenitore">
-          <table className="tabella">
+          <table className="tabella tabella-carte">
             <thead>
               <tr>
                 <th scope="col">Nome</th>
@@ -148,7 +148,7 @@ export function AdminFormatori() {
                         onError={() => setStatus({ kind: 'errore', text: 'Nome non salvato: riprova.' })}
                       />
                     </td>
-                    <td>
+                    <td data-label="Ruolo">
                       <label className="sr-only" htmlFor={`ruolo-${p.id}`}>
                         Ruolo di {p.display_name ?? 'questo utente'}
                       </label>
@@ -169,14 +169,14 @@ export function AdminFormatori() {
                         </span>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Ente">
                       {p.role === 'trainer' ? (
                         <SceltaEnte person={p} orgs={ente.orgs} onChange={(orgId) => void changeOrg(p, orgId)} />
                       ) : (
                         <span className="muted">Tutti</span>
                       )}
                     </td>
-                    <td className="num">{p.role === 'trainer' ? p.students : '—'}</td>
+                    <td data-label="Studenti" className="num">{p.role === 'trainer' ? p.students : '—'}</td>
                   </tr>
                 )
               })}

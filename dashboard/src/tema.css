@@ -863,3 +863,161 @@
     display: grid;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Altre pagine: moduli, enti, lezioni, persone
+   --------------------------------------------------------------------------- */
+/* Il messaggio di stato vuoto non lascia spazio bianco sotto i moduli. */
+.stato-modulo:empty {
+  min-height: 0;
+  margin: 0;
+}
+.carta.sezione > .stato-modulo:empty {
+  display: none;
+}
+
+/* Nuovo ente: nome e pulsante sulla stessa riga, i corsi sotto. */
+.modulo-griglia:has(> .ente-corsi) {
+  grid-template-columns: minmax(220px, 420px) auto;
+  justify-content: start;
+  align-items: end;
+}
+.modulo-griglia:has(> .ente-corsi) > .ente-corsi {
+  grid-column: 1 / -1;
+  order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+}
+.modulo-griglia:has(> .ente-corsi) > .ente-corsi legend {
+  width: 100%;
+  float: left;
+}
+.modulo-griglia:has(> .ente-corsi) > .btn {
+  margin-top: 0;
+  align-self: end;
+}
+
+/* Moduli del visore: titolo sopra, descrizione sotto. */
+.lezione-riga.lezione-riga-modulo {
+  grid-template-columns: 1fr;
+  gap: var(--s-1);
+}
+
+/* Formatore della classe con avatar. */
+.persona-formatore {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2);
+  background: var(--p-card);
+  border-radius: 999px;
+  box-shadow: var(--ombra-1);
+  font-weight: 500;
+}
+.persona-formatore {
+  width: fit-content;
+  justify-self: start;
+}
+.modulo-griglia:has(> .ente-corsi) > .btn {
+  width: auto;
+  justify-self: start;
+  padding-inline: var(--s-6, 32px);
+}
+
+/* Tabelle principali sul telefono: ogni riga diventa una scheda. */
+@media (max-width: 639px) {
+  .tabella-contenitore:has(> .tabella-carte) {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    border: 0;
+  }
+  .tabella-carte,
+  .tabella-carte tbody {
+    display: block;
+  }
+  .tabella-carte thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .tabella-carte tr {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    margin-bottom: var(--s-3);
+    background: var(--p-card);
+    border-radius: var(--r-lg, 14px);
+    box-shadow: var(--ombra-1);
+  }
+  .tabella-carte td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: 0;
+    border: 0;
+    text-align: right;
+  }
+  .tabella-carte td:first-child {
+    font-weight: 600;
+    font-size: 1.05em;
+    text-align: left;
+  }
+  .tabella-carte td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--p-muted, #5b6478);
+    font-size: var(--t-small);
+    font-weight: 400;
+    text-align: left;
+  }
+  .tabella-carte td.num {
+    text-align: right;
+  }
+  .tabella-carte td.azioni {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-top: var(--s-2);
+  }
+  .tabella-carte td.azioni:empty {
+    display: none;
+  }
+  .tabella-carte td .input-tabella,
+  .tabella-carte td:first-child .nome-riga {
+    width: 100%;
+  }
+}
+@media (max-width: 639px) {
+  .tabella-carte td {
+    height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+  }
+  .tabella-carte td.azioni {
+    width: auto;
+    white-space: normal;
+    gap: var(--s-2);
+  }
+  .tabella-carte .azioni .btn + .btn {
+    margin-left: 0;
+  }
+  .tabella-carte td .aiuto-tabella {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .tabella-carte td .select-tabella {
+    flex: 1;
+    min-width: 0;
+    max-width: 220px;
+  }
+}
+
+/* Moduli a una colonna (nuova sessione): non allargarli a tutta pagina. */
+.modulo-stretto {
+  max-width: 680px;
+}

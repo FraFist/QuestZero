@@ -64,7 +64,7 @@ export function Lezioni() {
           <ul className="elenco-lezioni">
             {data.course.vrModules.map((m) => (
               <li key={m.label}>
-                <div className="lezione-riga">
+                <div className="lezione-riga lezione-riga-modulo">
                   <span className="lezione-titolo">{m.label}</span>
                   <span className="muted">{m.description}</span>
                 </div>
