@@ -1756,3 +1756,108 @@ input.input-strumenti {
 .dettaglio .linea-tempo {
   justify-self: stretch;
 }
+
+/* ---------------------------------------------------------------------------
+   Vista per l'aula (RF-28): da proiettare. Fondo Notte come il pannello dal vivo, numeri
+   enormi, nessun dato personale. Leggibile dal fondo dell'aula.
+   --------------------------------------------------------------------------- */
+.aula {
+  min-height: 100vh;
+  background: var(--p-ink);
+  color: #fff;
+  padding: clamp(24px, 4vw, 64px);
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(32px, 5vh, 72px);
+}
+.aula-attesa {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: #c9ccd6;
+  display: grid;
+  gap: var(--s-5);
+  align-content: center;
+  justify-items: start;
+}
+.aula-testa {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+}
+.aula-simbolo {
+  width: 56px;
+  height: 56px;
+}
+.aula-testa > div:not(.aula-comandi) {
+  flex: 1;
+}
+.aula-scenario {
+  color: #9297a4;
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+}
+.aula-testa h1 {
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+}
+.aula-comandi {
+  display: flex;
+  gap: var(--s-3);
+}
+.aula-misure {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 48px);
+  margin: 0;
+}
+.aula-misure > div {
+  border-top: 2px solid rgb(255 255 255 / 0.16);
+  padding-top: var(--s-5);
+  display: grid;
+  gap: var(--s-3);
+}
+.aula-misure dt {
+  color: #9297a4;
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  font-weight: 500;
+}
+.aula-misure dd {
+  margin: 0;
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.aula-misure .misura-errori {
+  color: #ff8a80;
+}
+.aula-eventi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+}
+.aula-eventi li:not(:first-child) {
+  color: #9297a4;
+}
+.aula-eventi li.evento-errore:first-child {
+  color: #ff8a80;
+}
+.aula-punti {
+  color: #7ee2a8;
+}
+@media (max-width: 767px) {
+  .aula-misure {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.aula .btn-barra {
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.24);
+}
+.aula .btn-barra:hover:not(:disabled) {
+  border-color: #fff;
+}
+.aula :focus-visible {
+  outline-color: #fff;
+}

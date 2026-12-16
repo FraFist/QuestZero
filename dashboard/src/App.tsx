@@ -9,6 +9,7 @@ import { Layout, type MenuItem } from './components/Layout'
 import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
+import { Aula } from './pages/Aula'
 import { TrainerHome } from './pages/trainer/Home'
 import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
@@ -84,6 +85,8 @@ function Pages() {
   return (
     <Routes>
       <Route path="/login" element={inUscita() ? <Login /> : <Navigate to="/" replace />} />
+      {/* Vista per l'aula (RF-28): senza menu, da proiettare. */}
+      {(role === 'trainer' || role === 'admin') && <Route path="aula/:id" element={<Aula />} />}
       {role === 'trainer' && (
         <Route element={<Layout menu={TRAINER_MENU} />}>
           <Route index element={<TrainerHome />} />

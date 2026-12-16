@@ -123,6 +123,11 @@ export function Sessione() {
         </div>
         <div className="azioni-pagina">
           {session.status !== 'waiting' && (
+            <Link className="btn btn-secondario" to={`/aula/${session.id}`} target="_blank" rel="noopener">
+              Vista per l'aula
+            </Link>
+          )}
+          {session.status !== 'waiting' && (
             <ScaricaReport
               sessionId={session.id}
               session={{
