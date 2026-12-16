@@ -6,6 +6,8 @@ import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/format'
 import { registerStudent, validateStudentForm, type StudentFormErrors } from '../../lib/students'
+import { loadMaterials, loadProgress } from '../../lib/studyData'
+import { studyShort, type ProgressRow, type StudyMaterial } from '../../lib/study'
 
 interface Student {
   id: string
@@ -18,6 +20,18 @@ export function Studenti() {
   const [loadError, setLoadError] = useState(false)
   // Cambiarlo fa ricaricare l'elenco (dopo una registrazione).
   const [version, setVersion] = useState(0)
+  // Avanzamento nello studio (RF-26): si carica a parte, l'elenco non lo aspetta.
+  const [study, setStudy] = useState<{ materials: StudyMaterial[]; rows: ProgressRow[] } | null>(null)
+
+  useEffect(() => {
+    let current = true
+    void Promise.all([loadMaterials(), loadProgress()]).then(([m, p]) => {
+      if (current) setStudy({ materials: m.materials, rows: p.rows })
+    })
+    return () => {
+      current = false
+    }
+  }, [version])
 
   useEffect(() => {
     let current = true
@@ -69,6 +83,7 @@ export function Studenti() {
                 <tr>
                   <th scope="col">Codice studente</th>
                   <th scope="col">Registrato il</th>
+                  <th scope="col">Studio</th>
                   <th scope="col">
                     <span className="sr-only">Azioni</span>
                   </th>
@@ -83,6 +98,7 @@ export function Studenti() {
                       </Link>
                     </td>
                     <td className="muted">{formatDate(s.created_at)}</td>
+                    <td className="muted">{study ? studyShort(study.materials, study.rows, s.id) : ''}</td>
                     <td className="azioni">
                       <Link className="btn btn-secondario btn-piccolo" to={`/sessioni/nuova?studente=${s.id}`}>
                         Crea sessione

@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { TabellaTentativi } from '../../components/TabellaTentativi'
+import { AvanzamentoStudio } from '../../components/AvanzamentoStudio'
 import { groupErrors, summarize, type AttemptOverview, type ErrorItem } from '../../lib/results'
 
 interface Data {
@@ -89,6 +90,8 @@ export function Studente() {
       ) : (
         <TabellaTentativi attempts={data.attempts} errors={data.errors} />
       )}
+
+      <AvanzamentoStudio participantId={id} />
     </>
   )
 }

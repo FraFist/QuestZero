@@ -1,7 +1,7 @@
 // Pagine e permessi: senza login si va a /login; con il login il ruolo (profiles.role)
 // decide quale insieme di pagine si vede. I dati restano comunque protetti dalla RLS.
 import { useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import { AuthProvider } from './lib/AuthProvider'
 import { useAuth } from './lib/auth-context'
 import { mustSetPassword, supabase } from './lib/supabase'
@@ -17,6 +17,8 @@ import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
 import { ImpostaPassword } from './pages/ImpostaPassword'
 import { MieiRisultati } from './pages/student/MieiRisultati'
+import { Studio } from './pages/student/Studio'
+import { Lezione } from './pages/student/Lezione'
 import { InformativaPrivacy } from './components/InformativaPrivacy'
 import { AdminSessioni } from './pages/admin/AdminSessioni'
 import { AdminStudenti } from './pages/admin/AdminStudenti'
@@ -26,6 +28,12 @@ const TRAINER_MENU: MenuItem[] = [
   { to: '/', label: 'Sessioni' },
   { to: '/studenti', label: 'Studenti' },
   { to: '/errori', label: 'Errori frequenti' },
+]
+
+// Formazione ibrida: lo studente studia qui prima e dopo il visore (RF-24, RF-25).
+const PARTICIPANT_MENU: MenuItem[] = [
+  { to: '/', label: 'I miei risultati' },
+  { to: '/studio', label: 'Studia' },
 ]
 
 const ADMIN_MENU: MenuItem[] = [
@@ -87,15 +95,18 @@ function Pages() {
         </Route>
       )}
       {role === 'participant' && (
-        <Route element={<Layout menu={[{ to: '/', label: 'I miei risultati' }]} />}>
+        <Route element={<Layout menu={PARTICIPANT_MENU} />}>
           <Route
-            index
             element={
               <InformativaPrivacy userId={auth.session.user.id}>
-                <MieiRisultati />
+                <Outlet />
               </InformativaPrivacy>
             }
-          />
+          >
+            <Route index element={<MieiRisultati />} />
+            <Route path="studio" element={<Studio />} />
+            <Route path="studio/:scenarioId/:lessonId" element={<Lezione />} />
+          </Route>
         </Route>
       )}
       {role === 'admin' && (

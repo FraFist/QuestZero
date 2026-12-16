@@ -1,6 +1,7 @@
 // Risultati dello studente autenticato (RF-21): solo i propri tentativi, con esito, punti,
 // livello ed errori. La RLS restituisce solo le sue righe; la tabella è la stessa del formatore.
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { TabellaTentativi } from '../../components/TabellaTentativi'
 import { groupErrors, summarize, type AttemptOverview, type ErrorItem } from '../../lib/results'
@@ -40,6 +41,10 @@ export function MieiRisultati() {
               : 'Qui trovi l’esito di ogni simulazione che fai nel visore.'}
           </p>
         </div>
+        {/* Formazione ibrida: dopo il visore si ripassano gli errori (RF-25). */}
+        <Link className="btn btn-secondario" to="/studio">
+          {s && s.total > 0 ? 'Ripassa gli errori' : 'Preparati alla simulazione'}
+        </Link>
       </div>
 
       {loadError && (
