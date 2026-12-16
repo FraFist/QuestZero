@@ -25,6 +25,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"class_members": {
+                  Row: {
+                    "added_at": string,"class_id": string,"participant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"class_id": string,"participant_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"class_id"?: string,"participant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_members_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_members_participant_id_fkey"
+      columns: ["participant_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classes": {
+                  Row: {
+                    "archived_at": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "classes_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"events": {
                   Row: {
                     "attempt_id": string | null,"event_id": string,"occurred_at": string,"payload": NonNullable<Json>,"received_at": string,"scenario_id": string,"scenario_version": string,"schema_version": number,"seq": number,"session_id": string,"type": string
@@ -175,17 +221,23 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string,"scenario_id": string,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string,"scenario_id": string,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id": string,"scenario_id": string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id": string,"scenario_id": string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   Update: {
-                    "close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string,"scenario_id"?: string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string,"scenario_id"?: string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sessions_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sessions_participant_id_fkey"
       columns: ["participant_id"]
 isOneToOne: false
@@ -290,7 +342,7 @@ isOneToOne: false
                   ]
                 },"attempt_overview": {
                   Row: {
-                    "attempt_id": string,"attempt_number": number,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string,"trainer_id": string
+                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -299,6 +351,12 @@ isOneToOne: false
       columns: ["session_id"]
 isOneToOne: false
       referencedRelation: "sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sessions_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sessions_participant_id_fkey"
@@ -368,6 +426,12 @@ isOneToOne: false
                            },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_class_trainer":
+{ Args: { "p_class_id": string }; Returns: boolean
+                           },
+"is_my_class":
+{ Args: { "p_class_id": string }; Returns: boolean
                            },
 "is_my_student":
 { Args: { "student_id": string }; Returns: boolean
