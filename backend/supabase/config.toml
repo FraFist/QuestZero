@@ -441,6 +441,10 @@ verify_jwt = false
 [functions.invite-participant]
 verify_jwt = true
 
+# create-staff la chiama la pagina Formatori dell'amministratore: serve il login.
+[functions.create-staff]
+verify_jwt = true
+
 # xapi-sender la chiama solo il database (pg_cron) con la chiave service role, controllata
 # dentro la funzione.
 [functions.xapi-sender]

@@ -82,9 +82,9 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 1. **Aggiornare il backend online** — fatto il 24/11; **da rifare** per le migrazioni 11, 12 e 13 e la funzione `events` del 16/12. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
    `npx supabase db push --remote --dry-run` (controllo), poi `npx supabase db push --remote` e `npx supabase functions deploy`.
 2. **Chiudere la registrazione libera** — fatto da Francesco (26/11): sito Supabase → Authentication → Sign In / Providers → disattivare "Allow new users to sign up" (RF-20: si entra solo su invito).
-3. **Account amministratore**: Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User"). Poi in SQL Editor:
+3. **Account amministratore**: fatto il 16/12 (account di prova `@questzero.test`). Per crearne uno da zero: Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User"), poi in SQL Editor
    `insert into public.profiles (id, role) select id, 'admin' from auth.users where email = '<email>';`
-4. **Primo formatore**: come al punto 3, con un'altra email e `'trainer'` al posto di `'admin'`.
+4. **Formatori e altri amministratori**: dalla dashboard, pagina **Formatori** → "Nuovo account" (RF-35, serve la funzione `create-staff` pubblicata).
 5. **Informativa privacy**: in SQL Editor
    `insert into public.privacy_notices (version, content) values ('<versione, es. 2026-12-01>', '<testo>');`
 6. **Catalogo dello scenario**: in SQL Editor, un `insert into public.scenarios (scenario_id, version, catalog)` con il JSON del catalogo (esempio in `backend/supabase/seed.sql`, che però vale solo in locale). Contenuti reali dall'esperto di sicurezza (D2).
@@ -101,7 +101,7 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 13. **Facoltativo, xAPI verso il gestionale di un'azienda**: `npx supabase secrets set XAPI_ACTOR_HOMEPAGE=<indirizzo del gestionale>` se i codici partecipante sono gli username di quel gestionale.
 
 ### Da sviluppare
-- **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. Un formatore si aggiunge dal sito di Supabase (passaggi 3–4), poi gli si dà un nome dalla pagina Formatori.
+- **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. L'amministratore crea formatori e studenti dalla dashboard (pagine Formatori e Studenti, RF-35).
 - **Client Unity** (`unity/`): seguire `guida-unity.md` e il contratto.
 - **Non implementato** (non richiesto finora): aggiungere l'email in un secondo momento a uno studente registrato con il solo codice.
 

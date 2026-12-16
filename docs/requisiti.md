@@ -25,7 +25,7 @@ Fuori (non implementare): altri scenari, gestione di corsi oltre a RF-32–RF-34
 ## Ruoli
 - **Partecipante**: svolge lo scenario nel visore; con il proprio account consulta i propri risultati nella dashboard.
 - **Formatore**: conduce l'aula, segue la sessione dalla dashboard, fa il debriefing. Invita i propri studenti e vede solo loro e le proprie sessioni.
-- **Amministratore**: vede tutti i dati di tutti i formatori e studenti; assegna i ruoli e sposta uno studente da un formatore a un altro.
+- **Amministratore**: vede tutti i dati di tutti i formatori e studenti; crea gli account di formatori, amministratori e studenti (RF-35); sposta uno studente da un formatore a un altro.
 - Gli altri stakeholder (ente di formazione, amministratore IT, responsabile privacy) non sono utenti del sistema, ma generano requisiti.
 
 ## Requisiti utente
@@ -80,6 +80,7 @@ Componente indicativo: **VR** = client Unity, **BE** = backend, **DB** = dashboa
 | RF-32 | Corsi | Gestire i corsi come modelli caricati nel database (titolo, livello, ore, scenario, lezioni da fare prima e dopo l'aula, moduli VR); consentire al formatore di scegliere il corso quando crea una classe; mostrare a formatore e partecipante solo le lezioni del corso della classe. | RU-5, RU-9, RU-6 | BE, DB |
 | RF-33 | Corsi | Proporre al partecipante, prima del corso, un quiz d'ingresso sulle lezioni del corso, con la correzione e la spiegazione di ogni risposta; mostrare al formatore chi è preparato e gli argomenti deboli della classe (quiz d'ingresso e domande delle lezioni), senza classifiche. | RU-5, RU-9 | BE, DB |
 | RF-34 | Corsi | Consentire al formatore di indicare gli incontri in aula della classe (data, luogo, tipo); mostrare al partecipante il percorso a tappe Prima (quiz e lezioni), In aula (incontri e simulazioni), Dopo (ripasso e approfondimento). | RU-5, RU-9 | BE, DB |
+| RF-35 | Account | Consentire all'amministratore di creare dalla dashboard gli account di formatori e amministratori (nome, email, password iniziale o invito via email) e gli account dei partecipanti assegnandoli a un formatore; il formatore crea solo partecipanti per sé. La password iniziale ha almeno 8 caratteri. | RU-5 | BE |
 
 ## Requisiti non funzionali
 | ID | Caratteristica (ISO 25010) | Requisito | Fonte |
@@ -125,7 +126,7 @@ Gli ID P-n sono aggiunti qui per comodità; nella specifica le prove non sono nu
 | P-11 | Area di studio e classi | Test, dimostrazione | RF-24, RF-25, RF-26, RF-31 | Il partecipante completa una lezione con le domande e vede il ripasso degli errori del proprio tentativo; il formatore vede l'avanzamento solo dei propri studenti; un formatore crea una classe, iscrive solo i propri studenti e ne vede il riepilogo; lo studente vede il materiale delle proprie classi. |
 | P-4 | Invio a un sistema di tracciamento di prova | Test | RF-15, RNF-5 | I risultati arrivano al sistema di prova in formato xAPI. |
 | P-5 | Misure di prestazione | Test | RNF-2, RNF-3, RNF-4 | Soglie rispettate durante lo scenario e sulla dashboard. |
-| P-6 | Affidabilità e accesso | Test | RF-20, RF-21, RF-22, RNF-9, RNF-10, RNF-11 | Nessuna perdita di eventi in 10 prove; accessi consentiti solo ai ruoli previsti; un partecipante non vede i dati di un altro; un formatore non vede studenti e sessioni di un altro; l'amministratore vede tutto; solo il formatore crea account partecipante. |
+| P-6 | Affidabilità e accesso | Test | RF-20, RF-21, RF-22, RF-35, RNF-9, RNF-10, RNF-11 | Nessuna perdita di eventi in 10 prove; accessi consentiti solo ai ruoli previsti; un partecipante non vede i dati di un altro; un formatore non vede studenti e sessioni di un altro; l'amministratore vede tutto; solo formatore e amministratore creano account partecipante, solo l'amministratore crea formatori e amministratori. |
 | P-7 | Compatibilità con il visore | Test | RNF-6 | Il client si installa e funziona sul visore senza computer. |
 | P-8 | Interruzione sul visore | Test | RNF-16 | La sessione si interrompe entro 1 s dal comando. |
 | P-9 | Controllo di dati e contenuti | Ispezione | RNF-12, RNF-13, RNF-17, RNF-19 | Trasmissione cifrata, nessun movimento continuo nei dati salvati, nessuna email fuori dal sistema di autenticazione, non più di 3 lampeggiamenti al secondo. |

@@ -53,3 +53,11 @@ describe('registerErrorFromResponse (risposte di invite-participant)', () => {
     if (!r.ok) expect(r.message).toMatch(/Riprova/)
   })
 })
+
+describe('validateStudentForm con password iniziale (RF-35)', () => {
+  it('password solo insieme all’email, almeno 8 caratteri', () => {
+    expect(validateStudentForm('P-1', 'a@b.it', 'abcdefgh')).toEqual({})
+    expect(validateStudentForm('P-1', '', 'abcdefgh').password).toMatch(/email/)
+    expect(validateStudentForm('P-1', 'a@b.it', 'abc').password).toMatch(/8/)
+  })
+})

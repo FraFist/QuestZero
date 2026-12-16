@@ -1,10 +1,11 @@
-// Amministratore: tutti gli studenti e spostamento tra formatori (RF-22).
+// Amministratore: tutti gli studenti, registrazione per un formatore (RF-35) e spostamento tra formatori (RF-22).
 // Solo l'amministratore può aggiornare i profili (regola profiles_update_admin nel database).
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/format'
 import { staffLabel } from '../../lib/admin'
+import { RegistraStudente } from '../../components/RegistraStudente'
 
 interface Student {
   id: string
@@ -22,6 +23,7 @@ export function AdminStudenti() {
   const [trainers, setTrainers] = useState<Trainer[]>([])
   const [loadError, setLoadError] = useState(false)
   const [status, setStatus] = useState<{ kind: 'ok' | 'errore'; text: string } | null>(null)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let current = true
@@ -45,7 +47,7 @@ export function AdminStudenti() {
     return () => {
       current = false
     }
-  }, [])
+  }, [version])
 
   async function move(student: Student, trainerId: string) {
     setStatus(null)
@@ -64,9 +66,11 @@ export function AdminStudenti() {
       <div className="pagina-testa">
         <div>
           <h1>Studenti</h1>
-          <p>Tutti gli studenti. Cambia il formatore per spostare uno studente.</p>
+          <p>Tutti gli studenti. Registrane uno per un formatore, oppure cambia il formatore per spostarlo.</p>
         </div>
       </div>
+
+      <RegistraStudente trainers={trainers} onRegistered={() => setVersion((v) => v + 1)} />
 
       {loadError && (
         <div className="avviso avviso-errore" role="alert">
@@ -82,7 +86,7 @@ export function AdminStudenti() {
       ) : students.length === 0 ? (
         <section className="carta vuoto">
           <h2>Nessuno studente</h2>
-          <p>Gli studenti li registrano i formatori dalla loro pagina Studenti.</p>
+          <p>Registrali qui sopra, oppure li registrano i formatori dalla loro pagina Studenti.</p>
         </section>
       ) : (
         <div className="tabella-contenitore">
