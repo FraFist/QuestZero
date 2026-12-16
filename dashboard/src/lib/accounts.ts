@@ -47,9 +47,17 @@ export function staffErrorFromResponse(status: number, code: string | undefined,
   return { ok: false, message: 'Account non creato. Riprova tra poco.' }
 }
 
-export async function createStaff(input: { name: string; email: string; password: string; role: StaffRole }): Promise<CreateStaffResult> {
+export async function createStaff(input: {
+  name: string
+  email: string
+  password: string
+  role: StaffRole
+  /** Ente del formatore (RF-36); null = senza ente. */
+  organizationId?: string | null
+}): Promise<CreateStaffResult> {
   const body: Record<string, string> = { displayName: input.name.trim(), email: input.email.trim(), role: input.role }
   if (input.password) body.password = input.password
+  if (input.role === 'trainer' && input.organizationId) body.organizationId = input.organizationId
   const { data, error } = await supabase.functions.invoke('create-staff', { body })
   if (!error) return { ok: true, invited: Boolean((data as { invited?: boolean }).invited) }
   if (error instanceof FunctionsHttpError) {

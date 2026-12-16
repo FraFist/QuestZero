@@ -1,5 +1,5 @@
 // Test unitari dei controlli per creare account (supabase/functions/_shared/accounts.ts).
-// Requisiti: RF-35, RF-20.
+// Requisiti: RF-35, RF-36, RF-20.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parseStaffInput, passwordProblem } from "../../../functions/_shared/accounts.ts";
@@ -7,7 +7,7 @@ import { parseStaffInput, passwordProblem } from "../../../functions/_shared/acc
 Deno.test("RF-35: formatore con password iniziale", () => {
   const r = parseStaffInput({ email: " Mario@Ente.IT ", displayName: " Mario Rossi ", password: "abcdefgh" });
   assert(r.ok);
-  assertEquals(r.value, { email: "mario@ente.it", displayName: "Mario Rossi", role: "trainer", password: "abcdefgh" });
+  assertEquals(r.value, { email: "mario@ente.it", displayName: "Mario Rossi", role: "trainer", password: "abcdefgh", organizationId: null });
 });
 
 Deno.test("RF-35: amministratore con invito (senza password)", () => {
@@ -23,6 +23,15 @@ Deno.test("RF-35: dati sbagliati rifiutati", () => {
   assert(!parseStaffInput({ email: "a@b.it", displayName: "X", role: "participant" }).ok);
   assert(!parseStaffInput({ email: "a@b.it", displayName: "X", password: "corta" }).ok);
   assert(!parseStaffInput(null).ok);
+});
+
+Deno.test("RF-36: ente solo per i formatori", () => {
+  const id = "0e000000-0000-4000-8000-000000000001";
+  const r = parseStaffInput({ email: "a@b.it", displayName: "X", organizationId: id });
+  assert(r.ok);
+  assertEquals(r.value.organizationId, id);
+  assert(!parseStaffInput({ email: "a@b.it", displayName: "X", organizationId: "non-un-id" }).ok);
+  assert(!parseStaffInput({ email: "a@b.it", displayName: "X", role: "admin", organizationId: id }).ok);
 });
 
 Deno.test("RF-20, RF-35: regole della password", () => {

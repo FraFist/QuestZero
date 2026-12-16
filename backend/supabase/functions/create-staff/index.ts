@@ -1,9 +1,9 @@
 // Edge Function "create-staff": l'amministratore crea un formatore o un altro amministratore.
-// Requisiti: RF-35, RF-22, RNF-11.
+// Requisiti: RF-35, RF-36, RF-22, RNF-11.
 // Richiede il login di Supabase (verify_jwt = true): la chiama la pagina Formatori.
 //
 // Corpo: { "email": "...", "displayName": "Mario Rossi", "role": "trainer" | "admin",
-//          "password": "facoltativa, almeno 8 caratteri" }
+//          "password": "facoltativa, almeno 8 caratteri", "organizationId": "ente del formatore, facoltativo" }
 // - Con la password: l'account è subito attivo, l'amministratore comunica la password.
 // - Senza password: invito via email (serve un servizio di posta configurato in Supabase).
 
@@ -32,7 +32,11 @@ Deno.serve(async (req) => {
   const parsed = await readJson(req);
   const input = parseStaffInput(parsed.ok ? parsed.body : null);
   if (!input.ok) return errorResponse(400, "bad_request", input.message);
-  const { email, displayName, role, password } = input.value;
+  const { email, displayName, role, password, organizationId } = input.value;
+  if (organizationId) {
+    const { data: org } = await db.from("organizations").select("id").eq("id", organizationId).maybeSingle();
+    if (!org) return errorResponse(400, "bad_request", "Ente non trovato");
+  }
 
   // 3. Account: con password iniziale oppure con invito via email.
   const { data, error } = password
@@ -52,6 +56,7 @@ Deno.serve(async (req) => {
     id: data.user.id,
     role,
     display_name: displayName,
+    organization_id: organizationId,
   });
   if (profileError) {
     await db.auth.admin.deleteUser(data.user.id);
@@ -59,5 +64,5 @@ Deno.serve(async (req) => {
     return errorResponse(500, "server_error", "Account non creato, riprova");
   }
 
-  return json({ id: data.user.id, role, displayName, invited: !password }, 201);
+  return json({ id: data.user.id, role, displayName, organizationId, invited: !password }, 201);
 });

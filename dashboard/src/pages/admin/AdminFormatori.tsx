@@ -1,21 +1,27 @@
 // Amministratore: formatori e amministratori, con nome e ruolo (RF-22). Qui l'amministratore
-// crea anche i loro account (RF-35, Edge Function create-staff).
+// crea anche i loro account (RF-35, Edge Function create-staff) e sceglie l'ente di ogni
+// formatore (RF-36). La scelta dell'ente in alto filtra i formatori.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { roleChangeBlock, validateStaffName, type StaffRole } from '../../lib/admin'
 import { createStaff, suggestPassword, validateStaffForm, type StaffFormErrors } from '../../lib/accounts'
+import { useEnte } from '../../lib/ente-context'
+import { ALL_ORGS, NO_ORG, trainerInScope, type Organization } from '../../lib/ente'
+import { setTrainerOrganization } from '../../lib/enteData'
 
 interface Person {
   id: string
   role: StaffRole
   display_name: string | null
+  organization_id: string | null
   students: number
 }
 
 export function AdminFormatori() {
   const auth = useAuth()
   const selfId = auth.status === 'signed_in' ? auth.session.user.id : ''
+  const ente = useEnte()
   const [people, setPeople] = useState<Person[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [status, setStatus] = useState<{ kind: 'ok' | 'errore'; text: string } | null>(null)
@@ -24,7 +30,7 @@ export function AdminFormatori() {
   useEffect(() => {
     let current = true
     void Promise.all([
-      supabase.from('profiles').select('id, role, display_name').in('role', ['trainer', 'admin']),
+      supabase.from('profiles').select('id, role, display_name, organization_id').in('role', ['trainer', 'admin']),
       supabase.from('profiles').select('trainer_id').eq('role', 'participant'),
     ]).then(([staff, studs]) => {
       if (!current) return
@@ -33,7 +39,13 @@ export function AdminFormatori() {
       for (const s of studs.data ?? []) if (s.trainer_id) counts.set(s.trainer_id, (counts.get(s.trainer_id) ?? 0) + 1)
       setPeople(
         (staff.data ?? [])
-          .map((p) => ({ id: p.id, role: p.role as StaffRole, display_name: p.display_name, students: counts.get(p.id) ?? 0 }))
+          .map((p) => ({
+            id: p.id,
+            role: p.role as StaffRole,
+            display_name: p.display_name,
+            organization_id: p.organization_id,
+            students: counts.get(p.id) ?? 0,
+          }))
           .sort((a, b) => (a.role === b.role ? (a.display_name ?? '').localeCompare(b.display_name ?? '', 'it') : a.role === 'trainer' ? -1 : 1)),
       )
     })
@@ -48,25 +60,56 @@ export function AdminFormatori() {
 
   async function changeRole(person: Person, role: StaffRole) {
     setStatus(null)
-    const { error } = await supabase.from('profiles').update({ role }).eq('id', person.id)
+    // L'amministratore sta sopra agli enti: passando ad amministratore perde l'ente (RF-36).
+    const change = role === 'admin' ? { role, organization_id: null } : { role }
+    const { error } = await supabase.from('profiles').update(change).eq('id', person.id)
     if (error) {
       setStatus({ kind: 'errore', text: 'Ruolo non cambiato: riprova.' })
       return
     }
-    update(person.id, { role })
+    update(person.id, change)
+    ente.reload()
     setStatus({ kind: 'ok', text: `${person.display_name ?? 'Utente'} ora è ${role === 'admin' ? 'amministratore' : 'formatore'}.` })
   }
+
+  async function changeOrg(person: Person, orgId: string | null) {
+    setStatus(null)
+    if (!(await setTrainerOrganization(person.id, orgId))) {
+      setStatus({ kind: 'errore', text: 'Ente non cambiato: riprova.' })
+      return
+    }
+    update(person.id, { organization_id: orgId })
+    ente.reload()
+    const org = ente.orgs.find((o) => o.id === orgId)?.name
+    setStatus({
+      kind: 'ok',
+      text: `${person.display_name ?? 'Il formatore'} ${org ? `ora è nell'ente ${org}` : 'ora è senza ente'}, con i suoi studenti e le sue classi.`,
+    })
+  }
+
+  // Il filtro dell'ente vale per i formatori; gli amministratori si vedono sempre.
+  const shown =
+    people?.filter((p) => p.role === 'admin' || trainerInScope(p.id, ente.selected, new Map([[p.id, p.organization_id]]))) ?? null
+  const defaultOrg = ente.selected !== ALL_ORGS && ente.selected !== NO_ORG ? ente.selected : null
 
   return (
     <>
       <div className="pagina-testa">
         <div>
           <h1>Formatori</h1>
-          <p>Crea gli account di formatori e amministratori, dai loro un nome e scegli il ruolo.</p>
+          <p>Crea gli account di formatori e amministratori, dai loro un nome e scegli ruolo ed ente.</p>
         </div>
       </div>
 
-      <NuovoAccount onCreated={() => setVersion((v) => v + 1)} />
+      <NuovoAccount
+        key={defaultOrg ?? 'nessuno'}
+        orgs={ente.orgs}
+        defaultOrg={defaultOrg}
+        onCreated={() => {
+          setVersion((v) => v + 1)
+          ente.reload()
+        }}
+      />
 
       {loadError && (
         <div className="avviso avviso-errore" role="alert">
@@ -77,7 +120,7 @@ export function AdminFormatori() {
         {status?.text ?? ''}
       </p>
 
-      {people === null ? (
+      {shown === null ? (
         <p className="muted">Caricamento…</p>
       ) : (
         <div className="tabella-contenitore">
@@ -86,11 +129,12 @@ export function AdminFormatori() {
               <tr>
                 <th scope="col">Nome</th>
                 <th scope="col">Ruolo</th>
+                <th scope="col">Ente</th>
                 <th scope="col" className="num">Studenti</th>
               </tr>
             </thead>
             <tbody>
-              {people.map((p) => {
+              {shown.map((p) => {
                 const block = roleChangeBlock(p, selfId, p.students)
                 return (
                   <tr key={p.id}>
@@ -125,6 +169,13 @@ export function AdminFormatori() {
                         </span>
                       )}
                     </td>
+                    <td>
+                      {p.role === 'trainer' ? (
+                        <SceltaEnte person={p} orgs={ente.orgs} onChange={(orgId) => void changeOrg(p, orgId)} />
+                      ) : (
+                        <span className="muted">Tutti</span>
+                      )}
+                    </td>
                     <td className="num">{p.role === 'trainer' ? p.students : '—'}</td>
                   </tr>
                 )
@@ -134,6 +185,37 @@ export function AdminFormatori() {
         </div>
       )}
 
+    </>
+  )
+}
+
+function SceltaEnte({
+  person,
+  orgs,
+  onChange,
+}: {
+  person: Person
+  orgs: Organization[]
+  onChange: (orgId: string | null) => void
+}) {
+  return (
+    <>
+      <label className="sr-only" htmlFor={`ente-${person.id}`}>
+        Ente di {person.display_name ?? 'questo formatore'}
+      </label>
+      <select
+        id={`ente-${person.id}`}
+        className="select select-tabella"
+        value={person.organization_id ?? ''}
+        onChange={(e) => onChange(e.target.value || null)}
+      >
+        <option value="">Senza ente</option>
+        {orgs.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
+      </select>
     </>
   )
 }
@@ -193,7 +275,16 @@ function NomeModificabile({
   )
 }
 
-function NuovoAccount({ onCreated }: { onCreated: () => void }) {
+function NuovoAccount({
+  orgs,
+  defaultOrg,
+  onCreated,
+}: {
+  orgs: Organization[]
+  defaultOrg: string | null
+  onCreated: () => void
+}) {
+  const [orgId, setOrgId] = useState(defaultOrg ?? '')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState(() => suggestPassword())
@@ -214,7 +305,7 @@ function NuovoAccount({ onCreated }: { onCreated: () => void }) {
     if (found.email) return emailRef.current?.focus()
     if (found.password) return passwordRef.current?.focus()
     setSending(true)
-    const result = await createStaff({ name, email, password, role })
+    const result = await createStaff({ name, email, password, role, organizationId: orgId || null })
     setSending(false)
     if (!result.ok) {
       if (result.field) {
@@ -316,6 +407,19 @@ function NuovoAccount({ onCreated }: { onCreated: () => void }) {
             <option value="admin">Amministratore</option>
           </select>
         </div>
+        {role === 'trainer' && (
+          <div className="campo">
+            <label htmlFor="nuovo-ente">Ente</label>
+            <select id="nuovo-ente" className="select" value={orgId} onChange={(e) => setOrgId(e.target.value)}>
+              <option value="">Senza ente</option>
+              {orgs.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <button className="btn btn-primario" type="submit" disabled={sending}>
           {sending ? 'Creazione…' : 'Crea account'}
         </button>

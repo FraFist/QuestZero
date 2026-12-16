@@ -1048,3 +1048,11 @@ insert into public.courses (course_id, version, content) values (
   $json$::jsonb
 );
 
+
+-- Ente di prova (RF-36): Poliba, con i corsi antincendio di livello 1, 2 e 3.
+insert into public.organizations (id, name) values
+  ('0e000000-0000-4000-8000-000000000001', 'Poliba');
+insert into public.organization_courses (organization_id, course_id) values
+  ('0e000000-0000-4000-8000-000000000001', 'antincendio-livello-1'),
+  ('0e000000-0000-4000-8000-000000000001', 'antincendio-livello-2'),
+  ('0e000000-0000-4000-8000-000000000001', 'antincendio-livello-3');

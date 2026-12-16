@@ -12,7 +12,11 @@ export interface StaffInput {
   role: StaffRole;
   /** Password iniziale; null = invito via email (l'utente sceglie la password dal link). */
   password: string | null;
+  /** Ente del formatore (RF-36); null = senza ente. L'amministratore non ha ente. */
+  organizationId: string | null;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Corpo della richiesta di create-staff → dati controllati, oppure il messaggio d'errore. */
 export function parseStaffInput(body: unknown): { ok: true; value: StaffInput } | { ok: false; message: string } {
@@ -26,9 +30,14 @@ export function parseStaffInput(body: unknown): { ok: true; value: StaffInput } 
     return { ok: false, message: "Nome: da 1 a 80 caratteri" };
   }
   if (!role) return { ok: false, message: "Ruolo non valido: trainer o admin" };
+  const organizationId = typeof b.organizationId === "string" && b.organizationId !== "" ? b.organizationId : null;
+  if (organizationId && !UUID.test(organizationId)) return { ok: false, message: "Ente non valido" };
+  if (organizationId && role !== "trainer") {
+    return { ok: false, message: "Solo i formatori appartengono a un ente" };
+  }
   const bad = passwordProblem(password);
   if (bad) return { ok: false, message: bad };
-  return { ok: true, value: { email, displayName, role, password } };
+  return { ok: true, value: { email, displayName, role, password, organizationId } };
 }
 
 /** null se la password va bene (o non c'è); altrimenti il messaggio. */

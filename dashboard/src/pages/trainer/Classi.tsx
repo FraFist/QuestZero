@@ -1,7 +1,8 @@
 // Pagina iniziale di formatore e amministratore: le classi a carte (RF-31), come in un'aula
 // virtuale. Sopra, le sessioni aperte in questo momento (vista della sessione in 1 clic, RNF-8);
 // sotto, le sessioni di prova (senza classe). Si aggiorna con Realtime quando cambia una sessione.
-// L'amministratore vede tutte le classi, con il filtro per formatore, ma non ne crea (RF-22).
+// L'amministratore vede tutte le classi dell'ente scelto in alto (RF-36), con il filtro per
+// formatore, ma non ne crea (RF-22). Il formatore sceglie tra i corsi offerti dal suo ente.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
@@ -10,6 +11,9 @@ import { staffLabel } from '../../lib/admin'
 import { SESSION_COLUMNS, loadScenarioNames, statusLabel, type SessionRow } from '../../lib/sessions'
 import { createClass, loadClasses } from '../../lib/classesData'
 import { loadCourses } from '../../lib/coursesData'
+import { useEnte } from '../../lib/ente-context'
+import { coursesForOrg, trainerInScope } from '../../lib/ente'
+import { loadOrganizations } from '../../lib/enteData'
 import { courseMeta, type CourseModel } from '../../lib/courses'
 import { membersLabel, validateClassName, type ClassItem } from '../../lib/classes'
 import { formatDate, formatDateTime } from '../../lib/format'
@@ -28,6 +32,8 @@ export function Classi() {
   const [courses, setCourses] = useState<CourseModel[]>([])
   const [trainers, setTrainers] = useState<Map<string, string>>(new Map())
   const [trainerFilter, setTrainerFilter] = useState('')
+  const ente = useEnte()
+  const { enabled: scoped, selected: orgSel, trainerOrgs } = ente
   const [loadError, setLoadError] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [version, setVersion] = useState(0)
@@ -44,9 +50,11 @@ export function Classi() {
         .limit(200),
       isTrainer ? Promise.resolve(null) : supabase.from('profiles').select('id, display_name').eq('role', 'trainer'),
       loadCourses(),
-    ]).then(([c, n, s, t, k]) => {
+      isTrainer ? loadOrganizations() : Promise.resolve(null),
+    ]).then(([c, n, s, t, k, o]) => {
       if (!current) return
-      setCourses(k.courses)
+      // Il formatore vede solo i corsi offerti dal suo ente (RF-36); la RLS gli mostra solo il suo.
+      setCourses(o ? coursesForOrg(k.courses, o.orgs[0]?.courseIds ?? []) : k.courses)
       setClasses(c.classes)
       setLoadError(c.error || Boolean(s.error))
       setNames(n)
@@ -69,7 +77,7 @@ export function Classi() {
     }
   }, [])
 
-  const byTrainer = (trainerId: string) => !trainerFilter || trainerId === trainerFilter
+  const byTrainer = (trainerId: string) => ente.inScope(trainerId) && (!trainerFilter || trainerId === trainerFilter)
   const shown = classes?.filter((c) => byTrainer(c.trainer_id)) ?? null
   const active = shown?.filter((c) => !c.archived_at) ?? []
   const archived = shown?.filter((c) => c.archived_at) ?? []
@@ -79,7 +87,12 @@ export function Classi() {
   const trial = useMemo<SessionListItem[]>(
     () =>
       sessions
-        .filter((s) => !s.class_id && (!trainerFilter || s.trainer_id === trainerFilter))
+        .filter(
+          (s) =>
+            !s.class_id &&
+            (!scoped || trainerInScope(s.trainer_id, orgSel, trainerOrgs)) &&
+            (!trainerFilter || s.trainer_id === trainerFilter),
+        )
         .map((s) => ({
           id: s.id,
           status: s.status,
@@ -88,10 +101,10 @@ export function Classi() {
           participantCode: s.participant?.participant_code ?? 'Studente spostato',
           trainerName: isTrainer ? undefined : staffLabel(s.trainer?.display_name, s.trainer_id),
         })),
-    [sessions, trainerFilter, isTrainer],
+    [sessions, trainerFilter, isTrainer, scoped, orgSel, trainerOrgs],
   )
   const trainerOptions = [...trainers.entries()]
-    .filter(([id]) => classes?.some((c) => c.trainer_id === id))
+    .filter(([id]) => ente.inScope(id) && classes?.some((c) => c.trainer_id === id))
     .sort((a, b) => a[1].localeCompare(b[1], 'it'))
   // Sottotitolo della carta: il corso se c'è (RF-32), altrimenti lo scenario.
   const subtitle = (c: ClassItem) => {
