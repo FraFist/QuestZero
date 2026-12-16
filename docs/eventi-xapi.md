@@ -4,13 +4,14 @@ Questo è il contratto tra client VR (Unity) e backend. È la fonte di verità: 
 
 Requisiti coperti: RF-4, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RNF-5, RNF-9, RNF-11, RNF-12, RNF-13, RNF-14, RNF-18, RNF-19 (vedi `docs/requisiti.md`).
 
-Stato: **bozza 0.7**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
+Stato: **bozza 0.8**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
 - 0.2: il catalogo dello scenario sta nella tabella `scenarios` e la dashboard lo legge da lì (niente copie nella dashboard). Gli eventi non cambiano, `schemaVersion` resta 1.
 - 0.3: abbinamento visore ↔ sessione con codice di 6 cifre e token di sessione; `privacy.accepted` solo se il partecipante non ha già accettato (una volta per partecipante); tolto `aborted_by_trainer` (fuori MVP); le violazioni di zona contano negli errori più frequenti (RF-18); indirizzi reali delle Edge Functions. `schemaVersion` resta 1: nessun client è ancora stato scritto con la versione precedente.
 - 0.4: limite generale ai codici sbagliati (`429`) al posto di "5 tentativi di fila" (con il solo codice il backend non sa a quale sessione si riferisce un tentativo sbagliato); nuovo abbinamento per un visore riavviato; scadenza massima del token a 7 giorni.
 - 0.5: risposta di `events` con `accepted` e `rejected` (un evento sbagliato non blocca gli altri), codici di errore dell'intera richiesta (`400`, `401`, `403`, `413`), massimo 100 eventi per richiesta.
 - 0.6: IRI verificati sul profilo xAPI-SG ufficiale; `error.committed` diventa `failed` su un'attività per codice di errore (il profilo non prevede `interacted` per gli errori); scelta documentata per `initialized`.
 - 0.7: chiusura della sessione dal formatore o dopo 30 minuti di inattività (RF-23); partecipante registrabile con il solo codice, email facoltativa; LRS online scelto (LRS.io di Veracity). Gli eventi non cambiano.
+- 0.8 (16/12/2026): solo la mappatura xAPI, **gli eventi del visore non cambiano** (`schemaVersion` resta 1, nessun impatto su Unity). A fine scenario completato si aggiunge uno statement `passed` o `failed` sullo scenario, il verbo che i gestionali (LMS) leggono per l'esito; `result.score.scaled` (obiettivi completati sul totale, da 0 a 1); `homePage` dell'attore configurabile, per far coincidere il codice partecipante con l'utente del gestionale dell'azienda. Motivo: ricerca del 16/12 sull'integrazione con i gestionali aziendali. xAPI resta uno dei formati di uscita, accanto a CSV e PDF (RF-29, RF-30).
 
 ## Principi
 1. **Solo eventi discreti** (RF-12, RNF-13): nessun evento per frame, nessuna posizione, rotazione o direzione dello sguardo. Mai coordinate nei payload.
@@ -188,6 +189,7 @@ Vocabolario: profilo xAPI for Serious Games (xAPI-SG), `https://w3id.org/xapi/se
   ```json
   { "objectType": "Agent", "account": { "homePage": "https://questzero.it", "name": "<codice partecipante>" } }
   ```
+  `homePage` si cambia con la variabile `XAPI_ACTOR_HOMEPAGE` delle Edge Functions (predefinito `https://questzero.it`). Serve quando il gestionale dell'azienda riconosce i propri utenti da un account: se il formatore usa come codice partecipante lo username del gestionale e `homePage` è l'indirizzo del gestionale, gli statement si collegano alla persona giusta senza passare email (RNF-19). Per ora vale per tutto il backend (un solo LRS); un LRS e un `homePage` per ogni azienda vengono dopo l'MVP.
 - **context.registration**: `attemptId`, così l'LRS raggruppa gli statement di un tentativo.
 - **context.contextActivities.category**: `[{ "id": "https://w3id.org/xapi/seriousgames" }]`, per dichiarare il profilo.
 - **context.contextActivities.parent**: l'attività dello scenario (tranne che negli statement sullo scenario stesso).
@@ -207,6 +209,7 @@ Vocabolario: profilo xAPI for Serious Games (xAPI-SG), `https://w3id.org/xapi/se
 | `error.committed` | failed `http://adlnet.gov/expapi/verbs/failed` (fuori dal profilo) | errore `/errori/{errorCode}` (tipo proprio `https://questzero.it/xapi/activity-types/errore-sicurezza`) | `success: false`, ext. `error-code` |
 | `safety_distance.violated` | accessed `https://w3id.org/xapi/seriousgames/verbs/accessed` | zona (zone) | `success: false` |
 | `scenario.ended` con `completed` | completed | scenario (serious-game) | vedi sotto |
+| `scenario.ended` con `completed` | passed `http://adlnet.gov/expapi/verbs/passed` se `outcome` è `passed`, altrimenti failed `http://adlnet.gov/expapi/verbs/failed` (fuori dal profilo) | scenario (serious-game) | vedi sotto |
 | `scenario.ended` interrotto | terminated `http://adlnet.gov/expapi/verbs/terminated` (fuori dal profilo) | scenario (serious-game) | `completion: false`, `duration` |
 
 IRI dei tipi di attività:
@@ -217,11 +220,19 @@ IRI dei tipi di attività:
 - errore-sicurezza (proprio, il profilo non ne ha uno): `https://questzero.it/xapi/activity-types/errore-sicurezza`
 
 ### Statement di fine scenario
+Un tentativo completato produce **due** statement sullo scenario, con lo stesso `result`:
+1. `completed`: il profilo xAPI-SG lo usa per la fine del gioco.
+2. `passed` oppure `failed` (dalla 0.8): è il verbo che i gestionali e cmi5 leggono per sapere se il corso è superato. Molti LMS ignorano `completed` con `success`.
+
+`result` comune:
 - `result.success` = `outcome == "passed"` (deciso solo dagli indicatori, RF-8).
 - `result.completion` = `true`.
 - `result.duration` = `completionTimeMs` in ISO 8601 (es. `PT6M52.3S`).
+- `result.score.scaled` = `objectivesCompleted / objectivesTotal`, arrotondato a 3 decimali (0–1): quanta parte della procedura è stata completata. Assente se `objectivesTotal` manca o è 0. Non decide `success` (RF-8): un tentativo può avere tutti gli obiettivi e non essere superato per errori o tempo.
 - `result.score.raw` = `pointsTotal`: è solo informativo, non determina `success`.
 - `result.extensions`: `errors`, `sequence-respected`, `level`, progress = 1.
+
+Il tentativo interrotto produce solo `terminated` (nessun esito).
 
 Esempio:
 ```json
@@ -239,7 +250,7 @@ Esempio:
     "success": true,
     "completion": true,
     "duration": "PT6M52.3S",
-    "score": { "raw": 85 },
+    "score": { "scaled": 1, "raw": 85 },
     "extensions": {
       "https://w3id.org/xapi/seriousgames/extensions/progress": 1,
       "https://questzero.it/xapi/ext/errors": 2,
@@ -254,6 +265,7 @@ Esempio:
   "timestamp": "2026-12-10T10:22:11.902Z"
 }
 ```
+Lo statement `passed` che segue ha lo stesso `actor`, `object`, `result`, `context` e `timestamp`, con verbo `{ "id": "http://adlnet.gov/expapi/verbs/passed", "display": { "it-IT": "ha superato" } }`.
 
 ## Catalogo dello scenario (esempio)
 Dove vive (RNF-14):
