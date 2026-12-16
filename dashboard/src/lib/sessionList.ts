@@ -21,6 +21,8 @@ export interface SessionListItem {
   createdAt: string
   participantCode: string
   trainerName?: string
+  /** Nome della classe (RF-31); null se la sessione non ha classe. */
+  className?: string | null
   attempt?: AttemptSummary
 }
 

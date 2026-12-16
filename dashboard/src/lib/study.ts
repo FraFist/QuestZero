@@ -192,3 +192,17 @@ export function studyShort(materials: StudyMaterial[], rows: ProgressRow[], part
   if (total === 0) return '—'
   return done === 0 ? 'Non iniziato' : `${done} di ${total} lezioni`
 }
+
+/**
+ * Ripasso del corso (RF-25): lezioni collegate agli errori dell'ultimo tentativo concluso.
+ * `attempts` dal più recente; null se non c'è materiale o nessun tentativo concluso.
+ */
+export function reviewFor(
+  material: StudyMaterial | null,
+  attempts: { attempt_id: string; ended_at: string | null }[],
+  errors: (ErrorRef & { attempt_id: string | null })[],
+): { at: string; items: ReviewItem[] } | null {
+  const last = attempts.find((a) => a.ended_at)
+  if (!material || !last) return null
+  return { at: last.ended_at ?? '', items: lessonsForReview(material, errors.filter((e) => e.attempt_id === last.attempt_id)) }
+}

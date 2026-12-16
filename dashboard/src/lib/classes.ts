@@ -32,3 +32,38 @@ export function membersLabel(n: number): string {
   return n === 0 ? 'Nessuno studente' : `${n} ${n === 1 ? 'studente' : 'studenti'}`
 }
 
+
+export interface ClassOverview {
+  students: number
+  /** Studenti senza lezioni "prima del visore" da fare; null se il materiale non c'è. */
+  ready: number | null
+  /** Studenti con almeno una simulazione conclusa o interrotta nella classe. */
+  tried: number
+  /** Studenti che hanno superato lo scenario almeno una volta nella classe. */
+  passed: number
+}
+
+/**
+ * Numeri della panoramica di classe (RF-31, RF-26). Contano solo gli iscritti attuali:
+ * i tentativi di chi è uscito dalla classe restano nel riepilogo ma non qui.
+ */
+export function classOverview(
+  memberIds: string[],
+  missingBefore: ((participantId: string) => number) | null,
+  attempts: { participantId: string | null; outcome: string }[],
+): ClassOverview {
+  const members = new Set(memberIds)
+  const tried = new Set<string>()
+  const passed = new Set<string>()
+  for (const a of attempts) {
+    if (!a.participantId || !members.has(a.participantId) || a.outcome === 'in-corso') continue
+    tried.add(a.participantId)
+    if (a.outcome === 'superato') passed.add(a.participantId)
+  }
+  return {
+    students: members.size,
+    ready: missingBefore ? memberIds.filter((id) => missingBefore(id) === 0).length : null,
+    tried: tried.size,
+    passed: passed.size,
+  }
+}

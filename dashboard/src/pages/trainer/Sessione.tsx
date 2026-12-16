@@ -96,7 +96,7 @@ export function Sessione() {
         <h1>Sessione non trovata</h1>
         <p>Non esiste, oppure appartiene a un altro formatore.</p>
         <Link className="btn btn-secondario" to="/">
-          Torna alle sessioni
+          Torna a Oggi
         </Link>
       </section>
     )
@@ -109,6 +109,15 @@ export function Sessione() {
       <div className="pagina-testa">
         <div>
           <p className="sopratitolo">
+            {session.class_id && session.cls ? (
+              <>
+                <Link className="link" to={`/classi/${session.class_id}/sessioni`}>
+                  {session.cls.name}
+                </Link>{' '}
+              </>
+            ) : (
+              <span className="muted">Sessione di prova </span>
+            )}
             <span className={`esito ${statusClass(session.status)}`}>{statusLabel(session.status)}</span>
           </p>
           <h1>

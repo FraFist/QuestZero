@@ -1,17 +1,14 @@
 // Cornice delle pagine dopo il login: barra con logo, menu del ruolo e uscita.
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
 import { roleLabel } from '../lib/messages'
+import { isActive, type MenuItem } from '../lib/navigation'
 import logoBlu from '../assets/questzero-orizzontale-blu.svg'
-
-export interface MenuItem {
-  to: string
-  label: string
-}
 
 export function Layout({ menu }: { menu: MenuItem[] }) {
   const auth = useAuth()
+  const { pathname } = useLocation()
   const who =
     auth.status === 'signed_in'
       ? auth.profile.role === 'participant'
@@ -28,9 +25,9 @@ export function Layout({ menu }: { menu: MenuItem[] }) {
           </NavLink>
           <nav aria-label="Menu principale">
             {menu.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.to === '/'}>
+              <Link key={item.to} to={item.to} aria-current={isActive(item, pathname) ? 'page' : undefined}>
                 {item.label}
-              </NavLink>
+              </Link>
             ))}
           </nav>
           <div className="barra-utente">

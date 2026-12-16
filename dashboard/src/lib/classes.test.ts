@@ -1,6 +1,6 @@
 // Test delle classi (RF-31): testi e ordine, senza database.
 import { describe, expect, it } from 'vitest'
-import { membersLabel, sortClasses, validateClassName } from './classes'
+import { classOverview, membersLabel, sortClasses, validateClassName } from './classes'
 
 describe('validateClassName (RF-31)', () => {
   it('rifiuta nomi vuoti o troppo lunghi', () => {
@@ -26,5 +26,25 @@ describe('membersLabel', () => {
     expect(membersLabel(0)).toBe('Nessuno studente')
     expect(membersLabel(1)).toBe('1 studente')
     expect(membersLabel(12)).toBe('12 studenti')
+  })
+})
+
+describe('classOverview (RF-31, RF-26)', () => {
+  it('conta solo gli iscritti e ignora i tentativi in corso', () => {
+    const o = classOverview(
+      ['a', 'b', 'c'],
+      (id) => (id === 'c' ? 2 : 0),
+      [
+        { participantId: 'a', outcome: 'non-superato' },
+        { participantId: 'a', outcome: 'superato' },
+        { participantId: 'b', outcome: 'in-corso' },
+        { participantId: 'x', outcome: 'superato' },
+        { participantId: null, outcome: 'superato' },
+      ],
+    )
+    expect(o).toEqual({ students: 3, ready: 2, tried: 1, passed: 1 })
+  })
+  it('senza materiale "pronti" non si calcola', () => {
+    expect(classOverview([], null, []).ready).toBeNull()
   })
 })
