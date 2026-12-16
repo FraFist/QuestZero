@@ -13,6 +13,7 @@ const session: ReportSession = {
 
 const attempt = (n: number, over: Partial<AttemptOverview> = {}): AttemptOverview => ({
   attempt_id: `a${n}`,
+  class_id: null,
   attempt_number: n,
   completion_time_ms: 412_300,
   end_reason: 'completed',

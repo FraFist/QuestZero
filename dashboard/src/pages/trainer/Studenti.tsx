@@ -7,6 +7,8 @@ import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/format'
 import { registerStudent, validateStudentForm, type StudentFormErrors } from '../../lib/students'
 import { loadMaterials, loadProgress } from '../../lib/studyData'
+import { loadClasses } from '../../lib/classesData'
+import type { ClassItem } from '../../lib/classes'
 import { studyShort, type ProgressRow, type StudyMaterial } from '../../lib/study'
 
 interface Student {
@@ -22,6 +24,13 @@ export function Studenti() {
   const [version, setVersion] = useState(0)
   // Avanzamento nello studio (RF-26): si carica a parte, l'elenco non lo aspetta.
   const [study, setStudy] = useState<{ materials: StudyMaterial[]; rows: ProgressRow[] } | null>(null)
+  // Classi (RF-31): filtro dell'elenco e colonna con le classi di ogni studente.
+  const [classes, setClasses] = useState<ClassItem[]>([])
+  const [classFilter, setClassFilter] = useState('')
+
+  useEffect(() => {
+    void loadClasses().then((c) => setClasses(c.classes))
+  }, [version])
 
   useEffect(() => {
     let current = true
@@ -64,7 +73,23 @@ export function Studenti() {
       <RegistraStudente onRegistered={load} />
 
       <section className="sezione">
-        <h2>I tuoi studenti</h2>
+        <div className="sezione-testa">
+          <h2>I tuoi studenti</h2>
+          {classes.length > 0 && (
+            <div className="campo filtro-classe">
+              <label htmlFor="filtro-classe">Classe</label>
+              <select id="filtro-classe" className="select" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+                <option value="">Tutte le classi</option>
+                {classes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                    {c.archived_at ? ' (archiviata)' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
         {loadError ? (
           <div className="avviso avviso-errore" role="alert">
             Elenco non caricato: controlla la connessione e ricarica la pagina.
@@ -83,6 +108,7 @@ export function Studenti() {
                 <tr>
                   <th scope="col">Codice studente</th>
                   <th scope="col">Registrato il</th>
+                  <th scope="col">Classi</th>
                   <th scope="col">Studio</th>
                   <th scope="col">
                     <span className="sr-only">Azioni</span>
@@ -90,7 +116,9 @@ export function Studenti() {
                 </tr>
               </thead>
               <tbody>
-                {students.map((s) => (
+                {students
+                  .filter((s) => !classFilter || classes.find((c) => c.id === classFilter)?.memberIds.includes(s.id))
+                  .map((s) => (
                   <tr key={s.id}>
                     <td>
                       <Link className="codice link-codice" to={`/studenti/${s.id}`} aria-label={`Risultati di ${s.participant_code}`}>
@@ -98,6 +126,12 @@ export function Studenti() {
                       </Link>
                     </td>
                     <td className="muted">{formatDate(s.created_at)}</td>
+                    <td className="muted">
+                      {classes
+                        .filter((c) => c.memberIds.includes(s.id))
+                        .map((c) => c.name)
+                        .join(', ') || '—'}
+                    </td>
                     <td className="muted">{study ? studyShort(study.materials, study.rows, s.id) : ''}</td>
                     <td className="azioni">
                       <Link className="btn btn-secondario btn-piccolo" to={`/sessioni/nuova?studente=${s.id}`}>

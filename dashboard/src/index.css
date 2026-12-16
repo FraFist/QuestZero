@@ -1907,3 +1907,72 @@ input.input-strumenti {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Classi (RF-31)
+   --------------------------------------------------------------------------- */
+.elenco-classi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--s-4);
+}
+.classe-carta {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: start;
+  padding: var(--s-5);
+  height: 100%;
+}
+.classe-nome {
+  font-size: var(--t-h3);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.classe-carta .esito {
+  margin-top: var(--s-2);
+}
+.filtro-classe {
+  max-width: 360px;
+}
+.modulo-riga-due {
+  grid-template-columns: minmax(0, 360px) auto;
+  justify-content: start;
+}
+@media (max-width: 799px) {
+  .modulo-riga-due {
+    grid-template-columns: 1fr;
+  }
+}
+.azioni {
+  white-space: nowrap;
+}
+.azioni .btn + .btn {
+  margin-left: var(--s-2);
+}
+.sezione-testa {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+}
+.sezione-testa .filtro-classe {
+  min-width: 260px;
+}
+.filtri-riepilogo.con-classe {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 1023px) {
+  .filtri-riepilogo.con-classe {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sopratitolo-classe {
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--p-action);
+  margin-bottom: var(--s-1);
+}
