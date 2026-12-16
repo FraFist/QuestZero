@@ -1,13 +1,13 @@
 // Pagina iniziale dello studente: le sue classi (RF-31), ognuna con lo stato del momento
 // (lezioni da fare prima del visore, esito dell'ultima simulazione, lezioni da ripassare).
-// Con una sola classe si entra direttamente nella classe.
+// Carte come in un'aula virtuale: tutta la carta apre la classe.
 import { useEffect, useState } from 'react'
-import { Link, Navigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { loadAttemptErrors, loadStudentData, type StudentData } from '../../lib/studentData'
 import { courseBase, courseStatus, inCourse, listCourses, type Course } from '../../lib/navigation'
 import { reviewFor, summarizeStudy } from '../../lib/study'
 import { outcomeOf, type AttemptError } from '../../lib/results'
+import { ClasseCarta } from '../../components/ClasseCarta'
 
 export function LeMieClassi() {
   const auth = useAuth()
@@ -35,14 +35,13 @@ export function LeMieClassi() {
 
   const courses = listCourses(data.classes, data.attempts, data.materials.map((m) => m.scenarioId))
   const active = courses.filter((c) => !data.classes.find((k) => k.id === c.classId)?.archived_at)
-  if (courses.length === 1 && !data.error) return <Navigate to={courseBase(courses[0])} replace />
 
   return (
     <>
       <div className="pagina-testa">
         <div>
           <h1>Le mie classi</h1>
-          <p>Per ogni classe trovi le lezioni da studiare, il ripasso dopo il visore e i tuoi risultati.</p>
+          <p>Entra in una classe per le lezioni da studiare, il ripasso dopo il visore e i tuoi risultati.</p>
         </div>
       </div>
 
@@ -86,13 +85,18 @@ function ElencoCorsi({ courses, data }: { courses: Course[]; data: StudentData &
           toReview: review?.items.length ?? 0,
         })
         const scenario = data.scenarioNames.get(c.scenarioId) ?? c.scenarioId
+        const archived = Boolean(data.classes.find((k) => k.id === c.classId)?.archived_at)
         return (
           <li key={courseBase(c)}>
-            <Link className="carta classe-carta" to={courseBase(c)}>
-              <span className="classe-nome">{c.className ?? scenario}</span>
-              <span className="muted">{c.className ? scenario : 'Senza classe'}</span>
+            <ClasseCarta
+              id={c.classId ?? c.scenarioId}
+              to={courseBase(c)}
+              name={c.className ?? scenario}
+              subtitle={c.className ? scenario : 'Senza classe'}
+              archived={archived}
+            >
               <span className={`stato-corso stato-corso-${status.tone}`}>{status.text}</span>
-            </Link>
+            </ClasseCarta>
           </li>
         )
       })}

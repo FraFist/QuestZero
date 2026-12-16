@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countText, groupBars, toBars } from './frequent'
+import { countText, toBars } from './frequent'
 
 describe('toBars (RF-18: errori e zone contati insieme)', () => {
   const rows = [
@@ -31,26 +31,5 @@ describe('countText', () => {
   it('singolare e plurale', () => {
     expect(countText(1, 1)).toBe('1 volta in 1 sessione')
     expect(countText(12, 5)).toBe('12 volte in 5 sessioni')
-  })
-})
-
-describe('groupBars (RF-31: errori della classe)', () => {
-  it('conta volte e studenti diversi, solo sui tentativi del gruppo', () => {
-    const attempts = [
-      { attempt_id: 't1', participant_id: 'a' },
-      { attempt_id: 't2', participant_id: 'a' },
-      { attempt_id: 't3', participant_id: 'b' },
-    ]
-    const errors = [
-      { attempt_id: 't1', kind: 'error', code: 'E1', label: 'Estintore sbagliato' },
-      { attempt_id: 't2', kind: 'error', code: 'E1', label: 'Estintore sbagliato' },
-      { attempt_id: 't3', kind: 'error', code: 'E1', label: 'Estintore sbagliato' },
-      { attempt_id: 't3', kind: 'zone', code: 'Z1', label: null },
-      { attempt_id: 'fuori', kind: 'error', code: 'E9', label: 'Altro' },
-    ]
-    expect(groupBars(attempts, errors)).toEqual([
-      { key: 'error:E1', text: 'Estintore sbagliato', kind: 'errore', occurrences: 3, students: 2, share: 1 },
-      { key: 'zone:Z1', text: 'Z1', kind: 'zona', occurrences: 1, students: 1, share: 1 / 3 },
-    ])
   })
 })

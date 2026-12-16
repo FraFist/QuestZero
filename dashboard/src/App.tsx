@@ -11,26 +11,24 @@ import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
 import { Aula } from './pages/Aula'
-import { Oggi } from './pages/trainer/Oggi'
 import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
 import { ErroriFrequenti } from './pages/trainer/ErroriFrequenti'
 import { Riepilogo } from './pages/trainer/Riepilogo'
 import { Classi } from './pages/trainer/Classi'
 import { ClasseLayout } from './pages/trainer/classe/ClasseLayout'
-import { Panoramica } from './pages/trainer/classe/Panoramica'
-import { StudentiClasse } from './pages/trainer/classe/StudentiClasse'
-import { SessioniClasse } from './pages/trainer/classe/SessioniClasse'
-import { ErroriClasse } from './pages/trainer/classe/ErroriClasse'
-import { RiepilogoClasse } from './pages/trainer/classe/RiepilogoClasse'
+import { Bacheca } from './pages/trainer/classe/Bacheca'
+import { Lezioni } from './pages/trainer/classe/Lezioni'
+import { Persone } from './pages/trainer/classe/Persone'
+import { Risultati } from './pages/trainer/classe/Risultati'
 import { Report } from './pages/trainer/Report'
 import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
 import { ImpostaPassword } from './pages/ImpostaPassword'
 import { LeMieClassi } from './pages/student/LeMieClassi'
 import { Corso } from './pages/student/Corso'
-import { CorsoStudia } from './pages/student/CorsoStudia'
-import { CorsoRipasso } from './pages/student/CorsoRipasso'
+import { CorsoBacheca } from './pages/student/CorsoBacheca'
+import { CorsoLezioni } from './pages/student/CorsoLezioni'
 import { CorsoRisultati } from './pages/student/CorsoRisultati'
 import { Profilo } from './pages/student/Profilo'
 import { Lezione } from './pages/student/Lezione'
@@ -38,16 +36,17 @@ import { InformativaPrivacy } from './components/InformativaPrivacy'
 import { AdminStudenti } from './pages/admin/AdminStudenti'
 import { AdminFormatori } from './pages/admin/AdminFormatori'
 
-// Classe con le sue sotto-schede (RF-31), uguale per formatore e amministratore.
+// Classi a carte come pagina iniziale; ogni classe con Bacheca, Lezioni, Persone e Risultati
+// (RF-31), uguale per formatore e amministratore.
 const classRoutes = (
   <>
-    <Route path="classi" element={<Classi />} />
+    <Route index element={<Classi />} />
+    <Route path="classi" element={<Navigate to="/" replace />} />
     <Route path="classi/:id" element={<ClasseLayout />}>
-      <Route index element={<Panoramica />} />
-      <Route path="studenti" element={<StudentiClasse />} />
-      <Route path="sessioni" element={<SessioniClasse />} />
-      <Route path="errori" element={<ErroriClasse />} />
-      <Route path="riepilogo" element={<RiepilogoClasse />} />
+      <Route index element={<Bacheca />} />
+      <Route path="lezioni" element={<Lezioni />} />
+      <Route path="persone" element={<Persone />} />
+      <Route path="risultati" element={<Risultati />} />
     </Route>
   </>
 )
@@ -116,7 +115,6 @@ function Pages() {
       {(role === 'trainer' || role === 'admin') && <Route path="aula/:id" element={<Aula />} />}
       {role === 'trainer' && (
         <Route element={<Layout menu={TRAINER_MENU} />}>
-          <Route index element={<Oggi />} />
           {classRoutes}
           <Route path="studenti" element={<Studenti />} />
           <Route path="studenti/:id" element={<Studente />} />
@@ -138,8 +136,8 @@ function Pages() {
             {/* Il corso: una classe (RF-31) o uno scenario fatto fuori dalle classi. */}
             {['classi/:id', 'percorso/:scenarioId'].map((path) => (
               <Route key={path} path={path} element={<Corso />}>
-                <Route index element={<CorsoStudia />} />
-                <Route path="ripasso" element={<CorsoRipasso />} />
+                <Route index element={<CorsoBacheca />} />
+                <Route path="lezioni" element={<CorsoLezioni />} />
                 <Route path="risultati" element={<CorsoRisultati />} />
               </Route>
             ))}
@@ -150,7 +148,6 @@ function Pages() {
       )}
       {role === 'admin' && (
         <Route element={<Layout menu={ADMIN_MENU} />}>
-          <Route index element={<Oggi />} />
           {classRoutes}
           <Route path="studenti" element={<AdminStudenti />} />
           <Route path="studenti/:id" element={<Studente />} />

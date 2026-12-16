@@ -1,5 +1,5 @@
-// Studenti della classe (RF-31): iscrizione e uscita, studio di ciascuno (RF-26) ed esito
-// dell'ultima simulazione nella classe.
+// Persone della classe (RF-31): il formatore e gli studenti iscritti, con iscrizione e uscita,
+// studio di ciascuno (RF-26) ed esito dell'ultima simulazione nella classe.
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useClasse } from './contesto'
@@ -8,7 +8,7 @@ import { studyLine, summarizeStudy } from '../../../lib/study'
 import { OUTCOME_CLASSES, OUTCOME_LABELS, outcomeOf, type AttemptOverview } from '../../../lib/results'
 import { formatDateTime } from '../../../lib/format'
 
-export function StudentiClasse() {
+export function Persone() {
   const { data, canEdit, reload } = useClasse()
   const { cls } = data
   const [toAdd, setToAdd] = useState('')
@@ -33,6 +33,11 @@ export function StudentiClasse() {
 
   return (
     <>
+      <section className="sezione">
+        <h2>Formatore</h2>
+        <p className="persona">{data.trainerName}</p>
+      </section>
+
       {canEdit && !cls.archived_at && (
         <section className="carta sezione">
           <div>
@@ -74,7 +79,7 @@ export function StudentiClasse() {
       )}
 
       <section className="sezione">
-        <h2>Studenti della classe</h2>
+        <h2>Studenti ({data.members.length})</h2>
         {data.members.length === 0 ? (
           <div className="carta vuoto">
             <h3>Nessuno studente</h3>

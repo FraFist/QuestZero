@@ -1,5 +1,5 @@
 // Corso dello studente: una sua classe (RF-31), oppure uno scenario fatto fuori dalle classi.
-// Sotto-schede Studia (RF-24), Ripasso (RF-25) e Risultati (RF-21), tutte sullo stesso corso.
+// Testata colorata e schede Bacheca, Lezioni (RF-24, ripasso RF-25) e Risultati (RF-21).
 // I dati comuni si caricano qui e passano alle sotto-schede con useOutletContext.
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useParams } from 'react-router'
@@ -10,8 +10,9 @@ import { reviewFor, summarizeStudy } from '../../lib/study'
 import { groupErrors, outcomeOf } from '../../lib/results'
 import type { CourseContext } from './corsoContesto'
 import { Schede } from '../../components/Schede'
+import { ClasseTestata } from '../../components/ClasseCarta'
 
-interface Loaded extends CourseContext {
+interface Loaded extends Omit<CourseContext, 'status'> {
   title: string
   subtitle: string
   archived: boolean
@@ -79,23 +80,19 @@ export function Corso() {
     lastOutcome: last ? outcomeOf(last) : null,
     toReview: data.review?.items.length ?? 0,
   })
-  const { title: _t, subtitle: _s, archived: _a, error: _e, ...context } = data
+  const { title: _t, subtitle: _s, archived: _a, error: _e, ...rest } = data
+  const context: CourseContext = { ...rest, status }
 
   return (
     <>
-      <div className="pagina-testa">
-        <div>
-          <p className="sopratitolo">
-            <Link className="link" to="/">
-              Le mie classi
-            </Link>
-            {data.archived && <span className="esito esito-neutro"> Corso finito</span>}
-          </p>
-          <h1>{data.title}</h1>
-          <p>
-            {data.subtitle} · <span className={`stato-corso stato-corso-${status.tone}`}>{status.text}</span>
-          </p>
-        </div>
+      <div className="classe-inizio">
+        <p className="sopratitolo">
+          <Link className="link" to="/">
+            Le mie classi
+          </Link>
+          {data.archived && <span className="esito esito-neutro"> Corso finito</span>}
+        </p>
+        <ClasseTestata id={data.course.classId ?? data.course.scenarioId} name={data.title} subtitle={data.subtitle} />
       </div>
       {data.error && (
         <div className="avviso avviso-errore" role="alert">
@@ -103,7 +100,7 @@ export function Corso() {
         </div>
       )}
       <Schede items={courseTabs(data.base)} label="Sezioni del corso" />
-      <Outlet context={context satisfies CourseContext} />
+      <Outlet context={context} />
     </>
   )
 }

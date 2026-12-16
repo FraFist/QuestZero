@@ -1,71 +1,109 @@
-// Classi del formatore (RF-31): elenco e creazione. Una classe ha un nome e uno scenario;
-// gli studenti si iscrivono dalla pagina della classe. L'amministratore le vede tutte.
-import { useEffect, useState, type FormEvent } from 'react'
+// Pagina iniziale di formatore e amministratore: le classi a carte (RF-31), come in un'aula
+// virtuale. Sopra, le sessioni aperte in questo momento (vista della sessione in 1 clic, RNF-8);
+// sotto, le sessioni di prova (senza classe). Si aggiorna con Realtime quando cambia una sessione.
+// L'amministratore vede tutte le classi, con il filtro per formatore, ma non ne crea (RF-22).
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
 import { staffLabel } from '../../lib/admin'
-import { loadScenarioNames } from '../../lib/sessions'
+import { SESSION_COLUMNS, loadScenarioNames, statusLabel, type SessionRow } from '../../lib/sessions'
 import { createClass, loadClasses } from '../../lib/classesData'
 import { membersLabel, validateClassName, type ClassItem } from '../../lib/classes'
-import { formatDate } from '../../lib/format'
+import { formatDate, formatDateTime } from '../../lib/format'
+import type { SessionListItem } from '../../lib/sessionList'
+import { ClasseCarta } from '../../components/ClasseCarta'
+import { ElencoSessioni } from '../../components/ElencoSessioni'
+
+type Row = SessionRow & { trainer_id: string; trainer: { display_name: string | null } | null }
 
 export function Classi() {
   const auth = useAuth()
   const isTrainer = auth.status === 'signed_in' && auth.profile.role === 'trainer'
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
+  const [sessions, setSessions] = useState<Row[]>([])
   const [names, setNames] = useState<Map<string, string>>(new Map())
-  const [loadError, setLoadError] = useState(false)
-  // Amministratore: nome del formatore su ogni classe e filtro per formatore (RF-22).
   const [trainers, setTrainers] = useState<Map<string, string>>(new Map())
   const [trainerFilter, setTrainerFilter] = useState('')
+  const [loadError, setLoadError] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     let current = true
     void Promise.all([
       loadClasses(),
       loadScenarioNames(),
+      supabase
+        .from('sessions')
+        .select(`${SESSION_COLUMNS}, trainer_id, trainer:profiles!sessions_trainer_id_fkey(display_name)`)
+        .order('created_at', { ascending: false })
+        .limit(200),
       isTrainer ? Promise.resolve(null) : supabase.from('profiles').select('id, display_name').eq('role', 'trainer'),
-    ]).then(([c, n, t]) => {
+    ]).then(([c, n, s, t]) => {
       if (!current) return
       setClasses(c.classes)
-      setLoadError(c.error)
+      setLoadError(c.error || Boolean(s.error))
       setNames(n)
+      setSessions((s.data ?? []) as unknown as Row[])
       if (t) setTrainers(new Map((t.data ?? []).map((p) => [p.id, staffLabel(p.display_name, p.id)])))
     })
     return () => {
       current = false
     }
-  }, [isTrainer])
+  }, [isTrainer, version])
 
-  const shown = classes?.filter((c) => !trainerFilter || c.trainer_id === trainerFilter) ?? null
+  // Ogni cambio alle sessioni visibili (la RLS filtra anche Realtime) ricarica la pagina.
+  useEffect(() => {
+    const channel = supabase
+      .channel('sessioni-classi')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, () => setVersion((v) => v + 1))
+      .subscribe()
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [])
+
+  const byTrainer = (trainerId: string) => !trainerFilter || trainerId === trainerFilter
+  const shown = classes?.filter((c) => byTrainer(c.trainer_id)) ?? null
+  const active = shown?.filter((c) => !c.archived_at) ?? []
+  const archived = shown?.filter((c) => c.archived_at) ?? []
+  const open = sessions.filter((s) => s.status !== 'closed' && byTrainer(s.trainer_id))
+  const openByClass = (id: string) => open.filter((s) => s.class_id === id).length
+  // Stesso elenco finché non cambiano dati o filtro (ElencoSessioni ricarica gli esiti a ogni elenco nuovo).
+  const trial = useMemo<SessionListItem[]>(
+    () =>
+      sessions
+        .filter((s) => !s.class_id && (!trainerFilter || s.trainer_id === trainerFilter))
+        .map((s) => ({
+          id: s.id,
+          status: s.status,
+          scenarioId: s.scenario_id,
+          createdAt: s.created_at,
+          participantCode: s.participant?.participant_code ?? 'Studente spostato',
+          trainerName: isTrainer ? undefined : staffLabel(s.trainer?.display_name, s.trainer_id),
+        })),
+    [sessions, trainerFilter, isTrainer],
+  )
   const trainerOptions = [...trainers.entries()]
     .filter(([id]) => classes?.some((c) => c.trainer_id === id))
     .sort((a, b) => a[1].localeCompare(b[1], 'it'))
+  const scenario = (id: string) => names.get(id) ?? id
 
   return (
     <>
       <div className="pagina-testa">
         <div>
           <h1>Classi</h1>
-          <p>Dividi gli studenti per gruppo e scenario: ogni classe ha i suoi risultati, il suo studio e il suo riepilogo.</p>
+          <p>{isTrainer ? 'Entra in una classe per seguire studenti, lezioni, sessioni e risultati.' : 'Le classi di tutti i formatori.'}</p>
         </div>
-      </div>
-
-      {isTrainer && <NuovaClasse scenarios={names} />}
-
-      <section className="sezione">
-        <div className="sezione-testa">
-          <h2>{isTrainer ? 'Le tue classi' : 'Tutte le classi'}</h2>
+        <div className="azioni-pagina">
           {!isTrainer && trainerOptions.length > 1 && (
             <div className="campo filtro-classe">
-              <label htmlFor="filtro-formatore-classi">Formatore</label>
-              <select
-                id="filtro-formatore-classi"
-                className="select"
-                value={trainerFilter}
-                onChange={(e) => setTrainerFilter(e.target.value)}
-              >
+              <label htmlFor="filtro-formatore-classi" className="sr-only">
+                Formatore
+              </label>
+              <select id="filtro-formatore-classi" className="select" value={trainerFilter} onChange={(e) => setTrainerFilter(e.target.value)}>
                 <option value="">Tutti i formatori</option>
                 {trainerOptions.map(([id, label]) => (
                   <option key={id} value={id}>
@@ -75,41 +113,110 @@ export function Classi() {
               </select>
             </div>
           )}
+          {isTrainer && (
+            <>
+              <Link className="btn btn-secondario" to="/sessioni/nuova">
+                Sessione di prova
+              </Link>
+              <button className="btn btn-primario" type="button" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+                Nuova classe
+              </button>
+            </>
+          )}
         </div>
-        {loadError ? (
-          <div className="avviso avviso-errore" role="alert">
-            Classi non caricate: controlla la connessione e ricarica la pagina.
+      </div>
+
+      {isTrainer && showForm && <NuovaClasse scenarios={names} onCancel={() => setShowForm(false)} />}
+
+      {loadError && (
+        <div className="avviso avviso-errore" role="alert">
+          Dati non caricati del tutto: controlla la connessione e ricarica la pagina.
+        </div>
+      )}
+
+      {open.length > 0 && (
+        <section className="sezione">
+          <h2>Aperte adesso</h2>
+          <div className="elenco-sessioni">
+            {open.map((s) => (
+              <Link key={s.id} className="carta sessione-carta" to={`/sessioni/${s.id}`}>
+                <span className={`esito ${s.status === 'active' ? 'esito-attivo' : 'esito-neutro'}`}>{statusLabel(s.status)}</span>
+                <h3 className="codice">{s.participant?.participant_code ?? 'Studente spostato'}</h3>
+                <p className="muted">
+                  {s.cls ? s.cls.name : 'Sessione di prova'}
+                  <br />
+                  {!isTrainer && `${staffLabel(s.trainer?.display_name, s.trainer_id)} · `}
+                  {formatDateTime(s.created_at)}
+                </p>
+              </Link>
+            ))}
           </div>
-        ) : shown === null ? (
+        </section>
+      )}
+
+      <section className="sezione">
+        <h2 className="sr-only">Classi attive</h2>
+        {shown === null ? (
           <p className="muted">Caricamento…</p>
-        ) : shown.length === 0 ? (
+        ) : active.length === 0 ? (
           <div className="carta vuoto">
-            <h3>Nessuna classe</h3>
-            <p>{isTrainer ? 'Crea la prima con il modulo qui sopra.' : 'I formatori non hanno ancora creato classi.'}</p>
+            <h3>Nessuna classe attiva</h3>
+            <p>
+              {isTrainer
+                ? 'Crea la prima con Nuova classe: per esempio il gruppo di un’azienda in un mese.'
+                : 'I formatori non hanno ancora creato classi.'}
+            </p>
           </div>
         ) : (
           <ul className="elenco-classi">
-            {shown.map((c) => (
+            {active.map((c) => (
               <li key={c.id}>
-                <Link className="carta classe-carta" to={`/classi/${c.id}`}>
-                  <span className="classe-nome">{c.name}</span>
-                  <span className="muted">{names.get(c.scenario_id) ?? c.scenario_id}</span>
+                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={scenario(c.scenario_id)}>
+                  <span>{membersLabel(c.memberIds.length)}</span>
                   {!isTrainer && <span className="muted">{trainers.get(c.trainer_id) ?? 'Formatore'}</span>}
-                  <span className="muted">
-                    {membersLabel(c.memberIds.length)} · dal {formatDate(c.created_at)}
-                  </span>
-                  {c.archived_at && <span className="esito esito-neutro">Archiviata</span>}
-                </Link>
+                  {openByClass(c.id) > 0 ? (
+                    <span className="esito esito-attivo">
+                      {openByClass(c.id)} {openByClass(c.id) === 1 ? 'sessione aperta' : 'sessioni aperte'}
+                    </span>
+                  ) : (
+                    <span className="muted">Dal {formatDate(c.created_at)}</span>
+                  )}
+                </ClasseCarta>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      {archived.length > 0 && (
+        <details className="sezione archiviate">
+          <summary>Classi archiviate ({archived.length})</summary>
+          <ul className="elenco-classi">
+            {archived.map((c) => (
+              <li key={c.id}>
+                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={scenario(c.scenario_id)} archived>
+                  <span>{membersLabel(c.memberIds.length)}</span>
+                </ClasseCarta>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {trial.length > 0 && (
+        <section className="sezione">
+          <div>
+            <h2>Sessioni di prova</h2>
+            <p className="muted">Sessioni senza classe: demo, prove del visore o fatte prima delle classi.</p>
+          </div>
+          <ElencoSessioni sessions={trial} showTrainer={!isTrainer} scenarioNames={names} />
+        </section>
+      )}
     </>
   )
 }
 
-function NuovaClasse({ scenarios }: { scenarios: Map<string, string> }) {
+function NuovaClasse({ scenarios, onCancel }: { scenarios: Map<string, string>; onCancel: () => void }) {
   const auth = useAuth()
   const navigate = useNavigate()
   const [name, setName] = useState('')
@@ -133,7 +240,7 @@ function NuovaClasse({ scenarios }: { scenarios: Map<string, string> }) {
       setError('Classe non creata. Riprova tra poco.')
       return
     }
-    navigate(`/classi/${id}`)
+    navigate(`/classi/${id}/persone`)
   }
 
   return (
@@ -150,6 +257,7 @@ function NuovaClasse({ scenarios }: { scenarios: Map<string, string> }) {
             className="input"
             value={name}
             maxLength={80}
+            autoFocus
             placeholder="Magazzino Rossi, gennaio"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'classe-errore' : undefined}
@@ -171,9 +279,14 @@ function NuovaClasse({ scenarios }: { scenarios: Map<string, string> }) {
             ))}
           </select>
         </div>
-        <button className="btn btn-primario" type="submit" disabled={sending}>
-          {sending ? 'Creazione…' : 'Crea classe'}
-        </button>
+        <div className="azioni-modulo">
+          <button className="btn btn-secondario" type="button" onClick={onCancel}>
+            Annulla
+          </button>
+          <button className="btn btn-primario" type="submit" disabled={sending}>
+            {sending ? 'Creazione…' : 'Crea classe'}
+          </button>
+        </div>
       </form>
     </section>
   )

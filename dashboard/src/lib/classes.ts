@@ -67,3 +67,15 @@ export function classOverview(
     passed: passed.size,
   }
 }
+
+/**
+ * Colore della testata di una classe, sempre lo stesso per la stessa classe: aiuta a
+ * riconoscerla a colpo d'occhio nella griglia. Toni scuri, con il testo bianco leggibile.
+ */
+export const CLASS_COLORS = ['#2b50ff', '#0b1026', '#0a6b3b', '#1f3a93', '#5b2bb5', '#8a3b12'] as const
+
+export function classColor(id: string): string {
+  let h = 0
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return CLASS_COLORS[h % CLASS_COLORS.length]
+}

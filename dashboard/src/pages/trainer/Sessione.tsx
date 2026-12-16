@@ -96,7 +96,7 @@ export function Sessione() {
         <h1>Sessione non trovata</h1>
         <p>Non esiste, oppure appartiene a un altro formatore.</p>
         <Link className="btn btn-secondario" to="/">
-          Torna a Oggi
+          Torna alle classi
         </Link>
       </section>
     )
@@ -111,7 +111,7 @@ export function Sessione() {
           <p className="sopratitolo">
             {session.class_id && session.cls ? (
               <>
-                <Link className="link" to={`/classi/${session.class_id}/sessioni`}>
+                <Link className="link" to={`/classi/${session.class_id}`}>
                   {session.cls.name}
                 </Link>{' '}
               </>
