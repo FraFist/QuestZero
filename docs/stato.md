@@ -31,16 +31,16 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 Regole di accesso nel database (RLS): lo studente vede solo i propri dati, il formatore solo i propri studenti e sessioni, l'amministratore tutto, chi non ha fatto il login niente. Codici e token salvati solo come impronta SHA-256. L'email dello studente non esce mai dal sistema di login (RNF-19).
 
 ### Dashboard (`dashboard/`, React + Vite + TypeScript)
-Schede (16/12, riorganizzate intorno alle classi):
-- Formatore: **Oggi** (sessioni aperte, classi attive, ultime sessioni), **Classi** (dentro ogni classe: Panoramica, Studenti, Sessioni, Errori frequenti, Riepilogo), **Studenti**, **Report** (Riepilogo per l'azienda ed Errori frequenti su più classi).
+Schede (16/12, classi come un'aula virtuale):
+- Formatore: **Classi** (pagina iniziale a carte con testata colorata, sessioni aperte in alto, sessioni di prova in fondo), **Studenti**, **Report** (Riepilogo per l'azienda ed Errori frequenti su più classi). Dentro la classe: **Bacheca** (sessioni aperte, cosa fare adesso, attività), **Lezioni** (chi ha fatto cosa), **Persone** (formatore e studenti, iscrizioni), **Risultati** (tabella, errori del gruppo, CSV e PDF).
 - Amministratore: le stesse, con tutte le classi e il filtro per formatore, più **Formatori**.
-- Studente: **Le mie classi** (con una sola classe si entra direttamente; dentro: Studia, Ripasso, Risultati) e **Profilo** (codice, email, informativa accettata). Le sessioni senza classe compaiono come corso "Senza classe".
+- Studente: **Le mie classi** a carte (dentro: Bacheca con cosa fare adesso, Lezioni con il ripasso in alto, Risultati) e **Profilo**. Le sessioni senza classe compaiono come corso "Senza classe".
 - Una sessione senza classe è una "sessione di prova" (demo, prove del visore).
 
 | Pagina | Cosa fa | Requisiti |
 |---|---|---|
 | Accesso | Email e password; il ruolo (profiles) decide le pagine; nessuna registrazione libera | RF-20, RF-22 |
-| Oggi (pagina iniziale) | Sessioni aperte in 1 clic, classi attive, ultime sessioni con la classe; si aggiorna con Realtime | RNF-8 |
+| Classi (pagina iniziale) | Classi a carte, sessioni aperte in 1 clic, sessioni di prova; si aggiorna con Realtime | RNF-8, RF-31 |
 | Studenti | Elenco dei propri studenti; registrazione con solo codice o con email (invito) | RF-20, RF-22, RNF-19 |
 | Nuova sessione e sessione | Codice di 6 cifre con scadenza; passa da sola a "In corso" all'abbinamento; chiusura | RF-11, RF-23 |
 | Vista dal vivo | Tempo, errori, punti, obiettivi ed eventi con etichette dal catalogo | RF-16, RNF-4, RNF-14 |
@@ -54,9 +54,9 @@ Schede (16/12, riorganizzate intorno alle classi):
 | Debriefing | Aprendo un tentativo: linea del tempo degli eventi, errori in rosso, primo errore | RF-27 |
 | Vista per l'aula | Dalla sessione, in una nuova scheda: numeri grandi e ultimi eventi, senza dati personali | RF-28 |
 | Riepilogo per l'azienda | Scenario e periodo; cifre del gruppo, tabella per studente, errori più frequenti del gruppo; download CSV (Excel) e PDF per il fascicolo | RF-29, RF-30 |
-| Classi | Elenco e creazione; classe con sotto-schede (panoramica con cosa fare adesso, iscritti con studio ed esito, sessioni, errori frequenti della classe, riepilogo CSV/PDF); filtro per classe in Studenti, Nuova sessione e Report | RF-31 |
+| Classe | Bacheca con attività e cosa fare adesso, lezioni con avanzamento del gruppo, persone e iscrizioni, risultati con CSV/PDF; filtro per classe in Studenti, Nuova sessione e Report | RF-31 |
 
-Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 119 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
+Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 123 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
 
 Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministratore di prova, solo in locale) e `npm run visore:finto -- <codice>` (simula il client Unity).
 
