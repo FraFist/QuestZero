@@ -9,7 +9,6 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
 import { loginErrorMessage } from '../lib/messages'
 import logoBianco from '../assets/questzero-orizzontale-bianco.svg'
-import logoBlu from '../assets/questzero-orizzontale-blu.svg'
 import { SimboloAnimato } from '../components/SimboloAnimato'
 
 const PUNTI = [
@@ -64,10 +63,7 @@ export function Login() {
       <SimboloAnimato className="accesso-rilievo" />
 
       <div className="accesso-logo">
-        <picture>
-          <source media="(max-width: 639px)" srcSet={logoBlu} />
-          <img src={logoBianco} alt="QuestZero" />
-        </picture>
+        <img src={logoBianco} alt="QuestZero" />
       </div>
 
       <div className="accesso-racconto">
@@ -129,7 +125,7 @@ function ModuloAccesso({ onForgot }: { onForgot: () => void }) {
 
   return (
     <>
-      <div className="accesso-intesta accesso-intesta-login">
+      <div className="accesso-intesta">
         <h1>Accedi alla dashboard</h1>
         <p>Per formatori, studenti e amministratori.</p>
       </div>

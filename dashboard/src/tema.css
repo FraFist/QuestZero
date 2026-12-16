@@ -1023,69 +1023,25 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Accesso sul telefono: pagina chiara e pulita, logo blu, titolo breve e modulo
-   direttamente sulla pagina. Il blu pieno resta solo sul computer.
+   Accesso sul telefono: come sul computer (tutto blu), con il simbolo Z grande
+   e centrato dietro il contenuto.
    --------------------------------------------------------------------------- */
 @media (max-width: 639px) {
-  .accesso {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: var(--s-5) var(--s-5) calc(var(--s-6) + env(safe-area-inset-bottom));
-    row-gap: 0;
-    background: var(--p-card);
-    color: var(--p-ink);
+  .accesso-rilievo {
+    left: 50%;
+    top: 50%;
+    bottom: auto;
+    width: 125vw;
+    opacity: 0.1;
+    max-width: none;
+    transform: translate(-50%, -50%);
   }
-  .accesso :focus-visible {
-    outline-color: var(--p-action);
-  }
-  .accesso-logo img {
-    height: 24px;
-  }
-  .accesso-rilievo,
+  /* I tre punti allungavano la pagina oltre lo schermo: sul telefono non ci sono. */
   .accesso-punti {
     display: none;
   }
-  .accesso-titolo {
-    font-size: 2rem;
-    line-height: 1.1;
-    max-width: none;
-    padding: var(--s-8, 48px) 0 0;
-    color: var(--p-ink);
-  }
-  .accesso-sottotitolo {
-    margin-top: 0;
-    padding: var(--s-2) 0 var(--s-6);
-    font-size: 1rem;
-    color: var(--p-muted);
-  }
-  .accesso-colonna {
-    align-self: stretch;
-    gap: var(--s-5);
-  }
-  .accesso-targa {
-    padding: 0;
-    box-shadow: none;
-    border-radius: 0;
-    background: none;
-  }
-  /* Il titolo "Accedi alla dashboard" resta per i lettori di schermo. */
-  .accesso-intesta-login {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .accesso-targa .btn {
-    height: 52px;
-    font-size: 1rem;
-  }
-  .accesso-nota {
-    color: var(--p-muted);
-    text-align: center;
-    margin-top: auto;
+  .accesso {
+    min-height: 100dvh;
+    align-content: center;
   }
 }
