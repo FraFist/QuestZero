@@ -1,5 +1,6 @@
 // Bacheca della classe (RF-31): a sinistra le sessioni aperte e cosa fare adesso, a destra
-// le ultime attività (iscrizioni, sessioni, simulazioni finite).
+// le ultime attività (iscrizioni, sessioni, simulazioni finite). Con un corso (RF-32) anche gli
+// incontri in aula (RF-34) e gli argomenti deboli del quiz d'ingresso (RF-33).
 import { Link } from 'react-router'
 import { useClasse } from './contesto'
 import { setArchived } from '../../../lib/classesData'
@@ -10,6 +11,8 @@ import { trainerFeed } from '../../../lib/bacheca'
 import { statusLabel } from '../../../lib/sessions'
 import { formatDateTime } from '../../../lib/format'
 import { ElencoAttivita } from '../../../components/ElencoAttivita'
+import { Incontri } from '../../../components/Incontri'
+import { weakTopics } from '../../../lib/courses'
 
 export function Bacheca() {
   const { data, canEdit, reload } = useClasse()
@@ -28,6 +31,9 @@ export function Bacheca() {
   const notReady = o.ready === null ? 0 : o.students - o.ready
   const notTried = o.students - o.tried
   const notPassed = o.tried - o.passed
+  const course = data.course
+  const quizDone = data.entryQuiz.length
+  const weak = course && course.entryQuiz.length > 0 ? weakTopics(course, data.entryQuiz, data.material).slice(0, 3) : []
 
   async function toggleArchive() {
     if (await setArchived(cls.id, !cls.archived_at)) reload()
@@ -57,6 +63,39 @@ export function Bacheca() {
           )}
         </section>
 
+        {course && (
+          <section className="carta bacheca-box">
+            <h2>Incontri in aula</h2>
+            <Incontri meetings={data.meetings} classId={cls.id} canEdit={canEdit && !cls.archived_at} onChange={reload} />
+          </section>
+        )}
+
+        {course && course.entryQuiz.length > 0 && o.students > 0 && (
+          <section className="carta bacheca-box">
+            <h2>Quiz d’ingresso</h2>
+            <p className="muted">
+              Fatto da {quizDone} di {o.students}. Serve a capire cosa sanno già, non è un voto.
+            </p>
+            {weak.length > 0 ? (
+              <>
+                <p className="bacheca-nota">Da insistere in aula:</p>
+                <ul className="argomenti-deboli">
+                  {weak.map((w) => (
+                    <li key={w.lessonId}>
+                      <span>{w.title}</span>
+                      <span className="muted">
+                        {w.wrong} {w.wrong === 1 ? 'errore' : 'errori'} su {w.total}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              quizDone > 0 && <p className="bacheca-nota">Nessun argomento debole finora.</p>
+            )}
+          </section>
+        )}
+
         <section className="carta bacheca-box">
           <h2>Cosa fare adesso</h2>
           <ul className="prossimi-passi">
@@ -70,6 +109,7 @@ export function Bacheca() {
               </li>
             ) : (
               <>
+                {course && data.meetings.length === 0 && canEdit && <li>Fissa le date degli incontri in aula.</li>}
                 {notReady > 0 && (
                   <li>
                     {notReady} {notReady === 1 ? 'studente deve' : 'studenti devono'} finire le{' '}

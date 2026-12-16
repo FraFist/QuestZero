@@ -6,11 +6,12 @@ import { sortClasses, type ClassItem } from './classes'
 export async function loadClasses(): Promise<{ classes: ClassItem[]; error: boolean }> {
   const res = await supabase
     .from('classes')
-    .select('id, name, scenario_id, trainer_id, created_at, archived_at, class_members(participant_id)')
+    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, class_members(participant_id)')
   const classes = (res.data ?? []).map((c) => ({
     id: c.id,
     name: c.name,
     scenario_id: c.scenario_id,
+    course_id: c.course_id,
     trainer_id: c.trainer_id,
     created_at: c.created_at,
     archived_at: c.archived_at,
@@ -19,10 +20,16 @@ export async function loadClasses(): Promise<{ classes: ClassItem[]; error: bool
   return { classes: sortClasses(classes), error: Boolean(res.error) }
 }
 
-export async function createClass(trainerId: string, name: string, scenarioId: string): Promise<string | null> {
+/** Crea una classe; con un corso (RF-32) lo scenario è quello del corso (controllo anche nel database). */
+export async function createClass(
+  trainerId: string,
+  name: string,
+  scenarioId: string,
+  courseId: string | null = null,
+): Promise<string | null> {
   const { data, error } = await supabase
     .from('classes')
-    .insert({ trainer_id: trainerId, name: name.trim(), scenario_id: scenarioId })
+    .insert({ trainer_id: trainerId, name: name.trim(), scenario_id: scenarioId, course_id: courseId })
     .select('id')
     .single()
   return error || !data ? null : data.id

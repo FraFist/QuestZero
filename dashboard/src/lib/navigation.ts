@@ -81,9 +81,13 @@ export function safeBack(value: string | null, fallback = '/'): string {
   return value
 }
 
-/** Link a una lezione che ricorda la pagina del corso a cui tornare. */
-export function lessonLink(scenarioId: string, lessonId: string, back: string): string {
-  return `/studio/${encodeURIComponent(scenarioId)}/${encodeURIComponent(lessonId)}?da=${encodeURIComponent(back)}`
+/**
+ * Link a una lezione che ricorda la pagina del corso a cui tornare e, se c'è, il corso
+ * (RF-32): così "lezione 2 di 7" e "Lezione successiva" seguono le lezioni del corso.
+ */
+export function lessonLink(scenarioId: string, lessonId: string, back: string, courseId?: string | null): string {
+  const corso = courseId ? `&corso=${encodeURIComponent(courseId)}` : ''
+  return `/studio/${encodeURIComponent(scenarioId)}/${encodeURIComponent(lessonId)}?da=${encodeURIComponent(back)}${corso}`
 }
 
 export interface CourseStatusInput {
@@ -93,6 +97,8 @@ export interface CourseStatusInput {
   lastOutcome: Outcome | null
   /** Lezioni da ripassare dopo l'ultima simulazione. */
   toReview: number
+  /** Il corso ha un quiz d'ingresso non ancora fatto (RF-33). */
+  quizToDo?: boolean
 }
 
 /** Frase di stato sulla carta del corso: cosa deve fare adesso lo studente. */
@@ -105,6 +111,7 @@ export function courseStatus(s: CourseStatusInput): { text: string; tone: 'azion
     return { text: `${outcome}.`, tone: s.lastOutcome === 'superato' ? 'ok' : 'neutro' }
   }
   if (s.lastOutcome === 'in-corso') return { text: 'Simulazione in corso nel visore.', tone: 'neutro' }
+  if (s.quizToDo) return { text: 'Quiz d’ingresso da fare, poi le lezioni.', tone: 'azione' }
   if (s.missingBefore === null) return { text: 'Il materiale di studio non è ancora pubblicato.', tone: 'neutro' }
   if (s.missingBefore > 0) {
     return {
@@ -121,6 +128,8 @@ export interface Course {
   scenarioId: string
   /** Nome della classe; null se senza classe (si mostra il nome dello scenario). */
   className: string | null
+  /** Corso della classe (RF-32), se c'è. */
+  courseId?: string
 }
 
 /**
@@ -129,11 +138,16 @@ export interface Course {
  * ogni materiale di studio pubblicato, così può comunque prepararsi.
  */
 export function listCourses(
-  classes: { id: string; name: string; scenario_id: string; archived_at: string | null }[],
+  classes: { id: string; name: string; scenario_id: string; archived_at: string | null; course_id?: string | null }[],
   attempts: { class_id: string | null; scenario_id: string | null }[],
   materialScenarios: string[],
 ): Course[] {
-  const courses: Course[] = classes.map((c) => ({ classId: c.id, scenarioId: c.scenario_id, className: c.name }))
+  const courses: Course[] = classes.map((c) => ({
+    classId: c.id,
+    scenarioId: c.scenario_id,
+    className: c.name,
+    ...(c.course_id ? { courseId: c.course_id } : {}),
+  }))
   const loose = new Set<string>()
   for (const a of attempts) if (!a.class_id && a.scenario_id) loose.add(a.scenario_id)
   if (courses.length === 0 && loose.size === 0) for (const s of materialScenarios) loose.add(s)

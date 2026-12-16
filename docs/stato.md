@@ -23,6 +23,7 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 10 — nomi dei formatori | Colonna display_name per formatori e amministratori, impostata dall'amministratore; mai per gli studenti | RF-22, RNF-19 |
 | Migrazione 11 — area di studio | `study_materials`: lezioni e domande di autoverifica per scenario (JSON versionato e immutabile, pubblicato dall'amministratore); `study_progress`: lezioni completate dallo studente, lette dal formatore per i propri studenti | RF-24, RF-26, RNF-11, RNF-14 |
 | Migrazione 12 — classi | `classes` (nome, scenario, formatore, archiviabile) e `class_members` (solo studenti del formatore, anche in più classi); `sessions.class_id` facoltativo e controllato; `attempt_overview` con la classe | RF-31, RF-22, RNF-11 |
+| Migrazione 13 — corsi | `courses`: corsi per livello (lezioni prima/dopo, quiz d'ingresso, moduli VR; JSON versionato e immutabile); `classes.course_id` facoltativo; `entry_quiz_results` (risposte giuste contate dal database); `class_meetings` (data, luogo, tipo). Seed: corsi antincendio livello 1, 2 e 3 e 7 lezioni nuove dalla dispensa, segnate `draft` | RF-32, RF-33, RF-34 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
 | Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
 | Edge Function `invite-participant` | Il formatore registra uno studente: con email (invito) o con il solo codice | RF-20, RF-22 |
@@ -54,14 +55,15 @@ Schede (16/12, classi come un'aula virtuale):
 | Debriefing | Aprendo un tentativo: linea del tempo degli eventi, errori in rosso, primo errore | RF-27 |
 | Vista per l'aula | Dalla sessione, in una nuova scheda: numeri grandi e ultimi eventi, senza dati personali | RF-28 |
 | Riepilogo per l'azienda | Scenario e periodo; cifre del gruppo, tabella per studente, errori più frequenti del gruppo; download CSV (Excel) e PDF per il fascicolo | RF-29, RF-30 |
+| Corsi | Nuova classe sceglie il corso (livello 1, 2, 3) o solo lo scenario; nella bacheca della classe incontri in aula e argomenti deboli dal quiz d'ingresso; lezioni filtrate per corso. Studente: percorso a tappe Prima / In aula / Dopo e quiz d'ingresso | RF-32, RF-33, RF-34 |
 | Classe | Bacheca con attività e cosa fare adesso, lezioni con avanzamento del gruppo, persone e iscrizioni, risultati con CSV/PDF; filtro per classe in Studenti, Nuova sessione e Report | RF-31 |
 
-Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 123 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
+Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 138 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
 
 Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministratore di prova, solo in locale) e `npm run visore:finto -- <codice>` (simula il client Unity).
 
 ### Test del backend (tutti passano)
-- **209** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
+- **229** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
 - **34** test unitari delle funzioni (Deno): `npm run test:unit`
 - **2** test completi contro Supabase locale e LRS di prova (15 passaggi): `npm run test:functions` — coprono anche la prova **P-4** (statement accettati da un LRS reale).
 
@@ -77,7 +79,7 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 ## Cosa resta
 
 ### Passaggi manuali online, in ordine
-1. **Aggiornare il backend online** — fatto il 24/11; **da rifare** per le migrazioni 11 e 12 e la funzione `events` del 16/12. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
+1. **Aggiornare il backend online** — fatto il 24/11; **da rifare** per le migrazioni 11, 12 e 13 e la funzione `events` del 16/12. Da ripetere dopo ogni nuova migrazione o funzione (dalla rete di casa: altre reti possono bloccare le porte 5432/6543 del database). In `backend/`:
    `npx supabase db push --remote --dry-run` (controllo), poi `npx supabase db push --remote` e `npx supabase functions deploy`.
 2. **Chiudere la registrazione libera** — fatto da Francesco (26/11): sito Supabase → Authentication → Sign In / Providers → disattivare "Allow new users to sign up" (RF-20: si entra solo su invito).
 3. **Account amministratore**: Authentication → Users → Add user → Create new user (email, password, "Auto Confirm User"). Poi in SQL Editor:
@@ -95,7 +97,8 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 10. **Indirizzo della dashboard** (quando sarà pubblicata su `dashboard.questzero.it`): Authentication → URL Configuration (Site URL e Redirect URLs) e `npx supabase secrets set DASHBOARD_URL=https://dashboard.questzero.it DASHBOARD_ORIGIN=https://dashboard.questzero.it`.
 
 11. **Materiale di studio online** (dopo il passaggio 1): in SQL Editor lo stesso `insert into public.study_materials ...` che sta in fondo a `backend/supabase/seed.sql`, dopo averne fatto rivedere i testi all'esperto di sicurezza (D2). Per correggere una lezione si pubblica una nuova `version`.
-12. **Facoltativo, xAPI verso il gestionale di un'azienda**: `npx supabase secrets set XAPI_ACTOR_HOMEPAGE=<indirizzo del gestionale>` se i codici partecipante sono gli username di quel gestionale.
+12. **Corsi online** (dopo il passaggio 11): in SQL Editor gli `insert into public.courses ...` di `backend/supabase/seed.sql` (livelli 1, 2, 3). Prima far rivedere all'esperto le 7 lezioni nuove con `"draft": true` e le domande dei quiz d'ingresso.
+13. **Facoltativo, xAPI verso il gestionale di un'azienda**: `npx supabase secrets set XAPI_ACTOR_HOMEPAGE=<indirizzo del gestionale>` se i codici partecipante sono gli username di quel gestionale.
 
 ### Da sviluppare
 - **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. Un formatore si aggiunge dal sito di Supabase (passaggi 3–4), poi gli si dà un nome dalla pagina Formatori.

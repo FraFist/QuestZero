@@ -8,6 +8,7 @@ import { courseBase, courseStatus, inCourse, listCourses, type Course } from '..
 import { reviewFor, summarizeStudy } from '../../lib/study'
 import { outcomeOf, type AttemptError } from '../../lib/results'
 import { ClasseCarta } from '../../components/ClasseCarta'
+import { materialForCourse } from '../../lib/courses'
 
 export function LeMieClassi() {
   const auth = useAuth()
@@ -75,7 +76,9 @@ function ElencoCorsi({ courses, data }: { courses: Course[]; data: StudentData &
   return (
     <ul className="elenco-classi">
       {courses.map((c) => {
-        const material = data.materials.find((m) => m.scenarioId === c.scenarioId) ?? null
+        const model = data.courses.find((k) => k.courseId === c.courseId) ?? null
+        const full = data.materials.find((m) => m.scenarioId === c.scenarioId) ?? null
+        const material = full ? materialForCourse(full, model) : null
         const attempts = data.attempts.filter((a) => inCourse(c, a))
         const last = attempts[0]
         const review = reviewFor(material, attempts, data.errors)
@@ -83,6 +86,7 @@ function ElencoCorsi({ courses, data }: { courses: Course[]; data: StudentData &
           missingBefore: material ? summarizeStudy(material, data.progress).missingBefore : null,
           lastOutcome: last ? outcomeOf(last) : null,
           toReview: review?.items.length ?? 0,
+          quizToDo: Boolean(model && model.entryQuiz.length > 0 && !data.entryQuiz.some((q) => q.course_id === model.courseId)),
         })
         const scenario = data.scenarioNames.get(c.scenarioId) ?? c.scenarioId
         const archived = Boolean(data.classes.find((k) => k.id === c.classId)?.archived_at)
@@ -92,7 +96,7 @@ function ElencoCorsi({ courses, data }: { courses: Course[]; data: StudentData &
               id={c.classId ?? c.scenarioId}
               to={courseBase(c)}
               name={c.className ?? scenario}
-              subtitle={c.className ? scenario : 'Senza classe'}
+              subtitle={model ? model.title : c.className ? scenario : 'Senza classe'}
               archived={archived}
             >
               <span className={`stato-corso stato-corso-${status.tone}`}>{status.text}</span>

@@ -25,6 +25,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"class_meetings": {
+                  Row: {
+                    "class_id": string,"created_at": string,"id": string,"kind": string,"note": string | null,"place": string,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "class_id": string,"created_at"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"place": string,"starts_at": string
+                  }
+                  Update: {
+                    "class_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"note"?: string | null,"place"?: string,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_meetings_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"class_members": {
                   Row: {
                     "added_at": string,"class_id": string,"participant_id": string
@@ -53,19 +73,65 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "archived_at": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                    "archived_at": string | null,"course_id": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
+                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "classes_trainer_id_fkey"
       columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"courses": {
+                  Row: {
+                    "content": NonNullable<Json>,"course_id": string,"published_at": string,"scenario_id": string | null,"title": string | null,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"course_id": string,"published_at"?: string,"scenario_id"?: never,"title"?: never,"version": string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"course_id"?: string,"published_at"?: string,"scenario_id"?: never,"title"?: never,"version"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"entry_quiz_results": {
+                  Row: {
+                    "answers": NonNullable<Json>,"completed_at": string,"correct_answers": number,"course_id": string,"course_version": string,"participant_id": string,"total_questions": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers": NonNullable<Json>,"completed_at"?: string,"correct_answers"?: number,"course_id": string,"course_version": string,"participant_id": string,"total_questions"?: number
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"completed_at"?: string,"correct_answers"?: number,"course_id"?: string,"course_version"?: string,"participant_id"?: string,"total_questions"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "entry_quiz_results_course_id_course_version_fkey"
+      columns: ["course_id","course_version"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["course_id","version"]
+    },{
+      foreignKeyName: "entry_quiz_results_course_id_course_version_fkey"
+      columns: ["course_id","course_version"]
+isOneToOne: false
+      referencedRelation: "courses_latest"
+      referencedColumns: ["course_id","version"]
+    },{
+      foreignKeyName: "entry_quiz_results_participant_id_fkey"
+      columns: ["participant_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -371,6 +437,14 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"courses_latest": {
+                  Row: {
+                    "content": NonNullable<Json>,"course_id": string,"published_at": string,"scenario_id": string | null,"title": string | null,"version": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
                   ]
                 },"scenarios_latest": {
                   Row: {

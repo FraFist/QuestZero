@@ -3,11 +3,21 @@ import { useOutletContext } from 'react-router'
 import type { Course } from '../../lib/navigation'
 import type { ProgressRow, ReviewItem, StudyMaterial } from '../../lib/study'
 import type { AttemptOverview, ErrorItem } from '../../lib/results'
+import type { CourseModel, EntryQuizRow, Meeting } from '../../lib/courses'
 
 export interface CourseContext {
   course: Course
   base: string
+  /** Corso della classe (RF-32), null se la classe ha solo lo scenario. */
+  model: CourseModel | null
+  /** Materiale dello scenario, già ristretto alle lezioni del corso se c'è. */
   material: StudyMaterial | null
+  /** Incontri in aula della classe (RF-34). */
+  meetings: Meeting[]
+  /** Il quiz d'ingresso fatto dallo studente per questo corso (RF-33), se l'ha fatto. */
+  quiz: EntryQuizRow | null
+  /** Ricarica i dati (dopo il quiz d'ingresso). */
+  reload: () => void
   progress: ProgressRow[]
   /** Tentativi del corso, dal più recente. */
   attempts: AttemptOverview[]

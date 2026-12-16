@@ -53,3 +53,17 @@ describe('studentFeed', () => {
     ])
   })
 })
+
+describe('studentFeed con il quiz d’ingresso (RF-33)', () => {
+  it('mostra il quiz tra le attività', () => {
+    const feed = studentFeed({
+      attempts: [],
+      lessons: [],
+      base: '/classi/c1',
+      quiz: { completedAt: '2026-12-16T10:00:00Z', correct: 3, total: 5 },
+    })
+    expect(feed).toEqual([
+      expect.objectContaining({ text: 'Hai fatto il quiz d’ingresso', detail: '3 di 5 risposte giuste', link: '/classi/c1/quiz' }),
+    ])
+  })
+})

@@ -1,22 +1,24 @@
 // Materiale di studio di un corso (RF-24): avanzamento e lezioni divise per fase
 // (prima del visore, approfondimento). La lezione torna al corso da cui si è partiti.
 import { Link } from 'react-router'
-import { PHASE_LABELS, summarizeStudy, type LessonPhase, type ProgressRow, type StudyMaterial } from '../lib/study'
+import { PHASE_LABELS, PHASE_ORDER, summarizeStudy, type ProgressRow, type StudyMaterial } from '../lib/study'
 import { lessonLink } from '../lib/navigation'
 
 export function Materiale({
   material,
   progress,
   back,
+  courseId,
 }: {
   material: StudyMaterial
   progress: ProgressRow[]
   /** Pagina a cui torna la lezione (il corso). */
   back: string
+  /** Corso della classe (RF-32): la lezione segue l'ordine del corso. */
+  courseId?: string
 }) {
   const s = summarizeStudy(material, progress)
   const done = new Map(progress.filter((r) => r.scenario_id === material.scenarioId).map((r) => [r.lesson_id, r]))
-  const phases: LessonPhase[] = ['prima', 'approfondimento']
   const pct = Math.round((s.completed / s.lessons) * 100)
 
   return (
@@ -30,7 +32,7 @@ export function Materiale({
           </p>
         </div>
         {s.next && (
-          <Link className="btn btn-primario" to={lessonLink(material.scenarioId, s.next.id, back)}>
+          <Link className="btn btn-primario" to={lessonLink(material.scenarioId, s.next.id, back, courseId)}>
             {s.completed === 0 ? 'Inizia' : 'Continua'}
           </Link>
         )}
@@ -46,7 +48,7 @@ export function Materiale({
         <span style={{ width: `${pct}%` }} />
       </div>
 
-      {phases.map((phase) => {
+      {PHASE_ORDER.map((phase) => {
         const lessons = material.lessons.filter((l) => l.phase === phase)
         if (lessons.length === 0) return null
         return (
@@ -57,7 +59,7 @@ export function Materiale({
                 const r = done.get(l.id)
                 return (
                   <li key={l.id}>
-                    <Link className="lezione-riga" to={lessonLink(material.scenarioId, l.id, back)}>
+                    <Link className="lezione-riga" to={lessonLink(material.scenarioId, l.id, back, courseId)}>
                       <span className="lezione-titolo">{l.title}</span>
                       <span className="muted">
                         {l.minutes ? `${l.minutes} min` : ''}

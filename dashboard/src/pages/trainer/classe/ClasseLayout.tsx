@@ -11,6 +11,8 @@ import { membersLabel } from '../../../lib/classes'
 import { loadMaterials, loadProgress } from '../../../lib/studyData'
 import { staffLabel } from '../../../lib/admin'
 import { classTabs } from '../../../lib/navigation'
+import { loadCourses, loadEntryQuiz, loadMeetings } from '../../../lib/coursesData'
+import { materialForCourse } from '../../../lib/courses'
 import type { ClassContext, ClassData } from './contesto'
 import { formatDate } from '../../../lib/format'
 import { Schede } from '../../../components/Schede'
@@ -30,7 +32,7 @@ export function ClasseLayout() {
       const cls = await supabase
         .from('classes')
         .select(
-          'id, name, scenario_id, trainer_id, archived_at, created_at, class_members(participant_id, added_at), trainer:profiles!classes_trainer_id_fkey(display_name)',
+          'id, name, scenario_id, course_id, trainer_id, archived_at, created_at, class_members(participant_id, added_at), trainer:profiles!classes_trainer_id_fkey(display_name)',
         )
         .eq('id', id)
         .maybeSingle()
@@ -40,16 +42,21 @@ export function ClasseLayout() {
       }
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
       const addedAt = new Map((cls.data.class_members ?? []).map((m) => [m.participant_id, m.added_at]))
-      const [students, names, materials, progress, attempts, sessions] = await Promise.all([
+      const [students, names, materials, progress, attempts, sessions, courses, meetings, quiz] = await Promise.all([
         supabase.from('profiles').select('id, participant_code, trainer_id').eq('role', 'participant').order('participant_code'),
         loadScenarioNames(),
         loadMaterials(),
         loadProgress(memberIds),
         supabase.from('attempt_overview').select('*').eq('class_id', id).order('started_at'),
         supabase.from('sessions').select(SESSION_COLUMNS).eq('class_id', id).order('created_at', { ascending: false }),
+        loadCourses(),
+        loadMeetings([id]),
+        loadEntryQuiz(memberIds),
       ])
       if (!current) return
       const { class_members: _m, trainer, ...plain } = cls.data
+      const course = courses.courses.find((c) => c.courseId === plain.course_id) ?? null
+      const material = materials.materials.find((m) => m.scenarioId === plain.scenario_id) ?? null
       const all = (students.data ?? []).map((s) => ({ id: s.id, code: s.participant_code ?? s.id, trainerId: s.trainer_id }))
       setData({
         cls: plain,
@@ -58,7 +65,10 @@ export function ClasseLayout() {
         members: all.filter((s) => memberIds.includes(s.id)).map((s) => ({ ...s, addedAt: addedAt.get(s.id) ?? plain.created_at })),
         // Si iscrivono solo gli studenti del formatore della classe (controllo anche nel database).
         others: all.filter((s) => !memberIds.includes(s.id) && s.trainerId === plain.trainer_id),
-        material: materials.materials.find((m) => m.scenarioId === plain.scenario_id) ?? null,
+        course,
+        material: material ? materialForCourse(material, course) : null,
+        meetings,
+        entryQuiz: course ? quiz.filter((q) => q.course_id === course.courseId) : [],
         progress: progress.rows,
         attempts: attempts.data ?? [],
         sessions: ((sessions.data ?? []) as unknown as SessionRow[]).map((x) => ({
@@ -103,10 +113,11 @@ export function ClasseLayout() {
         <ClasseTestata
           id={cls.id}
           name={cls.name}
-          subtitle={data.scenarioName}
+          subtitle={data.course?.title ?? data.scenarioName}
           meta={
             <>
               {membersLabel(data.members.length)} · dal {formatDate(cls.created_at)}
+              {data.course?.hours ? ` · ${data.course.hours} ore in aula` : ''}
               {!isTrainer && ` · ${data.trainerName}`}
             </>
           }

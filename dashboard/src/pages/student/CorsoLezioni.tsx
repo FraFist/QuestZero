@@ -28,7 +28,7 @@ export function CorsoLezioni() {
           <ul className="elenco-lezioni">
             {review.items.map((r) => (
               <li key={r.lesson.id}>
-                <Link className="lezione-riga" to={lessonLink(course.scenarioId, r.lesson.id, back)}>
+                <Link className="lezione-riga" to={lessonLink(course.scenarioId, r.lesson.id, back, course.courseId)}>
                   <span className="lezione-titolo">{r.lesson.title}</span>
                   <span className="muted">Errori collegati: {r.reasons.join(', ')}</span>
                 </Link>
@@ -37,7 +37,7 @@ export function CorsoLezioni() {
           </ul>
         </section>
       )}
-      <Materiale material={material} progress={progress} back={back} />
+      <Materiale material={material} progress={progress} back={back} courseId={course.courseId} />
     </>
   )
 }
