@@ -1,8 +1,9 @@
 // Tabella dei tentativi con esito, punti, livello ed errori (RF-17; riusata per RF-21).
-// Ogni riga si apre per mostrare gli errori del tentativo con le etichette del catalogo.
+// Ogni riga si apre sul debriefing del tentativo: linea del tempo degli eventi con le etichette del catalogo (RF-27).
 import { Fragment, useState } from 'react'
 import { Link } from 'react-router'
-import { formatClock, formatDateTime, formatDuration } from '../lib/format'
+import { formatDateTime, formatDuration } from '../lib/format'
+import { LineaDelTempo } from './LineaDelTempo'
 import {
   OUTCOME_CLASSES,
   OUTCOME_LABELS,
@@ -16,11 +17,14 @@ export function TabellaTentativi({
   attempts,
   errors,
   sessionLink = true,
+  reviewLink = false,
 }: {
   attempts: AttemptOverview[]
   errors: Map<string, ErrorItem[]>
   /** Il formatore può aprire la sessione; lo studente no. */
   sessionLink?: boolean
+  /** Lo studente può passare al ripasso degli errori (RF-25). */
+  reviewLink?: boolean
 }) {
   const [open, setOpen] = useState<Set<string>>(new Set())
   const toggle = (id: string) =>
@@ -79,7 +83,7 @@ export function TabellaTentativi({
                       aria-controls={detailId}
                       onClick={() => toggle(a.attempt_id)}
                     >
-                      {isOpen ? 'Chiudi' : 'Errori'}
+                      {isOpen ? 'Chiudi' : 'Debriefing'}
                     </button>
                   </td>
                 </tr>
@@ -87,19 +91,16 @@ export function TabellaTentativi({
                   <tr className="riga-dettaglio" id={detailId}>
                     <td colSpan={9}>
                       <div className="dettaglio">
-                        {list.length === 0 ? (
-                          <p className="muted">Nessun errore in questo tentativo.</p>
-                        ) : (
-                          <ol className="elenco-errori">
-                            {list.map((e) => (
-                              <li key={e.key}>
-                                <time className="num muted" dateTime={e.at}>
-                                  {formatClock(e.at)}
-                                </time>
-                                <span>{e.kind === 'zona' ? `Zona di pericolo: ${e.text}` : e.text}</span>
-                              </li>
-                            ))}
-                          </ol>
+                        <LineaDelTempo
+                          attemptId={a.attempt_id}
+                          scenarioId={a.scenario_id}
+                          scenarioVersion={a.scenario_version}
+                          startedAt={a.started_at}
+                        />
+                        {reviewLink && list.length > 0 && (
+                          <Link className="link" to="/studio">
+                            Ripassa le lezioni su questi errori
+                          </Link>
                         )}
                         {sessionLink && (
                           <Link className="link" to={`/sessioni/${a.session_id}`}>

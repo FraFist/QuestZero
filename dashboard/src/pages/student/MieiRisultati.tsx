@@ -61,7 +61,7 @@ export function MieiRisultati() {
           <p>Quando completi o interrompi lo scenario nel visore, il risultato compare qui.</p>
         </section>
       ) : (
-        <TabellaTentativi attempts={attempts} errors={errors} sessionLink={false} />
+        <TabellaTentativi attempts={attempts} errors={errors} sessionLink={false} reviewLink />
       )}
     </>
   )
