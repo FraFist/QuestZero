@@ -10,15 +10,17 @@ import { supabase } from '../../lib/supabase'
 import { staffLabel } from '../../lib/admin'
 import { SESSION_COLUMNS, loadScenarioNames, statusLabel, type SessionRow } from '../../lib/sessions'
 import { createClass, loadClasses } from '../../lib/classesData'
-import { loadCourses } from '../../lib/coursesData'
+import { loadCourses, loadMeetings } from '../../lib/coursesData'
 import { useEnte } from '../../lib/ente-context'
 import { coursesForOrg, trainerInScope } from '../../lib/ente'
 import { loadOrganizations } from '../../lib/enteData'
-import { courseMeta, type CourseModel } from '../../lib/courses'
+import { courseMeta, meetingKindLabel, splitMeetings, type CourseModel, type Meeting } from '../../lib/courses'
 import { membersLabel, validateClassName, type ClassItem } from '../../lib/classes'
-import { formatDate, formatDateTime } from '../../lib/format'
+import { formatDate, formatDateTime, formatTime, greeting } from '../../lib/format'
 import type { SessionListItem } from '../../lib/sessionList'
-import { ClasseCarta } from '../../components/ClasseCarta'
+import { ClasseCarta, PilaAvatar } from '../../components/ClasseCarta'
+import { Icona } from '../../components/Icona'
+import type { IconName } from '../../lib/icons'
 import { ElencoSessioni } from '../../components/ElencoSessioni'
 
 type Row = SessionRow & { trainer_id: string; trainer: { display_name: string | null } | null }
@@ -37,6 +39,10 @@ export function Classi() {
   const [loadError, setLoadError] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [version, setVersion] = useState(0)
+  // Codici degli studenti (per gli avatar) e incontri delle classi (agenda a destra).
+  const [codes, setCodes] = useState<Map<string, string>>(new Map())
+  const [meetings, setMeetings] = useState<Meeting[]>([])
+  const [now] = useState(() => new Date())
 
   useEffect(() => {
     let current = true
@@ -51,8 +57,13 @@ export function Classi() {
       isTrainer ? Promise.resolve(null) : supabase.from('profiles').select('id, display_name').eq('role', 'trainer'),
       loadCourses(),
       isTrainer ? loadOrganizations() : Promise.resolve(null),
-    ]).then(([c, n, s, t, k, o]) => {
+      supabase.from('profiles').select('id, participant_code').eq('role', 'participant'),
+    ]).then(([c, n, s, t, k, o, p]) => {
       if (!current) return
+      setCodes(new Map((p.data ?? []).map((r) => [r.id, r.participant_code ?? ''])))
+      void loadMeetings(c.classes.filter((x) => !x.archived_at).map((x) => x.id)).then((m) => {
+        if (current) setMeetings(m)
+      })
       // Il formatore vede solo i corsi offerti dal suo ente (RF-36); la RLS gli mostra solo il suo.
       setCourses(o ? coursesForOrg(k.courses, o.orgs[0]?.courseIds ?? []) : k.courses)
       setClasses(c.classes)
@@ -112,12 +123,30 @@ export function Classi() {
     return course ? course.title : (names.get(c.scenario_id) ?? c.scenario_id)
   }
 
+  const me = auth.status === 'signed_in' ? auth.profile.display_name : null
+  const orgName = ente.enabled ? ente.orgs.find((o) => o.id === ente.selected)?.name : undefined
+  const today = now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+  const studentsInClasses = new Set(active.flatMap((c) => c.memberIds)).size
+  const nextMeetings = splitMeetings(
+    meetings.filter((m) => active.some((c) => c.id === m.class_id)),
+    now,
+  ).next
+  const nextMeeting = nextMeetings[0]
+  const courseOf = (c: ClassItem) => courses.find((k) => k.courseId === c.course_id)
+  const nextOf = (classId: string) => nextMeetings.find((m) => m.class_id === classId)
+
   return (
     <>
-      <div className="pagina-testa">
+      <div className="benvenuto">
         <div>
-          <h1>Classi</h1>
-          <p>{isTrainer ? 'Entra in una classe per seguire studenti, lezioni, sessioni e risultati.' : 'Le classi di tutti i formatori.'}</p>
+          <h1>
+            {greeting(now)}
+            {me ? `, ${me.split(' ')[0]}` : ''}
+          </h1>
+          <p>
+            {today}
+            {orgName ? ` · ${orgName}` : ''}
+          </p>
         </div>
         <div className="azioni-pagina">
           {!isTrainer && trainerOptions.length > 1 && (
@@ -138,15 +167,30 @@ export function Classi() {
           {isTrainer && (
             <>
               <Link className="btn btn-secondario" to="/sessioni/nuova">
+                <Icona name="visore" />
                 Sessione di prova
               </Link>
               <button className="btn btn-primario" type="button" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+                <Icona name="piu" />
                 Nuova classe
               </button>
             </>
           )}
         </div>
       </div>
+
+      <ul className="cifre" aria-label="In breve">
+        <Cifra icon="classi" tone="cielo" value={String(active.length)} label={active.length === 1 ? 'classe attiva' : 'classi attive'} />
+        <Cifra icon="studenti" tone="menta" value={String(studentsInClasses)} label="studenti nelle classi" />
+        <Cifra icon="visore" tone="pesca" value={String(open.length)} label={open.length === 1 ? 'sessione aperta ora' : 'sessioni aperte ora'} />
+        <Cifra
+          icon="calendario"
+          tone="lavanda"
+          text
+          value={nextMeeting ? formatDayMonth(nextMeeting.starts_at) : 'Nessuno'}
+          label="prossimo incontro in aula"
+        />
+      </ul>
 
       {isTrainer && showForm && <NuovaClasse scenarios={names} courses={courses} onCancel={() => setShowForm(false)} />}
 
@@ -156,85 +200,167 @@ export function Classi() {
         </div>
       )}
 
-      {open.length > 0 && (
-        <section className="sezione">
-          <h2>Aperte adesso</h2>
-          <div className="elenco-sessioni">
-            {open.map((s) => (
-              <Link key={s.id} className="carta sessione-carta" to={`/sessioni/${s.id}`}>
-                <span className={`esito ${s.status === 'active' ? 'esito-attivo' : 'esito-neutro'}`}>{statusLabel(s.status)}</span>
-                <h3 className="codice">{s.participant?.participant_code ?? 'Studente spostato'}</h3>
-                <p className="muted">
-                  {s.cls ? s.cls.name : 'Sessione di prova'}
-                  <br />
-                  {!isTrainer && `${staffLabel(s.trainer?.display_name, s.trainer_id)} · `}
-                  {formatDateTime(s.created_at)}
+      <div className="home-griglia">
+        <div className="home-principale">
+          {open.length > 0 && (
+            <section>
+              <div className="titolo-sezione">
+                <h2>Aperte adesso</h2>
+              </div>
+              <div className="elenco-sessioni">
+                {open.map((s) => (
+                  <Link key={s.id} className="carta sessione-carta" to={`/sessioni/${s.id}`}>
+                    <span className={`esito ${s.status === 'active' ? 'esito-attivo' : 'esito-neutro'}`}>{statusLabel(s.status)}</span>
+                    <h3 className="codice">{s.participant?.participant_code ?? 'Studente spostato'}</h3>
+                    <p className="muted">
+                      {s.cls ? s.cls.name : 'Sessione di prova'}
+                      <br />
+                      {!isTrainer && `${staffLabel(s.trainer?.display_name, s.trainer_id)} · `}
+                      {formatDateTime(s.created_at)}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section>
+            <div className="titolo-sezione">
+              <h2>{isTrainer ? 'Le tue classi' : 'Classi'}</h2>
+            </div>
+            {shown === null ? (
+              <p className="muted">Caricamento…</p>
+            ) : active.length === 0 ? (
+              <div className="carta vuoto">
+                <h3>Nessuna classe attiva</h3>
+                <p>
+                  {isTrainer
+                    ? 'Crea la prima con Nuova classe: per esempio il gruppo di un’azienda in un mese.'
+                    : 'I formatori non hanno ancora creato classi.'}
                 </p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+              </div>
+            ) : (
+              <ul className="elenco-classi">
+                {active.map((c) => {
+                  const m = nextOf(c.id)
+                  return (
+                    <li key={c.id}>
+                      <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={subtitle(c)} level={courseOf(c)?.level}>
+                        <PilaAvatar
+                          codes={c.memberIds.map((id) => codes.get(id) ?? '').filter(Boolean)}
+                          label={membersLabel(c.memberIds.length)}
+                        />
+                        {!isTrainer && <span className="muted">{trainers.get(c.trainer_id) ?? 'Formatore'}</span>}
+                        {openByClass(c.id) > 0 ? (
+                          <span className="esito esito-attivo">
+                            {openByClass(c.id)} {openByClass(c.id) === 1 ? 'sessione aperta' : 'sessioni aperte'}
+                          </span>
+                        ) : (
+                          <span className="classe-riga">
+                            <Icona name="calendario" size={16} />
+                            {m ? `${meetingKindLabel(m.kind)}, ${formatDateTime(m.starts_at)}` : `Dal ${formatDate(c.created_at)}`}
+                          </span>
+                        )}
+                      </ClasseCarta>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
 
-      <section className="sezione">
-        <h2 className="sr-only">Classi attive</h2>
-        {shown === null ? (
-          <p className="muted">Caricamento…</p>
-        ) : active.length === 0 ? (
-          <div className="carta vuoto">
-            <h3>Nessuna classe attiva</h3>
-            <p>
-              {isTrainer
-                ? 'Crea la prima con Nuova classe: per esempio il gruppo di un’azienda in un mese.'
-                : 'I formatori non hanno ancora creato classi.'}
-            </p>
-          </div>
-        ) : (
-          <ul className="elenco-classi">
-            {active.map((c) => (
-              <li key={c.id}>
-                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={subtitle(c)}>
-                  <span>{membersLabel(c.memberIds.length)}</span>
-                  {!isTrainer && <span className="muted">{trainers.get(c.trainer_id) ?? 'Formatore'}</span>}
-                  {openByClass(c.id) > 0 ? (
-                    <span className="esito esito-attivo">
-                      {openByClass(c.id)} {openByClass(c.id) === 1 ? 'sessione aperta' : 'sessioni aperte'}
-                    </span>
-                  ) : (
-                    <span className="muted">Dal {formatDate(c.created_at)}</span>
-                  )}
-                </ClasseCarta>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          {archived.length > 0 && (
+            <details className="archiviate">
+              <summary>Classi archiviate ({archived.length})</summary>
+              <ul className="elenco-classi">
+                {archived.map((c) => (
+                  <li key={c.id}>
+                    <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={subtitle(c)} level={courseOf(c)?.level} archived>
+                      <span>{membersLabel(c.memberIds.length)}</span>
+                    </ClasseCarta>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
 
-      {archived.length > 0 && (
-        <details className="sezione archiviate">
-          <summary>Classi archiviate ({archived.length})</summary>
-          <ul className="elenco-classi">
-            {archived.map((c) => (
-              <li key={c.id}>
-                <ClasseCarta id={c.id} to={`/classi/${c.id}`} name={c.name} subtitle={subtitle(c)} archived>
-                  <span>{membersLabel(c.memberIds.length)}</span>
-                </ClasseCarta>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+          {trial.length > 0 && (
+            <section className="sezione">
+              <div>
+                <h2>Sessioni di prova</h2>
+                <p className="muted">Sessioni senza classe: demo, prove del visore o fatte prima delle classi.</p>
+              </div>
+              <ElencoSessioni sessions={trial} showTrainer={!isTrainer} scenarioNames={names} />
+            </section>
+          )}
+        </div>
 
-      {trial.length > 0 && (
-        <section className="sezione">
-          <div>
-            <h2>Sessioni di prova</h2>
-            <p className="muted">Sessioni senza classe: demo, prove del visore o fatte prima delle classi.</p>
-          </div>
-          <ElencoSessioni sessions={trial} showTrainer={!isTrainer} scenarioNames={names} />
-        </section>
-      )}
+        <aside className="home-lato">
+          <section className="pannello" aria-labelledby="agenda-titolo">
+            <h2 id="agenda-titolo">Prossimi incontri</h2>
+            {nextMeetings.length === 0 ? (
+              <p className="pannello-vuoto">Nessun incontro in programma. Si aggiungono dalla bacheca di una classe: data, luogo e tipo.</p>
+            ) : (
+              <ul className="agenda">
+                {nextMeetings.slice(0, 5).map((m, i) => (
+                  <li key={m.id}>
+                    <Link to={`/classi/${m.class_id}`}>
+                      <span className={`agenda-data tono-${AGENDA_TONES[i % AGENDA_TONES.length]}`}>
+                        <span className="agenda-giorno">{new Date(m.starts_at).getDate()}</span>
+                        <span className="agenda-mese">{formatMonth(m.starts_at)}</span>
+                      </span>
+                      <span className="agenda-testo">
+                        <span className="agenda-titolo">{meetingKindLabel(m.kind)}</span>
+                        <span className="muted">{classes?.find((c) => c.id === m.class_id)?.name}</span>
+                        <span className="muted">
+                          {formatTime(m.starts_at)} · {m.place}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </aside>
+      </div>
     </>
+  )
+}
+
+const AGENDA_TONES = ['lavanda', 'menta', 'pesca', 'cielo'] as const
+
+function formatDayMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }).replace('.', '')
+}
+function formatMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')
+}
+
+/** Una cifra in apertura: icona su fondo pastello, valore e cosa conta. */
+function Cifra({
+  icon,
+  tone,
+  value,
+  label,
+  text = false,
+}: {
+  icon: IconName
+  tone: 'cielo' | 'menta' | 'pesca' | 'lavanda' | 'sole'
+  value: string
+  label: string
+  text?: boolean
+}) {
+  return (
+    <li className="cifra">
+      <span className={`cifra-icona tono-${tone}`}>
+        <Icona name={icon} size={24} />
+      </span>
+      <span>
+        <span className={`cifra-valore${text ? ' testo' : ''}`}>{value}</span>
+        <span className="cifra-etichetta">{label}</span>
+      </span>
+    </li>
   )
 }
 

@@ -1,0 +1,16 @@
+// Nomi delle icone disegnate in components/Icona.tsx (qui solo i nomi, per i menu).
+export type IconName =
+  | 'classi'
+  | 'studenti'
+  | 'formatori'
+  | 'enti'
+  | 'report'
+  | 'profilo'
+  | 'esci'
+  | 'calendario'
+  | 'visore'
+  | 'lezioni'
+  | 'luogo'
+  | 'piu'
+  | 'freccia'
+  | 'fiamma'

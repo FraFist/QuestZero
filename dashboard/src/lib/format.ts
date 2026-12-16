@@ -63,3 +63,25 @@ export function formatDuration(ms: number): string {
   const ss = String(s).padStart(2, '0')
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
+
+/**
+ * Sigla per l'avatar: le iniziali di nome e cognome ("Anna Bianchi" → "AB"), oppure le ultime
+ * cifre di un codice studente ("MR-004" → "04"). Mai dati personali in più di quelli mostrati.
+ */
+export function initials(label: string): string {
+  const t = label.trim()
+  if (!t) return '·'
+  const digits = t.match(/(\d{1,2})\D*$/)
+  if (/^[A-Za-z]{0,4}[-_]?\d+$/.test(t) && digits) return digits[1].padStart(2, '0')
+  const words = t.split(/\s+/).filter((w) => /[A-Za-zÀ-ÿ]/.test(w[0]))
+  if (words.length === 0) return t.slice(0, 2).toUpperCase()
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : (words[0][1] ?? ''))).toUpperCase()
+}
+
+/** Saluto secondo l'ora del giorno. */
+export function greeting(now: Date): string {
+  const h = now.getHours()
+  if (h < 13) return 'Buongiorno'
+  if (h < 18) return 'Buon pomeriggio'
+  return 'Buonasera'
+}
