@@ -1693,3 +1693,66 @@ input.input-strumenti {
   padding: var(--s-4) var(--s-4) var(--s-2);
   font-weight: 500;
 }
+
+/* ---------------------------------------------------------------------------
+   Debriefing (RF-27): linea del tempo del tentativo.
+   --------------------------------------------------------------------------- */
+.linea-tempo {
+  display: grid;
+  gap: var(--s-4);
+}
+.linea-riassunto {
+  font-weight: 500;
+}
+.linea-barra {
+  position: relative;
+  height: 24px;
+  margin: 0 8px;
+}
+.linea-barra::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11px;
+  height: 2px;
+  background: var(--p-line);
+}
+.linea-punto {
+  position: absolute;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--p-card);
+  background: var(--p-muted);
+}
+.linea-punto.tono-ok {
+  background: var(--ok-ink);
+}
+.linea-punto.tono-errore {
+  background: var(--err-ink);
+}
+.linea-eventi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.linea-eventi li {
+  display: flex;
+  gap: var(--s-4);
+  align-items: baseline;
+}
+.linea-eventi li.tono-errore {
+  color: var(--err-ink);
+}
+.linea-ora {
+  min-width: 3.5em;
+  font-size: var(--t-small);
+}
+.dettaglio .linea-tempo {
+  justify-self: stretch;
+}
