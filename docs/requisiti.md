@@ -25,7 +25,7 @@ Fuori (non implementare): altri scenari, gestione di corsi oltre a RF-32–RF-34
 ## Ruoli
 - **Partecipante**: svolge lo scenario nel visore; con il proprio account consulta i propri risultati nella dashboard.
 - **Formatore**: conduce l'aula, segue la sessione dalla dashboard, fa il debriefing. Invita i propri studenti e vede solo loro e le proprie sessioni.
-- **Amministratore**: vede tutti i dati di tutti i formatori e studenti; crea gli account di formatori, amministratori e studenti (RF-35); sposta uno studente da un formatore a un altro.
+- **Amministratore**: vede tutti i dati di tutti i formatori e studenti; crea gli account di formatori, amministratori e studenti (RF-35); gestisce gli enti e vede i dati per ente (RF-36); sposta uno studente da un formatore a un altro.
 - Gli altri stakeholder (ente di formazione, amministratore IT, responsabile privacy) non sono utenti del sistema, ma generano requisiti.
 
 ## Requisiti utente
@@ -81,6 +81,7 @@ Componente indicativo: **VR** = client Unity, **BE** = backend, **DB** = dashboa
 | RF-33 | Corsi | Proporre al partecipante, prima del corso, un quiz d'ingresso sulle lezioni del corso, con la correzione e la spiegazione di ogni risposta; mostrare al formatore chi è preparato e gli argomenti deboli della classe (quiz d'ingresso e domande delle lezioni), senza classifiche. | RU-5, RU-9 | BE, DB |
 | RF-34 | Corsi | Consentire al formatore di indicare gli incontri in aula della classe (data, luogo, tipo); mostrare al partecipante il percorso a tappe Prima (quiz e lezioni), In aula (incontri e simulazioni), Dopo (ripasso e approfondimento). | RU-5, RU-9 | BE, DB |
 | RF-35 | Account | Consentire all'amministratore di creare dalla dashboard gli account di formatori e amministratori (nome, email, password iniziale o invito via email) e gli account dei partecipanti assegnandoli a un formatore; il formatore crea solo partecipanti per sé. La password iniziale ha almeno 8 caratteri. | RU-5 | BE |
+| RF-36 | Account | Gestire gli enti clienti (es. Poliba): l'amministratore crea un ente, sceglie quali corsi offre tra quelli comuni e assegna i formatori all'ente; studenti, classi e sessioni stanno nell'ente del loro formatore. L'amministratore sceglie l'ente in alto e vede classi, studenti, formatori e riepilogo solo di quell'ente; il formatore crea classi solo con i corsi del suo ente. | RU-5 | BE, DB |
 
 ## Requisiti non funzionali
 | ID | Caratteristica (ISO 25010) | Requisito | Fonte |
@@ -123,6 +124,7 @@ Gli ID P-n sono aggiunti qui per comodità; nella specifica le prove non sono nu
 | P-2 | Sessioni di prova con risultati attesi noti | Test | RF-4, RF-6, RF-7, RF-11, RF-12, RF-13, RF-14, RF-23 | Eventi, indicatori, punti, livello ed esiti coincidono con i valori attesi. |
 | P-3 | Dashboard | Test, dimostrazione | RF-16, RF-17, RF-18, RF-19, RF-21, RF-27, RF-28, RF-29, RF-30, RNF-8 | Dati attesi in tempo reale, vista live in non più di 3 clic, vista per l'aula senza dati personali, linea del tempo coerente con gli eventi, report PDF e CSV scaricati; il partecipante vede i propri tentativi. |
 | P-12 | Corsi | Test, dimostrazione | RF-32, RF-33, RF-34 | Il formatore crea una classe del livello 2 e ne aggiunge l'incontro; lo studente vede solo le 11 lezioni del livello 2, fa il quiz d'ingresso e vede il percorso a tappe; il formatore vede chi è preparato e gli argomenti deboli; il database conta le risposte giuste del quiz. |
+| P-13 | Enti | Test, dimostrazione | RF-36 | L'amministratore crea l'ente Poliba con i corsi di livello 1 e 2 e gli assegna un formatore; scegliendo Poliba vede solo le classi e gli studenti di quel formatore; il formatore non può creare una classe di livello 3 e vede solo il proprio ente. |
 | P-11 | Area di studio e classi | Test, dimostrazione | RF-24, RF-25, RF-26, RF-31 | Il partecipante completa una lezione con le domande e vede il ripasso degli errori del proprio tentativo; il formatore vede l'avanzamento solo dei propri studenti; un formatore crea una classe, iscrive solo i propri studenti e ne vede il riepilogo; lo studente vede il materiale delle proprie classi. |
 | P-4 | Invio a un sistema di tracciamento di prova | Test | RF-15, RNF-5 | I risultati arrivano al sistema di prova in formato xAPI. |
 | P-5 | Misure di prestazione | Test | RNF-2, RNF-3, RNF-4 | Soglie rispettate durante lo scenario e sulla dashboard. |

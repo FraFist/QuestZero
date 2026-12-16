@@ -1,11 +1,13 @@
 // Amministratore: tutti gli studenti, registrazione per un formatore (RF-35) e spostamento tra formatori (RF-22).
 // Solo l'amministratore può aggiornare i profili (regola profiles_update_admin nel database).
+// La scelta dell'ente in alto (RF-36) mostra solo gli studenti dei formatori di quell'ente.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/format'
 import { staffLabel } from '../../lib/admin'
 import { RegistraStudente } from '../../components/RegistraStudente'
+import { useEnte } from '../../lib/ente-context'
 
 interface Student {
   id: string
@@ -24,6 +26,7 @@ export function AdminStudenti() {
   const [loadError, setLoadError] = useState(false)
   const [status, setStatus] = useState<{ kind: 'ok' | 'errore'; text: string } | null>(null)
   const [version, setVersion] = useState(0)
+  const ente = useEnte()
 
   useEffect(() => {
     let current = true
@@ -61,6 +64,9 @@ export function AdminStudenti() {
     setStatus({ kind: 'ok', text: `${student.participant_code} ora è di ${to}. Le sue sessioni passate restano al formatore che le ha create.` })
   }
 
+  const shown = students?.filter((s) => ente.inScope(s.trainer_id)) ?? null
+  const trainersInScope = trainers.filter((t) => ente.inScope(t.id))
+
   return (
     <>
       <div className="pagina-testa">
@@ -70,7 +76,7 @@ export function AdminStudenti() {
         </div>
       </div>
 
-      <RegistraStudente trainers={trainers} onRegistered={() => setVersion((v) => v + 1)} />
+      <RegistraStudente trainers={trainersInScope} onRegistered={() => setVersion((v) => v + 1)} />
 
       {loadError && (
         <div className="avviso avviso-errore" role="alert">
@@ -81,9 +87,9 @@ export function AdminStudenti() {
         {status?.text ?? ''}
       </p>
 
-      {students === null ? (
+      {shown === null ? (
         <p className="muted">Caricamento…</p>
-      ) : students.length === 0 ? (
+      ) : shown.length === 0 ? (
         <section className="carta vuoto">
           <h2>Nessuno studente</h2>
           <p>Registrali qui sopra, oppure li registrano i formatori dalla loro pagina Studenti.</p>
@@ -99,7 +105,7 @@ export function AdminStudenti() {
               </tr>
             </thead>
             <tbody>
-              {students.map((s) => (
+              {shown.map((s) => (
                 <tr key={s.id}>
                   <td>
                     <Link className="codice link-codice" to={`/studenti/${s.id}`} aria-label={`Risultati di ${s.participant_code}`}>
@@ -117,7 +123,7 @@ export function AdminStudenti() {
                       value={s.trainer_id ?? ''}
                       onChange={(e) => void move(s, e.target.value)}
                     >
-                      {trainers.map((t) => (
+                      {trainers.filter((t) => t.id === s.trainer_id || ente.inScope(t.id)).map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.label}
                         </option>

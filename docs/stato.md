@@ -24,6 +24,7 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 11 — area di studio | `study_materials`: lezioni e domande di autoverifica per scenario (JSON versionato e immutabile, pubblicato dall'amministratore); `study_progress`: lezioni completate dallo studente, lette dal formatore per i propri studenti | RF-24, RF-26, RNF-11, RNF-14 |
 | Migrazione 12 — classi | `classes` (nome, scenario, formatore, archiviabile) e `class_members` (solo studenti del formatore, anche in più classi); `sessions.class_id` facoltativo e controllato; `attempt_overview` con la classe | RF-31, RF-22, RNF-11 |
 | Migrazione 13 — corsi | `courses`: corsi per livello (lezioni prima/dopo, quiz d'ingresso, moduli VR; JSON versionato e immutabile); `classes.course_id` facoltativo; `entry_quiz_results` (risposte giuste contate dal database); `class_meetings` (data, luogo, tipo). Seed: corsi antincendio livello 1, 2 e 3 e 7 lezioni nuove dalla dispensa, segnate `draft` | RF-32, RF-33, RF-34 |
+| Migrazione 14 — enti | `organizations` e `organization_courses`: enti clienti e corsi offerti; ente del formatore (`profiles.organization_id`), studenti e classi seguono il formatore; il formatore crea classi solo con i corsi del suo ente | RF-36, RNF-11 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
 | Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
 | Edge Function `invite-participant` | Il formatore registra uno studente: con email (invito) o con il solo codice | RF-20, RF-22 |
@@ -34,7 +35,7 @@ Regole di accesso nel database (RLS): lo studente vede solo i propri dati, il fo
 ### Dashboard (`dashboard/`, React + Vite + TypeScript)
 Schede (16/12, classi come un'aula virtuale):
 - Formatore: **Classi** (pagina iniziale a carte con testata colorata, sessioni aperte in alto, sessioni di prova in fondo), **Studenti**, **Report** (Riepilogo per l'azienda ed Errori frequenti su più classi). Dentro la classe: **Bacheca** (sessioni aperte, cosa fare adesso, attività), **Lezioni** (chi ha fatto cosa), **Persone** (formatore e studenti, iscrizioni), **Risultati** (tabella, errori del gruppo, CSV e PDF).
-- Amministratore: le stesse, con tutte le classi e il filtro per formatore, più **Formatori**.
+- Amministratore: le stesse, con tutte le classi e il filtro per formatore, più **Formatori** ed **Enti**; in alto sceglie l'ente da guardare (RF-36).
 - Studente: **Le mie classi** a carte (dentro: Bacheca con cosa fare adesso, Lezioni con il ripasso in alto, Risultati) e **Profilo**. Le sessioni senza classe compaiono come corso "Senza classe".
 - Una sessione senza classe è una "sessione di prova" (demo, prove del visore).
 
@@ -58,12 +59,12 @@ Schede (16/12, classi come un'aula virtuale):
 | Corsi | Nuova classe sceglie il corso (livello 1, 2, 3) o solo lo scenario; nella bacheca della classe incontri in aula e argomenti deboli dal quiz d'ingresso; lezioni filtrate per corso. Studente: percorso a tappe Prima / In aula / Dopo e quiz d'ingresso | RF-32, RF-33, RF-34 |
 | Classe | Bacheca con attività e cosa fare adesso, lezioni con avanzamento del gruppo, persone e iscrizioni, risultati con CSV/PDF; filtro per classe in Studenti, Nuova sessione e Report | RF-31 |
 
-Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 138 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
+Grafica: accesso tutto Blu Elettrico, pagine interne neutre con barra blu, Reddit Sans (fondamenta grafiche da rivedere). 151 test unitari (Vitest). Misura RNF-4 in locale: eventi in pagina tra 0,2 e 2,4 s.
 
 Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministratore di prova, solo in locale) e `npm run visore:finto -- <codice>` (simula il client Unity).
 
 ### Test del backend (tutti passano)
-- **229** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
+- **244** test del database (pgTAP): `npm test`. Presuppongono un database pulito: dopo prove a mano lanciare prima `npx supabase db reset` (e poi `npm run demo:utenti`).
 - **34** test unitari delle funzioni (Deno): `npm run test:unit`
 - **2** test completi contro Supabase locale e LRS di prova (15 passaggi): `npm run test:functions` — coprono anche la prova **P-4** (statement accettati da un LRS reale).
 

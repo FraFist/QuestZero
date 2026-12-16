@@ -31,6 +31,7 @@ export const ADMIN_MENU: MenuItem[] = [
   { to: '/', label: 'Classi', also: ['/classi', '/sessioni'] },
   { to: '/studenti', label: 'Studenti' },
   { to: '/formatori', label: 'Formatori' },
+  { to: '/enti', label: 'Enti' },
   { to: '/report', label: 'Report' },
 ]
 

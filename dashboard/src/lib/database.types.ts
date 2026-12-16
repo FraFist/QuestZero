@@ -157,6 +157,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"organization_courses": {
+                  Row: {
+                    "added_at": string,"course_id": string,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"course_id": string,"organization_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"course_id"?: string,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organization_courses_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"pairing_failures": {
                   Row: {
                     "failed_at": string,"id": number
@@ -213,17 +247,23 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
+                    "created_at": string,"display_name": string | null,"id": string,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id": string,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "created_at"?: string,"display_name"?: string | null,"id": string,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "profiles_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "profiles_trainer_id_fkey"
       columns: ["trainer_id"]
 isOneToOne: false
@@ -518,6 +558,9 @@ isOneToOne: false
                            },
 "mark_xapi_sent":
 { Args: { "p_ids": (number)[] }; Returns: number
+                           },
+"my_organization":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "pair_device":
 { Args: { "p_code": string }; Returns: Json

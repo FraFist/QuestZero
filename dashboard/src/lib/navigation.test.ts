@@ -20,8 +20,8 @@ describe('menu per ruolo', () => {
     expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Report'])
     expect(TRAINER_MENU[0].to).toBe('/')
   })
-  it("l'amministratore ha in più Formatori", () => {
-    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Formatori', 'Report'])
+  it("RF-36: l'amministratore ha in più Formatori ed Enti", () => {
+    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Formatori', 'Enti', 'Report'])
   })
   it('studente: Le mie classi e Profilo', () => {
     expect(PARTICIPANT_MENU.map((m) => m.to)).toEqual(['/', '/profilo'])

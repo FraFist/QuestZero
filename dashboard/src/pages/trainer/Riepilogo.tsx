@@ -11,6 +11,8 @@ import { attemptsCsv, downloadText } from '../../lib/csv'
 import { buildGroupSummary, dayRange } from '../../lib/riepilogo'
 import { formatDate } from '../../lib/format'
 import { loadClasses } from '../../lib/classesData'
+import { useEnte } from '../../lib/ente-context'
+import { trainerInScope } from '../../lib/ente'
 import type { ClassItem } from '../../lib/classes'
 import type { AttemptError, AttemptOverview } from '../../lib/results'
 import type { ProgressRow, StudyMaterial } from '../../lib/study'
@@ -56,6 +58,10 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
   const [data, setData] = useState<Data | null>(null)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfError, setPdfError] = useState(false)
+  // Amministratore: solo le classi e i tentativi dell'ente scelto in alto (RF-36).
+  const ente = useEnte()
+  const { enabled: scoped, selected: orgSel, trainerOrgs } = ente
+  const classOptions = classes.filter((c) => ente.inScope(c.trainer_id))
 
   useEffect(() => {
     if (!fixedClass) void loadClasses().then((c) => setClasses(c.classes))
@@ -81,7 +87,7 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
         .lt('started_at', toIso)
       if (classId) query = query.eq('class_id', classId)
       const attempts = await query.order('started_at').limit(5000)
-      const list = attempts.data ?? []
+      const list = (attempts.data ?? []).filter((a) => !scoped || trainerInScope(a.trainer_id, orgSel, trainerOrgs))
       const ids = list.map((a) => a.attempt_id)
       const pids = [...new Set(list.map((a) => a.participant_id).filter((x): x is string => Boolean(x)))]
       const [errors, m, p] = await Promise.all([
@@ -101,7 +107,7 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
     return () => {
       current = false
     }
-  }, [scenarioId, from, to, classId])
+  }, [scenarioId, from, to, classId, scoped, orgSel, trainerOrgs])
 
   const material = data?.materials.find((m) => m.scenarioId === scenarioId) ?? null
   const summary = useMemo(
@@ -166,8 +172,8 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
         </div>
       </div>
 
-      <form className={`carta filtri-riepilogo${classes.length ? ' con-classe' : ''}${fixedClass ? ' solo-date' : ''}`} onSubmit={(e) => e.preventDefault()}>
-        {!fixedClass && classes.length > 0 && (
+      <form className={`carta filtri-riepilogo${classOptions.length ? ' con-classe' : ''}${fixedClass ? ' solo-date' : ''}`} onSubmit={(e) => e.preventDefault()}>
+        {!fixedClass && classOptions.length > 0 && (
           <div className="campo">
             <label htmlFor="riepilogo-classe">Classe</label>
             <select
@@ -177,7 +183,7 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
               onChange={(e) => setParams(e.target.value ? { classe: e.target.value } : {}, { replace: true })}
             >
               <option value="">Tutte (per scenario)</option>
-              {classes.map((c) => (
+              {classOptions.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                   {c.archived_at ? ' (archiviata)' : ''}

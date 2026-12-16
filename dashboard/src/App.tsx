@@ -36,6 +36,8 @@ import { Lezione } from './pages/student/Lezione'
 import { InformativaPrivacy } from './components/InformativaPrivacy'
 import { AdminStudenti } from './pages/admin/AdminStudenti'
 import { AdminFormatori } from './pages/admin/AdminFormatori'
+import { Enti } from './pages/admin/Enti'
+import { EnteProvider } from './lib/EnteProvider'
 
 // Classi a carte come pagina iniziale; ogni classe con Bacheca, Lezioni, Persone e Risultati
 // (RF-31), uguale per formatore e amministratore.
@@ -149,11 +151,18 @@ function Pages() {
         </Route>
       )}
       {role === 'admin' && (
-        <Route element={<Layout menu={ADMIN_MENU} />}>
+        <Route
+          element={
+            <EnteProvider>
+              <Layout menu={ADMIN_MENU} />
+            </EnteProvider>
+          }
+        >
           {classRoutes}
           <Route path="studenti" element={<AdminStudenti />} />
           <Route path="studenti/:id" element={<Studente />} />
           <Route path="formatori" element={<AdminFormatori />} />
+          <Route path="enti" element={<Enti />} />
           {reportRoutes}
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>

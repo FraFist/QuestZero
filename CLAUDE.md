@@ -13,6 +13,7 @@ Progetto universitario (Ingegneria del Software), team di 3, consegna MVP entro 
 - Debriefing con linea del tempo, vista per l'aula, export CSV e riepilogo PDF per l'azienda (RF-27–RF-30). xAPI è uno dei formati di uscita.
 - Classi del formatore, ognuna con uno scenario; uno studente può stare in più classi (RF-31).
 - Corsi antincendio livello 1, 2 e 3 come dati (lezioni prima/dopo, quiz d'ingresso, moduli VR); la classe sceglie il corso e ha incontri con data e luogo; percorso a tappe dello studente (RF-32–RF-34).
+- L'amministratore crea gli account (RF-35) e gestisce gli enti clienti: ogni ente sceglie i corsi offerti, i formatori appartengono a un ente, studenti e classi seguono il formatore (RF-36).
 - FUORI dall'MVP: certificati, presenze e ore di frequenza, modifica dei corsi dalla dashboard, esito della prova pratica reale, ripassi programmati, SCORM/cmi5, gioco web, avvio da LMS, più visori insieme, interruzione dalla dashboard. Non implementarli. L'elenco completo è in `docs/requisiti.md`.
 - Gli scenari devono essere aggiungibili in seguito senza toccare backend e dashboard.
 

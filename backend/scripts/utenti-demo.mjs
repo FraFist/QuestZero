@@ -3,7 +3,7 @@
 // Da rilanciare dopo ogni `npx supabase db reset`. Se gli utenti esistono già, non fa nulla.
 //
 // Credenziali SOLO di prova, valide solo in locale (dominio riservato .test, RFC 2606):
-//   formatore@questzero.test       / prova-formatore-locale
+//   formatore@questzero.test       / prova-formatore-locale   (ente Poliba)
 //   formatore2@questzero.test      / prova-formatore-locale   (per verificare RF-22: non vede i dati del primo)
 //   amministratore@questzero.test  / prova-admin-locale
 // Lo script si rifiuta di funzionare se l'indirizzo non è locale: online gli account si creano a mano
@@ -11,7 +11,7 @@
 import { execSync } from "node:child_process";
 
 const USERS = [
-  { email: "formatore@questzero.test", password: "prova-formatore-locale", role: "trainer", name: "Formatore di prova" },
+  { email: "formatore@questzero.test", password: "prova-formatore-locale", role: "trainer", name: "Formatore di prova", organization: "Poliba" },
   { email: "formatore2@questzero.test", password: "prova-formatore-locale", role: "trainer", name: "Secondo formatore" },
   { email: "amministratore@questzero.test", password: "prova-admin-locale", role: "admin", name: "Amministratore di prova" },
 ];
@@ -62,11 +62,18 @@ for (const u of USERS) {
     id = (await res.json()).id;
   }
 
-  // Profilo con ruolo e nome (upsert: se c'è già, si aggiorna).
+  // Ente del formatore (RF-36): quello creato dal seed, cercato per nome.
+  let organization_id = null;
+  if (u.organization) {
+    const org = await fetch(`${url}/rest/v1/organizations?select=id&name=eq.${encodeURIComponent(u.organization)}`, { headers });
+    organization_id = (await org.json())[0]?.id ?? null;
+  }
+
+  // Profilo con ruolo, nome ed ente (upsert: se c'è già, si aggiorna).
   const res = await fetch(`${url}/rest/v1/profiles?on_conflict=id`, {
     method: "POST",
     headers: { ...headers, Prefer: "resolution=merge-duplicates" },
-    body: JSON.stringify({ id, role: u.role, display_name: u.name }),
+    body: JSON.stringify({ id, role: u.role, display_name: u.name, organization_id }),
   });
   if (!res.ok) {
     console.error(`Profilo di ${u.email} non creato: ${res.status} ${await res.text()}`);
