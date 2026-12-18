@@ -82,7 +82,7 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 
 ### Da sviluppare
 - **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. Un formatore si aggiunge dal sito di Supabase (passaggi 3–4), poi gli si dà un nome dalla pagina Formatori.
-- **Client Unity** (`unity/`): seguire `guida-unity.md` e il contratto.
+- **Client Unity** (`unity/`): abbinamento, coda su disco e invio sono nel pacchetto `unity/Packages/it.questzero.tracciamento` (vedi il suo README), provati fuori da Unity e non ancora nell'editor o sul visore. Restano progetto Unity, scena, scenario e indicatori: seguire `guida-unity.md` e il contratto.
 - **Non implementato** (non richiesto finora): aggiungere l'email in un secondo momento a uno studente registrato con il solo codice.
 
 ## Decisioni prese
