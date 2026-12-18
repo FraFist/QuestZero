@@ -126,7 +126,7 @@ export function Sessione() {
                 </Link>{' '}
               </>
             ) : (
-              <span className="muted">Sessione di prova </span>
+              <span className="muted">Senza classe </span>
             )}
             <span className={`esito ${statusClass(session.status)}`}>{statusLabel(session.status)}</span>
           </p>

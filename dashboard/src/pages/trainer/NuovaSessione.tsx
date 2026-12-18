@@ -1,182 +1,143 @@
-// Creazione di una sessione (RF-11), in due passi sulla stessa pagina e un riepilogo a lato.
-// 1. Chi entra nel visore: prima la classe (RF-31), che mostra solo i suoi iscritti, poi lo
-//    studente oppure "Ospite", una persona senza account (RF-38).
-// 2. Cosa succede: la situazione del catalogo (RF-37), tra quelle abilitate per la classe (RF-39),
-//    oppure "Casuale", estratta dal database alla creazione e mostrata nella pagina della sessione.
+// Creazione di una sessione (RF-11), in due passi e un riepilogo a lato. Pensata per formatori
+// con molte classi e molti studenti: la classe è un menu, gli studenti un elenco con ricerca.
+// 1. Chi entra nel visore: la classe (RF-31) restringe l'elenco ai suoi iscritti; in alternativa
+//    un ospite senza account (RF-38).
+// 2. Simulazione: lo scenario e la situazione (RF-37). Con una classe valgono quelle previste dal
+//    corso della classe (RF-39); "Casuale" la estrae il database alla creazione.
 // Dopo la creazione si passa alla pagina della sessione, che genera subito il codice di 6 cifre.
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { supabase } from "../../lib/supabase";
-import { useAuth } from "../../lib/auth-context";
-import { loadClasses } from "../../lib/classesData";
-import { classColor, type ClassItem } from "../../lib/classes";
-import {
-  allowedSituations,
-  situationsOf,
-  type SituationOption,
-} from "../../lib/sessions";
-import { Icona } from "../../components/Icona";
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth-context'
+import { loadClasses } from '../../lib/classesData'
+import { loadCourses } from '../../lib/coursesData'
+import { courseSituationIds, type CourseModel } from '../../lib/courses'
+import { membersLabel, type ClassItem } from '../../lib/classes'
+import { allowedSituations, situationsOf, type SituationOption } from '../../lib/sessions'
+import { Icona } from '../../components/Icona'
 
 interface Option {
-  id: string;
-  label: string;
+  id: string
+  label: string
 }
 
 interface ScenarioOption extends Option {
-  situations: SituationOption[];
+  situations: SituationOption[]
 }
 
-/** Valore della scelta "Ospite" nell'elenco delle persone. */
-const GUEST = "ospite";
-/** Oltre questo numero di studenti compare la ricerca. */
-const SEARCH_FROM = 12;
+type Who = 'studente' | 'ospite'
 
 export function NuovaSessione() {
-  const auth = useAuth();
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const [students, setStudents] = useState<Option[] | null>(null);
-  const [scenarios, setScenarios] = useState<ScenarioOption[] | null>(null);
-  const [classes, setClasses] = useState<ClassItem[]>([]);
-  const [classId, setClassId] = useState(params.get("classe") ?? "");
-  // id dello studente, GUEST oppure '' (nessuna scelta)
-  const [who, setWho] = useState(params.get("studente") ?? "");
-  const [scenarioId, setScenarioId] = useState("");
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const [students, setStudents] = useState<Option[] | null>(null)
+  const [scenarios, setScenarios] = useState<ScenarioOption[] | null>(null)
+  const [classes, setClasses] = useState<ClassItem[]>([])
+  const [courses, setCourses] = useState<CourseModel[]>([])
+  const [classId, setClassId] = useState(params.get('classe') ?? '')
+  const [who, setWho] = useState<Who>('studente')
+  const [studentId, setStudentId] = useState(params.get('studente') ?? '')
+  const [search, setSearch] = useState('')
+  const [scenarioId, setScenarioId] = useState('')
   // '' = "Casuale"
-  const [situationId, setSituationId] = useState("");
-  const [search, setSearch] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  const [situationId, setSituationId] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
 
   useEffect(() => {
-    let current = true;
+    let current = true
     void Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, participant_code")
-        .eq("role", "participant")
-        .order("participant_code"),
-      supabase
-        .from("scenarios_latest")
-        .select("scenario_id, name, catalog")
-        .order("name"),
+      supabase.from('profiles').select('id, participant_code').eq('role', 'participant').order('participant_code'),
+      supabase.from('scenarios_latest').select('scenario_id, name, catalog').order('name'),
       loadClasses(),
-    ]).then(([st, sc, cl]) => {
-      if (!current) return;
-      setClasses(cl.classes.filter((c) => !c.archived_at));
-      setStudents(
-        (st.data ?? []).map((s) => ({
-          id: s.id,
-          label: s.participant_code ?? s.id,
-        })),
-      );
+      loadCourses(),
+    ]).then(([st, sc, cl, co]) => {
+      if (!current) return
+      setClasses(cl.classes.filter((c) => !c.archived_at))
+      setCourses(co.courses)
+      setStudents((st.data ?? []).map((s) => ({ id: s.id, label: s.participant_code ?? s.id })))
       const scen = (sc.data ?? []).map((s) => ({
         id: s.scenario_id,
         label: s.name ?? s.scenario_id,
         situations: situationsOf(s.catalog),
-      }));
-      setScenarios(scen);
+      }))
+      setScenarios(scen)
       // Con un solo scenario (l'MVP) è già scelto.
-      if (scen.length === 1) setScenarioId(scen[0].id);
-    });
+      if (scen.length === 1) setScenarioId(scen[0].id)
+    })
     return () => {
-      current = false;
-    };
-  }, []);
+      current = false
+    }
+  }, [])
 
-  if (auth.status !== "signed_in") return null;
+  if (auth.status !== 'signed_in') return null
 
-  const cls = classes.find((c) => c.id === classId);
-  const guest = who === GUEST;
+  const guest = who === 'ospite'
+  const cls = classes.find((c) => c.id === classId)
+  const course = cls?.course_id ? courses.find((c) => c.courseId === cls.course_id) : undefined
   // Con una classe: solo i suoi iscritti e il suo scenario.
-  const classStudents =
-    cls && students
-      ? students.filter((s) => cls.memberIds.includes(s.id))
-      : (students ?? []);
-  const needle = search.trim().toLowerCase();
-  const shownStudents = needle
-    ? classStudents.filter((s) => s.label.toLowerCase().includes(needle))
-    : classStudents;
-  const student = students?.find((s) => s.id === who);
-  const effectiveScenario = cls ? cls.scenario_id : scenarioId;
-  const scenario = scenarios?.find((s) => s.id === effectiveScenario);
-  const situations = allowedSituations(
-    scenario?.situations ?? [],
-    cls?.situation_ids,
-  );
-  // Con una sola situazione abilitata non c'è niente da estrarre: è già quella.
-  const chosenSituation =
-    situations.length === 1
-      ? situations[0]
-      : situations.find((s) => s.id === situationId);
+  const pool = cls && students ? students.filter((s) => cls.memberIds.includes(s.id)) : (students ?? [])
+  const needle = search.trim().toLowerCase()
+  const shown = needle ? pool.filter((s) => s.label.toLowerCase().includes(needle)) : pool
+  const student = students?.find((s) => s.id === studentId)
+  const effectiveScenario = cls ? cls.scenario_id : scenarioId
+  const scenario = scenarios?.find((s) => s.id === effectiveScenario)
+  const situations = allowedSituations(scenario?.situations ?? [], courseSituationIds(course, effectiveScenario))
+  // Con una sola situazione non c'è niente da estrarre: è già quella.
+  const chosenSituation = situations.length === 1 ? situations[0] : situations.find((s) => s.id === situationId)
 
   function chooseClass(id: string) {
-    setClassId(id);
-    setSituationId("");
-    setSearch("");
-    const c = classes.find((x) => x.id === id);
-    if (c && who && who !== GUEST && !c.memberIds.includes(who)) setWho("");
+    setClassId(id)
+    setSituationId('')
+    setSearch('')
+    const c = classes.find((x) => x.id === id)
+    if (c && studentId && !c.memberIds.includes(studentId)) setStudentId('')
   }
 
   async function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (auth.status !== "signed_in") return;
-    setError(null);
-    if (!who) {
-      setError("Scegli chi entra nel visore: uno studente oppure un ospite.");
-      return;
+    e.preventDefault()
+    if (auth.status !== 'signed_in') return
+    setError(null)
+    if (!guest && !studentId) {
+      setError('Scegli lo studente, oppure "Ospite" per chi non ha un account.')
+      return
     }
     if (!effectiveScenario) {
-      setError("Scegli lo scenario.");
-      return;
+      setError('Scegli lo scenario.')
+      return
     }
-    setSending(true);
+    setSending(true)
     const { data, error } = await supabase
-      .from("sessions")
+      .from('sessions')
       .insert({
         // null = ospite senza account (RF-38): non entra nella classe né nei risultati.
-        participant_id: guest ? null : who,
+        participant_id: guest ? null : studentId,
         trainer_id: auth.session.user.id,
         scenario_id: effectiveScenario,
         class_id: cls && !guest ? cls.id : null,
-        // null = "Casuale": la situazione la estrae il database (RF-37), tra quelle della classe (RF-39).
-        situation_id: chosenSituation
-          ? chosenSituation.id
-          : guest && cls?.situation_ids
-            ? randomOf(situations)
-            : null,
+        // null = "Casuale": la estrae il database (RF-37). Per un ospite il database non conosce la
+        // classe, quindi "Casuale" tra le situazioni del corso si fa qui.
+        situation_id: chosenSituation ? chosenSituation.id : guest && cls ? randomOf(situations) : null,
       })
-      .select("id")
-      .single();
-    setSending(false);
+      .select('id')
+      .single()
+    setSending(false)
     if (error || !data) {
-      setError("Sessione non creata. Controlla le scelte e riprova.");
-      return;
+      setError('Sessione non creata. Controlla le scelte e riprova.')
+      return
     }
-    navigate(`/sessioni/${data.id}`, { state: { nuova: true } });
+    navigate(`/sessioni/${data.id}`, { state: { nuova: true } })
   }
 
-  const loading = students === null || scenarios === null;
-  const whoText = guest
-    ? "Ospite, senza account"
-    : (student?.label ?? "Da scegliere");
-  const whereText =
-    cls && !guest ? cls.name : "Sessione di prova, fuori dalle classi";
-  const whatText = chosenSituation
-    ? chosenSituation.label
-    : situations.length > 0
-      ? "Casuale"
-      : (scenario?.label ?? "—");
+  const loading = students === null || scenarios === null
 
   return (
     <>
       <div className="pagina-testa">
         <div>
-          <h1>Nuova sessione</h1>
-          <p>
-            Scegli chi entra nel visore e cosa succede nel magazzino. Poi ricevi
-            il codice di 6 cifre.
-          </p>
+          <h1>Nuova sessione VR</h1>
+          <p>Scegli chi entra nel visore e quale simulazione fa. Poi ricevi il codice di 6 cifre.</p>
         </div>
       </div>
 
@@ -185,143 +146,85 @@ export function NuovaSessione() {
       ) : scenarios.length === 0 ? (
         <section className="carta vuoto">
           <h2>Nessuno scenario pubblicato</h2>
-          <p>
-            L'amministratore deve pubblicare il catalogo dello scenario prima
-            delle sessioni.
-          </p>
+          <p>L'amministratore deve pubblicare il catalogo dello scenario prima delle sessioni.</p>
         </section>
       ) : (
-        <form
-          className="ns-griglia"
-          onSubmit={(e) => void onSubmit(e)}
-          noValidate
-        >
+        <form className="ns-griglia" onSubmit={(e) => void onSubmit(e)} noValidate>
           <div className="ns-passi">
             <Passo numero={1} titolo="Chi entra nel visore">
-              {classes.length > 0 && (
-                <fieldset className="ns-gruppo">
-                  <legend>Classe</legend>
-                  <div className="ns-classi">
-                    <Scelta
-                      name="classe"
-                      value=""
-                      checked={!cls}
-                      onChange={() => chooseClass("")}
-                      className="ns-classe"
-                    >
-                      <span
-                        className="ns-classe-segno ns-classe-segno-vuoto"
-                        aria-hidden="true"
-                      />
-                      <span className="ns-testo">
-                        <span className="ns-titolo">Nessuna classe</span>
-                        <span className="ns-sotto">Tutti i tuoi studenti</span>
-                      </span>
-                    </Scelta>
+              <div className="ns-riga-campi">
+                <div className="campo">
+                  <label htmlFor="classe">Classe</label>
+                  <select id="classe" className="select" value={classId} onChange={(e) => chooseClass(e.target.value)}>
+                    <option value="">Nessuna classe: tutti i tuoi studenti</option>
                     {classes.map((c) => (
-                      <Scelta
-                        key={c.id}
-                        name="classe"
-                        value={c.id}
-                        checked={c.id === classId}
-                        onChange={() => chooseClass(c.id)}
-                        className="ns-classe"
-                      >
-                        <span
-                          className="ns-classe-segno"
-                          style={{ backgroundColor: classColor(c.id) }}
-                          aria-hidden="true"
-                        />
-                        <span className="ns-testo">
-                          <span className="ns-titolo">{c.name}</span>
-                          <span className="ns-sotto">
-                            {c.memberIds.length === 1
-                              ? "1 studente"
-                              : `${c.memberIds.length} studenti`}
-                          </span>
-                        </span>
-                      </Scelta>
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({membersLabel(c.memberIds.length)})
+                      </option>
                     ))}
-                  </div>
-                </fieldset>
-              )}
-
-              <fieldset className="ns-gruppo">
-                <legend>{cls ? `Studenti di ${cls.name}` : "Studente"}</legend>
-                {classStudents.length > SEARCH_FROM && (
-                  <input
-                    className="input ns-cerca"
-                    type="search"
-                    placeholder="Cerca il codice, es. MR-004"
-                    aria-label="Cerca uno studente"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                )}
-                <div className="ns-persone">
-                  {shownStudents.map((s, i) => (
-                    <Scelta
-                      key={s.id}
-                      name="chi"
-                      value={s.id}
-                      checked={who === s.id}
-                      onChange={() => setWho(s.id)}
-                      className="ns-persona"
-                    >
-                      <span
-                        className={`avatar ${TONI[i % TONI.length]}`}
-                        aria-hidden="true"
-                      >
-                        {s.label.slice(-2)}
-                      </span>
-                      <span className="ns-titolo codice">{s.label}</span>
-                    </Scelta>
-                  ))}
-                  <Scelta
-                    name="chi"
-                    value={GUEST}
-                    checked={guest}
-                    onChange={() => setWho(GUEST)}
-                    className="ns-persona ns-ospite"
-                  >
-                    <span
-                      className="avatar ns-avatar-ospite"
-                      aria-hidden="true"
-                    >
-                      <Icona name="ospite" size={18} />
-                    </span>
-                    <span className="ns-testo">
-                      <span className="ns-titolo">Ospite</span>
-                      <span className="ns-sotto">Senza account</span>
-                    </span>
-                  </Scelta>
+                  </select>
                 </div>
-                {classStudents.length === 0 && (
-                  <p className="aiuto">
-                    {cls
-                      ? "Nessuno studente in questa classe: puoi iscriverli dalla pagina della classe, "
-                      : "Nessuno studente registrato: "}
-                    <Link
-                      className="link"
-                      to={cls ? `/classi/${cls.id}/persone` : "/studenti"}
-                    >
-                      {cls ? "vai alle persone" : "registra uno studente"}
-                    </Link>
-                    , oppure fai provare un ospite.
-                  </p>
-                )}
-                {guest && (
-                  <p className="ns-nota">
-                    Per chi non ha un account, per esempio in una demo. Vedi la
-                    prova dal vivo e nella pagina della sessione, ma non entra
-                    in nessuna classe, nei risultati o nei dati xAPI.
-                  </p>
-                )}
-              </fieldset>
+                <fieldset className="ns-interruttore">
+                  <legend className="sr-only">Chi entra</legend>
+                  <label className={who === 'studente' ? 'attivo' : undefined}>
+                    <input className="sr-only" type="radio" name="chi" checked={who === 'studente'} onChange={() => setWho('studente')} />
+                    Studente
+                  </label>
+                  <label className={guest ? 'attivo' : undefined}>
+                    <input className="sr-only" type="radio" name="chi" checked={guest} onChange={() => setWho('ospite')} />
+                    Ospite senza account
+                  </label>
+                </fieldset>
+              </div>
+
+              {guest ? (
+                <p className="ns-nota">
+                  Per chi non ha un account, per esempio in una demo. Segui la prova dal vivo e nella pagina della
+                  sessione, ma non entra in nessuna classe, nei risultati o nei dati xAPI.
+                </p>
+              ) : pool.length === 0 ? (
+                <p className="muted">
+                  {cls ? 'Nessuno studente in questa classe. ' : 'Nessuno studente registrato. '}
+                  <Link className="link" to={cls ? `/classi/${cls.id}/persone` : '/studenti'}>
+                    {cls ? 'Iscrivili dalla classe' : 'Registra uno studente'}
+                  </Link>
+                  , oppure scegli Ospite.
+                </p>
+              ) : (
+                <div className="ns-elenco-blocco">
+                  <div className="ns-elenco-testa">
+                    <input
+                      className="input"
+                      type="search"
+                      placeholder="Cerca un codice"
+                      aria-label="Cerca uno studente"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <span className="muted ns-conteggio">
+                      {shown.length === pool.length ? membersLabel(pool.length) : `${shown.length} di ${pool.length}`}
+                    </span>
+                  </div>
+                  <div className="ns-elenco" role="radiogroup" aria-label="Studente">
+                    {shown.map((s) => (
+                      <label key={s.id} className={`ns-voce${studentId === s.id ? ' scelta-attiva' : ''}`}>
+                        <input type="radio" name="studente" value={s.id} checked={studentId === s.id} onChange={() => setStudentId(s.id)} />
+                        <span className="codice">{s.label}</span>
+                      </label>
+                    ))}
+                    {shown.length === 0 && <p className="muted ns-vuoto">Nessun codice contiene “{search.trim()}”.</p>}
+                  </div>
+                </div>
+              )}
             </Passo>
 
-            <Passo numero={2} titolo="Cosa succede nel magazzino">
-              {!cls && scenarios.length > 1 && (
+            <Passo numero={2} titolo="Simulazione">
+              {cls || scenarios.length === 1 ? (
+                <p className="ns-scenario">
+                  <span className="muted">Scenario</span> <strong>{scenario?.label ?? effectiveScenario}</strong>
+                  {course && <span className="muted"> · dal corso {course.title}</span>}
+                </p>
+              ) : (
                 <div className="campo">
                   <label htmlFor="scenario">Scenario</label>
                   <select
@@ -329,8 +232,8 @@ export function NuovaSessione() {
                     className="select"
                     value={effectiveScenario}
                     onChange={(e) => {
-                      setScenarioId(e.target.value);
-                      setSituationId("");
+                      setScenarioId(e.target.value)
+                      setSituationId('')
                     }}
                   >
                     <option value="">Scegli uno scenario</option>
@@ -342,76 +245,36 @@ export function NuovaSessione() {
                   </select>
                 </div>
               )}
-              {situations.length > 0 ? (
+              {situations.length > 0 && (
                 <fieldset className="ns-gruppo">
-                  <legend>
-                    Situazione
-                    {cls?.situation_ids && (
-                      <span className="ns-legenda-nota">
-                        {" "}
-                        · solo quelle abilitate per la classe
-                      </span>
-                    )}
-                  </legend>
-                  <div className="ns-situazioni">
+                  <legend>Situazione</legend>
+                  <div className="ns-elenco ns-elenco-alto">
                     {situations.length > 1 && (
-                      <Scelta
-                        name="situazione"
-                        value=""
-                        checked={!chosenSituation}
-                        onChange={() => setSituationId("")}
-                        className="ns-situazione"
-                      >
-                        <span
-                          className="ns-icona tono-lavanda"
-                          aria-hidden="true"
-                        >
-                          <Icona name="dado" />
-                        </span>
-                        <span className="ns-testo">
+                      <label className={`ns-voce ns-voce-lunga${!chosenSituation ? ' scelta-attiva' : ''}`}>
+                        <input type="radio" name="situazione" checked={!chosenSituation} onChange={() => setSituationId('')} />
+                        <span>
                           <span className="ns-titolo">Casuale</span>
-                          <span className="ns-sotto">
-                            Una delle {situations.length}, la scopri dopo aver
-                            creato la sessione.
-                          </span>
+                          <span className="ns-sotto">Una delle {situations.length}: la vedi dopo aver creato la sessione.</span>
                         </span>
-                      </Scelta>
+                      </label>
                     )}
                     {situations.map((s) => (
-                      <Scelta
-                        key={s.id}
-                        name="situazione"
-                        value={s.id}
-                        checked={s.id === chosenSituation?.id}
-                        onChange={() => setSituationId(s.id)}
-                        className="ns-situazione"
-                      >
-                        <span
-                          className="ns-icona tono-pesca"
-                          aria-hidden="true"
-                        >
-                          <Icona name="fiamma" />
-                        </span>
-                        <span className="ns-testo">
+                      <label key={s.id} className={`ns-voce ns-voce-lunga${s.id === chosenSituation?.id ? ' scelta-attiva' : ''}`}>
+                        <input type="radio" name="situazione" checked={s.id === chosenSituation?.id} onChange={() => setSituationId(s.id)} />
+                        <span>
                           <span className="ns-titolo">{s.label}</span>
-                          {s.description && (
-                            <span className="ns-sotto">{s.description}</span>
-                          )}
+                          {s.description && <span className="ns-sotto">{s.description}</span>}
                         </span>
-                      </Scelta>
+                      </label>
                     ))}
                   </div>
                   <p className="aiuto">
-                    I dettagli, come il punto esatto del fuoco, cambiano a ogni
-                    tentativo.
+                    {course && situations.length < (scenario?.situations.length ?? 0)
+                      ? 'Solo le situazioni previste dal corso della classe. '
+                      : ''}
+                    I dettagli cambiano a ogni tentativo.
                   </p>
                 </fieldset>
-              ) : (
-                <p className="muted">
-                  {scenario
-                    ? `${scenario.label}: nessuna situazione da scegliere.`
-                    : "Scegli uno scenario."}
-                </p>
               )}
             </Passo>
           </div>
@@ -421,56 +284,38 @@ export function NuovaSessione() {
             <dl>
               <div>
                 <dt>Nel visore</dt>
-                <dd className={who ? undefined : "muted"}>{whoText}</dd>
+                <dd className={guest || student ? undefined : 'muted'}>
+                  {guest ? 'Ospite senza account' : (student?.label ?? 'Da scegliere')}
+                </dd>
               </div>
               <div>
-                <dt>Dove finisce</dt>
-                <dd>{whereText}</dd>
+                <dt>Classe</dt>
+                <dd>{cls && !guest ? cls.name : 'Nessuna'}</dd>
               </div>
               <div>
-                <dt>Situazione</dt>
-                <dd>{whatText}</dd>
+                <dt>Simulazione</dt>
+                <dd>{chosenSituation ? chosenSituation.label : situations.length > 0 ? 'Casuale' : (scenario?.label ?? '—')}</dd>
               </div>
             </dl>
-            <button
-              className="btn btn-primario ns-crea"
-              type="submit"
-              disabled={sending}
-            >
+            <button className="btn btn-primario ns-crea" type="submit" disabled={sending}>
               <Icona name="visore" />
-              {sending ? "Creazione…" : "Crea e genera il codice"}
+              {sending ? 'Creazione…' : 'Crea e genera il codice'}
             </button>
-            <p
-              className={`stato-modulo${error ? " errore" : ""}`}
-              role="status"
-            >
-              {error ?? ""}
+            <p className={`stato-modulo${error ? ' errore' : ''}`} role="status">
+              {error ?? ''}
             </p>
           </aside>
         </form>
       )}
     </>
-  );
+  )
 }
 
-const TONI = ["tono-lavanda", "tono-menta", "tono-pesca", "tono-cielo"];
-
-/** Per un ospite il database non conosce la classe: "Casuale" tra le situazioni della classe la fa qui. */
 function randomOf(list: SituationOption[]): string | null {
-  return list.length > 0
-    ? list[Math.floor(Math.random() * list.length)].id
-    : null;
+  return list.length > 0 ? list[Math.floor(Math.random() * list.length)].id : null
 }
 
-function Passo({
-  numero,
-  titolo,
-  children,
-}: {
-  numero: number;
-  titolo: string;
-  children: ReactNode;
-}) {
+function Passo({ numero, titolo, children }: { numero: number; titolo: string; children: ReactNode }) {
   return (
     <section className="carta ns-passo">
       <h2 className="ns-passo-titolo">
@@ -481,41 +326,5 @@ function Passo({
       </h2>
       {children}
     </section>
-  );
-}
-
-/** Scelta a carta: un radio vero, nascosto, dentro un'etichetta cliccabile. */
-function Scelta({
-  name,
-  value,
-  checked,
-  onChange,
-  className,
-  children,
-}: {
-  name: string;
-  value: string;
-  checked: boolean;
-  onChange: () => void;
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={`ns-scelta ${className}${checked ? " scelta-attiva" : ""}`}
-    >
-      <input
-        className="sr-only"
-        type="radio"
-        name={name}
-        value={value}
-        checked={checked}
-        onChange={onChange}
-      />
-      {children}
-      <span className="ns-spunta" aria-hidden="true">
-        <Icona name="spunta" size={14} />
-      </span>
-    </label>
-  );
+  )
 }

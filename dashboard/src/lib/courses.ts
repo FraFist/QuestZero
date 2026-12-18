@@ -15,6 +15,8 @@ export interface VrModule {
   label: string
   description: string
   scenarioId: string | null
+  /** Situazioni dello scenario previste dal modulo (RF-39); null = tutte. */
+  situations: string[] | null
 }
 
 export interface CourseModel {
@@ -67,7 +69,12 @@ export function parseCourse(content: unknown): CourseModel | null {
     ? content.vrModules
         .filter(isObj)
         .filter((m) => text(m.label))
-        .map((m) => ({ label: text(m.label), description: text(m.description), scenarioId: text(m.scenarioId) || null }))
+        .map((m) => ({
+          label: text(m.label),
+          description: text(m.description),
+          scenarioId: text(m.scenarioId) || null,
+          situations: Array.isArray(m.situations) ? m.situations.filter((x): x is string => typeof x === 'string') : null,
+        }))
     : []
   return {
     courseId: text(content.courseId),
@@ -271,4 +278,14 @@ export function coursePath(p: PathInput): Stage[] {
     { id: 'aula', title: 'In aula', state: states[1], summary: classSummary },
     { id: 'dopo', title: 'Dopo', state: states[2], summary: afterSummary },
   ]
+}
+
+/**
+ * Situazioni che il corso prevede per uno scenario (RF-39): unione dei moduli VR di quello scenario.
+ * null = il corso non le limita (nessun modulo le elenca, o nessun corso). Come course_situations nel DB.
+ */
+export function courseSituationIds(course: CourseModel | undefined, scenarioId: string): string[] | null {
+  if (!course) return null
+  const ids = course.vrModules.filter((m) => m.scenarioId === scenarioId).flatMap((m) => m.situations ?? [])
+  return ids.length > 0 ? [...new Set(ids)] : null
 }

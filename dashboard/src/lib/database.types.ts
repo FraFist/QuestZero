@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "archived_at": string | null,"course_id": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"situation_ids": (string)[] | null,"trainer_id": string
+                    "archived_at": string | null,"course_id": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"situation_ids"?: (string)[] | null,"trainer_id": string
+                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"situation_ids"?: (string)[] | null,"trainer_id"?: string
+                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -524,6 +524,9 @@ isOneToOne: false
                            },
 "close_inactive_sessions":
 { Args: { "p_minutes"?: number }; Returns: number
+                           },
+"course_situations":
+{ Args: { "p_course_id": string,"p_scenario_id": string }; Returns: (string)[]
                            },
 "create_pairing_code":
 { Args: { "p_session_id": string }; Returns: {
