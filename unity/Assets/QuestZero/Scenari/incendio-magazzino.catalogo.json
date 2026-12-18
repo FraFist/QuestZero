@@ -1,0 +1,22 @@
+{
+  "scenarioId": "incendio-magazzino",
+  "scenarioVersion": "1.1.0",
+  "name": "Emergenza incendio in magazzino",
+  "objectives": [
+    { "id": "dare-allarme", "label": "Dare l'allarme" },
+    { "id": "raggiungere-estintore", "label": "Raggiungere l'estintore" },
+    { "id": "spegnere-incendio", "label": "Spegnere il principio d'incendio" },
+    { "id": "raggiungere-uscita", "label": "Raggiungere l'uscita di emergenza" }
+  ],
+  "choices": [
+    { "id": "tipo-estintore", "label": "Scelta dell'estintore", "options": ["acqua", "co2", "polvere"] },
+    { "id": "direzione-getto", "label": "Dove dirigere il getto", "options": ["base", "fiamme", "fumo"] }
+  ],
+  "errors": [
+    { "code": "estintore-acqua-su-quadro-elettrico", "label": "Acqua su incendio elettrico" },
+    { "code": "getto-non-alla-base", "label": "Getto non diretto alla base delle fiamme" },
+    { "code": "sequenza-saltata", "label": "Sequenza di sicurezza non rispettata" }
+  ],
+  "zones": [ { "id": "zona-fumo-denso", "label": "Zona di fumo denso" } ],
+  "passCriteria": { "maxErrors": 2, "maxCompletionTimeMs": 600000, "sequenceRequired": true }
+}

@@ -24,7 +24,7 @@ namespace QuestZero.Tracciamento
     /// I totali (punti, errori, obiettivi) sono cumulativi e li calcola lo scenario: qui non c'è
     /// logica di scenario (RNF-14). Accetta solo questi campi, quindi niente posizioni o sguardo (RNF-13).
     /// </summary>
-    public sealed class RegistratoreEventi
+    public sealed class RegistratoreEventi : IRegistroEventi
     {
         readonly ArchivioSessione _sessione;
         readonly string _versioneScenario;
