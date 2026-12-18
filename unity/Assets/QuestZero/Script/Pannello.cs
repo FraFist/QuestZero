@@ -9,11 +9,14 @@ namespace QuestZero.Vr
     public sealed class Pannello : MonoBehaviour
     {
         const float Distanza = 1.6f;
+        const float DistanzaMinima = 0.4f;
 
         [SerializeField] TMP_Text titolo;
         [SerializeField] TMP_Text testo;
         [SerializeField] Button[] pulsanti;
         [SerializeField] GridLayoutGroup griglia;
+
+        Vector3 _scala;
 
         public string Testo
         {
@@ -42,12 +45,24 @@ namespace QuestZero.Vr
 
         public void Nascondi() => gameObject.SetActive(false);
 
-        /// <summary>Mette il pannello davanti agli occhi, dritto, senza seguirli poi (meno fastidio in VR).</summary>
+        /// <summary>
+        /// Mette il pannello davanti agli occhi, dritto, senza seguirli poi (meno fastidio in VR). Davanti a un
+        /// muro si avvicina e rimpicciolisce: si vede grande uguale e non finisce dietro.
+        /// </summary>
         public void PortaDavanti(Transform testa)
         {
             var avanti = Vector3.ProjectOnPlane(testa.forward, Vector3.up).normalized;
             if (avanti == Vector3.zero) avanti = Vector3.forward;
-            transform.SetPositionAndRotation(testa.position + avanti * Distanza, Quaternion.LookRotation(avanti));
+            var verso = Quaternion.LookRotation(avanti);
+            if (_scala == Vector3.zero) _scala = transform.localScale;
+            var meta = Vector2.Scale(((RectTransform)transform).rect.size, _scala) / 2;
+
+            var distanza = Distanza;
+            if (Physics.BoxCast(testa.position, new Vector3(meta.x, meta.y, 0.01f), avanti, out var ostacolo, verso,
+                    Distanza, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                distanza = Mathf.Max(DistanzaMinima, ostacolo.distance - 0.1f);
+            transform.SetPositionAndRotation(testa.position + avanti * distanza, verso);
+            transform.localScale = _scala * (distanza / Distanza);
         }
     }
 }
