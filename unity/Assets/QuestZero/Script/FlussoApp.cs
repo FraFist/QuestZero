@@ -7,39 +7,32 @@ using QuestZero.Tracciamento.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Percorso del partecipante. Nella stanza d'attesa: codice (RF-11), informativa (RNF-18) e prova dei
-    /// comandi (RF-10). Poi, con una dissolvenza: scenario, risultato, ripetizione (RF-3).
+    /// Percorso del partecipante. Sul pannello d'ingresso: codice (RF-11), informativa (RNF-18), scenario trovato
+    /// e comandi (RF-10). Poi, con una dissolvenza: scenario, risultato, ripetizione (RF-3).
     /// Lo scenario lo decide la sessione: la sua scena ha per nome lo scenarioId (RNF-14).
     /// </summary>
     public sealed class FlussoApp : MonoBehaviour
     {
-        const float RaggioTraguardo = 0.5f;
-
         [SerializeField] Giocatore giocatore;
         [SerializeField] Sipario sipario;
         [Tooltip("Compare davanti agli occhi durante lo scenario")]
         [SerializeField] Pannello pannello;
         [SerializeField] PannelloProgressi progressi;
 
-        [Header("Stanza d'attesa")]
-        [SerializeField] GameObject stanza;
+        [Header("Ingresso")]
+        [SerializeField] Ingresso ingresso;
         [SerializeField] Transform partenza;
-        [Tooltip("Fisso sulla parete")]
-        [SerializeField] Pannello schermo;
         [SerializeField] TextAsset informativa;
-        [SerializeField] Transform traguardo;
-        [SerializeField] XRSimpleInteractable oggettoDiProva;
 
         GestoreScenario _gestore;
 
-        InputAction _interrompi;
+        InputAction _interrompi, _ricentra;
         IRegistroEventi _registro;
-        string _codice = "";
+        bool _staIniziando;
 
         void Awake()
         {
@@ -53,27 +46,41 @@ namespace QuestZero.Vr
             };
             _interrompi.Enable();
 
-            oggettoDiProva.selectEntered.AddListener(_ => ComandiProvati());
-            oggettoDiProva.gameObject.SetActive(false);
-            traguardo.gameObject.SetActive(false);
+            // B sul controller destro, Y sul sinistro. A e X no: A nel magazzino fa saltare.
+            _ricentra = new InputAction(type: InputActionType.Button);
+            _ricentra.AddBinding("<XRController>/{SecondaryButton}");
+            _ricentra.performed += _ =>
+            {
+                if (ingresso.isActiveAndEnabled) ingresso.Ricentra(giocatore.Testa);
+            };
+            _ricentra.Enable();
+
+            ingresso.Entra += ingresso.ChiediCodice;
+            ingresso.Indietro += MostraHome;
+            ingresso.Riprendi += SessionePronta;
+            ingresso.Prova += ProvaSenzaCodice;
+            ingresso.CodiceCompleto += Verifica;
             pannello.Nascondi();
-            schermo.Nascondi();
+            ingresso.Nascondi();
+            giocatore.PuoMuoversi = false; // fuori dallo scenario non c'è un pavimento
         }
 
-        // Aspetta che il visore dia la posizione della testa, per mettere il partecipante davanti allo schermo.
+        // Aspetta che il visore dia la posizione della testa, per mettergli il pannello davanti.
         async void Start()
         {
             await Awaitable.WaitForSecondsAsync(1);
             if (this == null) return;
             giocatore.Sposta(partenza);
-            if (ClientQuestZero.Istanza.Sessione == null) ChiediCodice("");
-            else
-                schermo.Mostra("Bentornato", "Su questo visore c'è già una sessione. Continua solo se è la tua.",
-                    ("Continua", SessionePronta), ("Nuovo codice", () => ChiediCodice("")));
+            MostraHome();
+            ingresso.Ricentra(giocatore.Testa);
             await sipario.Apri();
         }
 
-        void OnDestroy() => _interrompi.Dispose();
+        void OnDestroy()
+        {
+            _interrompi.Dispose();
+            _ricentra.Dispose();
+        }
 
         void Davanti(string titolo, string testo, params (string, Action)[] voci)
         {
@@ -83,45 +90,26 @@ namespace QuestZero.Vr
 
         void Avviso(string titolo, string testo) => Davanti(titolo, testo, ("Ho capito", pannello.Nascondi));
 
-        // --- Codice di 6 cifre ---
+        // --- Ingresso ---
 
-        void ChiediCodice(string messaggio)
+        void MostraHome() => ingresso.MostraHome(ClientQuestZero.Istanza.Sessione != null, DiProva);
+
+        /// <summary>Nell'editor e nelle build di sviluppo si può provare lo scenario senza backend.</summary>
+        static bool DiProva => Application.isEditor || Debug.isDebugBuild;
+
+        async void ProvaSenzaCodice()
         {
-            _codice = "";
-            var tasti = Enumerable.Range(1, 9).Select(n => (n.ToString(), (Action)(() => Cifra(n))))
-                .Append(("Cancella", Cancella)).Append(("0", () => Cifra(0))).Append(("Conferma", Conferma)).ToArray();
-            schermo.Mostra("Inserisci il codice", "", tasti);
-            MostraCodice(messaggio);
+            _registro = new RegistroDiProva();
+            if (await CaricaScenario(PrimoScenario())) ScenarioTrovato();
         }
 
-        void Cifra(int n)
+        async void Verifica(string codice)
         {
-            if (_codice.Length < 6) _codice += n;
-            MostraCodice("");
-        }
-
-        void Cancella()
-        {
-            if (_codice.Length > 0) _codice = _codice.Substring(0, _codice.Length - 1);
-            MostraCodice("");
-        }
-
-        void MostraCodice(string messaggio) =>
-            schermo.Testo = $"<size=150%>{_codice.PadRight(6, '-')}</size>\n{messaggio}";
-
-        async void Conferma()
-        {
-            if (DiProva && _codice == "")
-            {
-                _registro = new RegistroDiProva();
-                if (await CaricaScenario(PrimoScenario())) ProvaComandi();
-                return;
-            }
-            schermo.Mostra("Un momento", "Controllo il codice...");
+            ingresso.MostraAttesa("Connessione in corso…");
             EsitoAbbinamento esito;
             try
             {
-                esito = await ClientQuestZero.Istanza.AbbinaAsync(_codice);
+                esito = await ClientQuestZero.Istanza.AbbinaAsync(codice);
             }
             catch (OperationCanceledException)
             {
@@ -135,18 +123,13 @@ namespace QuestZero.Vr
             switch (esito)
             {
                 case EsitoAbbinamento.Abbinato: SessionePronta(); break;
-                case EsitoAbbinamento.FormatoErrato: ChiediCodice("Inserisci 6 cifre"); break;
+                case EsitoAbbinamento.FormatoErrato: ingresso.CodiceRifiutato("Inserisci 6 cifre"); break;
                 case EsitoAbbinamento.CodiceNonValido:
-                    ChiediCodice("Codice non valido, chiedi un nuovo codice al formatore"); break;
-                case EsitoAbbinamento.TroppiTentativi: ChiediCodice("Riprova tra qualche minuto"); break;
-                default: ChiediCodice("Connessione assente, riprova tra qualche secondo"); break;
+                    ingresso.CodiceRifiutato("Codice non valido, chiedi un nuovo codice al formatore"); break;
+                case EsitoAbbinamento.TroppiTentativi: ingresso.CodiceRifiutato("Riprova tra qualche minuto"); break;
+                default: ingresso.CodiceRifiutato("Connessione assente, riprova tra qualche secondo"); break;
             }
         }
-
-        /// <summary>Nell'editor e nelle build di sviluppo, "Conferma" senza cifre prova la scena senza backend.</summary>
-        static bool DiProva => Application.isEditor || Debug.isDebugBuild;
-
-        // --- Informativa e prova dei comandi ---
 
         async void SessionePronta()
         {
@@ -156,52 +139,34 @@ namespace QuestZero.Vr
             _registro = eventi;
             if (!client.Sessione.PrivacyRichiesta)
             {
-                ProvaComandi();
+                ScenarioTrovato();
                 return;
             }
-            schermo.Mostra("Informativa sulla privacy", informativa.text,
+            ingresso.MostraMessaggio("Informativa sulla privacy", informativa.text,
                 ("Accetto", () =>
                 {
                     eventi.InformativaAccettata();
-                    ProvaComandi();
+                    ScenarioTrovato();
                 }),
-                ("Non accetto", () => ChiediCodice("Senza accettare non si può iniziare. Parlane con il formatore.")));
+                ("Non accetto", () => ingresso.CodiceRifiutato("Senza accettare non si può iniziare. Parlane con il formatore.")));
         }
 
-        async void ProvaComandi()
-        {
-            traguardo.gameObject.SetActive(true);
-            schermo.Mostra("Prova i comandi: 1 di 2",
-                "Levetta sinistra: cammini.\nLevetta destra: ti giri, oppure in avanti per il teletrasporto.\n\n" +
-                "Raggiungi il cerchio verde sul pavimento.");
-            while (Vector3.ProjectOnPlane(giocatore.Testa.position - traguardo.position, Vector3.up).magnitude > RaggioTraguardo)
-            {
-                await Awaitable.NextFrameAsync();
-                if (this == null) return;
-            }
-            traguardo.gameObject.SetActive(false);
-            oggettoDiProva.gameObject.SetActive(true);
-            schermo.Mostra("Prova i comandi: 2 di 2",
-                "Per usare un oggetto puntalo e premi il pulsante laterale. Per i pannelli usa il grilletto.\n" +
-                "Pulsante menu a sinistra: interrompi lo scenario in ogni momento.\n\nOra usa la sfera verde.");
-        }
-
-        void ComandiProvati()
-        {
-            oggettoDiProva.gameObject.SetActive(false);
-            schermo.Mostra(_gestore.Scenario.Nome, "Obiettivo: " + _gestore.Scenario.Apprendimento, ("Inizia", Inizia));
-        }
+        void ScenarioTrovato() => ingresso.MostraMessaggio("Sessione trovata",
+            $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{_gestore.Scenario.Apprendimento}\n\n" +
+            "<b>Comandi</b>\nLevetta sinistra: cammini\nLevetta destra: ti giri\n" +
+            "Pulsante laterale: usi l'oggetto che punti\nPulsante menu a sinistra: interrompi",
+            ("Inizia", Inizia));
 
         // --- Scenario ---
 
-        /// <summary>Per provare senza backend: la prima scena dopo la stanza d'attesa nell'elenco della build.</summary>
+        /// <summary>Per provare senza backend: la prima scena dopo quella d'ingresso nell'elenco della build.</summary>
         static string PrimoScenario() => Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(1));
 
-        /// <summary>Carica la scena dello scenario, spenta, mentre il partecipante è ancora nella stanza.</summary>
+        /// <summary>Carica la scena dello scenario, spenta, mentre il partecipante è ancora davanti al pannello.</summary>
         async Awaitable<bool> CaricaScenario(string scenarioId)
         {
             if (_gestore != null && _gestore.Scenario.Id == scenarioId) return true;
-            schermo.Mostra("Un momento", "Preparo lo scenario...");
+            ingresso.MostraAttesa("Connessione in corso…");
             if (_gestore != null)
             {
                 var vecchia = _gestore.gameObject.scene;
@@ -217,7 +182,7 @@ namespace QuestZero.Vr
             }
             if (_gestore == null)
             {
-                ChiediCodice("Questa sessione usa uno scenario che non è su questo visore");
+                ingresso.CodiceRifiutato("Questa sessione usa uno scenario che non è su questo visore");
                 return false;
             }
             _gestore.SceltaFatta += (_, opzione) =>
@@ -231,21 +196,24 @@ namespace QuestZero.Vr
 
         async void Inizia()
         {
+            if (_staIniziando) return; // il pulsante resta visibile durante la dissolvenza
+            _staIniziando = true;
             pannello.Nascondi();
-            schermo.Nascondi();
             await Passa(nelloScenario: true);
             if (this == null) return;
+            _staIniziando = false;
             // Il tempo parte quando si ricomincia a vedere; da qui vale anche il pulsante di interruzione.
             _gestore.Inizia(_registro);
             await sipario.Apri();
         }
 
-        async void TornaInStanza()
+        async void NuovoCodice()
         {
             pannello.Nascondi();
             await Passa(nelloScenario: false);
             if (this == null) return;
-            ChiediCodice("");
+            ingresso.ChiediCodice();
+            ingresso.Ricentra(giocatore.Testa);
             await sipario.Apri();
         }
 
@@ -253,11 +221,12 @@ namespace QuestZero.Vr
         async Awaitable Passa(bool nelloScenario)
         {
             await sipario.Chiudi();
-            stanza.SetActive(!nelloScenario);
+            ingresso.Nascondi();
             _gestore.MostraAmbiente(nelloScenario);
             // La scena attiva decide la luce d'ambiente.
             SceneManager.SetActiveScene(nelloScenario ? _gestore.gameObject.scene : gameObject.scene);
             giocatore.Sposta(nelloScenario ? _gestore.Partenza : partenza);
+            giocatore.PuoMuoversi = nelloScenario;
             await Awaitable.NextFrameAsync(); // gli oggetti appena accesi partono al fotogramma dopo
         }
 
@@ -270,7 +239,7 @@ namespace QuestZero.Vr
                         $"Punti: {r.Punti}   Livello: {r.Livello}";
             if (ClientQuestZero.Istanza.ServeNuovoCodice)
                 testo += "\n\nPer inviare i risultati serve un nuovo codice dal formatore.";
-            Davanti(titolo, testo, ("Ripeti", Inizia), ("Nuovo codice", TornaInStanza));
+            Davanti(titolo, testo, ("Ripeti", Inizia), ("Nuovo codice", NuovoCodice));
         }
     }
 }

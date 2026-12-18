@@ -9,8 +9,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using Object = UnityEngine.Object;
 
 namespace QuestZero.Vr.Tests
@@ -40,7 +38,7 @@ namespace QuestZero.Vr.Tests
             foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
                          .Where(t => t.name.StartsWith("XR Interaction Simulator") && t.parent == null).ToArray())
                 Object.Destroy(t.gameObject);
-            yield return Attendi(() => Testi().Contains("Inserisci il codice") || Testi().Contains("Bentornato"));
+            yield return Attendi(() => Testi().Contains("Entra in una sessione"));
         }
 
         [UnityTearDown]
@@ -67,8 +65,9 @@ namespace QuestZero.Vr.Tests
         private protected static void Premi(string etichetta)
         {
             var b = Object.FindObjectsByType<Button>(FindObjectsSortMode.None)
-                .FirstOrDefault(x => x.GetComponentInChildren<TMP_Text>().text == etichetta);
+                .FirstOrDefault(x => x.GetComponentInChildren<TMP_Text>()?.text == etichetta);
             Assert.IsNotNull(b, "Manca il pulsante " + etichetta + ". Testi: " + Testi());
+            Assert.IsTrue(b.IsInteractable(), etichetta + " è disabilitato");
             b.onClick.Invoke();
         }
 
@@ -90,20 +89,18 @@ namespace QuestZero.Vr.Tests
         /// <summary>Dal codice saltato fino allo scenario in corso.</summary>
         private protected IEnumerator Comincia()
         {
-            Premi("Conferma");
-            yield return ProvaEInizia();
+            Premi("Prova senza codice (sviluppo)");
+            yield return Inizia();
         }
 
-        private protected IEnumerator ProvaEInizia()
+        private protected IEnumerator Inizia()
         {
-            yield return Attendi(() => Testi().Contains("1 di 2"));
-            Assert.IsNull(GameObject.Find("Sfera di prova"), "La sfera compare dopo il movimento");
-            Vai(-1.3f, 1.1f, Vector3.forward);
-            yield return Attendi(() => Testi().Contains("2 di 2"));
-            GameObject.Find("Sfera di prova").GetComponent<XRSimpleInteractable>().selectEntered.Invoke(new SelectEnterEventArgs());
+            yield return Attendi(() => Testi().Contains("Sessione trovata"));
             Gestore = Object.FindFirstObjectByType<GestoreScenario>();
+            StringAssert.Contains(Gestore.Scenario.Nome, Testi());
             StringAssert.Contains(Gestore.Scenario.Apprendimento, Testi());
-            Assert.IsNull(GameObject.Find("Pulsante allarme"), "Il magazzino non si vede dalla stanza");
+            StringAssert.Contains("Levetta sinistra", Testi());
+            Assert.IsNull(GameObject.Find("Pulsante allarme"), "Il magazzino non si vede prima di iniziare");
             Premi("Inizia");
             yield return AttendiInizio();
         }

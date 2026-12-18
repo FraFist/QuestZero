@@ -1,10 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using QuestZero.Tracciamento.Unity;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace QuestZero.Vr.Tests
 {
@@ -14,17 +17,15 @@ namespace QuestZero.Vr.Tests
     /// </summary>
     public class PercorsoTests : ProvaInScena
     {
+        const string Ingresso = "Pannello d'ingresso";
+
         [UnityTest]
         public IEnumerator RF1_RF2_RF3_RF10_PercorsoCompletoERipetizione()
         {
             yield return new WaitForSeconds(0.7f);
-            Assert.AreEqual(1.6f, GameObject.Find("Schermo").transform.position.y, 0.3f, "Schermo ad altezza occhi");
-            Foto("stanza");
-            Vai(0, -2.3f, Vector3.forward);
-            Foto("stanza2");
-            Vai(0, 0.3f, Vector3.forward);
+            Foto("1-home");
             yield return Comincia();
-            Assert.IsNull(GameObject.Find("Stanza d'attesa"));
+            Assert.IsNull(GameObject.Find(Ingresso));
             Foto("inizio");
             Usa("Pulsante allarme");
             Usa("Estintore acqua");
@@ -46,30 +47,32 @@ namespace QuestZero.Vr.Tests
             yield return AttendiInizio();
             Assert.AreEqual(0, Gestore.Motore.Punti);
             Assert.IsFalse(EstintoreInMano());
-            Assert.IsNull(GameObject.Find("Stanza d'attesa"), "La ripetizione non ripassa dalla stanza");
+            Assert.IsNull(GameObject.Find(Ingresso), "La ripetizione non ripassa dal codice");
         }
 
         [UnityTest]
-        public IEnumerator RF11_IlNuovoCodiceRiportaNellaStanza()
+        public IEnumerator RF11_IlNuovoCodiceRiportaAlTastierino()
         {
             yield return Comincia();
             Gestore.Interrompi();
             Premi("Nuovo codice");
             yield return Attendi(() => Testi().Contains("Inserisci il codice"));
-            Assert.IsNotNull(GameObject.Find("Stanza d'attesa"));
+            Assert.IsNotNull(GameObject.Find(Ingresso));
             Assert.IsNull(GameObject.Find("Pulsante allarme"));
             Assert.AreEqual("Attesa", SceneManager.GetActiveScene().name);
+            Premi("Indietro");
             yield return Comincia(); // si può ripartire
             Assert.AreEqual("incendio-magazzino", SceneManager.GetActiveScene().name);
         }
 
         [UnityTest]
-        public IEnumerator RNF14_UnoScenarioCheNonCeSulVisoreSiFermaNellaStanza()
+        public IEnumerator RNF14_UnoScenarioCheNonCeSulVisoreNonSiApre()
         {
             Server.Scenario = "scenario-sconosciuto";
+            Premi("Entra in una sessione");
             Digita(ServerFinto.Codice);
             yield return Attendi(() => Testi().Contains("non è su questo visore"));
-            Assert.IsNotNull(GameObject.Find("Stanza d'attesa"));
+            Assert.IsNotNull(GameObject.Find(Ingresso));
         }
 
         [UnityTest]
@@ -117,23 +120,45 @@ namespace QuestZero.Vr.Tests
         static void Digita(string codice)
         {
             foreach (var cifra in codice) Premi(cifra.ToString());
-            Premi("Conferma");
         }
+
+        static string Cifre() => string.Concat(Enumerable.Range(1, 6)
+            .Select(i => GameObject.Find("Casella " + i).GetComponentInChildren<TMP_Text>().text));
 
         [UnityTest]
         public IEnumerator P3_RF11_RF12_RNF9_RNF18_DalCodiceAgliEventiSulServer()
         {
-            Digita("123");
-            yield return Attendi(() => Testi().Contains("Inserisci 6 cifre"));
-            Digita("000000");
+            Premi("Entra in una sessione");
+            Digita("12345");
+            Assert.AreEqual("12345", Cifre());
+            GameObject.Find("Cancella").GetComponent<Button>().onClick.Invoke();
+            Assert.AreEqual("1234", Cifre());
+            Foto("2-codice");
+            Assert.AreEqual(0, Server.Abbinamenti, "Un codice incompleto non va inviato");
+            Digita("56");
+            StringAssert.Contains("Connessione in corso", Testi());
+            Assert.IsFalse(GameObject.Find("Tasto 1").GetComponent<Button>().IsInteractable());
+            yield return null;
+            Foto("3-attesa");
             yield return Attendi(() => Testi().Contains("Codice non valido"));
-            Assert.AreEqual(1, Server.Abbinamenti, "Un codice incompleto non va inviato");
+            Assert.AreEqual("", Cifre());
+            var riga = GameObject.Find("Caselle").transform;
+            var mosse = new HashSet<float>();
+            for (var fine = Time.time + 0.8f; Time.time < fine;)
+            {
+                mosse.Add(riga.localPosition.x);
+                yield return null;
+            }
+            Assert.Greater(mosse.Max() - mosse.Min(), 5, "Le caselle si scuotono");
+            Assert.AreEqual(0, riga.localPosition.x, 0.01f, "e tornano al loro posto");
+            Foto("4-errore");
+            Assert.AreEqual(1, Server.Abbinamenti);
             Digita(ServerFinto.Codice);
             yield return Attendi(() => Testi().Contains("Informativa sulla privacy"));
-            yield return new WaitForSeconds(0.6f);
-            Foto("informativa");
+            Foto("5-informativa");
             Premi("Accetto");
-            yield return ProvaEInizia();
+            Foto("6-trovata");
+            yield return Inizia();
 
             Server.Guasto = true; // rete assente durante lo scenario
             Usa("Pulsante allarme");
@@ -159,9 +184,8 @@ namespace QuestZero.Vr.Tests
             Object.Destroy(ClientQuestZero.Istanza.gameObject);
             yield return null;
             yield return AvviaApp();
-            StringAssert.Contains("Bentornato", Testi());
-            Premi("Continua");
-            yield return Attendi(() => Testi().Contains("Prova i comandi"));
+            Premi("Riprendi la sessione salvata");
+            yield return Attendi(() => Testi().Contains("Informativa") || Testi().Contains("Sessione trovata"));
         }
     }
 }
