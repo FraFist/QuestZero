@@ -1,12 +1,12 @@
 -- Test della migrazione 15: situazione scelta dal formatore, variante scelta dal visore.
--- Requisiti: RF-37, RNF-14; contratto docs/eventi-xapi.md 0.9 ("Avvio sul visore",
+-- Requisiti: RF-37, RF-39, RNF-14; contratto docs/eventi-xapi.md 0.9 ("Avvio sul visore",
 -- scenario.started, "situations" nel catalogo).
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(24);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'trainer.a@test.local', 'authenticated', 'authenticated'),
@@ -198,6 +198,59 @@ select is(
   array[2, 1],
   'nuovo abbinamento: il visore riparte dall''ultimo seq e dall''ultimo tentativo salvati'
 );
+
+-- ---------------------------------------------------------------------------
+-- Classe: situazioni abilitate (RF-39)
+-- ---------------------------------------------------------------------------
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+select throws_ok(
+  $$ insert into public.classes (trainer_id, name, scenario_id, situation_ids)
+     values ('00000000-0000-0000-0000-0000000000a1', 'Classe sbagliata', 'scenario-prova',
+             array['bancale-in-fiamme']) $$,
+  '23503', null,
+  'RF-39: non si abilita una situazione che non è nel catalogo'
+);
+select lives_ok(
+  $$ insert into public.classes (id, trainer_id, name, scenario_id, situation_ids)
+     values ('00000000-0000-0000-0000-00000000c1a5', '00000000-0000-0000-0000-0000000000a1',
+             'Solo quadro', 'scenario-prova', array['quadro-elettrico']) $$,
+  'RF-39: il formatore crea una classe con una sola situazione abilitata'
+);
+select pg_temp.logout();
+insert into public.class_members (class_id, participant_id)
+  values ('00000000-0000-0000-0000-00000000c1a5', '00000000-0000-0000-0000-00000000a001');
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+
+-- 10 sessioni "Casuale" nella classe: devono uscire tutte con la sola situazione abilitata.
+insert into public.sessions (participant_id, trainer_id, scenario_id, class_id)
+select '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1',
+       'scenario-prova', '00000000-0000-0000-0000-00000000c1a5'
+from generate_series(1, 10);
+select is(
+  (select array_agg(distinct situation_id) from public.sessions
+   where class_id = '00000000-0000-0000-0000-00000000c1a5'),
+  array['quadro-elettrico'],
+  'RF-39: "Casuale" estrae solo tra le situazioni abilitate per la classe'
+);
+select throws_ok(
+  $$ insert into public.sessions (participant_id, trainer_id, scenario_id, class_id, situation_id)
+     values ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1',
+             'scenario-prova', '00000000-0000-0000-0000-00000000c1a5', 'ciabatta-imballaggi') $$,
+  '23514', null,
+  'RF-39: una situazione non abilitata per la classe è rifiutata'
+);
+select lives_ok(
+  $$ update public.classes set situation_ids = null
+     where id = '00000000-0000-0000-0000-00000000c1a5' $$,
+  'RF-39: il formatore può riabilitare tutte le situazioni'
+);
+select lives_ok(
+  $$ insert into public.sessions (participant_id, trainer_id, scenario_id, class_id, situation_id)
+     values ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1',
+             'scenario-prova', '00000000-0000-0000-0000-00000000c1a5', 'ciabatta-imballaggi') $$,
+  'RF-39: senza limiti nella classe ogni situazione del catalogo è ammessa'
+);
+select pg_temp.logout();
 
 select * from finish();
 rollback;
