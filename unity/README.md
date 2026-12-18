@@ -6,12 +6,12 @@ Android Build Support (SDK, NDK e OpenJDK).
 ## Provare senza visore
 
 1. Unity Hub → **Add → Add project from disk** → cartella `unity/`.
-2. Aprire `Assets/QuestZero/Scene/Magazzino.unity` e premere **Play**. Il simulatore del visore parte da solo e mostra
-   i comandi sullo schermo.
-3. Al codice, premere **Conferma senza scrivere cifre**: la scena parte senza backend e non salva niente.
+2. Premere **Play**, qualunque scena sia aperta: si parte sempre dalla stanza d'attesa. Il simulatore del visore parte
+   da solo e mostra i comandi sullo schermo.
+3. Al codice, premere **Conferma senza scrivere cifre**: si va avanti senza backend e non salva niente.
    Vale solo nell'editor e nelle build di sviluppo.
 
-Con un codice vero la scena si collega al backend scritto in `Assets/QuestZero/ConfigurazioneBackend.asset`
+Con un codice vero l'app si collega al backend scritto in `Assets/QuestZero/ConfigurazioneBackend.asset`
 (di base quello online).
 
 ## Provare sul Quest
@@ -19,13 +19,21 @@ Con un codice vero la scena si collega al backend scritto in `Assets/QuestZero/C
 1. Menu **QuestZero → Crea APK di sviluppo**: crea `Build/QuestZero-dev.apk`. La prima volta servono circa 10 minuti.
 2. Sul visore deve essere attiva la modalità sviluppatore. L'APK si installa con Meta Quest Developer Hub o con `adb install`.
 
+## Le scene
+
+- `Attesa.unity`: la stanza d'attesa, sempre caricata. Contiene il partecipante, i pannelli e il percorso.
+- `incendio-magazzino.unity`: solo l'ambiente e le regole dello scenario. Si carica sopra la stanza, con una dissolvenza.
+
+Il visore carica la scena che si chiama come lo `scenarioId` ricevuto con il codice. Come aggiungerne una è spiegato in
+`Assets/QuestZero/Scenari/LEGGIMI.md`.
+
 ## Dove sta cosa
 
 | Cartella | Contenuto |
 |---|---|
 | `Assets/QuestZero/Scenari/` | Contenuti dello scenario e informativa, modificabili senza toccare il codice |
 | `Assets/QuestZero/Script/` | Scena: percorso, pannelli, oggetti, effetti |
-| `Assets/QuestZero/Test/` | Test PlayMode sulla scena vera |
+| `Assets/QuestZero/Test/` | Test PlayMode sulle scene vere |
 | `Packages/it.questzero.scenario/` | Regole: punti, errori, sequenza, esito |
 | `Packages/it.questzero.tracciamento/` | Codice di abbinamento, coda su disco, invio |
 | `Assets/Samples/`, `Assets/XR*`, `Assets/TextMesh Pro/` | File di Unity: non modificarli a mano |

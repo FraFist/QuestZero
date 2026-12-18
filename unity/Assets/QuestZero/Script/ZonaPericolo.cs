@@ -11,7 +11,6 @@ namespace QuestZero.Vr
     {
         [SerializeField] GestoreScenario gestore;
         [SerializeField] string zona;
-        [SerializeField] Transform testa;
 
         BoxCollider _area;
         bool _dentro;
@@ -22,7 +21,7 @@ namespace QuestZero.Vr
 
         void Update()
         {
-            var dentro = Attiva && gestore.InCorso && Contiene(testa.position);
+            var dentro = Attiva && gestore.InCorso && Contiene(Giocatore.Attuale.Testa.position);
             if (dentro && !_dentro) gestore.EntraInZona(zona);
             _dentro = dentro;
         }
