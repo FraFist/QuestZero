@@ -1,5 +1,7 @@
 // Creazione di una sessione (RF-11): il formatore sceglie uno dei suoi studenti e lo scenario.
 // Se sceglie una classe (RF-31), studenti e scenario sono quelli della classe.
+// Poi sceglie la situazione (RF-37), dall'elenco nel catalogo dello scenario, oppure "Casuale":
+// in quel caso la estrae il database alla creazione e la pagina della sessione la mostra.
 // Dopo la creazione si passa alla pagina della sessione, che genera subito il codice di 6 cifre.
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -7,10 +9,15 @@ import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { loadClasses } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
+import { situationsOf, type SituationOption } from '../../lib/sessions'
 
 interface Option {
   id: string
   label: string
+}
+
+interface ScenarioOption extends Option {
+  situations: SituationOption[]
 }
 
 export function NuovaSessione() {
@@ -18,9 +25,11 @@ export function NuovaSessione() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [students, setStudents] = useState<Option[] | null>(null)
-  const [scenarios, setScenarios] = useState<Option[] | null>(null)
+  const [scenarios, setScenarios] = useState<ScenarioOption[] | null>(null)
   const [studentId, setStudentId] = useState(params.get('studente') ?? '')
   const [scenarioId, setScenarioId] = useState('')
+  // '' = "Casuale"
+  const [situationId, setSituationId] = useState('')
   const [classes, setClasses] = useState<ClassItem[]>([])
   const [classId, setClassId] = useState(params.get('classe') ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -34,13 +43,17 @@ export function NuovaSessione() {
         .select('id, participant_code')
         .eq('role', 'participant')
         .order('participant_code'),
-      supabase.from('scenarios_latest').select('scenario_id, name').order('name'),
+      supabase.from('scenarios_latest').select('scenario_id, name, catalog').order('name'),
       loadClasses(),
     ]).then(([st, sc, cl]) => {
       if (!current) return
       setClasses(cl.classes.filter((c) => !c.archived_at))
       setStudents((st.data ?? []).map((s) => ({ id: s.id, label: s.participant_code ?? s.id })))
-      const scen = (sc.data ?? []).map((s) => ({ id: s.scenario_id, label: s.name ?? s.scenario_id }))
+      const scen = (sc.data ?? []).map((s) => ({
+        id: s.scenario_id,
+        label: s.name ?? s.scenario_id,
+        situations: situationsOf(s.catalog),
+      }))
       setScenarios(scen)
       // Con un solo scenario (l'MVP) è già scelto.
       if (scen.length === 1) setScenarioId(scen[0].id)
@@ -56,9 +69,12 @@ export function NuovaSessione() {
   // Con una classe: solo i suoi iscritti e il suo scenario.
   const shownStudents = cls && students ? students.filter((s) => cls.memberIds.includes(s.id)) : students
   const effectiveScenario = cls ? cls.scenario_id : scenarioId
+  const situations = scenarios?.find((s) => s.id === effectiveScenario)?.situations ?? []
+  const chosenSituation = situations.find((s) => s.id === situationId)
 
   function chooseClass(id: string) {
     setClassId(id)
+    setSituationId('')
     const c = classes.find((x) => x.id === id)
     if (c && studentId && !c.memberIds.includes(studentId)) setStudentId('')
   }
@@ -79,6 +95,8 @@ export function NuovaSessione() {
         trainer_id: auth.session.user.id,
         scenario_id: effectiveScenario,
         class_id: cls ? cls.id : null,
+        // null = "Casuale": la situazione la estrae il database (RF-37).
+        situation_id: chosenSituation ? chosenSituation.id : null,
       })
       .select('id')
       .single()
@@ -150,7 +168,10 @@ export function NuovaSessione() {
               className="select"
               value={effectiveScenario}
               disabled={Boolean(cls)}
-              onChange={(e) => setScenarioId(e.target.value)}
+              onChange={(e) => {
+                setScenarioId(e.target.value)
+                setSituationId('')
+              }}
             >
               <option value="">Scegli uno scenario</option>
               {scenarios.map((s) => (
@@ -160,6 +181,30 @@ export function NuovaSessione() {
               ))}
             </select>
           </div>
+          {situations.length > 0 && (
+            <div className="campo">
+              <label htmlFor="situazione">Situazione</label>
+              <select
+                id="situazione"
+                className="select"
+                value={chosenSituation ? chosenSituation.id : ''}
+                onChange={(e) => setSituationId(e.target.value)}
+              >
+                <option value="">Casuale</option>
+                {situations.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <span className="aiuto">
+                {chosenSituation
+                  ? (chosenSituation.description ?? 'Cosa succede nel magazzino.')
+                  : 'Una situazione estratta a caso, che vedrai nella pagina della sessione.'}{' '}
+                I dettagli, come il punto esatto del fuoco, cambiano a ogni tentativo.
+              </span>
+            </div>
+          )}
           <button className="btn btn-primario" type="submit" disabled={sending}>
             {sending ? 'Creazione…' : 'Crea sessione'}
           </button>

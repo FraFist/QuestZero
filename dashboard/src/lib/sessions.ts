@@ -28,12 +28,16 @@ export function msUntil(expiresAt: string, now: number): number {
 // Lettura dal database (la RLS limita alle sessioni del formatore, RF-22)
 // ---------------------------------------------------------------------------
 export const SESSION_COLUMNS =
-  'id, status, scenario_id, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code), cls:classes(name)'
+  'id, status, scenario_id, situation_id, situation_random, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code), cls:classes(name)'
 
 export interface SessionRow {
   id: string
   status: SessionStatus
   scenario_id: string
+  /** Situazione della sessione (RF-37); null se lo scenario non ne ha. */
+  situation_id: string | null
+  /** true se il formatore ha scelto "Casuale" e la situazione l'ha estratta il database. */
+  situation_random: boolean
   participant_id: string
   /** Classe della sessione (RF-31); null per le sessioni di prova o fatte prima delle classi. */
   class_id: string | null
@@ -48,6 +52,51 @@ export interface SessionRow {
 export async function loadScenarioNames(): Promise<Map<string, string>> {
   const { data } = await supabase.from('scenarios_latest').select('scenario_id, name')
   return new Map((data ?? []).map((s) => [s.scenario_id, s.name ?? s.scenario_id]))
+}
+
+export interface SituationOption {
+  id: string
+  label: string
+  description: string | null
+}
+
+/** Situazioni del catalogo (RF-37): campo facoltativo "situations"; voci malformate ignorate. */
+export function situationsOf(catalog: unknown): SituationOption[] {
+  const list = catalog && typeof catalog === 'object' ? (catalog as Record<string, unknown>).situations : undefined
+  if (!Array.isArray(list)) return []
+  return list.flatMap((item) => {
+    if (!item || typeof item !== 'object') return []
+    const { id, label, description } = item as Record<string, unknown>
+    if (typeof id !== 'string' || typeof label !== 'string') return []
+    return [{ id, label, description: typeof description === 'string' ? description : null }]
+  })
+}
+
+/** Testo della situazione per la pagina della sessione, es. "Quadro elettrico in fiamme (estratta a caso)". */
+export function situationText(
+  situationId: string | null,
+  random: boolean,
+  situations: SituationOption[],
+): string | null {
+  if (!situationId) return null
+  const label = situations.find((s) => s.id === situationId)?.label ?? situationId
+  return random ? `${label} (estratta a caso)` : label
+}
+
+/**
+ * Situazioni di uno scenario in tutte le versioni del catalogo, dalla più recente: una sessione
+ * vecchia può avere una situazione che l'ultima versione non elenca più.
+ */
+export async function loadSituations(scenarioId: string): Promise<SituationOption[]> {
+  const { data } = await supabase
+    .from('scenarios')
+    .select('catalog')
+    .eq('scenario_id', scenarioId)
+    .order('published_at', { ascending: false })
+  const seen = new Set<string>()
+  return (data ?? []).flatMap((row) =>
+    situationsOf(row.catalog).filter((s) => !seen.has(s.id) && Boolean(seen.add(s.id))),
+  )
 }
 
 /** Genera un nuovo codice di 6 cifre (valido 10 minuti, annulla il precedente). */
