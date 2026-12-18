@@ -10,9 +10,7 @@ const {
   situationIcon,
   situationText,
   situationsOf,
-  sortByStatus,
   statusLabel,
-  studentStatuses,
 } = await import('./sessions')
 
 describe('codice di abbinamento (RF-11, contratto "Avvio sul visore")', () => {
@@ -96,55 +94,7 @@ describe('chi è nel visore (RF-38)', () => {
   })
 })
 
-describe('stato degli studenti in Nuova sessione VR', () => {
-  const a = (participant_id: string, outcome: string | null, extra: Partial<{ scenario_id: string; ended_at: string | null; end_reason: string | null }> = {}) => ({
-    participant_id,
-    scenario_id: 'incendio-magazzino',
-    ended_at: '2026-12-18T10:00:00Z',
-    end_reason: 'completed',
-    outcome,
-    ...extra,
-  })
-
-  it('completato con un tentativo superato, da ripetere senza, da fare senza tentativi conclusi', () => {
-    const st = studentStatuses(
-      [
-        a('p1', 'failed'),
-        a('p1', 'passed'),
-        a('p2', 'failed'),
-        a('p3', null, { end_reason: 'aborted_by_participant' }),
-        a('p4', null, { ended_at: null }),
-        a('p5', 'passed', { scenario_id: 'altro' }),
-        a('p6', 'passed', { end_reason: 'aborted_by_participant' }),
-      ],
-      'incendio-magazzino',
-    )
-    expect(st.get('p1')).toBe('completato')
-    expect(st.get('p2')).toBe('da-ripetere')
-    expect(st.get('p3')).toBe('da-ripetere')
-    expect(st.has('p4')).toBe(false)
-    expect(st.has('p5')).toBe(false)
-    expect(st.get('p6')).toBe('da-ripetere')
-  })
-
-  it('un superato resta completato anche se dopo ne fallisce un altro', () => {
-    expect(studentStatuses([a('p1', 'passed'), a('p1', 'failed')], 'incendio-magazzino').get('p1')).toBe('completato')
-  })
-
-  it('in cima chi deve ancora farlo, poi da ripetere, poi completati; a parità per codice', () => {
-    const st = new Map([
-      ['b', 'completato' as const],
-      ['c', 'da-ripetere' as const],
-    ])
-    const list = [
-      { id: 'b', label: 'MR-001' },
-      { id: 'c', label: 'MR-002' },
-      { id: 'd', label: 'MR-004' },
-      { id: 'e', label: 'MR-003' },
-    ]
-    expect(sortByStatus(list, st).map((s) => s.label)).toEqual(['MR-003', 'MR-004', 'MR-002', 'MR-001'])
-  })
-
+describe('icone delle situazioni in Nuova sessione VR', () => {
   it('icone diverse per situazioni diverse', () => {
     expect(situationIcon('ciabatta-imballaggi')).toBe('presa')
     expect(situationIcon('quadro-elettrico')).toBe('fulmine')

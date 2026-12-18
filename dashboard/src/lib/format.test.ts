@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatClock, formatDate, formatDateTime, formatDuration, formatTime } from './format'
+import { formatClock, formatDate, formatDateTime, formatDayMonth, formatDuration, formatTime } from './format'
 
 describe('formatDuration (tempo trascorso e codice in scadenza, RF-16)', () => {
   it('secondi e minuti', () => {
@@ -43,5 +43,12 @@ describe('avatar e saluto', () => {
     expect(greeting(new Date(2026, 11, 16, 9))).toBe('Buongiorno')
     expect(greeting(new Date(2026, 11, 16, 15))).toBe('Buon pomeriggio')
     expect(greeting(new Date(2026, 11, 16, 20))).toBe('Buonasera')
+  })
+})
+
+describe('formatDayMonth', () => {
+  it('giorno e mese brevi, nel fuso di Roma', () => {
+    expect(formatDayMonth('2026-12-11T10:00:00Z')).toBe('11 dic')
+    expect(formatDayMonth('2026-12-31T23:30:00Z')).toBe('1 gen')
   })
 })
