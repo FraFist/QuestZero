@@ -1,0 +1,34 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using UnityEngine.XR.OpenXR;
+using UnityEngine.XR.OpenXR.Features;
+
+namespace QuestZero.Vr.EditorTools
+{
+    /// <summary>Crea l'APK di sviluppo per il Quest in unity/Build/. Anche da riga di comando con -executeMethod.</summary>
+    public static class Build
+    {
+        [MenuItem("QuestZero/Crea APK di sviluppo")]
+        public static void Apk()
+        {
+            // Con questa opzione l'APK chiede il permesso per lo sguardo, vietato da RNF-13.
+            var sfocatura = OpenXRSettings.GetSettingsForBuildTargetGroup(BuildTargetGroup.Android)
+                .GetFeature<FoveatedRenderingFeature>();
+            if (sfocatura.enabled && sfocatura.UseEyeTracking)
+                throw new BuildFailedException("Foveated Rendering: spegnere Use Eye Tracking (RNF-13)");
+
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = "Build/QuestZero-dev.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.Development,
+            });
+            Debug.Log($"APK: {r.summary.result}, {r.summary.totalErrors} errori, {r.summary.totalSize / 1000000} MB");
+            if (Application.isBatchMode && r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+    }
+}

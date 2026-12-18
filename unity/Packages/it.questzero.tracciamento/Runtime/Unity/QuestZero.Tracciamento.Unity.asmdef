@@ -1,0 +1,7 @@
+{
+  "name": "QuestZero.Tracciamento.Unity",
+  "rootNamespace": "QuestZero.Tracciamento.Unity",
+  "references": ["QuestZero.Tracciamento"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

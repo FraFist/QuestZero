@@ -1,0 +1,9 @@
+{
+  "name": "QuestZero.Tracciamento",
+  "rootNamespace": "QuestZero.Tracciamento",
+  "references": [],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}
