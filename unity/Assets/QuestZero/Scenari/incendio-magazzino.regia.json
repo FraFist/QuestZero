@@ -1,0 +1,32 @@
+{
+  "scenarioId": "incendio-magazzino",
+  "apprendimento": "Riconoscere un principio d'incendio elettrico, dare l'allarme, usare l'estintore adatto da distanza di sicurezza e uscire.",
+  "erroreSequenza": "sequenza-saltata",
+  "livelli": [0, 40, 70],
+  "obiettivi": {
+    "dare-allarme": { "punti": 15, "istruzione": "Il quadro elettrico ha preso fuoco. Premi il pulsante rosso di allarme." },
+    "raggiungere-estintore": { "punti": 10, "istruzione": "Scegli l'estintore adatto a un quadro elettrico." },
+    "spegnere-incendio": { "punti": 15, "istruzione": "Resta fuori dalla zona di fumo e scegli dove dirigere il getto." },
+    "raggiungere-uscita": { "punti": 15, "istruzione": "Raggiungi la porta verde dell'uscita di emergenza." }
+  },
+  "scelte": {
+    "tipo-estintore": {
+      "opzioni": {
+        "acqua": { "etichetta": "Acqua", "corretta": false, "errore": "estintore-acqua-su-quadro-elettrico", "conseguenza": "L'acqua conduce la corrente: rischi una scossa e il fuoco aumenta. Scegli un altro estintore." },
+        "co2": { "etichetta": "CO2", "corretta": true, "punti": 15, "completa": "raggiungere-estintore", "conseguenza": "Giusto: la CO2 non conduce la corrente e non lascia residui sul quadro." },
+        "polvere": { "etichetta": "Polvere", "corretta": true, "punti": 10, "completa": "raggiungere-estintore", "conseguenza": "Si può usare, ma la polvere sporca e rovina il quadro: la CO2 è più adatta." }
+      }
+    },
+    "direzione-getto": {
+      "richiede": "raggiungere-estintore",
+      "opzioni": {
+        "base": { "etichetta": "Alla base delle fiamme", "corretta": true, "punti": 15, "completa": "spegnere-incendio", "conseguenza": "Giusto: colpendo la base il fuoco si spegne." },
+        "fiamme": { "etichetta": "Al centro delle fiamme", "corretta": false, "errore": "getto-non-alla-base", "conseguenza": "Il getto attraversa le fiamme ma il fuoco riprende dalla base. Riprova." },
+        "fumo": { "etichetta": "Verso il fumo", "corretta": false, "errore": "getto-non-alla-base", "conseguenza": "Il fumo si sposta, il fuoco continua a bruciare. Riprova." }
+      }
+    }
+  },
+  "zone": {
+    "zona-fumo-denso": { "conseguenza": "Sei nel fumo denso: si respira male e non si vede. Torna indietro." }
+  }
+}
