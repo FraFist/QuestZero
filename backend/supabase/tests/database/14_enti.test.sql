@@ -15,7 +15,7 @@ insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000a001', 'stud.a1@test.local',   'authenticated', 'authenticated');
 
 insert into public.organizations (id, name) values
-  ('00000000-0000-0000-0000-0000000000e1', '  Poliba '),
+  ('00000000-0000-0000-0000-0000000000e1', '  Ente Prova '),
   ('00000000-0000-0000-0000-0000000000e2', 'Altro ente');
 insert into public.organization_courses (organization_id, course_id) values
   ('00000000-0000-0000-0000-0000000000e1', 'antincendio-livello-1'),
@@ -47,9 +47,9 @@ $$;
 -- Dati e vincoli
 -- ---------------------------------------------------------------------------
 select is((select name from public.organizations where id = '00000000-0000-0000-0000-0000000000e1'),
-  'Poliba', 'RF-36: il nome dell''ente è ripulito dagli spazi');
+  'Ente Prova', 'RF-36: il nome dell''ente è ripulito dagli spazi');
 
-select throws_ok($$ insert into public.organizations (name) values ('POLIBA') $$,
+select throws_ok($$ insert into public.organizations (name) values ('ENTE PROVA') $$,
   '23505', null, 'RF-36: due enti non hanno lo stesso nome');
 
 select throws_ok($$ insert into public.organization_courses (organization_id, course_id)
@@ -93,14 +93,15 @@ select is((select count(*)::int from public.organizations), 0,
 
 -- Lo studente vede l'ente del suo formatore.
 select pg_temp.login('00000000-0000-0000-0000-00000000a001');
-select is((select name from public.organizations), 'Poliba',
+select is((select name from public.organizations), 'Ente Prova',
   'RF-36: lo studente sta nell''ente del suo formatore');
 
 -- ---------------------------------------------------------------------------
 -- L'amministratore vede e gestisce tutti gli enti
 -- ---------------------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-00000000000a');
-select is((select count(*)::int from public.organizations), 2, 'RF-36: l''amministratore vede tutti gli enti');
+select is((select count(*)::int from public.organizations
+                  where id in ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000e2')), 2, 'RF-36: l''amministratore vede tutti gli enti');
 
 select lives_ok($$
   insert into public.organization_courses (organization_id, course_id)
