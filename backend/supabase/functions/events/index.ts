@@ -62,7 +62,9 @@ Deno.serve(async (req) => {
     return errorResponse(500, "server_error", "Errore interno, riprova");
   }
   // deno-lint-ignore no-explicit-any
-  const participantCode = (session as any).profiles?.participant_code as string;
+  const participantCode = (session as any).profiles?.participant_code as string | undefined;
+  // Ospite senza account (RF-38): nessuno statement xAPI, l'LRS non saprebbe di chi sono.
+  const guest = (session as { participant_id: string | null }).participant_id === null;
 
   // 5. Controllo di ogni evento secondo il contratto.
   const rejected: { eventId: string | null; reason: string }[] = [];
@@ -77,7 +79,7 @@ Deno.serve(async (req) => {
 
   const items = valid.map((event) => ({
     event,
-    statements: buildStatements(event, {
+    statements: guest || !participantCode ? [] : buildStatements(event, {
       participantCode,
       actorHomePage: Deno.env.get("XAPI_ACTOR_HOMEPAGE") ?? undefined,
       scenarioName: scenarioNames.get(`${event.scenarioId}@${event.scenarioVersion}`) ??
