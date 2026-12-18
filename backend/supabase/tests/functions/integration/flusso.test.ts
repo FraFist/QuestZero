@@ -138,6 +138,9 @@ Deno.test({
         assertEquals(res.body.sessionId, sessionId);
         assertEquals(res.body.scenarioId, "incendio-magazzino");
         assertEquals(res.body.privacyRequired, true);
+        // RF-37: sessione "Casuale" (nessuna scelta): il backend ha estratto una situazione del seed.
+        assert(["ciabatta-imballaggi", "quadro-elettrico"].includes(res.body.situationId));
+        assertEquals([res.body.lastSeq, res.body.lastAttemptNumber], [0, 0]);
         assert(!JSON.stringify(res.body).includes(participantCode), "RNF-19: niente codice studente");
         sessionToken = res.body.sessionToken;
       });
