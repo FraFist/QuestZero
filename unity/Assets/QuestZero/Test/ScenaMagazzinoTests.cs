@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using QuestZero.Tracciamento.Unity;
 using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -14,27 +15,46 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 namespace QuestZero.Vr.Tests
 {
     /// <summary>
-    /// Prova la scena vera, senza visore e senza backend ("Conferma" senza cifre). I pulsanti si premono
+    /// Prova la scena vera, senza visore e con un server finto sul PC; "Conferma" senza cifre salta il server. I pulsanti si premono
     /// da codice: puntamento, controller e comfort vanno provati sul Quest.
     /// </summary>
     public class ScenaMagazzinoTests
     {
         GestoreScenario _gestore;
+        ServerFinto _server;
 
         [UnitySetUp]
         public IEnumerator Apri()
         {
             // Senza visore collegato OpenXR scrive errori nel log: non riguardano questi test.
             LogAssert.ignoreFailingMessages = true;
+            _server = new ServerFinto();
+            ClientQuestZero.IndirizzoDiProva = _server.Indirizzo;
+            ClientQuestZero.CartellaDiProva = Path.Combine(Application.temporaryCachePath, "test-" + System.Guid.NewGuid());
+            yield return CaricaScena();
+        }
+
+        IEnumerator CaricaScena()
+        {
             yield return SceneManager.LoadSceneAsync("Magazzino");
             _gestore = Object.FindFirstObjectByType<GestoreScenario>();
             yield return Attendi(() => Testi().Contains("Inserisci il codice") || Testi().Contains("Bentornato"));
-            if (Testi().Contains("Bentornato")) Premi("Nuovo codice");
         }
 
-        static IEnumerator Attendi(System.Func<bool> condizione)
+        [UnityTearDown]
+        public IEnumerator Chiudi()
         {
-            var limite = Time.realtimeSinceStartup + 10;
+            Object.Destroy(ClientQuestZero.Istanza.gameObject);
+            yield return null;
+            _server.Dispose();
+            var cartella = ClientQuestZero.CartellaDiProva;
+            ClientQuestZero.IndirizzoDiProva = ClientQuestZero.CartellaDiProva = null;
+            if (Directory.Exists(cartella)) Directory.Delete(cartella, true);
+        }
+
+        static IEnumerator Attendi(System.Func<bool> condizione, float secondi = 10)
+        {
+            var limite = Time.realtimeSinceStartup + secondi;
             while (!condizione() && Time.realtimeSinceStartup < limite) yield return null;
             Assert.IsTrue(condizione(), "Attesa scaduta. Testi: " + Testi());
         }
@@ -58,6 +78,11 @@ namespace QuestZero.Vr.Tests
         IEnumerator Comincia()
         {
             Premi("Conferma");
+            yield return ProvaEInizia();
+        }
+
+        IEnumerator ProvaEInizia()
+        {
             StringAssert.Contains("Prova i comandi", Testi());
             GameObject.Find("Sfera di prova").GetComponent<XRSimpleInteractable>().selectEntered.Invoke(new SelectEnterEventArgs());
             StringAssert.Contains(_gestore.Scenario.Apprendimento, Testi());
@@ -130,6 +155,54 @@ namespace QuestZero.Vr.Tests
             StringAssert.Contains("Scenario interrotto", Testi());
             Assert.Less(Time.realtimeSinceStartup - prima, 1);
             yield return null;
+        }
+
+        static void Digita(string codice)
+        {
+            foreach (var cifra in codice) Premi(cifra.ToString());
+            Premi("Conferma");
+        }
+
+        [UnityTest]
+        public IEnumerator P3_RF11_RF12_RNF9_RNF18_DalCodiceAgliEventiSulServer()
+        {
+            Digita("123");
+            yield return Attendi(() => Testi().Contains("Inserisci 6 cifre"));
+            Digita("000000");
+            yield return Attendi(() => Testi().Contains("Codice non valido"));
+            Assert.AreEqual(1, _server.Abbinamenti, "Un codice incompleto non va inviato");
+            Digita(ServerFinto.Codice);
+            yield return Attendi(() => Testi().Contains("Informativa sulla privacy"));
+            Premi("Accetto");
+            yield return ProvaEInizia();
+
+            _server.Guasto = true; // rete assente durante lo scenario
+            Usa("Pulsante allarme");
+            Usa("Estintore acqua");
+            Usa("Estintore co2");
+            yield return null;
+            Premi("Alla base delle fiamme");
+            Usa("Porta");
+            StringAssert.Contains("Superato", Testi());
+            yield return Attendi(() => _server.Respinte > 0);
+            _server.Guasto = false;
+
+            yield return Attendi(() => _server.Eventi.Any(e => (string)e["type"] == "scenario.ended"), 60);
+            CollectionAssert.AreEqual(Enumerable.Range(1, 11), _server.Eventi.Select(e => (int)e["seq"]));
+            CollectionAssert.AreEqual(new[]
+            {
+                "privacy.accepted", "scenario.started", "objective.completed", "choice.made", "error.committed",
+                "choice.made", "objective.completed", "choice.made", "objective.completed", "objective.completed",
+                "scenario.ended",
+            }, _server.Eventi.Select(e => (string)e["type"]));
+
+            // Dopo un riavvio la sessione è ancora lì e non serve un nuovo codice.
+            Object.Destroy(ClientQuestZero.Istanza.gameObject);
+            yield return null;
+            yield return CaricaScena();
+            StringAssert.Contains("Bentornato", Testi());
+            Premi("Continua");
+            StringAssert.Contains("Prova i comandi", Testi());
         }
 
         // Con la variabile d'ambiente QZ_FOTO salva quello che vede il giocatore, per controllarlo a occhio.

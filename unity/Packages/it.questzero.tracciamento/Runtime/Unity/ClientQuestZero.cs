@@ -14,6 +14,9 @@ namespace QuestZero.Tracciamento.Unity
     {
         [SerializeField] ConfigurazioneBackend configurazione = null;
 
+        /// <summary>Solo per i test: server e cartella separati da quelli veri.</summary>
+        internal static string IndirizzoDiProva, CartellaDiProva;
+
         readonly CancellationTokenSource _chiusura = new CancellationTokenSource();
         ArchivioSessioni _archivio;
         Abbinamento _abbinamento;
@@ -38,10 +41,11 @@ namespace QuestZero.Tracciamento.Unity
             DontDestroyOnLoad(gameObject);
 
             var http = new TrasportoUnity();
-            var cartella = Path.Combine(Application.persistentDataPath, "sessioni");
+            var indirizzo = IndirizzoDiProva ?? configurazione.IndirizzoBase;
+            var cartella = CartellaDiProva ?? Path.Combine(Application.persistentDataPath, "sessioni");
             _archivio = new ArchivioSessioni(cartella, () => DateTime.UtcNow, Avvisa);
-            _abbinamento = new Abbinamento(http, configurazione.IndirizzoBase, Application.version, _archivio);
-            _invio = new InvioEventi(http, configurazione.IndirizzoBase, _archivio, Avvisa);
+            _abbinamento = new Abbinamento(http, indirizzo, Application.version, _archivio);
+            _invio = new InvioEventi(http, indirizzo, _archivio, Avvisa);
             _ = _invio.EseguiAsync(_chiusura.Token);
         }
 
