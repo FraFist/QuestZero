@@ -1,5 +1,5 @@
 // Creazione di una sessione (RF-11), in due passi e un riepilogo a lato. Pensata per formatori
-// con molte classi e molti studenti: la classe è un menu, gli studenti un elenco con ricerca.
+// con molte classi e molti studenti: la classe è un menu, gli studenti tessere con ricerca.
 // 1. Chi entra nel visore: la classe (RF-31) restringe l'elenco ai suoi iscritti; in alternativa
 //    un ospite senza account (RF-38).
 // 2. Simulazione: lo scenario e la situazione (RF-37). Con una classe valgono quelle previste dal
@@ -12,7 +12,7 @@ import { useAuth } from '../../lib/auth-context'
 import { loadClasses } from '../../lib/classesData'
 import { loadCourses } from '../../lib/coursesData'
 import { courseSituationIds, type CourseModel } from '../../lib/courses'
-import { membersLabel, type ClassItem } from '../../lib/classes'
+import { classColor, membersLabel, type ClassItem } from '../../lib/classes'
 import { allowedSituations, situationsOf, type SituationOption } from '../../lib/sessions'
 import { Icona } from '../../components/Icona'
 
@@ -26,6 +26,9 @@ interface ScenarioOption extends Option {
 }
 
 type Who = 'studente' | 'ospite'
+
+/** Valore della scelta "Ospite" nell'elenco delle persone. */
+const GUEST = 'ospite'
 
 export function NuovaSessione() {
   const auth = useAuth()
@@ -152,9 +155,12 @@ export function NuovaSessione() {
         <form className="ns-griglia" onSubmit={(e) => void onSubmit(e)} noValidate>
           <div className="ns-passi">
             <Passo numero={1} titolo="Chi entra nel visore">
-              <div className="ns-riga-campi">
-                <div className="campo">
-                  <label htmlFor="classe">Classe</label>
+              <div className="campo ns-classe-campo">
+                <label htmlFor="classe">Classe</label>
+                <div className="ns-select-segno">
+                  {cls && (
+                    <span className="ns-classe-segno" style={{ backgroundColor: classColor(cls.id) }} aria-hidden="true" />
+                  )}
                   <select id="classe" className="select" value={classId} onChange={(e) => chooseClass(e.target.value)}>
                     <option value="">Nessuna classe: tutti i tuoi studenti</option>
                     {classes.map((c) => (
@@ -164,39 +170,16 @@ export function NuovaSessione() {
                     ))}
                   </select>
                 </div>
-                <fieldset className="ns-interruttore">
-                  <legend className="sr-only">Chi entra</legend>
-                  <label className={who === 'studente' ? 'attivo' : undefined}>
-                    <input className="sr-only" type="radio" name="chi" checked={who === 'studente'} onChange={() => setWho('studente')} />
-                    Studente
-                  </label>
-                  <label className={guest ? 'attivo' : undefined}>
-                    <input className="sr-only" type="radio" name="chi" checked={guest} onChange={() => setWho('ospite')} />
-                    Ospite senza account
-                  </label>
-                </fieldset>
               </div>
 
-              {guest ? (
-                <p className="ns-nota">
-                  Per chi non ha un account, per esempio in una demo. Segui la prova dal vivo e nella pagina della
-                  sessione, ma non entra in nessuna classe, nei risultati o nei dati xAPI.
-                </p>
-              ) : pool.length === 0 ? (
-                <p className="muted">
-                  {cls ? 'Nessuno studente in questa classe. ' : 'Nessuno studente registrato. '}
-                  <Link className="link" to={cls ? `/classi/${cls.id}/persone` : '/studenti'}>
-                    {cls ? 'Iscrivili dalla classe' : 'Registra uno studente'}
-                  </Link>
-                  , oppure scegli Ospite.
-                </p>
-              ) : (
-                <div className="ns-elenco-blocco">
-                  <div className="ns-elenco-testa">
+              <fieldset className="ns-gruppo">
+                <legend>{cls ? `Studenti di ${cls.name}` : 'Studente'}</legend>
+                {pool.length > 0 && (
+                  <div className="ns-cerca-riga">
                     <input
-                      className="input"
+                      className="input ns-cerca"
                       type="search"
-                      placeholder="Cerca un codice"
+                      placeholder="Cerca un codice, es. MR-004"
                       aria-label="Cerca uno studente"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
@@ -205,17 +188,61 @@ export function NuovaSessione() {
                       {shown.length === pool.length ? membersLabel(pool.length) : `${shown.length} di ${pool.length}`}
                     </span>
                   </div>
-                  <div className="ns-elenco" role="radiogroup" aria-label="Studente">
-                    {shown.map((s) => (
-                      <label key={s.id} className={`ns-voce${studentId === s.id ? ' scelta-attiva' : ''}`}>
-                        <input type="radio" name="studente" value={s.id} checked={studentId === s.id} onChange={() => setStudentId(s.id)} />
-                        <span className="codice">{s.label}</span>
-                      </label>
-                    ))}
-                    {shown.length === 0 && <p className="muted ns-vuoto">Nessun codice contiene “{search.trim()}”.</p>}
-                  </div>
+                )}
+                <div className="ns-persone">
+                  <Scelta
+                    name="chi"
+                    value={GUEST}
+                    checked={guest}
+                    onChange={() => setWho('ospite')}
+                    className="ns-persona ns-ospite"
+                  >
+                    <span className="avatar ns-avatar-ospite" aria-hidden="true">
+                      <Icona name="ospite" size={18} />
+                    </span>
+                    <span className="ns-testo">
+                      <span className="ns-titolo">Ospite</span>
+                      <span className="ns-sotto">Senza account</span>
+                    </span>
+                  </Scelta>
+                  {shown.map((s) => (
+                    <Scelta
+                      key={s.id}
+                      name="chi"
+                      value={s.id}
+                      checked={!guest && studentId === s.id}
+                      onChange={() => {
+                        setWho('studente')
+                        setStudentId(s.id)
+                      }}
+                      className="ns-persona"
+                    >
+                      <span className={`avatar ${toneOf(s.label)}`} aria-hidden="true">
+                        {s.label.slice(-2)}
+                      </span>
+                      <span className="ns-titolo codice">{s.label}</span>
+                    </Scelta>
+                  ))}
                 </div>
-              )}
+                {pool.length > 0 && shown.length === 0 && (
+                  <p className="aiuto">Nessun codice contiene “{search.trim()}”.</p>
+                )}
+                {pool.length === 0 && (
+                  <p className="aiuto">
+                    {cls ? 'Nessuno studente in questa classe: ' : 'Nessuno studente registrato: '}
+                    <Link className="link" to={cls ? `/classi/${cls.id}/persone` : '/studenti'}>
+                      {cls ? 'iscrivili dalla classe' : 'registra uno studente'}
+                    </Link>
+                    , oppure fai provare un ospite.
+                  </p>
+                )}
+                {guest && (
+                  <p className="ns-nota">
+                    Per chi non ha un account, per esempio in una demo. Segui la prova dal vivo e nella pagina della
+                    sessione, ma non entra in nessuna classe, nei risultati o nei dati xAPI.
+                  </p>
+                )}
+              </fieldset>
             </Passo>
 
             <Passo numero={2} titolo="Simulazione">
@@ -248,24 +275,41 @@ export function NuovaSessione() {
               {situations.length > 0 && (
                 <fieldset className="ns-gruppo">
                   <legend>Situazione</legend>
-                  <div className="ns-elenco ns-elenco-alto">
+                  <div className="ns-situazioni">
                     {situations.length > 1 && (
-                      <label className={`ns-voce ns-voce-lunga${!chosenSituation ? ' scelta-attiva' : ''}`}>
-                        <input type="radio" name="situazione" checked={!chosenSituation} onChange={() => setSituationId('')} />
-                        <span>
+                      <Scelta
+                        name="situazione"
+                        value=""
+                        checked={!chosenSituation}
+                        onChange={() => setSituationId('')}
+                        className="ns-situazione"
+                      >
+                        <span className="ns-icona tono-lavanda" aria-hidden="true">
+                          <Icona name="dado" />
+                        </span>
+                        <span className="ns-testo">
                           <span className="ns-titolo">Casuale</span>
                           <span className="ns-sotto">Una delle {situations.length}: la vedi dopo aver creato la sessione.</span>
                         </span>
-                      </label>
+                      </Scelta>
                     )}
                     {situations.map((s) => (
-                      <label key={s.id} className={`ns-voce ns-voce-lunga${s.id === chosenSituation?.id ? ' scelta-attiva' : ''}`}>
-                        <input type="radio" name="situazione" checked={s.id === chosenSituation?.id} onChange={() => setSituationId(s.id)} />
-                        <span>
+                      <Scelta
+                        key={s.id}
+                        name="situazione"
+                        value={s.id}
+                        checked={s.id === chosenSituation?.id}
+                        onChange={() => setSituationId(s.id)}
+                        className="ns-situazione"
+                      >
+                        <span className="ns-icona tono-pesca" aria-hidden="true">
+                          <Icona name="fiamma" />
+                        </span>
+                        <span className="ns-testo">
                           <span className="ns-titolo">{s.label}</span>
                           {s.description && <span className="ns-sotto">{s.description}</span>}
                         </span>
-                      </label>
+                      </Scelta>
                     ))}
                   </div>
                   <p className="aiuto">
@@ -311,6 +355,15 @@ export function NuovaSessione() {
   )
 }
 
+const TONI = ['tono-lavanda', 'tono-menta', 'tono-pesca', 'tono-cielo']
+
+/** Colore dell'avatar legato al codice, così non cambia quando si filtra l'elenco. */
+function toneOf(label: string): string {
+  let n = 0
+  for (const ch of label) n = (n * 31 + ch.charCodeAt(0)) >>> 0
+  return TONI[n % TONI.length]
+}
+
 function randomOf(list: SituationOption[]): string | null {
   return list.length > 0 ? list[Math.floor(Math.random() * list.length)].id : null
 }
@@ -326,5 +379,32 @@ function Passo({ numero, titolo, children }: { numero: number; titolo: string; c
       </h2>
       {children}
     </section>
+  )
+}
+
+/** Scelta a carta: un radio vero, nascosto, dentro un'etichetta cliccabile. */
+function Scelta({
+  name,
+  value,
+  checked,
+  onChange,
+  className,
+  children,
+}: {
+  name: string
+  value: string
+  checked: boolean
+  onChange: () => void
+  className: string
+  children: ReactNode
+}) {
+  return (
+    <label className={`ns-scelta ${className}${checked ? ' scelta-attiva' : ''}`}>
+      <input className="sr-only" type="radio" name={name} value={value} checked={checked} onChange={onChange} />
+      {children}
+      <span className="ns-spunta" aria-hidden="true">
+        <Icona name="spunta" size={14} />
+      </span>
+    </label>
   )
 }
