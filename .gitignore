@@ -15,6 +15,7 @@ unity/Temp/
 unity/Logs/
 unity/Obj/
 unity/Build/
+unity/.utmp/
 unity/UserSettings/
 unity/*.csproj
 unity/*.sln
