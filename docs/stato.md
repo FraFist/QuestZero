@@ -4,7 +4,7 @@ Aggiornato al **25/11/2026**. Serve a chi riprende il lavoro (anche in una nuova
 Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.7), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
 
 ## In una riga
-Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
+Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; il **client Unity** ha lo scenario completo con contenuti segnaposto, da provare sul visore. Online il backend c'è (migrazioni 1–10) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
 
 ## Fatto
 
@@ -82,7 +82,11 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 
 ### Da sviluppare
 - **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. Un formatore si aggiunge dal sito di Supabase (passaggi 3–4), poi gli si dà un nome dalla pagina Formatori.
-- **Client Unity** (`unity/`): abbinamento, coda su disco e invio sono nel pacchetto `unity/Packages/it.questzero.tracciamento` (vedi il suo README), con 18 test che passano nell'editor (Unity 6000.3.31f1) ma contro un backend finto: mancano la prova con il backend vero e quella sul visore. Restano configurazione per il Quest (OpenXR, Android), scena, scenario e indicatori: seguire `guida-unity.md` e il contratto.
+- **Client Unity** (`unity/`, Unity 6000.3.31f1): il percorso completo c'è, con grafica e contenuti segnaposto. Codice, informativa, prova dei comandi, scenario, risultato, ripetizione e interruzione sono nella scena `Assets/QuestZero/Scene/Magazzino.unity`; le regole nel pacchetto `it.questzero.scenario`, l'invio in `it.questzero.tracciamento`. Passano 27 test EditMode e 4 PlayMode, e l'APK si crea (menu **QuestZero → Crea APK di sviluppo**). Mancano:
+  - la prova con il backend vero (finora solo uno finto) e quella sul Quest: puntamento, comfort, 72 fps (RNF-2), trasmissione dello schermo (RF-9);
+  - i contenuti dell'esperto (D2) al posto dei segnaposto in `Assets/QuestZero/Scenari/`, e il testo dell'informativa (RNF-18);
+  - la pubblicazione del catalogo `incendio-magazzino` **1.1.0** nella tabella `scenarios` (il seed locale ha ancora la 1.0.0): senza, la dashboard non ha le etichette dei nuovi obiettivi;
+  - modelli 3D, suoni veri e una build di rilascio firmata.
 - **Non implementato** (non richiesto finora): aggiungere l'email in un secondo momento a uno studente registrato con il solo codice.
 
 ## Decisioni prese
