@@ -6,9 +6,9 @@ Android Build Support (SDK, NDK e OpenJDK).
 ## Provare senza visore
 
 1. Unity Hub → **Add → Add project from disk** → cartella `unity/`.
-2. Premere **Play**, qualunque scena sia aperta: si parte sempre dalla stanza d'attesa. Il simulatore del visore parte
+2. Premere **Play**, qualunque scena sia aperta: si parte sempre dalla schermata d'ingresso. Il simulatore del visore parte
    da solo e mostra i comandi sullo schermo.
-3. Al codice, premere **Conferma senza scrivere cifre**: si va avanti senza backend e non salva niente.
+3. Nella Home, premere **Prova senza codice (sviluppo)**: si va avanti senza backend e non salva niente.
    Vale solo nell'editor e nelle build di sviluppo.
 
 Con un codice vero l'app si collega al backend scritto in `Assets/QuestZero/ConfigurazioneBackend.asset`
@@ -21,8 +21,8 @@ Con un codice vero l'app si collega al backend scritto in `Assets/QuestZero/Conf
 
 ## Le scene
 
-- `Attesa.unity`: la stanza d'attesa, sempre caricata. Contiene il partecipante, i pannelli e il percorso.
-- `incendio-magazzino.unity`: solo l'ambiente e le regole dello scenario. Si carica sopra la stanza, con una dissolvenza.
+- `Attesa.unity`: la schermata d'ingresso, sempre caricata. Contiene il partecipante, i pannelli e il percorso.
+- `incendio-magazzino.unity`: solo l'ambiente e le regole dello scenario. Si carica sopra la prima, con una dissolvenza.
 
 Il visore carica la scena che si chiama come lo `scenarioId` ricevuto con il codice. Come aggiungerne una è spiegato in
 `Assets/QuestZero/Scenari/LEGGIMI.md`.

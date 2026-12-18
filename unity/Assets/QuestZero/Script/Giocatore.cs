@@ -11,6 +11,7 @@ namespace QuestZero.Vr
     public sealed class Giocatore : MonoBehaviour
     {
         [SerializeField] Transform manoDestra;
+        [SerializeField] GameObject movimento;
 
         XROrigin _origine;
 
@@ -18,6 +19,12 @@ namespace QuestZero.Vr
 
         public Transform Testa => _origine.Camera.transform;
         public Transform ManoDestra => manoDestra;
+
+        /// <summary>Camminata, rotazione, teletrasporto e gravità.</summary>
+        public bool PuoMuoversi
+        {
+            set => movimento.SetActive(value);
+        }
 
         void Awake()
         {

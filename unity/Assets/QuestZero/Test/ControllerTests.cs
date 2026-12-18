@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
+using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -54,6 +55,51 @@ namespace QuestZero.Vr.Tests
             }
         }
 
+        /// <summary>Tiene il controller fermo, puntato su un bersaglio, per qualche fotogramma.</summary>
+        IEnumerator Punta(Vector3 mano, Vector3 bersaglio, float laterale, float grilletto)
+        {
+            var spazio = Object.FindFirstObjectByType<XROrigin>().CameraFloorOffsetObject.transform;
+            var posizione = spazio.InverseTransformPoint(mano);
+            var rotazione = Quaternion.Inverse(spazio.rotation) * Quaternion.LookRotation(bersaglio - mano);
+            for (var i = 0; i < 25; i++)
+            {
+                Invia(e =>
+                {
+                    _controller.isTracked.WriteValueIntoEvent(1f, e);
+                    _controller.trackingState.WriteValueIntoEvent(3, e);
+                    _controller.devicePosition.WriteValueIntoEvent(posizione, e);
+                    _controller.deviceRotation.WriteValueIntoEvent(rotazione, e);
+                    _controller.pointerPosition.WriteValueIntoEvent(posizione, e);
+                    _controller.pointerRotation.WriteValueIntoEvent(rotazione, e);
+                    _controller.grip.WriteValueIntoEvent(laterale, e);
+                    _controller.gripPressed.WriteValueIntoEvent(laterale, e);
+                    _controller.trigger.WriteValueIntoEvent(grilletto, e);
+                    _controller.triggerPressed.WriteValueIntoEvent(grilletto, e);
+                });
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RNF7_RaggioEGrillettoScrivonoUnaCifra()
+        {
+            Premi("Entra in una sessione");
+            yield return new WaitForSeconds(0.7f);
+            Collega(CommonUsages.RightHand);
+            var tasto = GameObject.Find("Tasto 5").transform;
+            var mano = Giocatore.Attuale.Testa.position + new Vector3(0.2f, -0.4f, 0.3f);
+            yield return Punta(mano, tasto.position, 0, 0);
+            Assert.IsNotNull(tasto.Find("Cornice"));
+            Assert.IsTrue(tasto.Find("Cornice").gameObject.activeSelf, "Il tasto puntato si vede");
+            Assert.Greater(tasto.localScale.x, 1.03f);
+            Foto("7-puntato");
+            yield return Punta(mano, tasto.position, 0, 1);
+            Assert.Less(tasto.localScale.x, 0.97f, "Premuto si schiaccia");
+            yield return Punta(mano, tasto.position, 0, 0);
+            Assert.AreEqual("5", GameObject.Find("Casella 1").GetComponentInChildren<TMP_Text>().text);
+            Assert.AreEqual("", GameObject.Find("Casella 2").GetComponentInChildren<TMP_Text>().text);
+        }
+
         [UnityTest]
         public IEnumerator RNF16_IlPulsanteMenuInterrompeEntroUnSecondo()
         {
@@ -69,34 +115,34 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
+        public IEnumerator RNF7_IlTastoBRimetteIlPannelloDavantiAgliOcchi()
+        {
+            var pannello = GameObject.Find("Pannello d'ingresso").transform;
+            Collega(CommonUsages.RightHand);
+            Vai(2, -1, Vector3.right);
+            yield return null;
+            var testa = Giocatore.Attuale.Testa.position;
+            Assert.Greater(Vector3.Distance(pannello.position, testa), 1.5f, "Non segue la testa da solo");
+            Invia(e => _controller.secondaryButton.WriteValueIntoEvent(1f, e));
+            yield return null;
+            yield return null;
+            var verso = pannello.position - Giocatore.Attuale.Testa.position;
+            Assert.AreEqual(1.2f, new Vector2(verso.x, verso.z).magnitude, 0.01f);
+            Assert.Greater(verso.x, 1.1f, "Davanti agli occhi");
+            Assert.AreEqual(-0.15f, verso.y, 0.01f, "Un po' sotto gli occhi");
+        }
+
+        [UnityTest]
         public IEnumerator RNF7_RaggioEPulsanteLateraleAzionanoLAllarme()
         {
             yield return Comincia();
             Collega(CommonUsages.RightHand);
-            var giocatore = Object.FindFirstObjectByType<XROrigin>();
             var pulsante = GameObject.Find("Pulsante allarme").transform.position;
             Vai(4.2f, pulsante.z, Vector3.forward);
             var mano = new Vector3(4.6f, 1.2f, pulsante.z);
-            var spazio = giocatore.CameraFloorOffsetObject.transform;
-            var posizione = spazio.InverseTransformPoint(mano);
-            var rotazione = Quaternion.Inverse(spazio.rotation) * Quaternion.LookRotation(pulsante - mano);
-            for (var i = 0; i < 40; i++)
-            {
-                Invia(e =>
-                {
-                    _controller.isTracked.WriteValueIntoEvent(1f, e);
-                    _controller.trackingState.WriteValueIntoEvent(3, e);
-                    _controller.devicePosition.WriteValueIntoEvent(posizione, e);
-                    _controller.deviceRotation.WriteValueIntoEvent(rotazione, e);
-                    _controller.pointerPosition.WriteValueIntoEvent(posizione, e);
-                    _controller.pointerRotation.WriteValueIntoEvent(rotazione, e);
-                    var premuto = i > 25 ? 1f : 0f;
-                    _controller.grip.WriteValueIntoEvent(premuto, e);
-                    _controller.gripPressed.WriteValueIntoEvent(premuto, e);
-                });
-                yield return null;
-                if (i == 25) Assert.IsFalse(Gestore.Motore.Completato("dare-allarme"), "Puntare non basta");
-            }
+            yield return Punta(mano, pulsante, 0, 0);
+            Assert.IsFalse(Gestore.Motore.Completato("dare-allarme"), "Puntare non basta");
+            yield return Punta(mano, pulsante, 1, 0);
             Assert.IsTrue(Gestore.Motore.Completato("dare-allarme"));
             Assert.AreEqual(0, Gestore.Motore.Errori);
         }
