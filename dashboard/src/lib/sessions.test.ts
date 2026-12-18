@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('./supabase', () => ({ supabase: {} }))
 
-const { formatPairingCode, msUntil, situationText, situationsOf, statusLabel } = await import('./sessions')
+const { allowedSituations, formatPairingCode, msUntil, participantLabel, situationText, situationsOf, statusLabel } = await import('./sessions')
 
 describe('codice di abbinamento (RF-11, contratto "Avvio sul visore")', () => {
   it('si mostra in due gruppi da tre cifre', () => {
@@ -54,5 +54,33 @@ describe('situazioni dal catalogo (RF-37)', () => {
     expect(situationText('quadro-elettrico', true, list)).toBe('Quadro elettrico in fiamme (estratta a caso)')
     expect(situationText('nuova', false, list)).toBe('nuova')
     expect(situationText(null, false, list)).toBeNull()
+  })
+})
+
+describe('situazioni abilitate per la classe (RF-39)', () => {
+  const all = [
+    { id: 'ciabatta-imballaggi', label: 'Ciabatta', description: null },
+    { id: 'quadro-elettrico', label: 'Quadro', description: null },
+  ]
+  it('senza limiti della classe si propongono tutte', () => {
+    expect(allowedSituations(all, null)).toEqual(all)
+    expect(allowedSituations(all, undefined)).toEqual(all)
+  })
+  it('con i limiti della classe solo quelle abilitate, nell\'ordine del catalogo', () => {
+    expect(allowedSituations(all, ['quadro-elettrico']).map((s) => s.id)).toEqual(['quadro-elettrico'])
+    expect(allowedSituations(all, ['quadro-elettrico', 'ciabatta-imballaggi']).map((s) => s.id)).toEqual([
+      'ciabatta-imballaggi',
+      'quadro-elettrico',
+    ])
+  })
+})
+
+describe('chi è nel visore (RF-38)', () => {
+  it('una sessione senza studente è di un ospite', () => {
+    expect(participantLabel({ participant_id: null, participant: null })).toBe('Ospite')
+  })
+  it('altrimenti il codice dello studente', () => {
+    expect(participantLabel({ participant_id: 'x', participant: { participant_code: 'MR-001' } })).toBe('MR-001')
+    expect(participantLabel({ participant_id: 'x', participant: null })).toBe('Studente spostato')
   })
 })

@@ -16,6 +16,7 @@ import {
   loadScenarioNames,
   loadSituations,
   msUntil,
+  participantLabel,
   situationText,
   statusLabel,
   type SessionRow,
@@ -111,7 +112,7 @@ export function Sessione() {
     )
   }
 
-  const code = session.participant?.participant_code ?? 'studente spostato'
+  const code = participantLabel(session)
 
   return (
     <>
@@ -131,9 +132,13 @@ export function Sessione() {
           </p>
           <h1>
             Sessione di{" "}
-            <Link className="codice link-codice" to={`/studenti/${session.participant_id}`}>
-              {code}
-            </Link>
+            {session.participant_id ? (
+              <Link className="codice link-codice" to={`/studenti/${session.participant_id}`}>
+                {code}
+              </Link>
+            ) : (
+              <span title="Persona senza account: la sessione non entra nei risultati né nell'xAPI">un ospite</span>
+            )}
           </h1>
           <p>
             {scenarioName}. Creata il {formatDateTime(session.created_at)}.

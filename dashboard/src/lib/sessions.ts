@@ -38,7 +38,8 @@ export interface SessionRow {
   situation_id: string | null
   /** true se il formatore ha scelto "Casuale" e la situazione l'ha estratta il database. */
   situation_random: boolean
-  participant_id: string
+  /** null = ospite senza account (RF-38). */
+  participant_id: string | null
   /** Classe della sessione (RF-31); null per le sessioni di prova o fatte prima delle classi. */
   class_id: string | null
   created_at: string
@@ -46,6 +47,15 @@ export interface SessionRow {
   closed_at: string | null
   participant: { participant_code: string | null } | null
   cls: { name: string } | null
+}
+
+/** Chi è nel visore: il codice dello studente, "Ospite" (RF-38) o uno studente spostato ad altri. */
+export function participantLabel(row: {
+  participant_id: string | null
+  participant: { participant_code: string | null } | null
+}): string {
+  if (row.participant_id === null) return 'Ospite'
+  return row.participant?.participant_code ?? 'Studente spostato'
 }
 
 /** Nomi degli scenari pubblicati (dal catalogo nel database, RNF-14). */
@@ -70,6 +80,15 @@ export function situationsOf(catalog: unknown): SituationOption[] {
     if (typeof id !== 'string' || typeof label !== 'string') return []
     return [{ id, label, description: typeof description === 'string' ? description : null }]
   })
+}
+
+/**
+ * Situazioni proponibili in una sessione (RF-39): quelle abilitate per la classe, nell'ordine
+ * del catalogo; senza classe o senza limiti, tutte.
+ */
+export function allowedSituations(situations: SituationOption[], classSituationIds: string[] | null | undefined): SituationOption[] {
+  if (!classSituationIds) return situations
+  return situations.filter((s) => classSituationIds.includes(s.id))
 }
 
 /** Testo della situazione per la pagina della sessione, es. "Quadro elettrico in fiamme (estratta a caso)". */

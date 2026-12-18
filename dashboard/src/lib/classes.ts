@@ -7,6 +7,8 @@ export interface ClassItem {
   scenario_id: string
   /** Corso della classe (RF-32); null per le classi solo con lo scenario. */
   course_id: string | null
+  /** Situazioni abilitate (RF-39); null = tutte quelle del catalogo. */
+  situation_ids: string[] | null
   trainer_id: string
   created_at: string
   archived_at: string | null

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useParams } from 'react-router'
 import { supabase } from '../../../lib/supabase'
 import { useAuth } from '../../../lib/auth-context'
-import { SESSION_COLUMNS, loadScenarioNames, type SessionRow } from '../../../lib/sessions'
+import { SESSION_COLUMNS, loadScenarioNames, participantLabel, type SessionRow } from '../../../lib/sessions'
 import { membersLabel } from '../../../lib/classes'
 import { loadMaterials, loadProgress } from '../../../lib/studyData'
 import { staffLabel } from '../../../lib/admin'
@@ -76,7 +76,7 @@ export function ClasseLayout() {
           id: x.id,
           status: x.status,
           createdAt: x.created_at,
-          participantCode: x.participant?.participant_code ?? 'Studente spostato',
+          participantCode: participantLabel(x),
         })),
       })
     })()

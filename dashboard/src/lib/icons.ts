@@ -14,3 +14,6 @@ export type IconName =
   | 'piu'
   | 'freccia'
   | 'fiamma'
+  | 'dado'
+  | 'ospite'
+  | 'spunta'
