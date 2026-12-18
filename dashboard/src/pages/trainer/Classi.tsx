@@ -482,7 +482,7 @@ function NuovaClasse({
               </dd>
             </div>
             <div>
-              <dt>Simulazioni nel visore</dt>
+              <dt>Scenari nel visore</dt>
               <dd>
                 {courseSituations.length > 0
                   ? courseSituations.map((x) => x.label).join(', ')

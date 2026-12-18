@@ -57,10 +57,10 @@ describe('situazioni dal catalogo (RF-37)', () => {
     expect(situationsOf(null)).toEqual([])
   })
 
-  it('testo della sessione: etichetta, "estratta a caso" per Casuale, codice se sconosciuta', () => {
+  it('testo della sessione: etichetta, "estratto a caso" per Casuale, codice se sconosciuta', () => {
     const list = situationsOf(catalog)
     expect(situationText('quadro-elettrico', false, list)).toBe('Quadro elettrico in fiamme')
-    expect(situationText('quadro-elettrico', true, list)).toBe('Quadro elettrico in fiamme (estratta a caso)')
+    expect(situationText('quadro-elettrico', true, list)).toBe('Quadro elettrico in fiamme (estratto a caso)')
     expect(situationText('nuova', false, list)).toBe('nuova')
     expect(situationText(null, false, list)).toBeNull()
   })

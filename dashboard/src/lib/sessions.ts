@@ -100,7 +100,7 @@ export function situationIcon(id: string): IconName {
   return 'fiamma'
 }
 
-/** Testo della situazione per la pagina della sessione, es. "Quadro elettrico in fiamme (estratta a caso)". */
+/** Testo della situazione per la pagina della sessione, es. "Quadro elettrico in fiamme (estratto a caso)". */
 export function situationText(
   situationId: string | null,
   random: boolean,
@@ -108,7 +108,7 @@ export function situationText(
 ): string | null {
   if (!situationId) return null
   const label = situations.find((s) => s.id === situationId)?.label ?? situationId
-  return random ? `${label} (estratta a caso)` : label
+  return random ? `${label} (estratto a caso)` : label
 }
 
 /**

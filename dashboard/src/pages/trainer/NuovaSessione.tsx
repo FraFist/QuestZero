@@ -113,8 +113,8 @@ export function NuovaSessione() {
   const student = students?.find((s) => s.id === studentId)
 
   // Cosa manca per creare la sessione (null = si può creare).
-  const missing = !guest && !student ? 'Scegli chi entra nel visore' : !effectiveScenario ? 'Scegli lo scenario' : null
-  const situationLabel = chosenSituation ? chosenSituation.label : situations.length > 0 ? 'Situazione casuale' : (scenario?.label ?? '')
+  const missing = !guest && !student ? 'Scegli chi entra nel visore' : !effectiveScenario ? 'Scegli l\'ambiente' : null
+  const situationLabel = chosenSituation ? chosenSituation.label : situations.length > 0 ? 'Scenario casuale' : (scenario?.label ?? '')
 
   function chooseClass(id: string) {
     setClassId(id)
@@ -162,7 +162,7 @@ export function NuovaSessione() {
       <div className="pagina-testa">
         <div>
           <h1>Nuova sessione VR</h1>
-          <p>Scegli chi entra nel visore e la situazione. Poi ricevi il codice di 6 cifre.</p>
+          <p>Scegli chi entra nel visore e lo scenario. Poi ricevi il codice di 6 cifre.</p>
         </div>
       </div>
 
@@ -286,13 +286,13 @@ export function NuovaSessione() {
           </Passo>
 
           <Passo
-            titolo="2 · Situazione"
+            titolo="2 · Scenario"
             sotto="Il punto esatto e i dettagli cambiano a ogni tentativo."
-            dopo={scenario && <span className="ns-scenario">{scenario.label}</span>}
+            dopo={scenario && <span className="ns-scenario" title="Ambiente">{scenario.label}</span>}
           >
             {!cls && scenarios.length > 1 && (
               <div className="campo ns-campo-scenario">
-                <label htmlFor="ns-scenario">Scenario</label>
+                <label htmlFor="ns-scenario">Ambiente</label>
                 <select
                   id="ns-scenario"
                   className="select"
@@ -302,7 +302,7 @@ export function NuovaSessione() {
                     setSituationId('')
                   }}
                 >
-                  <option value="">Scegli uno scenario</option>
+                  <option value="">Scegli un ambiente</option>
                   {scenarios.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
@@ -312,7 +312,7 @@ export function NuovaSessione() {
               </div>
             )}
             {situations.length > 0 && (
-              <div className="ns-situazioni" role="radiogroup" aria-label="Situazione">
+              <div className="ns-situazioni" role="radiogroup" aria-label="Scenario">
                 {situations.length > 1 && (
                   <Carta checked={!chosenSituation} onChange={() => setSituationId('')}>
                     <span className="ns-icona tono-lavanda" aria-hidden="true">
@@ -321,7 +321,7 @@ export function NuovaSessione() {
                     <span className="ns-testo">
                       <span className="ns-titolo">Casuale</span>
                       <span className="ns-sotto">
-                        Una delle {situations.length === 2 ? 'due' : situations.length}, la scopri dopo aver creato la
+                        Uno dei {situations.length === 2 ? 'due' : situations.length}, lo scopri dopo aver creato la
                         sessione.
                       </span>
                     </span>
@@ -344,7 +344,7 @@ export function NuovaSessione() {
               </div>
             )}
             {course && situations.length < (scenario?.situations.length ?? 0) && (
-              <p className="ns-sottotitolo">Solo le situazioni previste dal corso {course.title}.</p>
+              <p className="ns-sottotitolo">Solo gli scenari previsti dal corso {course.title}.</p>
             )}
           </Passo>
 

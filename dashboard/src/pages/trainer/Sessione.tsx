@@ -145,7 +145,7 @@ export function Sessione() {
           </p>
           {situation && (
             <p>
-              Situazione: <strong>{situation}</strong>
+              Scenario: <strong>{situation}</strong>
             </p>
           )}
         </div>
