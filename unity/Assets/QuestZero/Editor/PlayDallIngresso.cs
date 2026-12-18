@@ -14,8 +14,11 @@ namespace QuestZero.Vr.EditorTools
         static PlayDallIngresso() => EditorApplication.playModeStateChanged += stato =>
         {
             if (stato != PlayModeStateChange.ExitingEditMode) return;
-            var test = SceneManager.GetActiveScene().name.StartsWith("InitTestScene");
-            EditorSceneManager.playModeStartScene = test
+            var scena = SceneManager.GetActiveScene();
+            var test = scena.name.StartsWith("InitTestScene");
+            // Il blockout ha un controller locale di collaudo, separato dal percorso VR.
+            var provaMagazzino = scena.path == "Assets/QuestZero/Scene/Magazzino_Rev06_Blockout.unity";
+            EditorSceneManager.playModeStartScene = test || provaMagazzino
                 ? null
                 : AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/QuestZero/Scene/Attesa.unity");
         };
