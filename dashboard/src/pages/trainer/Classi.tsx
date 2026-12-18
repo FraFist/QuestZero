@@ -8,7 +8,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
 import { staffLabel } from '../../lib/admin'
-import { SESSION_COLUMNS, loadScenarioNames, statusLabel, type SessionRow } from '../../lib/sessions'
+import { SESSION_COLUMNS, loadScenarioNames, loadSituations, participantLabel, statusLabel, type SessionRow, type SituationOption } from '../../lib/sessions'
 import { createClass, loadClasses } from '../../lib/classesData'
 import { loadCourses, loadMeetings } from '../../lib/coursesData'
 import { useEnte } from '../../lib/ente-context'
@@ -109,7 +109,7 @@ export function Classi() {
           status: s.status,
           scenarioId: s.scenario_id,
           createdAt: s.created_at,
-          participantCode: s.participant?.participant_code ?? 'Studente spostato',
+          participantCode: participantLabel(s),
           trainerName: isTrainer ? undefined : staffLabel(s.trainer?.display_name, s.trainer_id),
         })),
     [sessions, trainerFilter, isTrainer, scoped, orgSel, trainerOrgs],
@@ -211,7 +211,7 @@ export function Classi() {
                 {open.map((s) => (
                   <Link key={s.id} className="carta sessione-carta" to={`/sessioni/${s.id}`}>
                     <span className={`esito ${s.status === 'active' ? 'esito-attivo' : 'esito-neutro'}`}>{statusLabel(s.status)}</span>
-                    <h3 className="codice">{s.participant?.participant_code ?? 'Studente spostato'}</h3>
+                    <h3 className="codice">{participantLabel(s)}</h3>
                     <p className="muted">
                       {s.cls ? s.cls.name : 'Sessione di prova'}
                       <br />
@@ -383,6 +383,22 @@ function NuovaClasse({
   const first = courses[0] ? `corso:${courses[0].courseId}` : [...scenarios.keys()][0] ? `scenario:${[...scenarios.keys()][0]}` : ''
   const chosen = choice || first
   const course = chosen.startsWith('corso:') ? courses.find((c) => `corso:${c.courseId}` === chosen) : undefined
+  const scenarioId = course ? course.scenarioId : chosen.slice('scenario:'.length)
+  // Situazioni dello scenario (RF-39): tutte abilitate all'inizio; si tolgono con un clic.
+  const [situations, setSituations] = useState<{ scenarioId: string; list: SituationOption[] } | null>(null)
+  const [off, setOff] = useState<string[]>([])
+  useEffect(() => {
+    if (!scenarioId) return
+    let current = true
+    void loadSituations(scenarioId).then((list) => {
+      if (current) setSituations({ scenarioId, list })
+    })
+    return () => {
+      current = false
+    }
+  }, [scenarioId])
+  const situationList = situations?.scenarioId === scenarioId ? situations.list : []
+  const enabled = situationList.filter((x) => !off.includes(x.id))
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -392,9 +408,14 @@ function NuovaClasse({
       setError(invalid ?? 'Scegli il corso.')
       return
     }
-    const scenarioId = course ? course.scenarioId : chosen.slice('scenario:'.length)
+    if (situationList.length > 0 && enabled.length === 0) {
+      setError('Abilita almeno una situazione.')
+      return
+    }
     setSending(true)
-    const id = await createClass(auth.session.user.id, name, scenarioId, course?.courseId ?? null)
+    // Tutte abilitate = null: valgono anche le situazioni che si aggiungeranno al catalogo.
+    const situationIds = enabled.length === situationList.length ? null : enabled.map((x) => x.id)
+    const id = await createClass(auth.session.user.id, name, scenarioId, course?.courseId ?? null, situationIds)
     setSending(false)
     if (!id) {
       setError('Classe non creata. Riprova tra poco.')
@@ -459,6 +480,40 @@ function NuovaClasse({
           </button>
         </div>
       </form>
+      {situationList.length > 0 && (
+        <fieldset className="ns-gruppo">
+          <legend>Situazioni abilitate in questa classe</legend>
+          <div className="ns-situazioni">
+            {situationList.map((x) => {
+              const on = !off.includes(x.id)
+              return (
+                <label key={x.id} className={`ns-scelta ns-situazione${on ? ' scelta-attiva' : ''}`}>
+                  <input
+                    className="sr-only"
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => setOff(on ? [...off, x.id] : off.filter((y) => y !== x.id))}
+                  />
+                  <span className="ns-icona tono-pesca" aria-hidden="true">
+                    <Icona name="fiamma" />
+                  </span>
+                  <span className="ns-testo">
+                    <span className="ns-titolo">{x.label}</span>
+                    {x.description && <span className="ns-sotto">{x.description}</span>}
+                  </span>
+                  <span className="ns-spunta" aria-hidden="true">
+                    <Icona name="spunta" size={14} />
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+          <p className="aiuto">
+            Nelle sessioni della classe si propongono solo queste, e "Casuale" pesca solo tra queste. Con tutte
+            abilitate valgono anche quelle che arriveranno in futuro.
+          </p>
+        </fieldset>
+      )}
       {course && (
         <p className="muted descrizione-corso">
           {courseMeta(course)} · {course.lessons.length} lezioni
