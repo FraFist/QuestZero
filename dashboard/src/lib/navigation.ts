@@ -24,15 +24,18 @@ export function isActive(item: MenuItem, pathname: string): boolean {
 }
 
 // Le classi sono la pagina iniziale, a carte, come in un'aula virtuale: si entra in una classe
-// e lì dentro c'è tutto. Le altre voci servono per ciò che riguarda più classi.
+// e lì dentro c'è tutto. Le altre voci servono per ciò che riguarda più classi; Sessioni raccoglie
+// le sessioni VR di tutte le classi e la creazione di una nuova.
 export const TRAINER_MENU: MenuItem[] = [
-  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/sessioni'] },
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi'] },
+  { to: '/sessioni', label: 'Sessioni', icon: 'visore' },
   { to: '/studenti', label: 'Studenti', icon: 'studenti' },
   { to: '/report', label: 'Report', icon: 'report' },
 ]
 
 export const ADMIN_MENU: MenuItem[] = [
-  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/sessioni'] },
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi'] },
+  { to: '/sessioni', label: 'Sessioni', icon: 'visore' },
   { to: '/studenti', label: 'Studenti', icon: 'studenti' },
   { to: '/formatori', label: 'Formatori', icon: 'formatori' },
   { to: '/enti', label: 'Enti', icon: 'enti' },

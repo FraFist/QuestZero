@@ -64,6 +64,18 @@
   grid-template-columns: var(--lato) minmax(0, 1fr);
   min-height: 100vh;
 }
+/* Il fondo della barra laterale arriva fino in fondo anche nelle pagine lunghe */
+@media (min-width: 900px) {
+  .app {
+    background: linear-gradient(
+      90deg,
+      var(--p-card) calc(var(--lato) - 1px),
+      var(--p-line) calc(var(--lato) - 1px),
+      var(--p-line) var(--lato),
+      transparent var(--lato)
+    );
+  }
+}
 .lato {
   position: sticky;
   top: 0;
@@ -145,9 +157,13 @@
 .lato-nome {
   font-weight: 600;
   font-size: var(--t-small);
+  /* Nome intero su due righe al massimo, invece di troncarlo */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .lato-ruolo {
   font-size: var(--t-label);
@@ -1092,23 +1108,24 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Nuova sessione VR (RF-11, RF-37–RF-39): due passi a carte e un riepilogo a lato.
-   Classe da menu, studenti come tessere con ricerca e scorrimento: regge molte classi e studenti.
+   Nuova sessione VR (RF-11, RF-37–RF-39): due passi a tutta larghezza e una barra fissa in basso.
+   Classi a schede, studenti a chip compatte con lo stato: ci stanno decine di studenti senza scorrere.
    --------------------------------------------------------------------------- */
-.ns-griglia {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: var(--s-5);
-  align-items: start;
-}
-.ns-passi {
+.ns-modulo {
   display: grid;
   gap: var(--s-5);
 }
 .ns-passo {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-4);
   padding: var(--s-5) var(--s-6) var(--s-6);
+}
+.ns-passo-testa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
 }
 .ns-passo-titolo {
   display: flex;
@@ -1120,41 +1137,213 @@
 .ns-numero {
   display: inline-grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--p-ink);
   color: var(--p-card);
   font-size: var(--t-small);
   font-weight: 700;
 }
-.ns-gruppo {
-  display: grid;
-  gap: var(--s-3);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
+
+/* Classi: schede in riga (Tutti · classe · classe…), vanno a capo se sono tante */
+.ns-schede {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
 }
-.ns-gruppo > legend {
-  padding: 0;
-  margin-bottom: var(--s-3);
+.ns-scheda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 36px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--p-bg);
   font-size: var(--t-small);
-  font-weight: 600;
-  color: var(--p-muted);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
 }
-.ns-cerca {
-  max-width: 320px;
+.ns-scheda:hover {
+  background: var(--p-surface);
+}
+.ns-scheda:has(input:focus-visible) {
+  outline: 2px solid var(--p-action);
+  outline-offset: 2px;
+}
+.ns-scheda.scelta-attiva {
+  background: var(--p-ink);
+  color: var(--p-card);
+}
+.ns-scheda-segno {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.ns-scheda.scelta-attiva .ns-scheda-segno {
+  box-shadow: 0 0 0 1.5px var(--p-card);
+}
+.ns-scheda-conta {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
 
-/* Una scelta: carta bassa su fondo tenue, che si accende quando è scelta */
+/* Ricerca a tutta larghezza con il conteggio a destra */
+.ns-cerca-riga {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.ns-cerca-riga .input {
+  flex: 1;
+  min-width: 0;
+}
+.ns-conteggio {
+  font-size: var(--t-small);
+  color: var(--p-muted);
+  white-space: nowrap;
+}
+
+/* Studenti: chip compatte, codice sopra e stato sotto */
+.ns-chip-griglia {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: var(--s-2);
+}
+.ns-chip-griglia > .aiuto {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.ns-spente {
+  opacity: 0.45;
+}
+.ns-chip {
+  display: grid;
+  gap: 1px;
+  padding: 7px var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--p-bg);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+.ns-chip:hover {
+  background: var(--p-surface);
+}
+.ns-chip:has(input:focus-visible) {
+  outline: 2px solid var(--p-action);
+  outline-offset: 2px;
+}
+.ns-chip.scelta-attiva {
+  background: var(--p-card);
+  box-shadow: inset 0 0 0 1.5px var(--p-action);
+}
+.ns-chip-codice {
+  font-weight: 600;
+  font-size: var(--t-small);
+  line-height: 1.3;
+}
+.ns-stato {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+.ns-stato-da-fare {
+  color: var(--p-muted);
+}
+.ns-stato-da-ripetere {
+  color: var(--pesca-ink);
+}
+.ns-stato-completato {
+  color: var(--menta-ink);
+}
+
+/* Ospite: fuori dall'elenco, come scelta a parte */
+.ns-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--p-action);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(43 80 255 / 0.35);
+}
+.ns-link:hover {
+  text-decoration-color: currentColor;
+}
+.ns-link-ospite {
+  justify-self: start;
+}
+.ns-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+  background: var(--sole);
+  color: var(--sole-ink);
+  font-size: var(--t-small);
+}
+.ns-nota p {
+  margin: 0;
+}
+.ns-nota .icona {
+  flex: none;
+  margin-top: 1px;
+}
+.ns-nota .ns-link {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+
+/* Situazione: lo scenario come etichetta accanto al titolo, le carte in tre colonne */
+.ns-scenario {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+}
+.ns-scenario-nome {
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  background: var(--cielo);
+  color: var(--cielo-ink);
+  font-weight: 600;
+}
+.ns-scenario-corso {
+  color: var(--p-muted);
+}
+.ns-campo-scenario {
+  max-width: 420px;
+}
+.ns-sottotitolo {
+  margin: calc(var(--s-2) * -1) 0 0;
+  font-size: var(--t-small);
+  color: var(--p-muted);
+}
+.ns-situazioni {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s-3);
+}
 .ns-scelta {
   position: relative;
   display: flex;
-  align-items: center;
   gap: var(--s-3);
   min-width: 0;
-  padding: var(--s-3) var(--s-4);
   border-radius: var(--r-md);
   background: var(--p-bg);
   box-shadow: inset 0 0 0 1.5px transparent;
@@ -1172,10 +1361,14 @@
   background: var(--p-card);
   box-shadow: inset 0 0 0 1.5px var(--p-action), var(--ombra-1);
 }
+.ns-situazione {
+  align-items: flex-start;
+  padding: var(--s-4) var(--s-6) var(--s-4) var(--s-4);
+}
 .ns-spunta {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 10px;
+  right: 10px;
   display: none;
   place-items: center;
   width: 20px;
@@ -1186,6 +1379,14 @@
 }
 .scelta-attiva .ns-spunta {
   display: inline-grid;
+}
+.ns-icona {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
 }
 .ns-testo {
   display: grid;
@@ -1202,157 +1403,83 @@
   line-height: 1.35;
 }
 
-.ns-classe-segno {
-  flex: none;
-  width: 10px;
-  align-self: stretch;
-  border-radius: 6px;
-}
-
-/* Persone: tessere con l'avatar, l'ospite in fondo con il bordo tratteggiato */
-.ns-persone {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: var(--s-3);
-  max-height: 360px;
-  overflow-y: auto;
-  padding: 2px;
-}
-.ns-persona {
-  padding-right: var(--s-6);
-}
-.ns-ospite {
-  background: transparent;
-  border: 1.5px dashed rgb(11 16 38 / 0.18);
-  box-shadow: none;
-}
-.ns-ospite.scelta-attiva {
-  border-color: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--p-action), var(--ombra-1);
-}
-.ns-persona .ns-titolo,
-.ns-persona .ns-sotto {
-  white-space: nowrap;
-}
-.ns-gruppo > .aiuto {
-  margin: 0;
-  font-size: var(--t-small);
-  color: var(--p-muted);
-}
-.ns-avatar-ospite {
-  background: var(--sole);
-  color: var(--sole-ink);
-}
-.ns-nota {
-  margin: 0;
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--r-sm);
-  background: var(--sole);
-  color: var(--sole-ink);
-  font-size: var(--t-small);
-}
-
-/* Situazioni: carte larghe con icona e descrizione */
-.ns-situazioni {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--s-3);
-}
-.ns-situazione {
-  align-items: flex-start;
-  padding: var(--s-4) var(--s-6) var(--s-4) var(--s-4);
-}
-.ns-icona {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-sm);
-}
-
-/* Riepilogo a lato, fermo mentre si scorre */
-.ns-riepilogo {
+/* Barra fissa in basso: la scelta in una riga e il pulsante principale */
+.ns-barra {
   position: sticky;
-  top: var(--s-5);
-  display: grid;
+  bottom: var(--s-4);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--s-4);
-  padding: var(--s-5);
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--p-ink);
+  color: var(--p-card);
+  box-shadow: var(--ombra-2);
 }
-.ns-riepilogo h2 {
+.ns-barra-testo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0;
   margin: 0;
-  font-size: var(--t-body);
 }
-.ns-riepilogo dl {
-  display: grid;
-  gap: var(--s-3);
-  margin: 0;
+.ns-barra-sep {
+  opacity: 0.5;
 }
-.ns-riepilogo dl > div {
-  display: grid;
-  gap: 2px;
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--p-line);
+.ns-barra-classe {
+  margin-left: var(--s-2);
+  opacity: 0.6;
+  font-size: var(--t-small);
 }
-.ns-riepilogo dt {
-  font-size: var(--t-label);
-  color: var(--p-muted);
+.ns-manca {
+  opacity: 0.7;
 }
-.ns-riepilogo dd {
-  margin: 0;
-  font-weight: 600;
+.ns-errore {
+  color: #ffb4a8;
 }
-.ns-crea {
-  width: 100%;
-  justify-content: center;
+.ns-barra .btn {
+  flex: none;
   gap: var(--s-2);
 }
-
-@media (max-width: 1023px) {
-  .ns-griglia {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ns-riepilogo {
-    position: static;
-  }
+.ns-barra .btn:disabled {
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.55);
+  box-shadow: none;
+  cursor: not-allowed;
 }
+
 @media (max-width: 639px) {
   .ns-passo {
     padding: var(--s-4);
   }
-  .ns-persone {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ns-schede {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 calc(var(--s-4) * -1);
+    padding: 2px var(--s-4);
+    scrollbar-width: none;
   }
-}
-
-/* Classe: menu a tendina con il colore della classe accanto (regge decine di classi) */
-.ns-classe-campo {
-  max-width: 560px;
-}
-.ns-select-segno {
-  display: flex;
-  align-items: stretch;
-  gap: var(--s-3);
-}
-.ns-select-segno .select {
-  flex: 1;
-  min-width: 0;
-}
-.ns-cerca-riga {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-.ns-cerca-riga .ns-cerca {
-  flex: 1;
-}
-.ns-conteggio {
-  font-size: var(--t-small);
-  white-space: nowrap;
-}
-.ns-scenario {
-  margin: 0;
+  .ns-chip-griglia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ns-cerca-riga {
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  /* Sopra il menu in basso del telefono */
+  .ns-barra {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    padding-left: var(--s-4);
+  }
+  .ns-barra-classe {
+    display: none;
+  }
+  .ns-barra-testo {
+    font-size: var(--t-small);
+  }
 }
 
 /* ---------------------------------------------------------------------------

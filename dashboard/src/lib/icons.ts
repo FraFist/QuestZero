@@ -17,3 +17,6 @@ export type IconName =
   | 'dado'
   | 'ospite'
   | 'spunta'
+  | 'presa'
+  | 'fulmine'
+  | 'goccia'
