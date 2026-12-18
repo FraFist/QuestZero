@@ -16,6 +16,9 @@ unity/Logs/
 unity/Obj/
 unity/Build/
 unity/UserSettings/
+unity/*.csproj
+unity/*.sln
+unity/*.slnx
 
 # Configurazione degli assistenti (resta solo in locale)
 CLAUDE.local.md

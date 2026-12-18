@@ -5,7 +5,7 @@ Segue il contratto [`docs/eventi-xapi.md`](../../../docs/eventi-xapi.md). Non co
 punti, errori, indicatori ed esito li calcola lo scenario e li passa qui.
 
 È un pacchetto dentro `unity/Packages/`: Unity lo carica da solo quando `unity/` è la cartella del progetto.
-Alla prima apertura Unity crea i file `.meta`: vanno committati.
+Versione di Unity: quella in `unity/ProjectSettings/ProjectVersion.txt`, uguale per tutto il gruppo.
 
 ## Uso nella scena
 
@@ -36,8 +36,8 @@ diventa `true`, il token non vale più: serve un nuovo codice dal formatore, la 
 
 ## Test
 
-In Unity: **Window → General → Test Runner → EditMode**. Perché compaiano, in `unity/Packages/manifest.json` serve
-`"testables": ["it.questzero.tracciamento"]`.
+In Unity: **Window → General → Test Runner → EditMode**. Compaiono grazie alla voce `testables` in
+`unity/Packages/manifest.json`: non va tolta.
 
 ## Limite noto
 
