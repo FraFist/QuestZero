@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(23);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'trainer.a@test.local', 'authenticated', 'authenticated'),
@@ -200,28 +200,45 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------
--- Classe: situazioni abilitate (RF-39)
+-- Corso della classe: situazioni previste dai moduli VR (RF-39)
 -- ---------------------------------------------------------------------------
+delete from public.courses;
+insert into public.study_materials (scenario_id, version, content) values (
+  'scenario-prova', '1.0.0',
+  '{"scenarioId": "scenario-prova", "version": "1.0.0", "title": "Materiale di prova",
+    "lessons": [{"id": "l1", "title": "Uno", "phase": "prima", "sections": []}]}');
+insert into public.courses (course_id, version, content) values ('corso-prova', '1.0.0', jsonb_build_object(
+  'courseId', 'corso-prova', 'version', '1.0.0', 'title', 'Corso di prova', 'level', 1,
+  'scenarioId', 'scenario-prova', 'lessons', '[{"id": "l1", "phase": "prima"}]'::jsonb,
+  'vrModules', '[{"label": "Tutorial"},
+                 {"label": "Emergenza", "scenarioId": "scenario-prova", "situations": ["quadro-elettrico"]}]'::jsonb));
+insert into public.courses (course_id, version, content) values ('corso-libero', '1.0.0', jsonb_build_object(
+  'courseId', 'corso-libero', 'version', '1.0.0', 'title', 'Corso senza limiti', 'level', 2,
+  'scenarioId', 'scenario-prova', 'lessons', '[{"id": "l1", "phase": "prima"}]'::jsonb,
+  'vrModules', '[{"label": "Emergenza", "scenarioId": "scenario-prova"}]'::jsonb));
+
+select is(
+  public.course_situations('corso-prova', 'scenario-prova'),
+  array['quadro-elettrico'],
+  'RF-39: il corso dice quali situazioni prevede il suo modulo VR'
+);
+select is(
+  public.course_situations('corso-libero', 'scenario-prova'),
+  null,
+  'RF-39: un corso che non elenca situazioni non le limita'
+);
+
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
-select throws_ok(
-  $$ insert into public.classes (trainer_id, name, scenario_id, situation_ids)
-     values ('00000000-0000-0000-0000-0000000000a1', 'Classe sbagliata', 'scenario-prova',
-             array['bancale-in-fiamme']) $$,
-  '23503', null,
-  'RF-39: non si abilita una situazione che non è nel catalogo'
-);
-select lives_ok(
-  $$ insert into public.classes (id, trainer_id, name, scenario_id, situation_ids)
-     values ('00000000-0000-0000-0000-00000000c1a5', '00000000-0000-0000-0000-0000000000a1',
-             'Solo quadro', 'scenario-prova', array['quadro-elettrico']) $$,
-  'RF-39: il formatore crea una classe con una sola situazione abilitata'
-);
+insert into public.classes (id, trainer_id, name, scenario_id, course_id) values
+  ('00000000-0000-0000-0000-00000000c1a5', '00000000-0000-0000-0000-0000000000a1', 'Classe limitata', 'scenario-prova', 'corso-prova'),
+  ('00000000-0000-0000-0000-00000000c1a6', '00000000-0000-0000-0000-0000000000a1', 'Classe libera', 'scenario-prova', 'corso-libero');
 select pg_temp.logout();
-insert into public.class_members (class_id, participant_id)
-  values ('00000000-0000-0000-0000-00000000c1a5', '00000000-0000-0000-0000-00000000a001');
+insert into public.class_members (class_id, participant_id) values
+  ('00000000-0000-0000-0000-00000000c1a5', '00000000-0000-0000-0000-00000000a001'),
+  ('00000000-0000-0000-0000-00000000c1a6', '00000000-0000-0000-0000-00000000a001');
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 
--- 10 sessioni "Casuale" nella classe: devono uscire tutte con la sola situazione abilitata.
+-- 10 sessioni "Casuale" nella classe: devono uscire tutte con la sola situazione del corso.
 insert into public.sessions (participant_id, trainer_id, scenario_id, class_id)
 select '00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1',
        'scenario-prova', '00000000-0000-0000-0000-00000000c1a5'
@@ -230,25 +247,20 @@ select is(
   (select array_agg(distinct situation_id) from public.sessions
    where class_id = '00000000-0000-0000-0000-00000000c1a5'),
   array['quadro-elettrico'],
-  'RF-39: "Casuale" estrae solo tra le situazioni abilitate per la classe'
+  'RF-39: "Casuale" estrae solo tra le situazioni del corso della classe'
 );
 select throws_ok(
   $$ insert into public.sessions (participant_id, trainer_id, scenario_id, class_id, situation_id)
      values ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1',
              'scenario-prova', '00000000-0000-0000-0000-00000000c1a5', 'ciabatta-imballaggi') $$,
   '23514', null,
-  'RF-39: una situazione non abilitata per la classe è rifiutata'
-);
-select lives_ok(
-  $$ update public.classes set situation_ids = null
-     where id = '00000000-0000-0000-0000-00000000c1a5' $$,
-  'RF-39: il formatore può riabilitare tutte le situazioni'
+  'RF-39: una situazione che il corso della classe non prevede è rifiutata'
 );
 select lives_ok(
   $$ insert into public.sessions (participant_id, trainer_id, scenario_id, class_id, situation_id)
      values ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-0000000000a1',
-             'scenario-prova', '00000000-0000-0000-0000-00000000c1a5', 'ciabatta-imballaggi') $$,
-  'RF-39: senza limiti nella classe ogni situazione del catalogo è ammessa'
+             'scenario-prova', '00000000-0000-0000-0000-00000000c1a6', 'ciabatta-imballaggi') $$,
+  'RF-39: con un corso che non limita, ogni situazione del catalogo è ammessa'
 );
 select pg_temp.logout();
 

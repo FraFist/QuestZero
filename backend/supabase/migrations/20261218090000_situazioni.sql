@@ -12,8 +12,8 @@
 -- Il visore la riceve da "pair". A ogni tentativo il visore sceglie anche una variante
 -- (es. quale banco) e manda situazione e variante in scenario.started: si salvano nel tentativo.
 --
--- La classe può limitare le situazioni proponibili (classes.situation_ids, RF-39): in quel caso
--- il formatore sceglie solo tra quelle e "Casuale" estrae solo tra quelle.
+-- Il corso della classe può limitare le situazioni proponibili (moduli VR del corso, RF-39): in
+-- quel caso il formatore sceglie solo tra quelle e "Casuale" estrae solo tra quelle.
 --
 -- Inoltre "pair" restituisce l'ultimo seq e l'ultimo numero di tentativo già salvati, così la
 -- numerazione non riparte da 1 quando la sessione continua su un altro visore.
@@ -75,58 +75,40 @@ comment on column public.sessions.situation_random is
 grant insert (situation_id) on table public.sessions to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Classe: situazioni abilitate (RF-39)
+-- Corso: situazioni previste dai moduli VR (RF-39)
 -- ---------------------------------------------------------------------------
-alter table public.classes
-  add column situation_ids text[]
-    constraint classes_situation_ids_valid check (
-      situation_ids is null
-      or (cardinality(situation_ids) between 1 and 50
-          and array_to_string(situation_ids, ',') ~ '^[a-z0-9][a-z0-9-]{0,63}(,[a-z0-9][a-z0-9-]{0,63})*$')
-    );
-
-comment on column public.classes.situation_ids is
-  'Situazioni abilitate per la classe (RF-39): solo queste in Nuova sessione e in "Casuale". null = tutte.';
-
--- Ogni situazione abilitata deve stare nel catalogo dello scenario della classe (in una versione
--- qualunque). Si può cambiare l'elenco: vale per le sessioni create dopo.
-create function public.check_class_situations()
-returns trigger
-language plpgsql
+-- Un modulo VR del corso può elencare le situazioni dello scenario che prevede
+-- ("situations": ["ciabatta-imballaggi", ...]). Le situazioni di una classe sono quelle del suo
+-- corso: il formatore non le sceglie a mano. null = il corso non le limita (tutte).
+create function public.course_situations(p_course_id text, p_scenario_id text)
+returns text[]
+language sql
+stable
 security definer
 set search_path = ''
 as $$
-declare
-  v_id text;
-begin
-  if new.situation_ids is null then
-    return new;
-  end if;
-  select array_agg(distinct x) into new.situation_ids from unnest(new.situation_ids) x;
-  foreach v_id in array new.situation_ids loop
-    if not exists (
-      select 1
-      from public.scenarios s,
-           jsonb_array_elements(case jsonb_typeof(s.catalog -> 'situations')
-                                  when 'array' then s.catalog -> 'situations'
-                                  else '[]'::jsonb end) x
-      where s.scenario_id = new.scenario_id
-        and x ->> 'id' = v_id
-    ) then
-      raise exception 'Situazione % non presente nel catalogo dello scenario %', v_id, new.scenario_id
-        using errcode = 'foreign_key_violation';
-    end if;
-  end loop;
-  return new;
-end;
+  select array_agg(distinct x order by x)
+  from (
+    select c.content
+    from public.courses c
+    where c.course_id = p_course_id
+    order by c.published_at desc
+    limit 1
+  ) latest,
+  jsonb_array_elements(case jsonb_typeof(latest.content -> 'vrModules')
+                         when 'array' then latest.content -> 'vrModules'
+                         else '[]'::jsonb end) m,
+  jsonb_array_elements_text(case jsonb_typeof(m -> 'situations')
+                              when 'array' then m -> 'situations'
+                              else '[]'::jsonb end) x
+  where m ->> 'scenarioId' = p_scenario_id;
 $$;
 
-create trigger classes_check_situations
-  before insert or update of situation_ids on public.classes
-  for each row execute function public.check_class_situations();
+revoke execute on function public.course_situations(text, text) from public, anon;
+grant execute on function public.course_situations(text, text) to authenticated, service_role;
 
 -- Alla creazione: una situazione scelta deve stare nel catalogo dello scenario (in una versione
--- qualunque) e, se la classe le limita, tra quelle della classe; senza scelta se ne estrae una
+-- qualunque) e, se il corso della classe le limita, tra quelle del corso; senza scelta se ne estrae una
 -- dalla versione più recente, tra quelle abilitate. Poi non si cambia: il visore l'ha già
 -- ricevuta con l'abbinamento.
 create function public.check_session_situation()
@@ -148,7 +130,8 @@ begin
   end if;
 
   if new.class_id is not null then
-    select c.situation_ids into v_allowed from public.classes c where c.id = new.class_id;
+    select public.course_situations(c.course_id, new.scenario_id) into v_allowed
+    from public.classes c where c.id = new.class_id and c.course_id is not null;
   end if;
 
   if new.situation_id is null then
@@ -173,7 +156,7 @@ begin
 
   new.situation_random := false;
   if v_allowed is not null and not (new.situation_id = any (v_allowed)) then
-    raise exception 'Situazione % non abilitata per la classe', new.situation_id
+    raise exception 'Situazione % non prevista dal corso della classe', new.situation_id
       using errcode = 'check_violation';
   end if;
   if not exists (

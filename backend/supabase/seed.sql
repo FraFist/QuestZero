@@ -749,7 +749,8 @@ insert into public.courses (course_id, version, content) values (
     {
       "label": "Emergenza",
       "description": "Principio d'incendio in magazzino, difficoltà facile: allarme, tensione, scelta e uso dell'estintore, evacuazione.",
-      "scenarioId": "incendio-magazzino"
+      "scenarioId": "incendio-magazzino",
+      "situations": ["ciabatta-imballaggi"]
     }
   ]
 }
