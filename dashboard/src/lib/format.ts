@@ -11,11 +11,17 @@ const dateTimeFmt = new Intl.DateTimeFormat('it-IT', {
   minute: '2-digit',
   timeZone: ZONE,
 })
+const dayMonthFmt = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', timeZone: ZONE })
 const timeFmt = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: ZONE })
 
 /** "25 nov 2026" */
 export function formatDate(iso: string): string {
   return dateFmt.format(new Date(iso))
+}
+
+/** "25 nov", per le colonne strette */
+export function formatDayMonth(iso: string): string {
+  return dayMonthFmt.format(new Date(iso))
 }
 
 /** "25 nov, 14:05" */

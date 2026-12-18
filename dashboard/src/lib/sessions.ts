@@ -100,47 +100,6 @@ export function situationIcon(id: string): IconName {
   return 'fiamma'
 }
 
-/** A che punto è uno studente con lo scenario della sessione da creare. */
-export type StudentStatus = 'da-fare' | 'da-ripetere' | 'completato'
-
-export const STUDENT_STATUS_LABELS: Record<StudentStatus, string> = {
-  'da-fare': 'Da fare',
-  'da-ripetere': 'Da ripetere',
-  completato: 'Completato',
-}
-
-type AttemptForStatus = {
-  participant_id: string | null
-  scenario_id: string
-  ended_at: string | null
-  end_reason: string | null
-  outcome: string | null
-}
-
-/**
- * Stato di ogni studente per uno scenario: completato se almeno un tentativo è superato, da
- * ripetere se ne ha conclusi ma nessuno superato (anche interrotti), altrimenti da fare.
- * Gli studenti assenti dalla mappa sono "da fare".
- */
-export function studentStatuses(attempts: AttemptForStatus[], scenarioId: string): Map<string, StudentStatus> {
-  const out = new Map<string, StudentStatus>()
-  for (const a of attempts) {
-    if (!a.participant_id || a.scenario_id !== scenarioId || !a.ended_at) continue
-    const passed = a.end_reason !== 'aborted_by_participant' && a.outcome === 'passed'
-    if (passed) out.set(a.participant_id, 'completato')
-    else if (out.get(a.participant_id) !== 'completato') out.set(a.participant_id, 'da-ripetere')
-  }
-  return out
-}
-
-const STATUS_ORDER: Record<StudentStatus, number> = { 'da-fare': 0, 'da-ripetere': 1, completato: 2 }
-
-/** Prima chi deve ancora fare lo scenario, poi chi deve ripeterlo, in fondo chi l'ha completato. */
-export function sortByStatus<T extends { id: string; label: string }>(list: T[], statuses: Map<string, StudentStatus>): T[] {
-  const st = (id: string) => STATUS_ORDER[statuses.get(id) ?? 'da-fare']
-  return [...list].sort((a, b) => st(a.id) - st(b.id) || a.label.localeCompare(b.label, 'it'))
-}
-
 /** Testo della situazione per la pagina della sessione, es. "Quadro elettrico in fiamme (estratta a caso)". */
 export function situationText(
   situationId: string | null,

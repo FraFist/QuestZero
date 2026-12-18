@@ -1108,187 +1108,151 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Nuova sessione VR (RF-11, RF-37–RF-39): due passi a tutta larghezza e una barra fissa in basso.
-   Classi a schede, studenti a chip compatte con lo stato: ci stanno decine di studenti senza scorrere.
+   Nuova sessione VR (RF-11, RF-37–RF-39), sul modello dato da Francesco il 18/12:
+   due riquadri (chi entra, situazione) e una barra fissa in basso. Gli studenti sono una tabella
+   che scorre in verticale dentro il riquadro, così regge molte classi e molti studenti.
    --------------------------------------------------------------------------- */
 .ns-modulo {
   display: grid;
-  gap: var(--s-5);
+  gap: var(--s-4);
 }
 .ns-passo {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-5) var(--s-6) var(--s-6);
+  padding: var(--s-5) var(--s-5) var(--s-5);
 }
 .ns-passo-testa {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--s-2) var(--s-4);
+  gap: var(--s-3);
 }
 .ns-passo-titolo {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
   margin: 0;
-  font-size: var(--t-h2, 1.375rem);
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
-.ns-numero {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--p-ink);
-  color: var(--p-card);
+.ns-sottotitolo {
+  margin: 2px 0 0;
   font-size: var(--t-small);
-  font-weight: 700;
+  color: var(--p-muted);
 }
 
-/* Classi: schede in riga (Tutti · classe · classe…), vanno a capo se sono tante */
-.ns-schede {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
+/* Classe e ricerca sulla stessa riga, il conteggio in fondo */
+.ns-filtri {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-3);
 }
-.ns-scheda {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  height: 36px;
-  padding: 0 var(--s-3);
-  border-radius: var(--r-sm);
-  background: var(--p-bg);
-  font-size: var(--t-small);
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 120ms ease, color 120ms ease;
+.ns-filtri .campo {
+  margin: 0;
 }
-.ns-scheda:hover {
-  background: var(--p-surface);
-}
-.ns-scheda:has(input:focus-visible) {
-  outline: 2px solid var(--p-action);
-  outline-offset: 2px;
-}
-.ns-scheda.scelta-attiva {
-  background: var(--p-ink);
-  color: var(--p-card);
-}
-.ns-scheda-segno {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-.ns-scheda.scelta-attiva .ns-scheda-segno {
-  box-shadow: 0 0 0 1.5px var(--p-card);
-}
-.ns-scheda-conta {
-  font-variant-numeric: tabular-nums;
-  opacity: 0.6;
-}
-
-/* Ricerca a tutta larghezza con il conteggio a destra */
-.ns-cerca-riga {
-  display: flex;
-  align-items: center;
-  gap: var(--s-4);
-}
-.ns-cerca-riga .input {
-  flex: 1;
-  min-width: 0;
+.ns-filtri label {
+  font-size: var(--t-label);
 }
 .ns-conteggio {
+  padding-bottom: 12px;
   font-size: var(--t-small);
   color: var(--p-muted);
   white-space: nowrap;
 }
 
-/* Studenti: chip compatte, codice sopra e stato sotto */
-.ns-chip-griglia {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: var(--s-2);
+/* Tabella degli studenti: intestazione ferma, righe che scorrono solo in verticale */
+.ns-tabella {
+  max-height: 336px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-md);
 }
-.ns-chip-griglia > .aiuto {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-.ns-spente {
+.ns-spenta {
   opacity: 0.45;
 }
-.ns-chip {
-  display: grid;
-  gap: 1px;
-  padding: 7px var(--s-3);
-  border-radius: var(--r-sm);
-  background: var(--p-bg);
-  box-shadow: inset 0 0 0 1.5px transparent;
-  cursor: pointer;
-  transition: background-color 120ms ease, box-shadow 120ms ease;
-}
-.ns-chip:hover {
-  background: var(--p-surface);
-}
-.ns-chip:has(input:focus-visible) {
-  outline: 2px solid var(--p-action);
-  outline-offset: 2px;
-}
-.ns-chip.scelta-attiva {
-  background: var(--p-card);
-  box-shadow: inset 0 0 0 1.5px var(--p-action);
-}
-.ns-chip-codice {
-  font-weight: 600;
+.ns-tabella table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   font-size: var(--t-small);
-  line-height: 1.3;
 }
-.ns-stato {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 0.75rem;
-  line-height: 1.3;
+.ns-tabella th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px var(--s-3);
+  background: var(--p-bg);
+  border-bottom: 1px solid var(--p-line);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+  text-align: left;
 }
-.ns-stato-da-fare {
+.ns-tabella td {
+  padding: 9px var(--s-3);
+  border-bottom: 1px solid var(--p-line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ns-tabella tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ns-tabella tbody tr {
+  cursor: pointer;
+}
+.ns-tabella tbody tr:hover {
+  background: rgb(11 16 38 / 0.025);
+}
+.ns-tabella tbody tr.scelta-attiva {
+  background: var(--cielo);
+}
+.ns-col-scelta {
+  width: 44px;
+  text-align: center !important;
+}
+.ns-col-scelta input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--p-action);
+}
+.ns-col-codice {
+  width: 110px;
+  font-weight: 600;
+}
+.ns-col-data {
+  width: 140px;
+}
+.ns-col-classe {
   color: var(--p-muted);
 }
-.ns-stato-da-ripetere {
-  color: var(--pesca-ink);
-}
-.ns-stato-completato {
-  color: var(--menta-ink);
+.ns-vuoto {
+  color: var(--p-muted);
+  cursor: default;
 }
 
-/* Ospite: fuori dall'elenco, come scelta a parte */
+/* Ospite: link sotto la tabella, separato da una riga */
+.ns-ospite {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--p-line);
+}
 .ns-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
   padding: 0;
   border: 0;
   background: none;
   color: var(--p-action);
   font: inherit;
   font-size: var(--t-small);
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: rgb(43 80 255 / 0.35);
-}
-.ns-link:hover {
-  text-decoration-color: currentColor;
-}
-.ns-link-ospite {
-  justify-self: start;
 }
 .ns-nota {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s-3);
   margin: 0;
   padding: var(--s-3) var(--s-4);
   border-radius: var(--r-sm);
@@ -1296,43 +1260,22 @@
   color: var(--sole-ink);
   font-size: var(--t-small);
 }
-.ns-nota p {
-  margin: 0;
-}
-.ns-nota .icona {
-  flex: none;
-  margin-top: 1px;
-}
 .ns-nota .ns-link {
   color: inherit;
-  text-decoration-color: currentColor;
 }
 
-/* Situazione: lo scenario come etichetta accanto al titolo, le carte in tre colonne */
+/* Situazione: lo scenario come etichetta a destra, le carte in una riga */
 .ns-scenario {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--t-small);
-}
-.ns-scenario-nome {
-  padding: 4px 10px;
-  border-radius: var(--r-sm);
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
   background: var(--cielo);
   color: var(--cielo-ink);
+  font-size: var(--t-label);
   font-weight: 600;
-}
-.ns-scenario-corso {
-  color: var(--p-muted);
 }
 .ns-campo-scenario {
   max-width: 420px;
-}
-.ns-sottotitolo {
-  margin: calc(var(--s-2) * -1) 0 0;
-  font-size: var(--t-small);
-  color: var(--p-muted);
 }
 .ns-situazioni {
   display: grid;
@@ -1340,52 +1283,35 @@
   gap: var(--s-3);
 }
 .ns-scelta {
-  position: relative;
   display: flex;
+  align-items: flex-start;
   gap: var(--s-3);
   min-width: 0;
+  padding: var(--s-4);
+  border: 1px solid var(--p-line);
   border-radius: var(--r-md);
-  background: var(--p-bg);
-  box-shadow: inset 0 0 0 1.5px transparent;
+  background: var(--p-card);
   cursor: pointer;
-  transition: background-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 .ns-scelta:hover {
-  background: var(--p-surface);
+  border-color: rgb(11 16 38 / 0.2);
 }
 .ns-scelta:has(input:focus-visible) {
   outline: 2px solid var(--p-action);
   outline-offset: 2px;
 }
 .ns-scelta.scelta-attiva {
-  background: var(--p-card);
-  box-shadow: inset 0 0 0 1.5px var(--p-action), var(--ombra-1);
-}
-.ns-situazione {
-  align-items: flex-start;
-  padding: var(--s-4) var(--s-6) var(--s-4) var(--s-4);
-}
-.ns-spunta {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: none;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--p-action);
-  color: var(--p-action-ink);
-}
-.scelta-attiva .ns-spunta {
-  display: inline-grid;
+  border-color: var(--p-action);
+  background: #f3f6ff;
+  box-shadow: 0 0 0 1px var(--p-action);
 }
 .ns-icona {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   border-radius: var(--r-sm);
 }
 .ns-testo {
@@ -1395,12 +1321,13 @@
 }
 .ns-titolo {
   font-weight: 600;
-  line-height: 1.25;
+  font-size: var(--t-small);
+  line-height: 1.3;
 }
 .ns-sotto {
-  font-size: var(--t-small);
+  font-size: var(--t-label);
   color: var(--p-muted);
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 /* Barra fissa in basso: la scelta in una riga e il pulsante principale */
@@ -1412,73 +1339,51 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
-  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-5);
-  border-radius: var(--r-lg);
-  background: var(--p-ink);
-  color: var(--p-card);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-5);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-md);
+  background: var(--p-card);
   box-shadow: var(--ombra-2);
 }
 .ns-barra-testo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-1) var(--s-2);
   min-width: 0;
   margin: 0;
-}
-.ns-barra-sep {
-  opacity: 0.5;
-}
-.ns-barra-classe {
-  margin-left: var(--s-2);
-  opacity: 0.6;
   font-size: var(--t-small);
-}
-.ns-manca {
-  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ns-errore {
-  color: #ffb4a8;
+  color: var(--err-ink);
 }
 .ns-barra .btn {
   flex: none;
-  gap: var(--s-2);
-}
-.ns-barra .btn:disabled {
-  background: rgb(255 255 255 / 0.12);
-  color: rgb(255 255 255 / 0.55);
-  box-shadow: none;
-  cursor: not-allowed;
 }
 
-@media (max-width: 639px) {
-  .ns-passo {
-    padding: var(--s-4);
+@media (max-width: 899px) {
+  .ns-filtri {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .ns-schede {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: 0 calc(var(--s-4) * -1);
-    padding: 2px var(--s-4);
-    scrollbar-width: none;
+  .ns-conteggio {
+    padding-bottom: 0;
   }
-  .ns-chip-griglia {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .ns-cerca-riga {
-    flex-wrap: wrap;
-    gap: var(--s-2);
+  .ns-col-data {
+    width: 84px;
   }
   /* Sopra il menu in basso del telefono */
   .ns-barra {
     bottom: calc(68px + env(safe-area-inset-bottom));
-    padding-left: var(--s-4);
   }
-  .ns-barra-classe {
+}
+@media (max-width: 639px) {
+  .ns-passo {
+    padding: var(--s-4);
+  }
+  .ns-passo-testa {
+    flex-direction: column;
+  }
+  .ns-col-classe {
     display: none;
-  }
-  .ns-barra-testo {
-    font-size: var(--t-small);
   }
 }
 
