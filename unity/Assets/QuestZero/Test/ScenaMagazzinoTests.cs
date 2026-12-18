@@ -146,6 +146,22 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
+        public IEnumerator RF2_LaConseguenzaSiVedeAncheDavantiAlMuro()
+        {
+            yield return Comincia();
+            var giocatore = Object.FindFirstObjectByType<XROrigin>();
+            giocatore.MatchOriginUpCameraForward(Vector3.up, Vector3.left);
+            giocatore.MoveCameraToWorldLocation(new Vector3(-4.7f, 1.6f, 0.5f)); // muro a 1,2 m
+            yield return new WaitForFixedUpdate();
+            Usa("Estintore acqua");
+            yield return null;
+            Foto("muro");
+            var pannello = GameObject.Find("Pannello principale").transform.position;
+            Assert.Greater(pannello.x, -5.5f, "Il pannello è finito dentro gli estintori o il muro");
+            Assert.Less(pannello.x, -4.9f);
+        }
+
+        [UnityTest]
         public IEnumerator RNF16_LInterruzioneESubitoVisibile()
         {
             yield return Comincia();
