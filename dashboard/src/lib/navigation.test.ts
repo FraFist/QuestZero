@@ -17,11 +17,11 @@ import {
 
 describe('menu per ruolo', () => {
   it('formatore: le classi sono la pagina iniziale', () => {
-    expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Report'])
+    expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Classi', 'Sessioni', 'Studenti', 'Report'])
     expect(TRAINER_MENU[0].to).toBe('/')
   })
   it("RF-36: l'amministratore ha in più Formatori ed Enti", () => {
-    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Formatori', 'Enti', 'Report'])
+    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Sessioni', 'Studenti', 'Formatori', 'Enti', 'Report'])
   })
   it('studente: Le mie classi e Profilo', () => {
     expect(PARTICIPANT_MENU.map((m) => m.to)).toEqual(['/', '/profilo'])
@@ -29,12 +29,14 @@ describe('menu per ruolo', () => {
 })
 
 describe('isActive', () => {
-  it('Classi resta accesa dentro la classe e la sessione; le altre voci sulle sotto-pagine', () => {
+  it('Classi resta accesa dentro la classe, Sessioni nelle sessioni; le altre voci sulle sotto-pagine', () => {
     expect(isActive(TRAINER_MENU[0], '/')).toBe(true)
     expect(isActive(TRAINER_MENU[0], '/classi/abc/persone')).toBe(true)
-    expect(isActive(TRAINER_MENU[0], '/sessioni/s1')).toBe(true)
+    expect(isActive(TRAINER_MENU[0], '/sessioni/s1')).toBe(false)
+    expect(isActive(TRAINER_MENU[1], '/sessioni/nuova')).toBe(true)
+    expect(isActive(TRAINER_MENU[1], '/sessioni/s1')).toBe(true)
     expect(isActive(TRAINER_MENU[0], '/studenti')).toBe(false)
-    expect(isActive(TRAINER_MENU[1], '/studenti/p1')).toBe(true)
+    expect(isActive(TRAINER_MENU[2], '/studenti/p1')).toBe(true)
     expect(isActive(TRAINER_MENU[0], '/classiche')).toBe(false)
   })
   it('per lo studente "Le mie classi" resta acceso dentro la classe e nella lezione', () => {

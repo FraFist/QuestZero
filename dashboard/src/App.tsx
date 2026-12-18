@@ -24,6 +24,7 @@ import { Risultati } from './pages/trainer/classe/Risultati'
 import { Report } from './pages/trainer/Report'
 import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
+import { Sessioni } from './pages/trainer/Sessioni'
 import { ImpostaPassword } from './pages/ImpostaPassword'
 import { LeMieClassi } from './pages/student/LeMieClassi'
 import { Corso } from './pages/student/Corso'
@@ -122,6 +123,7 @@ function Pages() {
           <Route path="studenti" element={<Studenti />} />
           <Route path="studenti/:id" element={<Studente />} />
           {reportRoutes}
+          <Route path="sessioni" element={<Sessioni />} />
           <Route path="sessioni/nuova" element={<NuovaSessione />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
@@ -164,6 +166,7 @@ function Pages() {
           <Route path="formatori" element={<AdminFormatori />} />
           <Route path="enti" element={<Enti />} />
           {reportRoutes}
+          <Route path="sessioni" element={<Sessioni />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
       )}
