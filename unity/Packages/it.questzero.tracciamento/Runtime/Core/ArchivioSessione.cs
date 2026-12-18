@@ -35,6 +35,7 @@ namespace QuestZero.Tracciamento
             public string SessionId;
             public string Token;
             public string ScenarioId;
+            public string SituationId;
             public bool PrivacyRichiesta;
             public string VersioneInformativa;
             public string InformativaAccettata;
@@ -49,6 +50,7 @@ namespace QuestZero.Tracciamento
                 ["sessionId"] = SessionId,
                 ["sessionToken"] = Token,
                 ["scenarioId"] = ScenarioId,
+                ["situationId"] = SituationId,
                 ["privacyRequired"] = PrivacyRichiesta,
                 ["privacyNoticeVersion"] = VersioneInformativa,
                 ["informativaAccettata"] = InformativaAccettata,
@@ -69,6 +71,7 @@ namespace QuestZero.Tracciamento
                     SessionId = Json.Testo(o, "sessionId"),
                     Token = Json.Testo(o, "sessionToken"),
                     ScenarioId = Json.Testo(o, "scenarioId"),
+                    SituationId = Json.Testo(o, "situationId"),
                     PrivacyRichiesta = Json.Vero(o, "privacyRequired"),
                     VersioneInformativa = Json.Testo(o, "privacyNoticeVersion"),
                     InformativaAccettata = Json.Testo(o, "informativaAccettata"),
@@ -91,6 +94,9 @@ namespace QuestZero.Tracciamento
 
         public string SessionId => _stato.SessionId;
         public string ScenarioId => _stato.ScenarioId;
+
+        /// <summary>Situazione da caricare, scelta dal formatore o estratta per "Casuale" (RF-37); null se nessuna.</summary>
+        public string SituationId => _stato.SituationId;
 
         /// <summary>True se va mostrata l'informativa prima di iniziare (RNF-18).</summary>
         public bool PrivacyRichiesta => _stato.PrivacyRichiesta;
@@ -133,18 +139,29 @@ namespace QuestZero.Tracciamento
 
         /// <summary>
         /// Salva i dati ricevuti da "pair". Se la sessione era già su questo visore,
-        /// coda, numerazione e tentativi continuano.
+        /// coda, numerazione e tentativi continuano. Se continua da un altro visore, la numerazione
+        /// riparte da quella già salvata dal backend (contratto 0.9): vale il più alto dei due.
         /// </summary>
-        internal void AggiornaAbbinamento(RispostaAbbinamento r, DateTime ora) => Modifica(s =>
+        internal void AggiornaAbbinamento(RispostaAbbinamento r, DateTime ora)
         {
-            s.Token = r.SessionToken;
-            s.ScenarioId = r.ScenarioId;
-            s.VersioneInformativa = r.VersioneInformativa;
-            // L'accettazione può essere ancora in coda: non si chiede due volte.
-            s.PrivacyRichiesta = r.PrivacyRichiesta &&
-                                 (s.InformativaAccettata == null || s.InformativaAccettata != r.VersioneInformativa);
-            s.AbbinataIl = ora;
-        });
+            lock (_lucchetto)
+            {
+                Modifica(s =>
+                {
+                    s.Token = r.SessionToken;
+                    s.ScenarioId = r.ScenarioId;
+                    s.SituationId = r.SituationId;
+                    s.UltimoSeq = Math.Max(Math.Max(s.UltimoSeq, _ultimoSeq), r.UltimoSeq);
+                    s.Tentativi = Math.Max(s.Tentativi, r.UltimoTentativo);
+                    s.VersioneInformativa = r.VersioneInformativa;
+                    // L'accettazione può essere ancora in coda: non si chiede due volte.
+                    s.PrivacyRichiesta = r.PrivacyRichiesta &&
+                                         (s.InformativaAccettata == null || s.InformativaAccettata != r.VersioneInformativa);
+                    s.AbbinataIl = ora;
+                });
+                _ultimoSeq = Math.Max(_ultimoSeq, _stato.UltimoSeq);
+            }
+        }
 
         void LeggiCoda()
         {

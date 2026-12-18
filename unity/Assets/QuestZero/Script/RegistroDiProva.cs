@@ -5,7 +5,7 @@ namespace QuestZero.Vr
     /// <summary>Per provare la scena senza backend: non salva e non invia nulla.</summary>
     internal sealed class RegistroDiProva : IRegistroEventi
     {
-        public void ScenarioIniziato() { }
+        public void ScenarioIniziato(string variantId = null) { }
         public void ObiettivoCompletato(string objectiveId, int completati, int totali, int punti, int puntiTotali) { }
         public void SceltaEffettuata(string choiceId, string optionId, bool corretta, int punti, int puntiTotali) { }
         public void ErroreCommesso(string errorCode, int erroriTotali, string relatedChoiceId = null) { }

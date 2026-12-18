@@ -31,6 +31,12 @@ eventi.ScenarioCompletato(new Indicatori(errori: 0, tempoMs: 412300, sequenzaRis
     superato: true, puntiTotali: 85, livello: 3, obiettiviCompletati: 2, obiettiviTotali: 2);
 ```
 
+**Situazione e variante** (contratto 0.9, RF-37): `client.Sessione.SituationId` è la situazione scelta dal
+formatore (o estratta per "Casuale"), da caricare nella scena; `null` se lo scenario non ne ha. A ogni tentativo
+lo scenario estrae la propria variante (es. quale banco brucia) e la passa a `eventi.ScenarioIniziato("banco-2")`:
+la situazione la aggiunge il registratore da solo. Se la sessione continua su un altro visore, numerazione degli
+eventi e dei tentativi ripartono da quelle già salvate dal backend (`lastSeq`, `lastAttemptNumber`).
+
 I metodi del registratore scrivono su disco e ritornano: non aspettano la rete. Se `client.ServeNuovoCodice`
 diventa `true`, il token non vale più: serve un nuovo codice dal formatore, la coda resta salva.
 
