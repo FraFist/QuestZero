@@ -3,7 +3,7 @@
 // sotto, le sessioni di prova (senza classe). Si aggiorna con Realtime quando cambia una sessione.
 // L'amministratore vede tutte le classi dell'ente scelto in alto (RF-36), con il filtro per
 // formatore, ma non ne crea (RF-22). Il formatore sceglie tra i corsi offerti dal suo ente.
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
@@ -14,7 +14,7 @@ import { loadCourses, loadMeetings } from '../../lib/coursesData'
 import { useEnte } from '../../lib/ente-context'
 import { coursesForOrg, trainerInScope } from '../../lib/ente'
 import { loadOrganizations } from '../../lib/enteData'
-import { courseMeta, meetingKindLabel, splitMeetings, type CourseModel, type Meeting } from '../../lib/courses'
+import { courseMeta, courseSituationIds, meetingKindLabel, splitMeetings, type CourseModel, type Meeting } from '../../lib/courses'
 import { membersLabel, validateClassName, type ClassItem } from '../../lib/classes'
 import { formatDate, formatDateTime, formatTime, greeting } from '../../lib/format'
 import type { SessionListItem } from '../../lib/sessionList'
@@ -168,9 +168,9 @@ export function Classi() {
             <>
               <Link className="btn btn-secondario" to="/sessioni/nuova">
                 <Icona name="visore" />
-                Sessione di prova
+                Sessione VR
               </Link>
-              <button className="btn btn-primario" type="button" onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+              <button className="btn btn-primario" type="button" onClick={() => setShowForm(true)} aria-haspopup="dialog">
                 <Icona name="piu" />
                 Nuova classe
               </button>
@@ -213,7 +213,7 @@ export function Classi() {
                     <span className={`esito ${s.status === 'active' ? 'esito-attivo' : 'esito-neutro'}`}>{statusLabel(s.status)}</span>
                     <h3 className="codice">{participantLabel(s)}</h3>
                     <p className="muted">
-                      {s.cls ? s.cls.name : 'Sessione di prova'}
+                      {s.cls ? s.cls.name : 'Senza classe'}
                       <br />
                       {!isTrainer && `${staffLabel(s.trainer?.display_name, s.trainer_id)} · `}
                       {formatDateTime(s.created_at)}
@@ -375,6 +375,7 @@ function NuovaClasse({
 }) {
   const auth = useAuth()
   const navigate = useNavigate()
+  const dialog = useRef<HTMLDialogElement>(null)
   const [name, setName] = useState('')
   // "corso:<id>" oppure "scenario:<id>" (classe senza corso, solo lo scenario).
   const [choice, setChoice] = useState('')
@@ -384,9 +385,8 @@ function NuovaClasse({
   const chosen = choice || first
   const course = chosen.startsWith('corso:') ? courses.find((c) => `corso:${c.courseId}` === chosen) : undefined
   const scenarioId = course ? course.scenarioId : chosen.slice('scenario:'.length)
-  // Situazioni dello scenario (RF-39): tutte abilitate all'inizio; si tolgono con un clic.
+  // Le simulazioni le decide il corso (RF-39): qui si mostrano soltanto.
   const [situations, setSituations] = useState<{ scenarioId: string; list: SituationOption[] } | null>(null)
-  const [off, setOff] = useState<string[]>([])
   useEffect(() => {
     if (!scenarioId) return
     let current = true
@@ -397,8 +397,14 @@ function NuovaClasse({
       current = false
     }
   }, [scenarioId])
-  const situationList = situations?.scenarioId === scenarioId ? situations.list : []
-  const enabled = situationList.filter((x) => !off.includes(x.id))
+  const allSituations = situations?.scenarioId === scenarioId ? situations.list : []
+  const limit = courseSituationIds(course, scenarioId)
+  const courseSituations = limit ? allSituations.filter((x) => limit.includes(x.id)) : allSituations
+
+  useEffect(() => {
+    const d = dialog.current
+    if (d && !d.open) d.showModal()
+  }, [])
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -408,14 +414,8 @@ function NuovaClasse({
       setError(invalid ?? 'Scegli il corso.')
       return
     }
-    if (situationList.length > 0 && enabled.length === 0) {
-      setError('Abilita almeno una situazione.')
-      return
-    }
     setSending(true)
-    // Tutte abilitate = null: valgono anche le situazioni che si aggiungeranno al catalogo.
-    const situationIds = enabled.length === situationList.length ? null : enabled.map((x) => x.id)
-    const id = await createClass(auth.session.user.id, name, scenarioId, course?.courseId ?? null, situationIds)
+    const id = await createClass(auth.session.user.id, name, scenarioId, course?.courseId ?? null)
     setSending(false)
     if (!id) {
       setError('Classe non creata. Riprova tra poco.')
@@ -425,12 +425,12 @@ function NuovaClasse({
   }
 
   return (
-    <section className="carta sezione">
-      <div>
-        <h2>Nuova classe</h2>
-        <p className="muted">Ad esempio il gruppo di un'azienda in un mese. Il corso non si cambia dopo.</p>
-      </div>
-      <form className="modulo-riga" onSubmit={(e) => void onSubmit(e)} noValidate>
+    <dialog ref={dialog} className="finestra" aria-labelledby="nuova-classe-titolo" onClose={onCancel}>
+      <form className="finestra-corpo" onSubmit={(e) => void onSubmit(e)} noValidate>
+        <div className="finestra-testa">
+          <h2 id="nuova-classe-titolo">Nuova classe</h2>
+          <p className="muted">Un gruppo che segue un corso, per esempio i dipendenti di un’azienda in un mese.</p>
+        </div>
         <div className="campo">
           <label htmlFor="classe-nome">Nome</label>
           <input
@@ -470,9 +470,29 @@ function NuovaClasse({
               ))}
             </optgroup>
           </select>
+          <span className="aiuto">Il corso non si cambia dopo: decide lezioni, quiz d’ingresso e simulazioni.</span>
         </div>
-        <div className="azioni-modulo">
-          <button className="btn btn-secondario" type="button" onClick={onCancel}>
+        {course && (
+          <dl className="finestra-dettagli">
+            <div>
+              <dt>Corso</dt>
+              <dd>
+                {courseMeta(course)} · {course.lessons.length} lezioni
+                {course.entryQuiz.length > 0 && ` · quiz d’ingresso di ${course.entryQuiz.length} domande`}
+              </dd>
+            </div>
+            <div>
+              <dt>Simulazioni nel visore</dt>
+              <dd>
+                {courseSituations.length > 0
+                  ? courseSituations.map((x) => x.label).join(', ')
+                  : (scenarios.get(scenarioId) ?? scenarioId)}
+              </dd>
+            </div>
+          </dl>
+        )}
+        <div className="finestra-azioni">
+          <button className="btn btn-secondario" type="button" onClick={() => dialog.current?.close()}>
             Annulla
           </button>
           <button className="btn btn-primario" type="submit" disabled={sending}>
@@ -480,46 +500,6 @@ function NuovaClasse({
           </button>
         </div>
       </form>
-      {situationList.length > 0 && (
-        <fieldset className="ns-gruppo">
-          <legend>Situazioni abilitate in questa classe</legend>
-          <div className="ns-situazioni">
-            {situationList.map((x) => {
-              const on = !off.includes(x.id)
-              return (
-                <label key={x.id} className={`ns-scelta ns-situazione${on ? ' scelta-attiva' : ''}`}>
-                  <input
-                    className="sr-only"
-                    type="checkbox"
-                    checked={on}
-                    onChange={() => setOff(on ? [...off, x.id] : off.filter((y) => y !== x.id))}
-                  />
-                  <span className="ns-icona tono-pesca" aria-hidden="true">
-                    <Icona name="fiamma" />
-                  </span>
-                  <span className="ns-testo">
-                    <span className="ns-titolo">{x.label}</span>
-                    {x.description && <span className="ns-sotto">{x.description}</span>}
-                  </span>
-                  <span className="ns-spunta" aria-hidden="true">
-                    <Icona name="spunta" size={14} />
-                  </span>
-                </label>
-              )
-            })}
-          </div>
-          <p className="aiuto">
-            Nelle sessioni della classe si propongono solo queste, e "Casuale" pesca solo tra queste. Con tutte
-            abilitate valgono anche quelle che arriveranno in futuro.
-          </p>
-        </fieldset>
-      )}
-      {course && (
-        <p className="muted descrizione-corso">
-          {courseMeta(course)} · {course.lessons.length} lezioni
-          {course.entryQuiz.length > 0 && ` · quiz d’ingresso di ${course.entryQuiz.length} domande`}. {course.description}
-        </p>
-      )}
-    </section>
+    </dialog>
   )
 }

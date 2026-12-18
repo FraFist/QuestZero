@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   coursePath,
   courseMeta,
+  courseSituationIds,
   materialForCourse,
   meetingKindLabel,
   missedTopics,
@@ -174,5 +175,27 @@ describe('coursePath (RF-32, RF-33, RF-34)', () => {
     const s = coursePath({ ...base, hasQuiz: false, meetings: [] })
     expect(s[0].summary).toBe('3 lezioni da fare')
     expect(s[1].summary).toBe('Date ancora da fissare')
+  })
+})
+
+describe('courseSituationIds (RF-39)', () => {
+  const base = parseCourse({
+    courseId: 'c',
+    version: '1.0.0',
+    title: 'C',
+    level: 1,
+    scenarioId: 's',
+    lessons: [{ id: 'l1', phase: 'prima' }],
+    vrModules: [
+      { label: 'Tutorial' },
+      { label: 'Emergenza', scenarioId: 's', situations: ['quadro-elettrico'] },
+    ],
+  })
+  it('il corso prevede solo le situazioni dei suoi moduli VR', () => {
+    expect(courseSituationIds(base ?? undefined, 's')).toEqual(['quadro-elettrico'])
+  })
+  it('senza elenco nei moduli, o senza corso, nessun limite', () => {
+    expect(courseSituationIds(base ?? undefined, 'altro')).toBeNull()
+    expect(courseSituationIds(undefined, 's')).toBeNull()
   })
 })
