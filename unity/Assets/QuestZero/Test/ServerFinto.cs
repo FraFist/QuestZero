@@ -24,6 +24,7 @@ namespace QuestZero.Vr.Tests
         readonly List<JObject> _eventi = new List<JObject>();
 
         public readonly string Indirizzo;
+        public volatile string Scenario = "incendio-magazzino";
         public volatile bool Guasto;
         public volatile int Respinte;
         public volatile int Abbinamenti;
@@ -73,7 +74,7 @@ namespace QuestZero.Vr.Tests
                 if ((string)JObject.Parse(corpo)["pairingCode"] != Codice) return (404, new JObject());
                 return (200, new JObject
                 {
-                    ["sessionId"] = _sessione, ["sessionToken"] = Token, ["scenarioId"] = "incendio-magazzino",
+                    ["sessionId"] = _sessione, ["sessionToken"] = Token, ["scenarioId"] = Scenario,
                     ["privacyRequired"] = true, ["privacyNoticeVersion"] = "2026-12-01",
                 });
             }

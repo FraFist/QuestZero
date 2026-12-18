@@ -13,6 +13,9 @@ namespace QuestZero.Vr
     {
         [SerializeField] TextAsset catalogo;
         [SerializeField] TextAsset regia;
+        [Tooltip("Tutto ciò che si vede e si sente: resta spento finché il partecipante non entra.")]
+        [SerializeField] GameObject ambiente;
+        [SerializeField] Transform partenza;
 
         public DefinizioneScenario Scenario { get; private set; }
         /// <summary>Tentativo in corso o appena finito; null prima del primo.</summary>
@@ -29,7 +32,15 @@ namespace QuestZero.Vr
         /// <summary>Oggetto usato da troppo lontano: non conta come scelta né come errore.</summary>
         public event Action TroppoLontano;
 
-        void Awake() => Scenario = DefinizioneScenario.Leggi(catalogo.text, regia.text);
+        public Transform Partenza => partenza;
+
+        void Awake()
+        {
+            Scenario = DefinizioneScenario.Leggi(catalogo.text, regia.text);
+            MostraAmbiente(false);
+        }
+
+        public void MostraAmbiente(bool visibile) => ambiente.SetActive(visibile);
 
         public void Inizia(IRegistroEventi registro)
         {

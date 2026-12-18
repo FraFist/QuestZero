@@ -17,6 +17,7 @@ namespace QuestZero.Vr
         [SerializeField] ZonaPericolo zonaFumo;
         [SerializeField] AudioSource suoni;
         [SerializeField] AudioSource sirena;
+        [Tooltip("Passa nella mano destra del partecipante quando sceglie l'estintore giusto.")]
         [SerializeField] GameObject estintoreInMano;
 
         AudioClip _giusto, _sbagliato;
@@ -46,6 +47,7 @@ namespace QuestZero.Vr
             gestore.SceltaFatta -= SuScelta;
             gestore.ZonaViolata -= SuZona;
             gestore.Finito -= SuFine;
+            Destroy(estintoreInMano); // in mano è fuori da questa scena e non sparirebbe da solo
         }
 
         void Ripristina()
@@ -70,6 +72,7 @@ namespace QuestZero.Vr
                     sirena.Play();
                     break;
                 case "raggiungere-estintore":
+                    estintoreInMano.transform.SetParent(Giocatore.Attuale.ManoDestra, false);
                     estintoreInMano.SetActive(true);
                     break;
                 case "spegnere-incendio":
@@ -90,7 +93,11 @@ namespace QuestZero.Vr
 
         void SuZona(Zona zona) => suoni.PlayOneShot(_sbagliato);
 
-        void SuFine(Risultato risultato) => sirena.Stop();
+        void SuFine(Risultato risultato)
+        {
+            sirena.Stop();
+            estintoreInMano.SetActive(false);
+        }
 
         void Fuoco(float scala)
         {
