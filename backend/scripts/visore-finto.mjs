@@ -42,10 +42,11 @@ if (!pairRes.ok) {
   console.error(`Abbinamento non riuscito (${pairRes.status}): ${pair.message ?? pair.error ?? "risposta inattesa"}`);
   process.exit(1);
 }
-console.log(`Abbinato alla sessione ${pair.sessionId} (scenario ${pair.scenarioId}).`);
+console.log(`Abbinato alla sessione ${pair.sessionId} (scenario ${pair.scenarioId}, situazione ${pair.situationId ?? "nessuna"}).`);
 
 // 2. Eventi ------------------------------------------------------------------
-let seq = 0;
+// Contratto 0.9: se la sessione continua su un altro visore la numerazione riprende (RF-37).
+let seq = pair.lastSeq ?? 0;
 let attemptId = null;
 
 async function send(type, payload) {
@@ -86,7 +87,13 @@ if (pair.privacyRequired) {
 }
 
 attemptId = randomUUID();
-await send("scenario.started", { attemptNumber: 1, clientVersion: "visore-finto" });
+// Variante finta estratta come farebbe il visore a ogni tentativo (RF-37).
+const variantId = `variante-${1 + Math.floor(Math.random() * 3)}`;
+await send("scenario.started", {
+  attemptNumber: (pair.lastAttemptNumber ?? 0) + 1,
+  clientVersion: "visore-finto",
+  ...(pair.situationId ? { situationId: pair.situationId, variantId } : {}),
+});
 await sleep(pauseMs);
 
 points += 10;
