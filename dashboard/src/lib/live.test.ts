@@ -7,6 +7,7 @@ const catalog = buildCatalog({
   choices: [{ id: 'tipo-estintore', label: "Scelta dell'estintore" }],
   errors: [{ code: 'estintore-acqua-su-quadro-elettrico', label: 'Acqua su incendio elettrico' }],
   zones: [{ id: 'zona-fumo-denso', label: 'Zona di fumo denso' }],
+  situations: [{ id: 'quadro-elettrico', label: 'Quadro elettrico in fiamme' }],
 })
 
 const ev = (type: string, payload: object, seq = 1): LiveEvent => ({
@@ -19,6 +20,14 @@ const ev = (type: string, payload: object, seq = 1): LiveEvent => ({
 })
 
 describe('describeEvent (RF-16, etichette dal catalogo RNF-14)', () => {
+  it('RF-37: inizio tentativo con situazione (etichetta del catalogo) e variante', () => {
+    expect(
+      describeEvent(ev('scenario.started', { attemptNumber: 2, situationId: 'quadro-elettrico', variantId: 'quadro-2' }), catalog)
+        .text,
+    ).toBe('Tentativo 2 iniziato: Quadro elettrico in fiamme, variante quadro-2')
+    expect(describeEvent(ev('scenario.started', { attemptNumber: 1 }), catalog).text).toBe('Tentativo 1 iniziato')
+  })
+
   it('obiettivo con etichetta, avanzamento e punti', () => {
     const d = describeEvent(
       ev('objective.completed', { objectiveId: 'dare-allarme', objectivesCompleted: 1, objectivesTotal: 2, pointsAwarded: 10 }),

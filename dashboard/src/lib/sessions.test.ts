@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('./supabase', () => ({ supabase: {} }))
 
-const { formatPairingCode, msUntil, statusLabel } = await import('./sessions')
+const { formatPairingCode, msUntil, situationText, situationsOf, statusLabel } = await import('./sessions')
 
 describe('codice di abbinamento (RF-11, contratto "Avvio sul visore")', () => {
   it('si mostra in due gruppi da tre cifre', () => {
@@ -23,5 +23,36 @@ describe('statusLabel (RF-23)', () => {
     expect(statusLabel('waiting')).toBe('In attesa del visore')
     expect(statusLabel('active')).toBe('In corso')
     expect(statusLabel('closed')).toBe('Chiusa')
+  })
+})
+
+describe('situazioni dal catalogo (RF-37)', () => {
+  const catalog = {
+    situations: [
+      { id: 'ciabatta-imballaggi', label: 'Ciabatta sovraccarica', description: 'Area imballaggi' },
+      { id: 'quadro-elettrico', label: 'Quadro elettrico in fiamme' },
+      { id: 'senza-etichetta' },
+      'non un oggetto',
+    ],
+  }
+
+  it('legge solo le voci con id ed etichetta', () => {
+    expect(situationsOf(catalog)).toEqual([
+      { id: 'ciabatta-imballaggi', label: 'Ciabatta sovraccarica', description: 'Area imballaggi' },
+      { id: 'quadro-elettrico', label: 'Quadro elettrico in fiamme', description: null },
+    ])
+  })
+
+  it('un catalogo senza situazioni dà un elenco vuoto (niente menu)', () => {
+    expect(situationsOf({})).toEqual([])
+    expect(situationsOf(null)).toEqual([])
+  })
+
+  it('testo della sessione: etichetta, "estratta a caso" per Casuale, codice se sconosciuta', () => {
+    const list = situationsOf(catalog)
+    expect(situationText('quadro-elettrico', false, list)).toBe('Quadro elettrico in fiamme')
+    expect(situationText('quadro-elettrico', true, list)).toBe('Quadro elettrico in fiamme (estratta a caso)')
+    expect(situationText('nuova', false, list)).toBe('nuova')
+    expect(situationText(null, false, list)).toBeNull()
   })
 })

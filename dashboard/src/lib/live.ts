@@ -7,6 +7,8 @@ export interface Catalog {
   choices: Map<string, string>
   errors: Map<string, string>
   zones: Map<string, string>
+  /** Situazioni dello scenario (RF-37), da "situations" del catalogo. */
+  situations: Map<string, string>
 }
 
 type Json = unknown
@@ -32,6 +34,7 @@ export function buildCatalog(catalog: Json): Catalog {
     choices: labelMap(c.choices, 'id'),
     errors: labelMap(c.errors, 'code'),
     zones: labelMap(c.zones, 'id'),
+    situations: labelMap(c.situations, 'id'),
   }
 }
 
@@ -71,8 +74,16 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
   switch (e.type) {
     case 'privacy.accepted':
       return { text: 'Informativa privacy accettata nel visore', tone: 'info' }
-    case 'scenario.started':
-      return { text: `Tentativo ${num(p, 'attemptNumber') ?? ''} iniziato`.replace('  ', ' '), tone: 'info' }
+    case 'scenario.started': {
+      // Situazione e variante giocate (RF-37): la variante non ha etichetta, si mostra il codice.
+      const situation = str(p, 'situationId')
+      const variant = str(p, 'variantId')
+      const details = [situation && label(catalog.situations, situation), variant && `variante ${variant}`]
+        .filter(Boolean)
+        .join(', ')
+      const text = `Tentativo ${num(p, 'attemptNumber') ?? ''} iniziato`.replace('  ', ' ')
+      return { text: details ? `${text}: ${details}` : text, tone: 'info' }
+    }
     case 'objective.completed': {
       const done = num(p, 'objectivesCompleted')
       const total = num(p, 'objectivesTotal')

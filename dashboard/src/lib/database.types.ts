@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "attempts": {
                   Row: {
-                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string
+                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"started_at": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"started_at": string
+                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"situation_id"?: string | null,"started_at": string,"variant_id"?: string | null
                   }
                   Update: {
-                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"started_at"?: string
+                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"situation_id"?: string | null,"started_at"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -327,14 +327,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string,"scenario_id": string,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string,"scenario_id": string,"situation_id": string | null,"situation_random": boolean,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id": string,"scenario_id": string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id": string,"scenario_id": string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   Update: {
-                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string,"scenario_id"?: string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string,"scenario_id"?: string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -513,6 +513,9 @@ isOneToOne: false
                            },
 "catalog_label":
 { Args: { "p_code": string,"p_kind": string,"p_scenario_id": string,"p_version": string }; Returns: string
+                           },
+"catalog_situations_valid":
+{ Args: { "p_catalog": Json }; Returns: boolean
                            },
 "claim_xapi_batch":
 { Args: { "p_limit"?: number }; Returns: {
