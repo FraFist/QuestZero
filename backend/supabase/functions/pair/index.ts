@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
     return errorResponse(429, "too_many_attempts", "Troppi codici sbagliati, riprova tra qualche minuto");
   }
 
-  // { sessionId, sessionToken, scenarioId, privacyRequired, privacyNoticeVersion }
+  // { sessionId, sessionToken, scenarioId, situationId, privacyRequired, privacyNoticeVersion,
+  //   lastSeq, lastAttemptNumber } (contratto 0.9, RF-37)
   return json(data);
 });

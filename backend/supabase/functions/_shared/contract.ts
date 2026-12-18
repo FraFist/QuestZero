@@ -55,6 +55,16 @@ function fail(reason: string): never {
   throw new ContractError(reason);
 }
 
+const ID_FORMAT = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+function optionalId(obj: Record<string, unknown>, key: string, where: string) {
+  const value = obj[key];
+  if (value === undefined || value === null) return;
+  if (typeof value !== "string" || !ID_FORMAT.test(value)) {
+    fail(`${where}.${key} deve contenere solo minuscole, cifre e trattini`);
+  }
+}
+
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -111,6 +121,9 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
     case "scenario.started":
       requireCount(p, "attemptNumber", w, 1);
       optionalString(p, "clientVersion", w);
+      // Situazione e variante giocate (RF-37, contratto 0.9): stesso formato degli ID di scenario.
+      optionalId(p, "situationId", w);
+      optionalId(p, "variantId", w);
       break;
     case "objective.completed":
       requireString(p, "objectiveId", w);

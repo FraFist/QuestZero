@@ -27,6 +27,12 @@ insert into public.scenarios (scenario_id, version, catalog) values (
     "zones": [
       { "id": "zona-fumo-denso", "label": "Zona di fumo denso" }
     ],
+    "situations": [
+      { "id": "ciabatta-imballaggi", "label": "Ciabatta sovraccarica sotto il banco",
+        "description": "Una ciabatta surriscaldata incendia uno scatolone nell'area imballaggi." },
+      { "id": "quadro-elettrico", "label": "Quadro elettrico in fiamme",
+        "description": "Fumo e piccole fiamme escono dal quadro elettrico di una zona." }
+    ],
     "passCriteria": { "maxErrors": 2, "maxCompletionTimeMs": 600000, "sequenceRequired": true }
   }
   $json$::jsonb

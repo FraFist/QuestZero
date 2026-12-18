@@ -100,6 +100,18 @@ Deno.test("scenario.started: initialized sullo scenario, senza parent", () => {
   assertEquals(statement.context.contextActivities.parent, undefined);
 });
 
+Deno.test("RF-37: scenario.started con situazione e variante nelle estensioni del contesto", () => {
+  const [conSituazione] = buildStatements(event("scenario.started", {
+    attemptNumber: 1, situationId: "ciabatta-imballaggi", variantId: "banco-2",
+  }), ctx);
+  assertEquals(conSituazione.context.extensions, {
+    "https://questzero.it/xapi/ext/situation": "ciabatta-imballaggi",
+    "https://questzero.it/xapi/ext/variant": "banco-2",
+  });
+  const [senza] = buildStatements(event("scenario.started", { attemptNumber: 1 }), ctx);
+  assertEquals(senza.context.extensions, undefined);
+});
+
 Deno.test("objective.completed: due statement, quest completata e progresso", () => {
   const statements = buildStatements(event("objective.completed", {
     objectiveId: "raggiungere-estintore", objectivesCompleted: 2, objectivesTotal: 5,

@@ -135,3 +135,21 @@ Deno.test("un evento che non è un oggetto è rifiutato senza eccezioni", () => 
     assertEquals(result.eventId, null);
   }
 });
+
+Deno.test("RF-37: scenario.started con situationId e variantId validi, assenti o null accettato", () => {
+  for (const id of ["banco-2-senza-collega", undefined, null]) {
+    assert(validateEvent({
+      ...base, type: "scenario.started", payload: { attemptNumber: 1, situationId: id, variantId: id },
+    }).ok);
+  }
+});
+
+Deno.test("RF-37: situationId o variantId fuori formato rifiutati", () => {
+  for (const key of ["situationId", "variantId"]) {
+    for (const value of ["Banco 2", "", 3]) {
+      assert(reason({
+        ...base, type: "scenario.started", payload: { attemptNumber: 1, [key]: value },
+      }).includes(key));
+    }
+  }
+});
