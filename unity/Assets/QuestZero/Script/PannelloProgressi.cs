@@ -13,7 +13,9 @@ namespace QuestZero.Vr
         void Start()
         {
             gestore.Cambiato += Aggiorna;
-            gameObject.SetActive(false);
+            // Il controller può accendersi anche a scenario già iniziato.
+            if (gestore.Motore != null) Aggiorna();
+            else gameObject.SetActive(false);
         }
 
         void OnDestroy() => gestore.Cambiato -= Aggiorna;
