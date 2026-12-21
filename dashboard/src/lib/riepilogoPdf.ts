@@ -93,8 +93,8 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
   autoTable(doc, {
     ...table,
     startY: top + 3,
-    head: [['Codice', 'Tentativi', 'Ultimo esito', 'Tempo migliore', 'Errori']],
-    body: summary.rows.map((r) => [r.code, String(r.attempts), r.lastOutcome, r.bestTime, String(r.errors)]),
+    head: [['Studente', 'Tentativi', 'Ultimo esito', 'Tempo migliore', 'Errori']],
+    body: summary.rows.map((r) => [r.name ? `${r.name}\n${r.code}` : r.code, String(r.attempts), r.lastOutcome, r.bestTime, String(r.errors)]),
   })
 
   top = after(top) + 12

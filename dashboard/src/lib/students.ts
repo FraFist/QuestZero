@@ -10,16 +10,31 @@ const PARTICIPANT_CODE = /^[A-Za-z0-9_-]{1,32}$/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export interface StudentFormErrors {
+  firstName?: string
+  lastName?: string
   participantCode?: string
   email?: string
   password?: string
 }
 
-/** Controlla il modulo prima dell'invio; restituisce un errore per campo, vuoto se va tutto bene. */
-export function validateStudentForm(participantCode: string, email: string, password = ''): StudentFormErrors {
+/** Massimo per nome e cognome (il database ne accetta 60). */
+export const NAME_MAX = 40
+
+/**
+ * Controlla il modulo prima dell'invio; restituisce un errore per campo, vuoto se va tutto bene.
+ * `name`: nome e cognome, obbligatori quando il modulo li chiede (RF-20, punto 1).
+ */
+export function validateStudentForm(
+  participantCode: string,
+  email: string,
+  password = '',
+  name?: { firstName: string; lastName: string },
+): StudentFormErrors {
   const errors: StudentFormErrors = {}
   const code = participantCode.trim()
   const mail = email.trim()
+  if (name && !name.firstName.trim()) errors.firstName = 'Scrivi il nome.'
+  if (name && !name.lastName.trim()) errors.lastName = 'Scrivi il cognome.'
   if (!code) {
     errors.participantCode = 'Scrivi il codice dello studente, per esempio P-0042.'
   } else if (!PARTICIPANT_CODE.test(code)) {
@@ -61,9 +76,14 @@ export function registerErrorFromResponse(status: number, code: string | undefin
 export async function registerStudent(
   participantCode: string,
   email: string,
-  options: { password?: string; trainerId?: string } = {},
+  options: { password?: string; trainerId?: string; firstName?: string; lastName?: string } = {},
 ): Promise<RegisterResult> {
   const body: Record<string, string> = { participantCode: participantCode.trim() }
+  // Nome e cognome restano nella dashboard: mai nel visore né in xAPI (RNF-19).
+  if (options.firstName?.trim() && options.lastName?.trim()) {
+    body.firstName = options.firstName.trim()
+    body.lastName = options.lastName.trim()
+  }
   if (email.trim()) body.email = email.trim()
   if (options.password && email.trim()) body.password = options.password
   if (options.trainerId) body.trainerId = options.trainerId
@@ -81,6 +101,19 @@ export async function registerStudent(
     return { ok: false, message: 'Il server non risponde. Controlla la connessione e riprova.' }
   }
   return { ok: false, message: 'Registrazione non riuscita. Riprova tra poco.' }
+}
+
+/**
+ * Cambia nome e cognome di uno studente (funzione set_student_name, migrazione 17): solo il suo
+ * formatore o l'amministratore. Con tutti e due vuoti il nome si toglie.
+ */
+export async function saveStudentName(studentId: string, firstName: string, lastName: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('set_student_name', {
+    p_student_id: studentId,
+    p_first_name: firstName.trim(),
+    p_last_name: lastName.trim(),
+  })
+  return !error && data === true
 }
 
 /** Ricerca per codice nelle pagine Studenti, senza badare a maiuscole e spazi ai lati. */

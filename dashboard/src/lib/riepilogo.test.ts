@@ -16,6 +16,20 @@ function err(attempt_id: string, code: string, kind = 'error', label: string | n
   return { event_id: `${attempt_id}-${code}-${Math.random()}`, session_id: 's', attempt_id, occurred_at: '', kind, code, label, related_choice_id: null } as AttemptError
 }
 
+describe('buildGroupSummary con i nomi (punto 1)', () => {
+  it('nome accanto al codice, in ordine di cognome', () => {
+    const s = buildGroupSummary(
+      [attempt('a1', 'p1', 'A-001'), attempt('a2', 'p2', 'B-002')],
+      [],
+      new Map([['p2', { code: 'B-002', firstName: 'Anna', lastName: 'Bianchi' }]]),
+    )
+    expect(s.rows.map((r) => [r.code, r.name])).toEqual([
+      ['B-002', 'Anna Bianchi'],
+      ['A-001', null],
+    ])
+  })
+})
+
 describe('buildGroupSummary (RF-30)', () => {
   const attempts = [
     attempt('a1', 'p1', 'B-002'),
@@ -31,6 +45,7 @@ describe('buildGroupSummary (RF-30)', () => {
 
   it('una riga per studente in ordine di codice, con ultimo esito e tempo migliore', () => {
     expect(s.rows.map((r) => r.code)).toEqual(['A-001', 'B-002'])
+    expect(s.rows[0].name).toBeNull()
     expect(s.rows[1]).toMatchObject({ attempts: 2, passed: true, lastOutcome: 'Superato', bestTime: '2:30', errors: 2 })
     expect(s.rows[0]).toMatchObject({ lastOutcome: 'Interrotto', bestTime: '—' })
   })

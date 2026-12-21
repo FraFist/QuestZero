@@ -3492,3 +3492,248 @@ select.f-campo {
     grid-column: 2;
   }
 }
+.f-tcl td small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--g);
+}
+
+/* Scheda dello studente (anteprime/definitive/scheda-studente.html) */
+.f-sch-capo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+}
+.f-sch-capo > .f-tond {
+  width: 84px;
+  height: 84px;
+  font-size: 1.75rem;
+}
+.f-sch-capo > div:nth-child(2) {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.f-sch-capo .f-h1 {
+  font-size: 2.25rem;
+  overflow-wrap: anywhere;
+}
+.f-sch-capo p {
+  color: var(--g);
+  margin-top: 4px;
+}
+.f-sch-capo .f-az {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.f-sch-capo .f-btn {
+  white-space: nowrap;
+}
+.f-colo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 56px;
+  margin-top: 44px;
+  align-items: start;
+}
+.f-colo > section {
+  container-type: inline-size;
+}
+.f-colo h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+.f-som {
+  color: var(--g);
+  margin: 2px 0 12px;
+}
+.f-prove a {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 8px 14px 0;
+  border-bottom: 1px solid var(--l);
+  color: inherit;
+  text-decoration: none;
+}
+.f-prove li:first-child a {
+  border-top: 1px solid var(--l);
+}
+.f-prove a:hover {
+  background: #f7f7f8;
+}
+.f-prove .f-cop {
+  height: 60px;
+  border-radius: 8px;
+}
+.f-prove .f-cop > svg,
+.f-cls .f-cop > svg {
+  transition: none;
+  width: 70px;
+  height: 58px;
+  right: 4px;
+  bottom: -2px;
+}
+.f-prove strong {
+  display: block;
+  font-weight: 600;
+}
+.f-prove a:hover strong {
+  color: var(--blu);
+}
+.f-prove p {
+  color: var(--g);
+  font-size: 0.9375rem;
+}
+.f-prove .f-de {
+  text-align: right;
+}
+.f-prove .f-es {
+  white-space: nowrap;
+}
+.f-lat {
+  display: grid;
+  gap: 36px;
+}
+.f-riv {
+  background: #f1f1f2;
+  border-radius: 12px;
+  padding: 20px;
+}
+.f-riv ul {
+  margin-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+.f-riv li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.f-riv li span {
+  color: #58585d;
+  white-space: nowrap;
+}
+.f-cls ul {
+  margin-top: 8px;
+}
+.f-cls a {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: center;
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.f-cls a:hover strong {
+  color: var(--blu);
+}
+.f-cls strong {
+  font-weight: 500;
+}
+.f-cls small {
+  grid-column: 2;
+  color: var(--g);
+  font-size: 0.875rem;
+}
+.f-cls .f-cop {
+  height: 36px;
+  border-radius: 6px;
+  grid-row: span 2;
+}
+.f-cls .f-cop > svg {
+  width: 42px;
+  height: 35px;
+  right: 3px;
+}
+.f-cls > .f-gr {
+  margin-top: 8px;
+}
+.f-agg {
+  min-height: 44px;
+  color: var(--g);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.f-agg:hover {
+  color: var(--t);
+}
+.f-sch .f-nul {
+  padding: 22px 0;
+  margin-top: 14px;
+  border-top: 1px solid var(--l);
+}
+.f-sch .f-nul strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+.f-sch .f-nul p {
+  color: var(--g);
+  margin-top: 4px;
+  max-width: 52ch;
+}
+@media (max-width: 1080px) {
+  .f-colo {
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 36px;
+  }
+}
+@media (max-width: 900px) {
+  .f-colo {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px;
+  }
+  .f-lat {
+    gap: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .f-sch-capo {
+    gap: 16px;
+  }
+  .f-sch-capo .f-h1 {
+    font-size: 1.625rem;
+  }
+  .f-sch-capo > .f-tond {
+    width: 64px;
+    height: 64px;
+    font-size: 1.375rem;
+  }
+  .f-sch-capo .f-az {
+    width: 100%;
+    margin: 0;
+  }
+  .f-sch-capo .f-az > .f-btn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+/* Riga della prova stretta (telefono o colonna piccola): esito sotto il titolo. */
+@container (max-width: 560px) {
+  .f-prove a {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 4px 14px;
+  }
+  .f-prove .f-cop {
+    grid-row: 1 / 3;
+  }
+  .f-prove .f-de {
+    text-align: left;
+    grid-column: 2;
+    display: flex;
+    gap: 4px 10px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+}

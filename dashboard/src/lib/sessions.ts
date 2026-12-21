@@ -29,7 +29,7 @@ export function msUntil(expiresAt: string, now: number): number {
 // Lettura dal database (la RLS limita alle sessioni del formatore, RF-22)
 // ---------------------------------------------------------------------------
 export const SESSION_COLUMNS =
-  'id, status, scenario_id, situation_id, situation_random, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code), cls:classes(name)'
+  'id, status, scenario_id, situation_id, situation_random, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name), cls:classes(name)'
 
 export interface SessionRow {
   id: string
@@ -46,7 +46,7 @@ export interface SessionRow {
   created_at: string
   started_at: string | null
   closed_at: string | null
-  participant: { participant_code: string | null } | null
+  participant: { participant_code: string | null; first_name?: string | null; last_name?: string | null } | null
   cls: { name: string } | null
 }
 
@@ -57,6 +57,16 @@ export function participantLabel(row: {
 }): string {
   if (row.participant_id === null) return 'Ospite'
   return row.participant?.participant_code ?? 'Studente spostato'
+}
+
+/** Come sopra, ma con nome e cognome dello studente se li ha (punto 1): mai nel visore. */
+export function participantName(row: {
+  participant_id: string | null
+  participant: { participant_code: string | null; first_name?: string | null; last_name?: string | null } | null
+}): string {
+  const f = row.participant?.first_name?.trim()
+  const l = row.participant?.last_name?.trim()
+  return f && l ? `${f} ${l}` : participantLabel(row)
 }
 
 /** Nomi degli scenari pubblicati (dal catalogo nel database, RNF-14). */

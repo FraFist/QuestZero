@@ -1,11 +1,13 @@
 // Report PDF di una sessione (RF-19): qui si decide COSA va nel report (funzione pura, testata
-// in report.test.ts); reportPdf.ts decide COME si disegna. Solo il codice dello studente, mai
-// l'email (RNF-19). Esito e indicatori sono quelli calcolati dal visore (RF-8, RF-13).
+// in report.test.ts); reportPdf.ts decide COME si disegna. Codice e, se c'è, nome dello studente;
+// mai l'email (RNF-19). Esito e indicatori sono quelli calcolati dal visore (RF-8, RF-13).
 import { formatDateTimeFull as formatDateTime, formatDuration } from './format'
 import { OUTCOME_LABELS, outcomeOf, yesNo, type AttemptOverview, type ErrorItem } from './results'
 
 export interface ReportSession {
   participantCode: string
+  /** Nome e cognome dello studente, se li ha (punto 1). Nel file resta il solo codice. */
+  participantName?: string | null
   scenarioName: string
   status: 'waiting' | 'active' | 'closed'
   createdAt: string
@@ -53,9 +55,9 @@ export function buildReport(
 
   return {
     fileName: `report-${safeCode || 'sessione'}-${isoDay(session.createdAt)}.pdf`,
-    title: `Sessione di ${session.participantCode}`,
+    title: `Sessione di ${session.participantName ?? session.participantCode}`,
     details: [
-      ['Studente', session.participantCode],
+      ['Studente', session.participantName ? `${session.participantName} (${session.participantCode})` : session.participantCode],
       ['Scenario', scenarioVersion ? `${session.scenarioName} (versione ${scenarioVersion})` : session.scenarioName],
       ['Stato', STATUS[session.status]],
       ['Creata', formatDateTime(session.createdAt)],

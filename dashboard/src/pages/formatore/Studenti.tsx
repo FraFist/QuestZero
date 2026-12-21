@@ -8,7 +8,7 @@ import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { loadClasses, addMember } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
-import { registerStudent, validateStudentForm, type StudentFormErrors } from '../../lib/students'
+import { NAME_MAX, registerStudent, validateStudentForm, type StudentFormErrors } from '../../lib/students'
 import {
   ESITI_STUDENTE,
   filtra,
@@ -61,7 +61,7 @@ export function Studenti() {
     let current = true
     void (async () => {
       const [p, c, a] = await Promise.all([
-        supabase.from('profiles').select('id, participant_code').eq('role', 'participant'),
+        supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant'),
         loadClasses(),
         supabase
           .from('attempt_overview')
@@ -78,8 +78,8 @@ export function Studenti() {
           return {
             id: s.id,
             code: s.participant_code ?? '',
-            firstName: null,
-            lastName: null,
+            firstName: s.first_name,
+            lastName: s.last_name,
             classes: sorted.filter((k) => k.memberIds.includes(s.id)).map((k) => ({ id: k.id, name: k.name })),
             esito: l?.esito ?? 'no',
             errors: l?.errors ?? 0,
@@ -199,7 +199,7 @@ export function Studenti() {
                 <input
                   className="f-campo"
                   type="search"
-                  placeholder="Nome o codice"
+                  placeholder="Nome, cognome o codice"
                   value={cerca}
                   onChange={(e) => {
                     setCerca(e.target.value)
@@ -342,7 +342,7 @@ function Riga({
   )
 }
 
-/** Pop-up "Nuovo studente" (RF-20): codice, classe facoltativa, email e password facoltative. */
+/** Pop-up "Nuovo studente" (RF-20): nome, cognome, codice, classe facoltativa, email e password facoltative. */
 function NuovoStudente({
   classes,
   defaultClass,
@@ -354,6 +354,8 @@ function NuovoStudente({
   onCancel: () => void
   onDone: (code: string, message: string) => void
 }) {
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [code, setCode] = useState('')
   const [classId, setClassId] = useState(defaultClass)
   const [email, setEmail] = useState('')
@@ -362,6 +364,8 @@ function NuovoStudente({
   const [failure, setFailure] = useState('')
   const [sending, setSending] = useState(false)
   const refs = {
+    firstName: useRef<HTMLInputElement>(null),
+    lastName: useRef<HTMLInputElement>(null),
     participantCode: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
     password: useRef<HTMLInputElement>(null),
@@ -371,13 +375,13 @@ function NuovoStudente({
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setFailure('')
-    const found = validateStudentForm(code, email, withEmail ? password : '')
+    const found = validateStudentForm(code, email, withEmail ? password : '', { firstName, lastName })
     setErrors(found)
-    const firstBad = (['participantCode', 'email', 'password'] as const).find((k) => found[k])
+    const firstBad = (['firstName', 'lastName', 'participantCode', 'email', 'password'] as const).find((k) => found[k])
     if (firstBad) return refs[firstBad].current?.focus()
 
     setSending(true)
-    const result = await registerStudent(code, email, { password: withEmail ? password : '' })
+    const result = await registerStudent(code, email, { password: withEmail ? password : '', firstName, lastName })
     if (!result.ok) {
       setSending(false)
       if (result.field) {
@@ -389,16 +393,42 @@ function NuovoStudente({
     // La classe si assegna dopo la registrazione: se non riesce lo diciamo, lo studente c'è già.
     const inClass = classId ? await addMember(classId, result.participantId) : true
     setSending(false)
-    const base = withEmail && !password ? `${result.participantCode} riceverà un'email per scegliere la password.` : 'Studente aggiunto.'
+    const who = `${firstName.trim()} ${lastName.trim()}`
+    const base = withEmail && !password ? `${who} riceverà un'email per scegliere la password.` : `${who} aggiunto.`
     onDone(
       result.participantCode,
-      inClass ? base : `Studente ${result.participantCode} aggiunto, ma non è entrato nella classe: aggiungilo dalla pagina della classe.`,
+      inClass ? base : `${who} aggiunto, ma non è entrato nella classe: aggiungilo dalla pagina della classe.`,
     )
   }
 
   return (
     <form className="f-form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <h2 id="f-nst-tit">Nuovo studente</h2>
+      <div className="f-due2">
+        <label>
+          Nome
+          <input
+            ref={refs.firstName}
+            value={firstName}
+            maxLength={NAME_MAX}
+            autoComplete="off"
+            autoFocus
+            aria-invalid={Boolean(errors.firstName)}
+            onChange={(e) => setFirstName(e.target.value)}
+          />
+        </label>
+        <label>
+          Cognome
+          <input
+            ref={refs.lastName}
+            value={lastName}
+            maxLength={NAME_MAX}
+            autoComplete="off"
+            aria-invalid={Boolean(errors.lastName)}
+            onChange={(e) => setLastName(e.target.value)}
+          />
+        </label>
+      </div>
       <div className="f-due2">
         <label>
           Codice
@@ -409,7 +439,6 @@ function NuovoStudente({
             autoComplete="off"
             spellCheck={false}
             placeholder="P-0042"
-            autoFocus
             aria-invalid={Boolean(errors.participantCode)}
             onChange={(e) => setCode(e.target.value)}
           />
@@ -456,7 +485,7 @@ function NuovoStudente({
         </p>
       )}
       <p className="f-err" role="alert">
-        {errors.participantCode ?? errors.email ?? errors.password ?? failure}
+        {errors.firstName ?? errors.lastName ?? errors.participantCode ?? errors.email ?? errors.password ?? failure}
       </p>
       <div className="f-pie">
         <button className="f-btn" type="submit" disabled={sending}>
