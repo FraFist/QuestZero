@@ -6,7 +6,6 @@ import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { loadScenarioNames } from '../../lib/sessions'
-import { loadMaterials, loadProgress } from '../../lib/studyData'
 import { attemptsCsv, downloadText } from '../../lib/csv'
 import { buildGroupSummary, dayRange } from '../../lib/riepilogo'
 import { formatDate } from '../../lib/format'
@@ -15,7 +14,6 @@ import { useEnte } from '../../lib/ente-context'
 import { trainerInScope } from '../../lib/ente'
 import type { ClassItem } from '../../lib/classes'
 import type { AttemptError, AttemptOverview } from '../../lib/results'
-import type { ProgressRow, StudyMaterial } from '../../lib/study'
 
 /** "2026-12-16" di oggi e di 30 giorni fa, nel fuso del browser. */
 function isoDay(d: Date): string {
@@ -25,8 +23,6 @@ function isoDay(d: Date): string {
 interface Data {
   attempts: AttemptOverview[]
   errors: AttemptError[]
-  materials: StudyMaterial[]
-  progress: ProgressRow[]
   error: boolean
 }
 
@@ -89,18 +85,13 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
       const attempts = await query.order('started_at').limit(5000)
       const list = (attempts.data ?? []).filter((a) => !scoped || trainerInScope(a.trainer_id, orgSel, trainerOrgs))
       const ids = list.map((a) => a.attempt_id)
-      const pids = [...new Set(list.map((a) => a.participant_id).filter((x): x is string => Boolean(x)))]
-      const [errors, m, p] = await Promise.all([
-        ids.length ? supabase.from('attempt_errors').select('*').in('attempt_id', ids) : Promise.resolve({ data: [], error: null }),
-        loadMaterials(),
-        loadProgress(pids),
-      ])
+      const errors = ids.length
+        ? await supabase.from('attempt_errors').select('*').in('attempt_id', ids)
+        : { data: [], error: null }
       if (!current) return
       setData({
         attempts: list,
         errors: errors.data ?? [],
-        materials: m.materials,
-        progress: p.rows,
         error: Boolean(attempts.error || errors.error),
       })
     })()
@@ -109,16 +100,12 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
     }
   }, [scenarioId, from, to, classId, scoped, orgSel, trainerOrgs])
 
-  const material = data?.materials.find((m) => m.scenarioId === scenarioId) ?? null
-  const summary = useMemo(
-    () => (data ? buildGroupSummary(data.attempts, data.errors, material, data.progress) : null),
-    [data, material],
-  )
+  const summary = useMemo(() => (data ? buildGroupSummary(data.attempts, data.errors) : null), [data])
   const scenarioName = names.get(scenarioId) ?? scenarioId
 
   function csv() {
     if (!data) return
-    downloadText(`tentativi-${cls ? 'classe' : scenarioId}-${from}-${to}.csv`, attemptsCsv(data.attempts, data.materials, data.progress))
+    downloadText(`tentativi-${cls ? 'classe' : scenarioId}-${from}-${to}.csv`, attemptsCsv(data.attempts))
   }
 
   async function pdf() {
@@ -269,7 +256,6 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
                     <th scope="col">Ultimo tentativo</th>
                     <th scope="col" className="num">Tempo migliore</th>
                     <th scope="col" className="num">Errori</th>
-                    <th scope="col">Studio</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -285,7 +271,6 @@ export function Riepilogo({ fixedClass }: { fixedClass?: FixedClass } = {}) {
                       <td className="muted">{formatDate(r.lastDate)}</td>
                       <td className="num">{r.bestTime}</td>
                       <td className="num">{r.errors}</td>
-                      <td className="muted">{r.study}</td>
                     </tr>
                   ))}
                 </tbody>

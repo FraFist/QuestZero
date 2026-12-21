@@ -1,9 +1,8 @@
-// Riepilogo di gruppo per l'azienda (RF-30): esiti, errori più frequenti del gruppo e studio,
+// Riepilogo di gruppo per l'azienda (RF-30): esiti ed errori più frequenti del gruppo,
 // da allegare al fascicolo del corso. Funzioni pure, testate in riepilogo.test.ts.
 // Solo codici studente (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
 import { formatDuration } from './format'
 import { OUTCOME_LABELS, outcomeOf, type AttemptOverview, type AttemptError } from './results'
-import { studyLine, summarizeStudy, type ProgressRow, type StudyMaterial } from './study'
 
 export interface StudentRow {
   participantId: string
@@ -16,7 +15,6 @@ export interface StudentRow {
   /** Tempo migliore tra i tentativi superati. */
   bestTime: string
   errors: number
-  study: string
 }
 
 export interface GroupSummary {
@@ -29,12 +27,7 @@ export interface GroupSummary {
   topErrors: { label: string; kind: 'errore' | 'zona'; occurrences: number; students: number }[]
 }
 
-export function buildGroupSummary(
-  attempts: AttemptOverview[],
-  errors: AttemptError[],
-  material: StudyMaterial | null,
-  progress: ProgressRow[],
-): GroupSummary {
+export function buildGroupSummary(attempts: AttemptOverview[], errors: AttemptError[]): GroupSummary {
   const byStudent = new Map<string, AttemptOverview[]>()
   for (const a of attempts) {
     if (!a.participant_id) continue
@@ -56,7 +49,6 @@ export function buildGroupSummary(
       lastDate: last.started_at,
       bestTime: passedTimes.length ? formatDuration(Math.min(...passedTimes)) : '—',
       errors: list.reduce((n, a) => n + a.errors_total, 0),
-      study: material ? studyLine(summarizeStudy(material, progress.filter((p) => p.participant_id === id))) : '—',
     }
   })
   rows.sort((a, b) => a.code.localeCompare(b.code))

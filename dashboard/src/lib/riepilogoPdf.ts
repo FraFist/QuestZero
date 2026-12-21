@@ -22,6 +22,10 @@ export interface GroupReportInfo {
   /** Chi lo genera: nome del formatore o "Amministratore". */
   author: string
   generatedAt: string
+  /** Report di tutte le classi: quanti hanno superato in ogni classe (punto 18). */
+  classRows?: { name: string; superato: number; iscritti: number; senzaProve: number }[]
+  /** Frase del periodo già scritta ("Dal 22 novembre al 21 dicembre 2026"). */
+  periodText?: string
 }
 
 export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportInfo): Promise<void> {
@@ -51,7 +55,7 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
     startY: 46,
     body: [
       ...(info.className ? [['Scenario', info.scenarioName]] : []),
-      ['Periodo', `dal ${formatDate(`${info.from}T12:00:00`)} al ${formatDate(`${info.to}T12:00:00`)}`],
+      ['Periodo', info.periodText ?? `dal ${formatDate(`${info.from}T12:00:00`)} al ${formatDate(`${info.to}T12:00:00`)}`],
       ['Formatore', info.author],
       ['Studenti', String(summary.students)],
       ['Studenti con scenario superato', `${summary.studentsPassed} di ${summary.students}`],
@@ -68,13 +72,29 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
   }
 
   let top = after(46) + 12
+  if (info.classRows?.length) {
+    doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...INK)
+    doc.text('Classi', MARGIN, top)
+    autoTable(doc, {
+      ...table,
+      startY: top + 3,
+      head: [['Classe', 'Superato', 'Non hanno provato']],
+      body: info.classRows.map((c) => [c.name, `${c.superato} su ${c.iscritti}`, String(c.senzaProve)]),
+      columnStyles: { 1: { cellWidth: 32 }, 2: { cellWidth: 40 } },
+    })
+    top = after(top) + 12
+    if (top > pageHeight - 50) {
+      doc.addPage()
+      top = 24
+    }
+  }
   doc.setFont('helvetica', 'bold').setFontSize(12).setTextColor(...INK)
   doc.text('Studenti', MARGIN, top)
   autoTable(doc, {
     ...table,
     startY: top + 3,
-    head: [['Codice', 'Tentativi', 'Ultimo esito', 'Tempo migliore', 'Errori', 'Studio']],
-    body: summary.rows.map((r) => [r.code, String(r.attempts), r.lastOutcome, r.bestTime, String(r.errors), r.study]),
+    head: [['Codice', 'Tentativi', 'Ultimo esito', 'Tempo migliore', 'Errori']],
+    body: summary.rows.map((r) => [r.code, String(r.attempts), r.lastOutcome, r.bestTime, String(r.errors)]),
   })
 
   top = after(top) + 12
@@ -94,7 +114,7 @@ export async function downloadGroupPdf(summary: GroupSummary, info: GroupReportI
     })
   }
 
-  const footer = `Generato da QuestZero il ${formatDateTimeFull(info.generatedAt)}. Prova pratica in realtà virtuale svolta in presenza; esito e indicatori calcolati dal visore secondo i criteri dello scenario. "Studio" indica le lezioni di preparazione completate nella dashboard (supporto allo studio, non un corso e-learning). Gli studenti sono identificati solo dal codice.`
+  const footer = `Generato da QuestZero il ${formatDateTimeFull(info.generatedAt)}. Prova pratica in realtà virtuale svolta in presenza; esito e indicatori calcolati dal visore secondo i criteri dello scenario. Gli studenti sono identificati solo dal codice.`
   const pages = doc.getNumberOfPages()
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i)

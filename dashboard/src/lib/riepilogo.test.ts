@@ -1,7 +1,6 @@
 // Test del riepilogo di gruppo per l'azienda (RF-30).
 import { describe, expect, it } from 'vitest'
 import { buildGroupSummary } from './riepilogo'
-import { parseMaterial } from './study'
 import type { AttemptError, AttemptOverview } from './results'
 
 function attempt(id: string, pid: string, code: string, over: Partial<AttemptOverview> = {}): AttemptOverview {
@@ -17,8 +16,6 @@ function err(attempt_id: string, code: string, kind = 'error', label: string | n
   return { event_id: `${attempt_id}-${code}-${Math.random()}`, session_id: 's', attempt_id, occurred_at: '', kind, code, label, related_choice_id: null } as AttemptError
 }
 
-const material = parseMaterial({ scenarioId: 'incendio', version: '1.0.0', title: 'x', lessons: [{ id: 'l1', title: 'L', phase: 'prima', sections: [] }] })
-
 describe('buildGroupSummary (RF-30)', () => {
   const attempts = [
     attempt('a1', 'p1', 'B-002'),
@@ -26,7 +23,7 @@ describe('buildGroupSummary (RF-30)', () => {
     attempt('a3', 'p2', 'A-001', { end_reason: 'aborted_by_participant', outcome: null, completion_time_ms: null }),
   ]
   const errors = [err('a1', 'acqua', 'error', 'Acqua su quadro'), err('a1', 'acqua', 'error', 'Acqua su quadro'), err('a3', 'acqua', 'error', 'Acqua su quadro'), err('a3', 'fumo', 'zone', null), err('altro', 'acqua')]
-  const s = buildGroupSummary(attempts, errors, material, [{ participant_id: 'p1', scenario_id: 'incendio', lesson_id: 'l1', correct_answers: 0, total_questions: 0, completed_at: '' }])
+  const s = buildGroupSummary(attempts, errors)
 
   it('conta studenti, superati e tentativi', () => {
     expect(s).toMatchObject({ students: 2, studentsPassed: 1, attempts: 3, attemptsPassed: 1, attemptsAborted: 1 })
@@ -34,8 +31,8 @@ describe('buildGroupSummary (RF-30)', () => {
 
   it('una riga per studente in ordine di codice, con ultimo esito e tempo migliore', () => {
     expect(s.rows.map((r) => r.code)).toEqual(['A-001', 'B-002'])
-    expect(s.rows[1]).toMatchObject({ attempts: 2, passed: true, lastOutcome: 'Superato', bestTime: '2:30', errors: 2, study: '1 di 1 lezione' })
-    expect(s.rows[0]).toMatchObject({ lastOutcome: 'Interrotto', bestTime: '—', study: 'Non ha ancora iniziato' })
+    expect(s.rows[1]).toMatchObject({ attempts: 2, passed: true, lastOutcome: 'Superato', bestTime: '2:30', errors: 2 })
+    expect(s.rows[0]).toMatchObject({ lastOutcome: 'Interrotto', bestTime: '—' })
   })
 
   it('errori più frequenti solo dei tentativi del gruppo, con quanti studenti li hanno fatti', () => {
