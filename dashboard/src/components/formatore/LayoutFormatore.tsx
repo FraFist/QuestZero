@@ -1,0 +1,174 @@
+// Cornice delle pagine del formatore (DESIGN.md, Layout): menu chiaro a sinistra con Classi,
+// Calendario, Sessioni, Studenti e Report; in fondo Impostazioni e il proprio nome, che apre il
+// pop-up del profilo. Sul telefono il menu diventa una barra in basso con cinque voci e Report
+// e Impostazioni stanno dentro Profilo (RF-40 per la password).
+import { useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router'
+import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth-context'
+import { initials } from '../../lib/format'
+import { isActive, TRAINER_MENU } from '../../lib/navigation'
+import { loadOrganizations } from '../../lib/enteData'
+import { countOpenSessions } from '../../lib/openSessions'
+import { AvvisoProvider } from './Avviso'
+import { FIcona, Simbolo, type FIconName } from './FIcona'
+import { Finestra } from './Finestra'
+import { Impostazioni } from './Impostazioni'
+
+const ICONS: Record<string, FIconName> = {
+  '/': 'classi',
+  '/calendario': 'calendario',
+  '/sessioni': 'visore',
+  '/studenti': 'studenti',
+  '/report': 'report',
+}
+
+export function LayoutFormatore() {
+  return (
+    <AvvisoProvider>
+      <Cornice />
+    </AvvisoProvider>
+  )
+}
+
+function Cornice() {
+  const auth = useAuth()
+  const { pathname } = useLocation()
+  const [pop, setPop] = useState(false)
+  const [settings, setSettings] = useState(false)
+  const [ente, setEnte] = useState<string | null | undefined>(undefined)
+  const [open, setOpen] = useState(0)
+
+  const profile = auth.status === 'signed_in' ? auth.profile : null
+  const email = auth.status === 'signed_in' ? (auth.session.user.email ?? '') : ''
+  const name = profile?.display_name?.trim() || 'Formatore'
+  const sigla = initials(name)
+
+  // L'ente lo assegna l'amministratore; la RLS fa vedere al formatore solo il proprio (RF-36).
+  useEffect(() => {
+    let current = true
+    void loadOrganizations().then(({ orgs, error }) => {
+      if (current) setEnte(error ? undefined : (orgs[0]?.name ?? null))
+    })
+    return () => {
+      current = false
+    }
+  }, [])
+
+  // Sessioni aperte nel tondino blu del menu: si ricontano a ogni cambio di pagina e quando
+  // una sessione cambia (Realtime).
+  useEffect(() => {
+    let current = true
+    const load = () =>
+      void countOpenSessions().then((n) => {
+        if (current) setOpen(n)
+      })
+    load()
+    const channel = supabase
+      .channel('menu-sessioni-aperte')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, load)
+      .subscribe()
+    return () => {
+      current = false
+      void supabase.removeChannel(channel)
+    }
+  }, [pathname])
+
+  const openSettings = () => {
+    setPop(false)
+    setSettings(true)
+  }
+  const signOut = () => {
+    setPop(false)
+    setSettings(false)
+    void supabase.auth.signOut()
+  }
+  const enteText = ente === undefined ? '' : (ente ?? 'Nessun ente')
+
+  return (
+    <div className="fo f-app">
+      <aside className="f-lato">
+        <Link to="/" className="f-logo" aria-label="QuestZero, le tue classi">
+          <Simbolo />
+          QuestZero
+        </Link>
+        <nav aria-label="Menu principale">
+          {TRAINER_MENU.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={item.to === '/report' ? 'f-pc' : undefined}
+              aria-current={isActive(item, pathname) ? 'page' : undefined}
+            >
+              <FIcona name={ICONS[item.to] ?? 'classi'} />
+              {item.label}
+              {item.to === '/sessioni' && open > 0 && (
+                <span className="f-n" title={open === 1 ? '1 sessione aperta' : `${open} sessioni aperte`}>
+                  {open}
+                  <span className="f-nv">{open === 1 ? ' sessione aperta' : ' sessioni aperte'}</span>
+                </span>
+              )}
+            </Link>
+          ))}
+        </nav>
+        <button className="f-imp f-pc" type="button" aria-haspopup="dialog" onClick={openSettings}>
+          <FIcona name="impostazioni" />
+          Impostazioni
+        </button>
+        <button
+          className="f-prof"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={pop}
+          aria-label={`Profilo, ${name}`}
+          onClick={() => setPop(true)}
+        >
+          <span className="f-av" aria-hidden="true">
+            {sigla}
+          </span>
+          <span className="f-nm">{name}</span>
+          <span className="f-tl" aria-hidden="true">
+            Profilo
+          </span>
+        </button>
+      </aside>
+
+      <main className="f-main">
+        <Outlet />
+      </main>
+
+      <Finestra open={pop} onClose={() => setPop(false)} className="f-pop" labelledBy="f-pop-nome">
+        <span className="f-av f-gra" aria-hidden="true">
+          {sigla}
+        </span>
+        <h2 id="f-pop-nome">{name}</h2>
+        {email && <p>{email}</p>}
+        <p>{enteText ? `Formatore, ${enteText}` : 'Formatore'}</p>
+        <div className="f-tel">
+          <Link to="/report" onClick={() => setPop(false)}>
+            <FIcona name="report" />
+            Report
+          </Link>
+          <button type="button" onClick={openSettings}>
+            <FIcona name="impostazioni" />
+            Impostazioni
+          </button>
+        </div>
+        <button className="f-esci" type="button" onClick={signOut}>
+          <FIcona name="esci" />
+          Esci
+        </button>
+      </Finestra>
+
+      <Impostazioni
+        open={settings}
+        onClose={() => setSettings(false)}
+        name={name}
+        sigla={sigla}
+        email={email}
+        ente={enteText}
+        onSignOut={signOut}
+      />
+    </div>
+  )
+}
