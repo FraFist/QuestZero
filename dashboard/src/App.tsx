@@ -9,6 +9,7 @@ import { Layout } from './components/Layout'
 import { Classi as FClassi } from './pages/formatore/Classi'
 import { Sessioni as FSessioni } from './pages/formatore/Sessioni'
 import { Sessione as FSessione } from './pages/formatore/Sessione'
+import { NuovaSessione as FNuovaSessione } from './pages/formatore/NuovaSessione'
 import { LayoutFormatore } from './components/formatore/LayoutFormatore'
 import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
@@ -25,7 +26,6 @@ import { Lezioni } from './pages/trainer/classe/Lezioni'
 import { Persone } from './pages/trainer/classe/Persone'
 import { Risultati } from './pages/trainer/classe/Risultati'
 import { Report } from './pages/trainer/Report'
-import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
 import { Sessioni } from './pages/trainer/Sessioni'
 import { ImpostaPassword } from './pages/ImpostaPassword'
@@ -132,6 +132,7 @@ function Pages() {
           {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
           <Route index element={<FClassi />} />
           <Route path="sessioni" element={<FSessioni />} />
+          <Route path="sessioni/nuova" element={<FNuovaSessione />} />
           <Route path="sessioni/:id" element={<FSessione />} />
           <Route element={<PaginaVecchia />}>
             <Route path="classi" element={<Navigate to="/" replace />} />
@@ -144,7 +145,6 @@ function Pages() {
             <Route path="studenti" element={<Studenti />} />
             <Route path="studenti/:id" element={<Studente />} />
             {reportRoutes}
-            <Route path="sessioni/nuova" element={<NuovaSessione />} />
           </Route>
         </Route>
       )}
