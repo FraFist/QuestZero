@@ -47,6 +47,15 @@ export async function removeMember(classId: string, participantId: string): Prom
   return !error
 }
 
+/**
+ * Elimina una classe archiviata (punto 2, RF-31): spariscono iscrizioni e incontri, le sessioni
+ * restano senza classe. Il database elimina solo le classi archiviate del formatore (RF-22).
+ */
+export async function deleteClass(classId: string): Promise<boolean> {
+  const { data, error } = await supabase.from('classes').delete().eq('id', classId).select('id')
+  return !error && (data ?? []).length === 1
+}
+
 export async function setArchived(classId: string, archived: boolean): Promise<boolean> {
   const { error } = await supabase
     .from('classes')

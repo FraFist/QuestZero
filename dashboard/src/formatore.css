@@ -3737,3 +3737,36 @@ select.f-campo {
     flex-wrap: wrap;
   }
 }
+
+/* Eliminare una classe archiviata (punto 2) */
+.f-aa {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.f-aa .f-ce {
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--rosso);
+}
+.f-aa .f-ce:hover {
+  background: #fbeeee;
+}
+.f-arc li.f-conf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 0;
+}
+.f-arc li.f-conf p {
+  font-size: 1rem;
+}
+.f-arc li.f-conf strong {
+  color: var(--t);
+  font-weight: 600;
+}
+.f-arc li.f-conf .f-btn {
+  margin-top: 0;
+}

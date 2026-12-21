@@ -1,11 +1,12 @@
 // Le tue classi (RF-31), pagina iniziale del formatore: carte con copertina, ricerca, prime 12
-// e poi "Mostra tutte". Le classi archiviate stanno in un pop-up, dove si riattivano.
+// e poi "Mostra tutte". Le classi archiviate stanno in un pop-up, dove si riattivano o si eliminano
+// con una conferma (punto 2, RF-31).
 // "Nuova classe" (punto 20 di docs/da-fare.md) mostra la copertina, ore e lezioni del corso,
 // controlla i nomi doppi e poi apre la scheda Studenti della classe nuova.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
-import { createClass, loadClasses, setArchived } from '../../lib/classesData'
+import { createClass, deleteClass, loadClasses, setArchived } from '../../lib/classesData'
 import { loadCourses, loadMeetings } from '../../lib/coursesData'
 import { loadOrganizations } from '../../lib/enteData'
 import { coursesForOrg } from '../../lib/ente'
@@ -77,6 +78,16 @@ export function Classi() {
     }
     avvisa('Classe riattivata.')
     setVersion((v) => v + 1)
+  }
+
+  async function remove(c: ClassItem): Promise<boolean> {
+    if (!(await deleteClass(c.id))) {
+      avvisa('Classe non eliminata. Riprova tra poco.')
+      return false
+    }
+    avvisa('Classe eliminata.')
+    setVersion((v) => v + 1)
+    return true
   }
 
   return (
@@ -153,7 +164,7 @@ export function Classi() {
       </div>
 
       <Finestra open={archive !== null} onClose={() => setArchive(null)} className="f-fin f-arc" labelledBy="f-arc-tit">
-        <Archiviate classes={archived} initialQuery={archive ?? ''} onClose={() => setArchive(null)} onReactivate={reactivate} />
+        <Archiviate classes={archived} initialQuery={archive ?? ''} onClose={() => setArchive(null)} onReactivate={reactivate} onDelete={remove} />
       </Finestra>
 
       <Finestra open={newClass} onClose={() => setNewClass(false)} className="f-fin f-ncl" labelledBy="f-ncl-tit" closeOnBackdrop={false}>
@@ -173,13 +184,18 @@ function Archiviate({
   initialQuery,
   onClose,
   onReactivate,
+  onDelete,
 }: {
   classes: ClassItem[]
   initialQuery: string
   onClose: () => void
   onReactivate: (c: ClassItem) => void
+  onDelete: (c: ClassItem) => Promise<boolean>
 }) {
   const [query, setQuery] = useState(initialQuery)
+  // Classe di cui si sta chiedendo la conferma, dentro l'elenco come nell'anteprima.
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const found = classes.filter((c) => matchesWords(c.name, query))
   return (
     <>
@@ -203,7 +219,32 @@ function Archiviate({
         {found.length === 0 ? (
           <li className="f-nie">{query.trim() ? 'Nessuna classe archiviata con questo nome.' : 'Nessuna classe archiviata.'}</li>
         ) : (
-          found.map((c) => (
+          found.map((c) =>
+            confirm === c.id ? (
+              <li key={c.id} className="f-conf">
+                <p>
+                  <strong>Eliminare {c.name}?</strong> Spariscono la bacheca, gli incontri e l'elenco degli iscritti. Gli studenti e
+                  le loro sessioni restano. Non si può annullare.
+                </p>
+                <div className="f-az">
+                  <button
+                    className="f-btn f-per"
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true)
+                      if (await onDelete(c)) setConfirm(null)
+                      setBusy(false)
+                    }}
+                  >
+                    {busy ? 'Eliminazione…' : 'Elimina la classe'}
+                  </button>
+                  <button className="f-btn f-due" type="button" autoFocus onClick={() => setConfirm(null)}>
+                    Annulla
+                  </button>
+                </div>
+              </li>
+            ) : (
             <li key={c.id}>
               <Copertina aspetto={classLook(c.id)} />
               <div>
@@ -217,9 +258,13 @@ function Archiviate({
                 <button type="button" aria-label={`Riattiva ${c.name}`} onClick={() => onReactivate(c)}>
                   Riattiva
                 </button>
+                <button className="f-ce" type="button" aria-label={`Elimina ${c.name}`} title="Elimina" onClick={() => setConfirm(c.id)}>
+                  <FIcona name="cestino" />
+                </button>
               </div>
             </li>
-          ))
+            ),
+          )
         )}
       </ul>
     </>
