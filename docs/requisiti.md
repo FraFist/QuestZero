@@ -21,6 +21,7 @@ Fonte: specifica dei requisiti consegnata il 18/11/2026 (ISO/IEC/IEEE 29148). Qu
 > - Vista per l'aula eliminata (21/12/2026): in aula si proietta solo quello che vede chi indossa il visore (RF-9), fatto dal client VR. RF-28 non c'è più e la prova P-3 non lo controlla.
 > - Cambio password (21/12/2026): il formatore cambia la propria password dalle Impostazioni, con controllo di quella attuale (nuovo RF-40); la lunghezza minima è 8 anche nel sistema di autenticazione.
 > - Avanzamento nelle lezioni (21/12/2026): il formatore non lo vede più; restano visibili i risultati del quiz d'ingresso (modificati RF-26, RF-31, RF-33 e P-11).
+> - Nome e cognome degli studenti (21/12/2026): il formatore li inserisce alla registrazione e li cambia dalla scheda dello studente; si vedono nelle pagine del formatore, nel PDF e nel file per Excel, mai nel visore né in xAPI. Gli studenti registrati prima mostrano il codice finché il nome non viene aggiunto (modificati RF-17, RF-20, RNF-19 e P-9).
 > - Report in una pagina (21/12/2026): riepilogo per l'azienda ed errori più frequenti stanno in una sola pagina con filtri per classe e periodo; CSV e PDF non contengono più l'avanzamento nelle lezioni (modificato RF-30).
 > - Calendario (21/12/2026): il formatore vede in un calendario gli incontri di tutte le sue classi non archiviate e da lì li aggiunge, modifica ed elimina (nuovo RF-41). Restano fuori presenze, ore e iscrizioni agli incontri.
 
@@ -69,10 +70,10 @@ Componente indicativo: **VR** = client Unity, **BE** = backend, **DB** = dashboa
 | RF-14 | Tracciamento | Assegnare l'esito «superato» o «non superato» confrontando gli indicatori di RF-13 con i criteri dello scenario. | RU-5 | VR |
 | RF-15 | Tracciamento | Inviare i risultati di ogni sessione a un sistema esterno di tracciamento in formato xAPI, con il partecipante identificato dal suo codice, l'esito (superato o non superato) e il punteggio. xAPI è uno dei formati di uscita (vedi anche RF-19, RF-29, RF-30). | RU-7, SdA R2 | BE |
 | RF-16 | Dashboard | Mostrare, durante la sessione, scenario in corso, tempo trascorso, errori commessi e punti ottenuti. | RU-4, SdA R8 | DB |
-| RF-17 | Dashboard | Mostrare per ogni proprio partecipante esito, punteggio, livello ed errori. | RU-5 | DB |
+| RF-17 | Dashboard | Mostrare per ogni proprio partecipante, nella sua scheda, esito, punteggio, livello ed errori di ogni prova e gli errori da rivedere insieme. | RU-5 | DB |
 | RF-18 | Dashboard | Mostrare gli errori più frequenti tra tutte le sessioni dello scenario. | RU-5 | BE, DB |
 | RF-19 | Dashboard | Consentire di scaricare il report di una sessione in PDF. | RU-5 | BE, DB |
-| RF-20 | Account | Consentire al formatore di registrare un partecipante con il solo codice partecipante, senza email, per avviare subito una sessione; se il formatore indica anche l'email, il partecipante riceve un invito per accedere alla dashboard (RF-21). Non è prevista la registrazione libera. | RU-8 | BE, DB |
+| RF-20 | Account | Consentire al formatore di registrare un partecipante con nome, cognome e codice partecipante, senza email, per avviare subito una sessione; se il formatore indica anche l'email, il partecipante riceve un invito per accedere alla dashboard (RF-21). Nome e cognome si possono correggere in seguito, il codice no. Non è prevista la registrazione libera. | RU-8 | BE, DB |
 | RF-21 | Account | Consentire al partecipante autenticato di consultare solo i propri tentativi, con esito, punti, livello ed errori. | RU-8 | BE, DB |
 | RF-22 | Account | Limitare ogni formatore ai propri studenti (quelli che ha registrato o invitato) e alle proprie sessioni; consentire all'amministratore di vedere tutto. Gli errori più frequenti (RF-18) restano calcolati su tutte le sessioni, ma come soli conteggi. | RU-5 | BE, DB |
 | RF-23 | Tracciamento | Chiudere una sessione quando il formatore lo chiede oppure automaticamente dopo 30 minuti senza attività (nessun evento ricevuto dal visore e nessun abbinamento). Una sessione chiusa non si riapre. | RU-4, RU-5 | BE, DB |
@@ -116,7 +117,7 @@ Componente indicativo: **VR** = client Unity, **BE** = backend, **DB** = dashboa
 | RNF-16 | Safety | La sessione si interrompe entro 1 s dal comando di interruzione del partecipante, disponibile in ogni momento. | Partecipante |
 | RNF-17 | Safety | Nei contenuti visivi non più di 3 lampeggiamenti al secondo. | Partecipante |
 | RNF-18 | Vincoli esterni | Mostrare l'informativa sul trattamento dei dati e registrarne l'accettazione prima del primo utilizzo: una volta per partecipante, di nuovo se cambia la versione dell'informativa. | Privacy, GDPR |
-| RNF-19 | Sicurezza informatica | L'email del partecipante resta nel backend: non compare negli eventi, nel visore né nei dati inviati al sistema esterno, dove si usa solo il codice partecipante. | Privacy, GDPR |
+| RNF-19 | Sicurezza informatica | Email, nome e cognome del partecipante restano nel backend e nella dashboard: non compaiono negli eventi, nel visore né nei dati inviati al sistema esterno, dove si usa solo il codice partecipante. | Privacy, GDPR |
 
 ## Vincoli che pesano sul codice
 - **RF-8**: l'esito dipende solo dagli indicatori di RF-13. Punti e livello non entrano mai nel calcolo dell'esito.
@@ -143,7 +144,7 @@ Gli ID P-n sono aggiunti qui per comodità; nella specifica le prove non sono nu
 | P-6 | Affidabilità e accesso | Test | RF-20, RF-21, RF-22, RF-35, RNF-9, RNF-10, RNF-11 | Nessuna perdita di eventi in 10 prove; accessi consentiti solo ai ruoli previsti; un partecipante non vede i dati di un altro; un formatore non vede studenti e sessioni di un altro; l'amministratore vede tutto; solo formatore e amministratore creano account partecipante, solo l'amministratore crea formatori e amministratori. |
 | P-7 | Compatibilità con il visore | Test | RNF-6 | Il client si installa e funziona sul visore senza computer. |
 | P-8 | Interruzione sul visore | Test | RNF-16 | La sessione si interrompe entro 1 s dal comando. |
-| P-9 | Controllo di dati e contenuti | Ispezione | RNF-12, RNF-13, RNF-17, RNF-19 | Trasmissione cifrata, nessun movimento continuo nei dati salvati, nessuna email fuori dal sistema di autenticazione, non più di 3 lampeggiamenti al secondo. |
+| P-9 | Controllo di dati e contenuti | Ispezione | RNF-12, RNF-13, RNF-17, RNF-19 | Trasmissione cifrata, nessun movimento continuo nei dati salvati, nessuna email fuori dal sistema di autenticazione, nessun nome o cognome negli eventi, nel visore e negli statement xAPI, non più di 3 lampeggiamenti al secondo. |
 | P-14 | Situazione della sessione | Test, dimostrazione | RF-37 | Il formatore crea una sessione con una situazione scelta e una con "Casuale"; la seconda riceve subito una situazione del catalogo, mostrata nella pagina della sessione; il visore abbinato riceve la situazione giusta; il tentativo registra situazione e variante giocate; una situazione che non è nel catalogo viene rifiutata. |
 | P-15 | Sessione con ospite | Test, dimostrazione | RF-38 | Il formatore crea una sessione "Ospite", la abbina e la gioca con il visore finto: la vede dal vivo, gli eventi sono salvati ma nessuno statement entra nella coda xAPI; un ospite con una classe viene rifiutato; un altro formatore non vede la sessione. |
 | P-16 | Situazioni dal corso | Test, dimostrazione | RF-39 | Una classe il cui corso prevede una sola situazione: in Nuova sessione compare solo quella; "Casuale" estrae sempre quella; un'altra situazione viene rifiutata; con un corso che non elenca situazioni sono ammesse tutte. |

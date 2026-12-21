@@ -41,7 +41,7 @@ L'esito e gli indicatori (errori, tempo, sequenza rispettata) li calcola il viso
 - Scelta dell'emergenza: il formatore ne sceglie una o "Casuale" (RF-37); nelle sessioni di classe compaiono solo quelle previste dal corso (RF-39).
 - **Parole dell'interfaccia:** quella che requisiti e codice chiamano "situazione" (es. quadro elettrico in fiamme), nell'interfaccia si chiama **scenario**; il luogo simulato, che requisiti e codice chiamano "scenario" (il magazzino), nella nuova sessione si chiama **ambiente**. Nell'interfaccia si dice "studente", non "partecipante".
 - Vista dal vivo: gli eventi devono comparire entro 3 secondi (RNF-4) e la vista va raggiunta in al massimo 3 clic dalla pagina iniziale (RNF-8).
-- Privacy: lo studente è identificato solo dal suo codice; la sua email non esce mai dal sistema di login (RNF-19). Informativa da accettare al primo accesso (RNF-18).
+- Privacy: nelle pagine del formatore, nel PDF e nel file per Excel lo studente ha nome, cognome e codice; nel visore e in xAPI solo il codice. La sua email non esce mai dal sistema di login (RNF-19). Informativa da accettare al primo accesso (RNF-18).
 - Un solo ambiente nell'MVP (il magazzino); altri si aggiungono senza toccare dashboard e backend: etichette di errori, obiettivi e zone arrivano dal catalogo, mai scritte nella dashboard (RNF-14).
 - Uscite: PDF, CSV e xAPI verso un sistema esterno (RF-15).
 - Fuori dall'MVP: certificati, presenze e ore di frequenza, modifica dei corsi dalla dashboard, esito della prova pratica reale, ripassi programmati, SCORM/cmi5, gioco web, avvio da LMS, più visori insieme, interruzione dalla dashboard. Elenco completo in `docs/requisiti.md`.
@@ -66,7 +66,7 @@ L'esito e gli indicatori (errori, tempo, sequenza rispettata) li calcola il viso
 
 1. **Si legge con uno sguardo.** Durante la sessione il formatore guarda la persona, non lo schermo: tempo, errori e stato devono capirsi in un secondo.
 2. **Quello che dice il visore è la verità.** Esito e indicatori si mostrano come li ha calcolati il visore, mai ricalcolati; ciò che si vede dal vivo è ciò che finisce nel report.
-3. **Lo studente è un codice.** Nessun dato personale oltre al codice partecipante nelle pagine, nei report e nei dati inviati fuori.
+3. **Fuori dalla dashboard lo studente è un codice.** Il formatore vede nome e cognome; visore, eventi e dati inviati fuori hanno solo il codice partecipante.
 4. **Lo scenario non è scritto nella dashboard.** Errori, obiettivi, zone, nomi, lezioni e corsi arrivano dai dati, così un contenuto nuovo non richiede di rifare le pagine.
 5. **Studio e visore sono un percorso solo.** Prima, In aula, Dopo: ogni pagina dice allo studente e al formatore a che punto sono e cosa fare adesso.
 

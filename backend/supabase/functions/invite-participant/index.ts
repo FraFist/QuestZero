@@ -3,7 +3,9 @@
 // Richiede il login di Supabase (verify_jwt = true): la chiama la dashboard del formatore.
 //
 // Corpo: { "participantCode": "P-0042", "email": "facoltativa@esempio.it",
-//          "password": "facoltativa, con l'email", "trainerId": "solo se chiama l'amministratore" }
+//          "password": "facoltativa, con l'email", "trainerId": "solo se chiama l'amministratore",
+//          "firstName": "facoltativo", "lastName": "facoltativo, insieme al nome" }
+// Nome e cognome restano nella dashboard: mai nel visore né in xAPI (RNF-19).
 // - Con email e password: account subito attivo con quella password (serve quando le email
 //   d'invito non partono, per esempio online senza servizio di posta).
 // - Con l'email: crea l'account con invito via email (lo studente sceglie la password dal link
@@ -16,7 +18,7 @@
 
 import { errorResponse, json, preflight, readJson } from "../_shared/http.ts";
 import { adminClient, userClient } from "../_shared/supabase.ts";
-import { passwordProblem } from "../_shared/accounts.ts";
+import { parseStudentName, passwordProblem } from "../_shared/accounts.ts";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PARTICIPANT_CODE = /^[A-Za-z0-9_-]{1,32}$/;
@@ -60,6 +62,8 @@ Deno.serve(async (req) => {
   }
   const badPassword = passwordProblem(password);
   if (badPassword) return errorResponse(400, "bad_request", badPassword);
+  const name = parseStudentName(body);
+  if (!name.ok) return errorResponse(400, "bad_request", name.message);
 
   // Il formatore dello studente: chi chiama, oppure quello scelto dall'amministratore.
   let trainerId = auth.user.id;
@@ -118,6 +122,8 @@ Deno.serve(async (req) => {
     role: "participant",
     participant_code: participantCode,
     trainer_id: trainerId,
+    first_name: name.value?.firstName ?? null,
+    last_name: name.value?.lastName ?? null,
   });
   if (profileError) {
     // Annulla l'account appena creato, così non resta un utente senza profilo.

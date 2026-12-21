@@ -25,9 +25,10 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 12 — classi | `classes` (nome, scenario, formatore, archiviabile) e `class_members` (solo studenti del formatore, anche in più classi); `sessions.class_id` facoltativo e controllato; `attempt_overview` con la classe | RF-31, RF-22, RNF-11 |
 | Migrazione 13 — corsi | `courses`: corsi per livello (lezioni prima/dopo, quiz d'ingresso, moduli VR; JSON versionato e immutabile); `classes.course_id` facoltativo; `entry_quiz_results` (risposte giuste contate dal database); `class_meetings` (data, luogo, tipo). Seed: corsi antincendio livello 1, 2 e 3 e 7 lezioni nuove dalla dispensa, segnate `draft` | RF-32, RF-33, RF-34 |
 | Migrazione 14 — enti | `organizations` e `organization_courses`: enti clienti e corsi offerti; ente del formatore (`profiles.organization_id`), studenti e classi seguono il formatore; il formatore crea classi solo con i corsi del suo ente | RF-36, RNF-11 |
+| Migrazione 17 — nomi degli studenti | `profiles.first_name` e `last_name` (tutti e due o nessuno, solo per gli studenti); `set_student_name` li cambia solo per il formatore dello studente o l'amministratore; `attempt_overview` e xAPI non li hanno | RF-17, RF-20, RF-22, RNF-19 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
 | Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
-| Edge Function `invite-participant` | Il formatore registra uno studente: con email (invito) o con il solo codice | RF-20, RF-22 |
+| Edge Function `invite-participant` | Il formatore registra uno studente con nome e cognome: con email (invito) o con il solo codice | RF-20, RF-22 |
 | Edge Function `xapi-sender` | Invio della coda all'LRS (xAPI 1.0.3), statement sbagliati isolati | RF-15, RNF-5 |
 
 Regole di accesso nel database (RLS): lo studente vede solo i propri dati, il formatore solo i propri studenti e sessioni, l'amministratore tutto, chi non ha fatto il login niente. Codici e token salvati solo come impronta SHA-256. L'email dello studente non esce mai dal sistema di login (RNF-19).
