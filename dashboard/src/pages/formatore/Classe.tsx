@@ -5,7 +5,7 @@
 // Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Il pennello sul
 // banner cambia colore e disegno (punto 4). Annunci e foto arrivano nei passi successivi: fino ad
 // allora i loro pulsanti non ci sono.
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
@@ -34,7 +34,9 @@ import { matchesWords, plural } from '../../lib/cerca'
 import { confrontaPersone, etichetta, nomeCompleto, personaDa, testoRicerca, type Persona } from '../../lib/nomi'
 import { clock, dayKey, longDate, whenAt } from '../../lib/quando'
 import { DISEGNI, lookOf, TINTE, tintVars, type Aspetto } from '../../lib/tinte'
-import { SceltaAspetto } from '../../components/formatore/SceltaAspetto'
+import { SceltaAspetto, SceltaImmagine } from '../../components/formatore/SceltaAspetto'
+import { checkImageFile, clampPosition, COVER_MAX_MB } from '../../lib/immagini'
+import { removeImage, resizeImage, setClassCover, setCoverPosition, uploadImage, useSignedUrls } from '../../lib/immaginiData'
 import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
 import { Menu } from '../../components/formatore/Menu'
@@ -67,6 +69,8 @@ interface Dati {
     created_at: string
     cover_tint: number
     cover_drawing: number
+    cover_image: string | null
+    cover_position: number
   }
   scenarioName: string
   members: Iscritto[]
@@ -96,7 +100,7 @@ export function Classe() {
     void (async () => {
       const cls = await supabase
         .from('classes')
-        .select('id, name, scenario_id, course_id, trainer_id, archived_at, created_at, cover_tint, cover_drawing, class_members(participant_id, added_at)')
+        .select('id, name, scenario_id, course_id, trainer_id, archived_at, created_at, cover_tint, cover_drawing, cover_image, cover_position, class_members(participant_id, added_at)')
         .eq('id', id)
         .maybeSingle()
       if (!cls.data) {
@@ -196,7 +200,14 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
   // Aspetto mostrato: cambia subito al clic sul pennello, poi si salva (punto 4).
   const [look, setLook] = useState<Aspetto>(() => lookOf(cls))
   const [pen, setPen] = useState(false)
-  const tinta = TINTE[look.tinta]
+  // Immagine propria del banner (punto 5): percorso e posizione salvati, link firmato per vederla.
+  const [cover, setCover] = useState({ path: cls.cover_image, pos: cls.cover_position })
+  const [coverBusy, setCoverBusy] = useState(false)
+  const [coverError, setCoverError] = useState<string | null>(null)
+  const coverUrl = useSignedUrls('copertine', [cover.path]).get(cover.path ?? '')
+  const posTimer = useRef<number | undefined>(undefined)
+  // Con l'immagine i pulsanti tornano blu (DESIGN.md, Tinte delle classi).
+  const tinta = TINTE[cover.path ? 0 : look.tinta]
   const archived = Boolean(cls.archived_at)
   const attiva = canEdit && !archived
   const [conferma, setConferma] = useState(false)
@@ -204,7 +215,53 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
   const [eliminando, setEliminando] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
 
+  async function onCoverFile(file: File) {
+    const bad = checkImageFile(file, COVER_MAX_MB)
+    setCoverError(bad)
+    if (bad) return
+    setCoverBusy(true)
+    let path: string | null = null
+    try {
+      path = await uploadImage('copertine', cls.id, await resizeImage(file, 1600))
+    } catch {
+      path = null
+    }
+    const ok = path !== null && (await setClassCover(cls.id, path, 50))
+    setCoverBusy(false)
+    if (!ok) {
+      await removeImage('copertine', path)
+      setCoverError('Immagine non caricata. Riprova tra poco.')
+      return
+    }
+    await removeImage('copertine', cover.path)
+    setCover({ path, pos: 50 })
+  }
+
+  async function removeCover() {
+    const old = cover.path
+    if (!old) return true
+    setCoverBusy(true)
+    const ok = await setClassCover(cls.id, null, 50)
+    setCoverBusy(false)
+    if (!ok) {
+      setCoverError('Immagine non tolta. Riprova tra poco.')
+      return false
+    }
+    await removeImage('copertine', old)
+    setCover({ path: null, pos: 50 })
+    return true
+  }
+
+  function moveCover(n: number) {
+    const pos = clampPosition(n)
+    setCover((c) => ({ ...c, pos }))
+    window.clearTimeout(posTimer.current)
+    posTimer.current = window.setTimeout(() => void setCoverPosition(cls.id, pos), 400)
+  }
+
   async function changeLook(next: Aspetto) {
+    // Scegliere colore o disegno toglie l'immagine, come nell'anteprima.
+    if (cover.path && !(await removeCover())) return
     const before = look
     setLook(next)
     setErrore(null)
@@ -259,11 +316,18 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
         Classi
       </Link>
       <div className="f-testa-box">
-        <div className="f-testa">
-          <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-            <title>{DISEGNI[Number(look.disegno.slice(1))]}</title>
-            <use href={`#${look.disegno}`} />
-          </svg>
+        <div className={cover.path ? 'f-testa f-con-foto' : 'f-testa'}>
+          {cover.path ? (
+            <>
+              {coverUrl && <img className="f-foto" alt="" src={coverUrl} style={{ objectPosition: `50% ${cover.pos}%` }} />}
+              <div className="f-velo" />
+            </>
+          ) : (
+            <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+              <title>{DISEGNI[Number(look.disegno.slice(1))]}</title>
+              <use href={`#${look.disegno}`} />
+            </svg>
+          )}
           <div className="f-nome">
             <h1>{cls.name}</h1>
             <p>{dati.course?.title ?? dati.scenarioName}</p>
@@ -284,7 +348,16 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
         </div>
         {pen && (
           <div className="f-ban" id="f-ban">
-            <SceltaAspetto aspetto={look} onChange={(a) => void changeLook(a)} />
+            <SceltaAspetto aspetto={look} onChange={(a) => void changeLook(a)} conImmagine={Boolean(cover.path)} />
+            <SceltaImmagine
+              hasImage={Boolean(cover.path)}
+              position={cover.pos}
+              busy={coverBusy}
+              error={coverError}
+              onFile={(f) => void onCoverFile(f)}
+              onPosition={moveCover}
+              onRemove={() => void removeCover()}
+            />
             <button className="f-btn" type="button" onClick={() => setPen(false)}>
               Fatto
             </button>

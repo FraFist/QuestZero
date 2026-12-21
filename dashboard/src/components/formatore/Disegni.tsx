@@ -106,17 +106,24 @@ export function DisegniDefs() {
 export function Copertina({
   aspetto,
   className,
+  foto,
   children,
 }: {
   aspetto: Aspetto
   className?: string
+  /** Immagine propria (punto 5): al posto del disegno, spostata in alto o in basso. */
+  foto?: { url: string; pos: number } | null
   children?: ReactNode
 }) {
   return (
     <div className={className ? `f-cop ${className}` : 'f-cop'} style={tintVars(aspetto.tinta) as CSSProperties}>
-      <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-        <use href={`#${aspetto.disegno}`} />
-      </svg>
+      {foto ? (
+        <img className="f-foto" alt="" src={foto.url} style={{ objectPosition: `50% ${foto.pos}%` }} />
+      ) : (
+        <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+          <use href={`#${aspetto.disegno}`} />
+        </svg>
+      )}
       {children}
     </div>
   )

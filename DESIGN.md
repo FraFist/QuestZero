@@ -113,6 +113,12 @@ formatore li cambia con il pennello, nel pop-up "Nuova classe" o sul banner dell
 con 6 tinte e 6 disegni; quelli scelti hanno il contorno scuro). Gli scenari hanno un disegno proprio; uno
 scenario nuovo senza disegno usa quello generico.
 
+Sotto tinte e disegni c'è "Immagine tua": il formatore carica una sua immagine (JPG, PNG o WebP,
+fino a 10 MB), la sposta in alto o in basso con un cursore e la toglie. L'immagine prende il posto
+del disegno, con un velo scuro a sinistra perché il nome resti leggibile; scegliere una tinta o un
+disegno la toglie. Il cerchio del profilo mostra l'immagine del formatore (fino a 5 MB, tagliata
+quadrata) o, senza immagine, le iniziali; si cambia in "Modifica il profilo".
+
 ## Typography
 
 Un solo carattere, **Public Sans** (variabile, già nelle dipendenze), 16px, interlinea 1,5.

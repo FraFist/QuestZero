@@ -7,6 +7,8 @@ import { Link, Outlet, useLocation } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { initials } from '../../lib/format'
+import { useSignedUrls } from '../../lib/immaginiData'
+import { Avatar } from './Avatar'
 import { isActive, TRAINER_MENU } from '../../lib/navigation'
 import { loadOrganizations } from '../../lib/enteData'
 import { countOpenSessions } from '../../lib/openSessions'
@@ -47,6 +49,9 @@ function Cornice() {
   const email = auth.status === 'signed_in' ? (auth.session.user.email ?? '') : ''
   const name = profile?.display_name?.trim() || 'Formatore'
   const sigla = initials(name)
+  // Immagine del profilo (punto 7): link firmato, perché lo spazio file è privato.
+  const avatarPath = profile?.avatar_path ?? null
+  const avatarUrl = useSignedUrls('profili', [avatarPath]).get(avatarPath ?? '') ?? null
 
   // L'ente lo assegna l'amministratore; la RLS fa vedere al formatore solo il proprio (RF-36).
   useEffect(() => {
@@ -127,9 +132,7 @@ function Cornice() {
           aria-label={`Profilo, ${name}`}
           onClick={() => setPop(true)}
         >
-          <span className="f-av" aria-hidden="true">
-            {sigla}
-          </span>
+          <Avatar sigla={sigla} url={avatarUrl} />
           <span className="f-nm">{name}</span>
           <span className="f-tl" aria-hidden="true">
             Profilo
@@ -156,9 +159,7 @@ function Cornice() {
         >
           <FIcona name="matita" />
         </button>
-        <span className="f-av f-gra" aria-hidden="true">
-          {sigla}
-        </span>
+        <Avatar sigla={sigla} url={avatarUrl} big />
         <h2 id="f-pop-nome">{name}</h2>
         {email && <p>{email}</p>}
         <p>{enteText ? `Formatore, ${enteText}` : 'Formatore'}</p>
@@ -187,6 +188,9 @@ function Cornice() {
         role="Formatore"
         nome={profile ? nomeIniziale(profile) : { firstName: '', lastName: '' }}
         editName={editName}
+        userId={profile?.id ?? ''}
+        avatarPath={avatarPath}
+        avatarUrl={avatarUrl}
         name={name}
         sigla={sigla}
         email={email}

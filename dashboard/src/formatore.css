@@ -4093,3 +4093,81 @@ button.f-alleg:hover {
     padding: 16px;
   }
 }
+
+/* Immagine propria nel banner (punto 5) */
+.f-cop > .f-foto,
+.f-testa > .f-foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f-testa > .f-velo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(10 12 20 / 0.62), rgb(10 12 20 / 0.12) 70%);
+}
+.f-testa .f-nome {
+  z-index: 1;
+}
+.f-carica {
+  position: relative;
+  cursor: pointer;
+}
+.f-carica input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.f-carica:focus-within {
+  outline: 2px solid var(--blu, #2b50ff);
+  outline-offset: 2px;
+}
+.f-img .f-aiu {
+  margin-top: 8px;
+}
+.f-img .f-err {
+  margin-top: 8px;
+}
+.f-sposta {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+.f-sposta input {
+  width: 100%;
+}
+
+/* Immagine del profilo (punto 7) */
+.f-av > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f-foto-pro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.f-foto-pro > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+.f-scelta.f-img {
+  margin-top: 18px;
+}
+.f-form label.f-carica,
+label.f-carica {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}

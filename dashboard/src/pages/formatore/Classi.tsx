@@ -14,7 +14,9 @@ import { loadScenarioNames } from '../../lib/sessions'
 import { splitMeetings, type CourseModel, type Meeting } from '../../lib/courses'
 import { validateClassName, type ClassItem } from '../../lib/classes'
 import { classLook, lookOf } from '../../lib/tinte'
-import { SceltaAspetto } from '../../components/formatore/SceltaAspetto'
+import { SceltaAspetto, SceltaImmagine } from '../../components/formatore/SceltaAspetto'
+import { removeImage, resizeImage, setClassCover, uploadImage, useSignedUrls } from '../../lib/immaginiData'
+import { checkImageFile, clampPosition, COVER_MAX_MB } from '../../lib/immagini'
 import { longDate, whenAt } from '../../lib/quando'
 import { matchesWords, plural } from '../../lib/cerca'
 import { Copertina } from '../../components/formatore/Disegni'
@@ -27,6 +29,12 @@ const PRIME = 12
 export function Classi() {
   const avvisa = useAvviso()
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
+  // Immagini proprie dei banner (punto 5), con link firmati.
+  const covers = useSignedUrls('copertine', (classes ?? []).map((c) => c.cover_image))
+  const fotoOf = (c: ClassItem) => {
+    const url = c.cover_image ? covers.get(c.cover_image) : undefined
+    return url ? { url, pos: c.cover_position } : null
+  }
   const [error, setError] = useState(false)
   const [meetings, setMeetings] = useState<Meeting[]>([])
   const [courses, setCourses] = useState<CourseModel[]>([])
@@ -141,7 +149,7 @@ export function Classi() {
               {shown.map((c) => (
                 <li key={c.id}>
                   <Link className="f-carta" to={`/classi/${c.id}`}>
-                    <Copertina aspetto={lookOf(c)} />
+                    <Copertina aspetto={lookOf(c)} foto={fotoOf(c)} />
                     <h3>{c.name}</h3>
                     <p>{subtitle(c)}</p>
                   </Link>
@@ -290,6 +298,15 @@ function NuovaClasse({
   // Colore e disegno partono in automatico; il pennello li cambia (punto 4).
   const [look, setLook] = useState(() => classLook(id))
   const [pen, setPen] = useState(false)
+  // Immagine propria (punto 5): si vede qui e si carica dopo aver creato la classe.
+  const [foto, setFoto] = useState<{ blob: Blob; url: string; pos: number } | null>(null)
+  const [fotoError, setFotoError] = useState<string | null>(null)
+  const avvisa = useAvviso()
+  const fotoUrl = foto?.url
+  useEffect(() => {
+    if (!fotoUrl) return
+    return () => URL.revokeObjectURL(fotoUrl)
+  }, [fotoUrl])
   const [name, setName] = useState('')
   // "corso:<id>" oppure "scenario:<id>" (classe senza corso, solo lo scenario).
   const [choice, setChoice] = useState('')
@@ -324,11 +341,20 @@ function NuovaClasse({
     if (problem) return
     setSending(true)
     const created = await createClass(auth.session.user.id, n, scenarioId, course?.courseId ?? null, id, look)
-    setSending(false)
     if (!created) {
+      setSending(false)
       setError('Classe non creata. Riprova tra poco.')
       return
     }
+    if (foto) {
+      const path = await uploadImage('copertine', created, foto.blob)
+      const ok = path !== null && (await setClassCover(created, path, foto.pos))
+      if (!ok) {
+        await removeImage('copertine', path)
+        avvisa('Classe creata, immagine no: caricala dal pennello del banner.')
+      }
+    }
+    setSending(false)
     navigate(`/classi/${created}/studenti`)
   }
 
@@ -336,7 +362,7 @@ function NuovaClasse({
     <form className="f-form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <h2 id="f-ncl-tit">Nuova classe</h2>
       <div className="f-cop-box">
-        <Copertina aspetto={look} />
+        <Copertina aspetto={look} foto={foto ? { url: foto.url, pos: foto.pos } : null} />
         <button
           className="f-pen"
           type="button"
@@ -350,7 +376,31 @@ function NuovaClasse({
       </div>
       {pen ? (
         <>
-          <SceltaAspetto aspetto={look} onChange={setLook} />
+          <SceltaAspetto
+            aspetto={look}
+            conImmagine={Boolean(foto)}
+            onChange={(a) => {
+              setFoto(null)
+              setLook(a)
+            }}
+          />
+          <SceltaImmagine
+            hasImage={Boolean(foto)}
+            position={foto?.pos ?? 50}
+            busy={false}
+            error={fotoError}
+            onFile={(file) => {
+              const bad = checkImageFile(file, COVER_MAX_MB)
+              setFotoError(bad)
+              if (bad) return
+              void resizeImage(file, 1600).then(
+                (blob) => setFoto({ blob, url: URL.createObjectURL(blob), pos: 50 }),
+                () => setFotoError('Questa immagine non si apre: provane un’altra.'),
+              )
+            }}
+            onPosition={(n) => setFoto((f) => (f ? { ...f, pos: clampPosition(n) } : f))}
+            onRemove={() => setFoto(null)}
+          />
           <div className="f-pie">
             <button className="f-btn" type="button" onClick={() => setPen(false)}>
               Fatto

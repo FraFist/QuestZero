@@ -8,7 +8,7 @@ import { drawingIndex, type Aspetto } from './tinte'
 export async function loadClasses(): Promise<{ classes: ClassItem[]; error: boolean }> {
   const res = await supabase
     .from('classes')
-    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, cover_tint, cover_drawing, class_members(participant_id)')
+    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, cover_tint, cover_drawing, cover_image, cover_position, class_members(participant_id)')
   const classes = (res.data ?? []).map((c) => ({
     id: c.id,
     name: c.name,
@@ -19,6 +19,8 @@ export async function loadClasses(): Promise<{ classes: ClassItem[]; error: bool
     archived_at: c.archived_at,
     cover_tint: c.cover_tint,
     cover_drawing: c.cover_drawing,
+    cover_image: c.cover_image,
+    cover_position: c.cover_position,
     memberIds: (c.class_members ?? []).map((m) => m.participant_id),
   }))
   return { classes: sortClasses(classes), error: Boolean(res.error) }
@@ -69,6 +71,9 @@ export async function removeMember(classId: string, participantId: string): Prom
  * restano senza classe. Il database elimina solo le classi archiviate del formatore (RF-22).
  */
 export async function deleteClass(classId: string): Promise<boolean> {
+  // L'immagine del banner si cancella prima: Storage non lo fa da solo (migrazione 22).
+  const cover = await supabase.from('classes').select('cover_image').eq('id', classId).maybeSingle()
+  if (cover.data?.cover_image) await supabase.storage.from('copertine').remove([cover.data.cover_image])
   const { data, error } = await supabase.from('classes').delete().eq('id', classId).select('id')
   return !error && (data ?? []).length === 1
 }
