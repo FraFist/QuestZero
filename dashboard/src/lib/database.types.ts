@@ -71,6 +71,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"class_posts": {
+                  Row: {
+                    "author_id": string | null,"body": string | null,"class_id": string,"created_at": string,"id": string,"kind": string,"lesson_id": string | null,"meeting_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"body"?: string | null,"class_id": string,"created_at"?: string,"id"?: string,"kind": string,"lesson_id"?: string | null,"meeting_id"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string | null,"body"?: string | null,"class_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string | null,"meeting_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_posts_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_posts_meeting_same_class"
+      columns: ["meeting_id","class_id"]
+isOneToOne: false
+      referencedRelation: "class_meetings"
+      referencedColumns: ["id","class_id"]
+    }
+                  ]
                 },"classes": {
                   Row: {
                     "archived_at": string | null,"course_id": string | null,"cover_drawing": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
@@ -527,6 +559,9 @@ isOneToOne: false
                            },
 "course_situations":
 { Args: { "p_course_id": string,"p_scenario_id": string }; Returns: (string)[]
+                           },
+"create_meeting_post":
+{ Args: { "p_class_id": string,"p_kind": string,"p_note": string,"p_place": string,"p_starts_at": string }; Returns: string
                            },
 "create_pairing_code":
 { Args: { "p_session_id": string }; Returns: {

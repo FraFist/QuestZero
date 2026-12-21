@@ -25,6 +25,7 @@ Fonte: specifica dei requisiti consegnata il 18/11/2026 (ISO/IEC/IEEE 29148). Qu
 > - Eliminare una classe (21/12/2026): si elimina solo una classe archiviata; con lei spariscono iscrizioni e incontri, mentre studenti e sessioni restano, con le sessioni senza classe (modificato RF-31).
 > - Colore e disegno della classe (21/12/2026): ogni classe ha una tinta e un disegno salvati, scelti in automatico e cambiati dal formatore con il pennello (modificato RF-31).
 > - Proprio nome (21/12/2026): formatori e amministratori cambiano da soli il proprio nome e cognome dalle Impostazioni; nient'altro del proprio account (RF-22 invariato).
+> - Annunci (21/12/2026): il formatore scrive nella bacheca della classe avvisi, nuovi incontri e lezioni consigliate, che gli studenti iscritti leggono (nuovi RF-42 e P-19).
 > - Report in una pagina (21/12/2026): riepilogo per l'azienda ed errori più frequenti stanno in una sola pagina con filtri per classe e periodo; CSV e PDF non contengono più l'avanzamento nelle lezioni (modificato RF-30).
 > - Calendario (21/12/2026): il formatore vede in un calendario gli incontri di tutte le sue classi non archiviate e da lì li aggiunge, modifica ed elimina (nuovo RF-41). Restano fuori presenze, ore e iscrizioni agli incontri.
 
@@ -98,6 +99,7 @@ Componente indicativo: **VR** = client Unity, **BE** = backend, **DB** = dashboa
 | RF-39 | Scenario | Proporre, nelle sessioni di una classe, solo le situazioni previste dai moduli VR del corso della classe (un modulo può elencarle; se non le elenca valgono tutte quelle del catalogo); "Casuale" estrae solo tra quelle. Il formatore non le sceglie a mano: le decide il corso. | RU-5 | BE, DB |
 | RF-40 | Account | Consentire a formatore e amministratore di cambiare la propria password dalle Impostazioni: la password attuale viene controllata prima di accettare quella nuova, che ha almeno 8 caratteri. | RU-5 | BE |
 | RF-41 | Corsi | Mostrare al formatore un calendario degli incontri di tutte le sue classi non archiviate, per mese e come elenco per giorno, filtrabile per classe; da lì il formatore aggiunge, modifica ed elimina un incontro (data, ora, luogo, tipo, nota). | RU-5 | BE, DB |
+| RF-42 | Corsi | Consentire al formatore di scrivere annunci nella bacheca della classe: avviso, nuovo incontro (che crea l'incontro di RF-34) e lezione consigliata, che resta facoltativa. Gli studenti iscritti li leggono; nessuno li modifica; il formatore li elimina, e l'annuncio di un incontro si elimina insieme all'incontro dopo una conferma. In una classe archiviata non si scrivono annunci. | RU-5 | BE, DB |
 
 ## Requisiti non funzionali
 | ID | Caratteristica (ISO 25010) | Requisito | Fonte |
@@ -153,6 +155,7 @@ Gli ID P-n sono aggiunti qui per comodità; nella specifica le prove non sono nu
 | P-16 | Situazioni dal corso | Test, dimostrazione | RF-39 | Una classe il cui corso prevede una sola situazione: in Nuova sessione compare solo quella; "Casuale" estrae sempre quella; un'altra situazione viene rifiutata; con un corso che non elenca situazioni sono ammesse tutte. |
 | P-17 | Cambio password | Test, dimostrazione | RF-40 | Con la password attuale sbagliata il cambio viene rifiutato e la vecchia resta valida; con quella giusta la nuova funziona al login successivo e la vecchia no; una nuova password di meno di 8 caratteri viene rifiutata dalla pagina e dal sistema di autenticazione. |
 | P-18 | Calendario | Test, dimostrazione | RF-41, RF-34 | Il formatore aggiunge un incontro dal calendario e lo ritrova nel mese giusto all'ora giusta; lo modifica spostandolo di giorno e di classe; lo elimina dopo la conferma; gli incontri di una classe archiviata non compaiono; un altro formatore non vede, non modifica e non elimina gli incontri. |
+| P-19 | Annunci | Test, dimostrazione | RF-42, RF-34, RF-22 | Il formatore pubblica un avviso, un incontro e una lezione consigliata; lo studente iscritto li legge, chi non è iscritto e gli altri formatori no; l'incontro compare nel Calendario; eliminando l'annuncio dell'incontro sparisce anche l'incontro. |
 | P-10 | Analisi di dati e progetto | Analisi | RF-8, RNF-1, RNF-14, RNF-15 | L'esito non dipende da punti o livello, coincide con il calcolo manuale su 10 sessioni, scenario e criteri sono separati da tracciamento, valutazione e dashboard. |
 
 Le prove si svolgono sul prototipo dell'MVP, senza utenti esterni al gruppo; quelle di affidabilità si ripetono 10 volte.

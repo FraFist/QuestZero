@@ -29,6 +29,7 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 18 — eliminare le classi | Si elimina solo una classe archiviata, dal suo formatore; `sessions.class_id` passa a "nessuna classe" quando la classe sparisce, iscrizioni e incontri si cancellano | RF-31, RF-22 |
 | Migrazione 19 — aspetto delle classi | `classes.cover_tint` e `cover_drawing` (0-5): colore e disegno della copertina, a caso per le classi nuove, quelli di prima per le classi già create; li cambia solo il formatore della classe | RF-31, RF-22 |
 | Migrazione 20 — proprio nome | Nome e cognome anche per formatori e amministratori; `set_my_name` cambia solo il proprio, e il nome mostrato (`display_name`) si tiene allineato da solo | RF-22, RNF-11 |
+| Migrazione 21 — annunci | Tabella `class_posts` (avviso, incontro, lezione): scrive ed elimina il formatore della classe attiva, leggono gli iscritti; `create_meeting_post` crea incontro e annuncio insieme; eliminare l'annuncio elimina l'incontro e viceversa | RF-42, RF-34, RF-22 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
 | Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
 | Edge Function `invite-participant` | Il formatore registra uno studente con nome e cognome: con email (invito) o con il solo codice | RF-20, RF-22 |
