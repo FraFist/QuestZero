@@ -2,7 +2,7 @@
 // Requisiti: RF-35, RF-36, RF-20.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { parseStaffInput, passwordProblem } from "../../../functions/_shared/accounts.ts";
+import { parseStaffInput, parseStudentName, passwordProblem } from "../../../functions/_shared/accounts.ts";
 
 Deno.test("RF-35: formatore con password iniziale", () => {
   const r = parseStaffInput({ email: " Mario@Ente.IT ", displayName: " Mario Rossi ", password: "abcdefgh" });
@@ -39,4 +39,15 @@ Deno.test("RF-20, RF-35: regole della password", () => {
   assertEquals(passwordProblem("12345678"), null);
   assert(passwordProblem("1234567"));
   assert(passwordProblem("x".repeat(73)));
+});
+
+Deno.test("RF-20: nome e cognome dello studente facoltativi, tutti e due o nessuno", () => {
+  assertEquals(parseStudentName({}), { ok: true, value: null });
+  assertEquals(parseStudentName({ firstName: "  ", lastName: "" }), { ok: true, value: null });
+  assertEquals(parseStudentName({ firstName: " Anna ", lastName: " Neri" }), {
+    ok: true,
+    value: { firstName: "Anna", lastName: "Neri" },
+  });
+  assertEquals(parseStudentName({ firstName: "Anna" }).ok, false);
+  assertEquals(parseStudentName({ firstName: "A".repeat(61), lastName: "Neri" }).ok, false);
 });

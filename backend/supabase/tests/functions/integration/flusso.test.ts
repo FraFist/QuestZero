@@ -93,6 +93,18 @@ Deno.test({
           { email: `altro-${run}@test.local`, participantCode: `X-${run}` })).status, 401);
       });
 
+      await t.step("RF-20: nome e cognome facoltativi, salvati nel profilo, mai nella risposta", async () => {
+        const res = await call("invite-participant",
+          { participantCode: `NOME-${run}`, firstName: " Anna ", lastName: "Neri " }, trainerAuth);
+        assertEquals(res.status, 201, JSON.stringify(res.body));
+        assert(!JSON.stringify(res.body).includes("Anna"), "il nome non serve nella risposta");
+        const { data: profile } = await admin.from("profiles")
+          .select("first_name, last_name").eq("id", res.body.participantId).single();
+        assertEquals(profile, { first_name: "Anna", last_name: "Neri" });
+        assertEquals((await call("invite-participant",
+          { participantCode: `NOME2-${run}`, firstName: "Anna" }, trainerAuth)).status, 400);
+      });
+
       // --- Studente senza email (RF-20, contratto 0.7) ------------------------------------
       let noEmailId = "";
       await t.step("RF-20: il formatore registra uno studente con il solo codice e avvia la sessione", async () => {
