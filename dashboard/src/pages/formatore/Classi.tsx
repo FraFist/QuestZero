@@ -280,7 +280,7 @@ function NuovaClasse({
       setError('Classe non creata. Riprova tra poco.')
       return
     }
-    navigate(`/classi/${created}/persone`)
+    navigate(`/classi/${created}/studenti`)
   }
 
   return (

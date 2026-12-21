@@ -547,7 +547,8 @@ function Scheda({
   )
 }
 
-function ModuloIncontro({
+/** Modulo per aggiungere o modificare un incontro, anche dalla pagina della classe. */
+export function ModuloIncontro({
   meeting,
   day: startDay,
   classes,
@@ -558,7 +559,7 @@ function ModuloIncontro({
 }: {
   meeting: Meeting | null
   day: string
-  classes: ClassItem[]
+  classes: Pick<ClassItem, 'id' | 'name'>[]
   defaultClass: string
   today: string
   onCancel: () => void
