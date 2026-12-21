@@ -80,6 +80,15 @@ e un solo blu per l'azione principale.
 - **Annunci della bacheca**: colori fissi, diversi da quelli delle classi: avviso viola
   `#7b3fd0`, incontro petrolio `#0b7894`, lezione marrone `#8a5220`.
 
+### Annunci della bacheca
+
+Tre tipi, ognuno con un colore pieno per il quadratino con l'icona (testo bianco) e per l'icona
+nel modulo: Avviso `#7b3fd0` (altoparlante), Incontro `#0b7894` (calendario), Lezione `#8a5220`
+(libro). Il modulo si apre da "Scrivi un annuncio alla classe"; i tipi sono pulsanti a scelta
+singola, quello scelto ha lo sfondo grigio. L'annuncio è un riquadro con bordo sottile: in alto
+tipo, autore e quando, poi il messaggio e, sotto, l'incontro (riquadro della data) o la lezione
+(pulsante "Apri la lezione") su sfondo grigio chiaro.
+
 ### Tinte delle classi
 
 Sei tinte, ognuna con una sfumatura per la copertina e tre toni per il disegno

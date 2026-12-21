@@ -12,6 +12,7 @@ import type { CourseContext } from './corsoContesto'
 import { Schede } from '../../components/Schede'
 import { materialForCourse } from '../../lib/courses'
 import { loadMeetings } from '../../lib/coursesData'
+import { loadPosts } from '../../lib/annunciData'
 import { ClasseTestata } from '../../components/ClasseCarta'
 import { Icona } from '../../components/Icona'
 
@@ -44,9 +45,10 @@ export function Corso() {
         : { classId: null, scenarioId: scenarioId ?? '', className: null }
       const model = d.courses.find((c) => c.courseId === course.courseId) ?? null
       const attempts = d.attempts.filter((a) => inCourse(course, a))
-      const [errors, meetings] = await Promise.all([
+      const [errors, meetings, posts] = await Promise.all([
         loadAttemptErrors(attempts.map((a) => a.attempt_id)),
         cls ? loadMeetings([cls.id]) : Promise.resolve([]),
+        cls ? loadPosts(cls.id) : Promise.resolve([]),
       ])
       const full = d.materials.find((m) => m.scenarioId === course.scenarioId) ?? null
       const material = full ? materialForCourse(full, model) : null
@@ -58,6 +60,7 @@ export function Corso() {
         model,
         material,
         meetings,
+        posts,
         quiz: model ? (d.entryQuiz.find((q) => q.course_id === model.courseId) ?? null) : null,
         progress: d.progress,
         attempts,

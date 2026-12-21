@@ -3881,3 +3881,215 @@ select.f-campo {
 .f-kpen:hover {
   background: #dfdfe1;
 }
+
+/* Annunci nella bacheca (RF-42, punto 3): modulo e annunci, come in classe.html */
+.fo {
+  --ann0: #7b3fd0;
+  --ann1: #0b7894;
+  --ann2: #8a5220;
+}
+.f-scrivi {
+  width: 100%;
+  min-height: 60px;
+  border-radius: 10px;
+  background: #f1f1f2;
+  color: #5f5f63;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.f-scrivi:hover {
+  background: #e9e9eb;
+  color: var(--t);
+}
+.f-comp {
+  border: 1px solid #8d8d92;
+  border-radius: 12px;
+  padding: 20px;
+}
+.f-tipi {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.f-tipi button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 11px;
+  border-radius: 8px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--t);
+}
+.f-tipi button:hover {
+  background: #f1f1f2;
+}
+.f-tipi [aria-pressed='true'],
+.f-tipi [aria-pressed='true']:hover {
+  background: #e4e4e7;
+  font-weight: 600;
+}
+.f-tipi .f-tondo-0 svg {
+  color: var(--ann0);
+}
+.f-tipi .f-tondo-1 svg {
+  color: var(--ann1);
+}
+.f-tipi .f-tondo-2 svg {
+  color: var(--ann2);
+}
+.f-campi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.f-campi label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+.f-campi .f-w {
+  grid-column: 1 / -1;
+}
+.f-campi :is(input, select, textarea) {
+  width: 100%;
+  height: 44px;
+  border: 1px solid #8d8d92;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+}
+.f-campi textarea {
+  height: auto;
+  min-height: 104px;
+  padding: 11px 12px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.f-campi [aria-invalid='true'] {
+  border-color: #b3201f;
+}
+.f-comp .f-err:empty {
+  display: none;
+}
+.f-comp .f-err {
+  margin-top: 12px;
+}
+.f-fine {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.f-post {
+  border: 1px solid var(--l);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+}
+.f-post header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.f-post header > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.f-post header strong {
+  font-weight: 600;
+}
+.f-post header p {
+  color: var(--g);
+  font-size: 0.9375rem;
+}
+.f-tondo-0 {
+  --k: var(--ann0);
+}
+.f-tondo-1 {
+  --k: var(--ann1);
+}
+.f-tondo-2 {
+  --k: var(--ann2);
+}
+.f-post .f-tondo-0,
+.f-post .f-tondo-1,
+.f-post .f-tondo-2 {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--k);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.f-corpo {
+  margin-top: 14px;
+  white-space: pre-line;
+  max-width: 66ch;
+  overflow-wrap: anywhere;
+}
+.f-alleg {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  background: #f6f6f7;
+  border-radius: 10px;
+  padding: 12px 14px;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.f-alleg strong {
+  font-weight: 600;
+  display: block;
+}
+.f-alleg span {
+  color: var(--g);
+}
+button.f-alleg {
+  cursor: pointer;
+}
+button.f-alleg:hover {
+  background: #ececef;
+}
+.f-alleg .f-data {
+  background: #fff;
+}
+.f-ann-no {
+  margin-top: 16px;
+}
+.f-att-tit {
+  margin-top: 40px;
+}
+.f-cons {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .f-campi {
+    grid-template-columns: 1fr;
+  }
+  .f-comp,
+  .f-post {
+    padding: 16px;
+  }
+}

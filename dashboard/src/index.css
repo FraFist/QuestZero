@@ -2277,3 +2277,54 @@ a.attivita-riga:hover {
     max-width: 140px;
   }
 }
+
+/* Annunci del formatore nella bacheca dello studente (RF-42) */
+.annunci {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.annuncio {
+  padding: var(--s-4);
+  border: 1px solid var(--p-line);
+  border-left: 4px solid var(--k, var(--p-action));
+  border-radius: var(--r-md);
+  background: var(--p-card);
+  display: grid;
+  gap: var(--s-2);
+}
+.annuncio-avviso {
+  --k: #7b3fd0;
+}
+.annuncio-incontro {
+  --k: #0b7894;
+}
+.annuncio-lezione {
+  --k: #8a5220;
+}
+.annuncio-testa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  align-items: baseline;
+  margin: 0;
+}
+.annuncio-testa .muted {
+  font-size: var(--t-small);
+}
+.annuncio-corpo {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: 66ch;
+}
+.annuncio-alleg {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--p-bg);
+  font-size: var(--t-small);
+  justify-self: start;
+}
