@@ -1,6 +1,7 @@
 // Bacheca del corso dello studente (RF-31): a sinistra cosa fare adesso, con il pulsante giusto
 // (quiz d'ingresso, lezioni, ripasso, esito); al centro, se la classe ha un corso, il percorso a
-// tappe Prima / In aula / Dopo (RF-32, RF-33, RF-34), poi le sue ultime attività.
+// tappe Prima / In aula / Dopo (RF-32, RF-33, RF-34), poi gli annunci del formatore (RF-42) e le
+// sue ultime attività.
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useCorso } from './corsoContesto'
@@ -11,6 +12,7 @@ import { coursePath, type Stage } from '../../lib/courses'
 import { outcomeOf } from '../../lib/results'
 import { ElencoAttivita } from '../../components/ElencoAttivita'
 import { Incontri } from '../../components/Incontri'
+import { AnnunciStudente } from '../../components/AnnunciStudente'
 
 const STATE_LABEL: Record<Stage['state'], string> = { fatta: 'Fatto', adesso: 'Adesso', poi: 'Più avanti' }
 
@@ -22,7 +24,7 @@ function missingAfter(material: StudyMaterial | null, progress: ProgressRow[]): 
 }
 
 export function CorsoBacheca() {
-  const { material, progress, attempts, review, base, course, status, model, quiz, meetings } = useCorso()
+  const { material, progress, attempts, review, base, course, status, model, quiz, meetings, posts } = useCorso()
   const back = `${base}/lezioni`
   // L'ora di apertura della pagina basta per dividere incontri passati e prossimi.
   const [now] = useState(() => new Date())
@@ -147,6 +149,17 @@ export function CorsoBacheca() {
                 </li>
               ))}
             </ol>
+          </section>
+        )}
+        {course.classId && (
+          <section className="sezione" aria-labelledby="titolo-annunci">
+            <h2 id="titolo-annunci">Annunci del formatore</h2>
+            <AnnunciStudente
+              posts={posts}
+              meetings={meetings}
+              lessons={(material?.lessons ?? []).map((l) => ({ id: l.id, title: l.title }))}
+              lessonHref={(lessonId) => lessonLink(course.scenarioId, lessonId, base, course.courseId)}
+            />
           </section>
         )}
         <section className="sezione" aria-labelledby="titolo-attivita">

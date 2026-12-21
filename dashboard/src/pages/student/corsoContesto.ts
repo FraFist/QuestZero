@@ -4,6 +4,7 @@ import type { Course } from '../../lib/navigation'
 import type { ProgressRow, ReviewItem, StudyMaterial } from '../../lib/study'
 import type { AttemptOverview, ErrorItem } from '../../lib/results'
 import type { CourseModel, EntryQuizRow, Meeting } from '../../lib/courses'
+import type { Annuncio } from '../../lib/annunci'
 
 export interface CourseContext {
   course: Course
@@ -14,6 +15,8 @@ export interface CourseContext {
   material: StudyMaterial | null
   /** Incontri in aula della classe (RF-34). */
   meetings: Meeting[]
+  /** Annunci del formatore nella bacheca della classe (RF-42). */
+  posts: Annuncio[]
   /** Il quiz d'ingresso fatto dallo studente per questo corso (RF-33), se l'ha fatto. */
   quiz: EntryQuizRow | null
   /** Ricarica i dati (dopo il quiz d'ingresso). */

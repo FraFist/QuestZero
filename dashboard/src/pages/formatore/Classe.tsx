@@ -6,7 +6,7 @@
 // banner cambia colore e disegno (punto 4). Annunci e foto arrivano nei passi successivi: fino ad
 // allora i loro pulsanti non ci sono.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
 import { addMember, deleteClass, removeMember, saveClassLook, setArchived } from '../../lib/classesData'
@@ -39,7 +39,9 @@ import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
 import { Menu } from '../../components/formatore/Menu'
 import { useAvviso } from '../../components/formatore/avviso-context'
-import { ModuloIncontro } from './Calendario'
+import { Annunci, DataTile } from '../../components/formatore/Annunci'
+import { loadPosts } from '../../lib/annunciData'
+import type { Annuncio } from '../../lib/annunci'
 
 const SCHEDE = [
   { id: '', label: 'Bacheca' },
@@ -73,6 +75,8 @@ interface Dati {
   course: CourseModel | null
   material: StudyMaterial | null
   meetings: Meeting[]
+  /** Annunci della bacheca (RF-42). */
+  posts: Annuncio[]
   entryQuiz: EntryQuizRow[]
   attempts: AttemptOverview[]
   errors: AttemptError[]
@@ -101,7 +105,7 @@ export function Classe() {
       }
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
       const addedAt = new Map((cls.data.class_members ?? []).map((m) => [m.participant_id, m.added_at]))
-      const [students, names, materials, attempts, sessions, courses, meetings, quiz] = await Promise.all([
+      const [students, names, materials, attempts, sessions, courses, meetings, quiz, posts] = await Promise.all([
         supabase.from('profiles').select('id, participant_code, first_name, last_name, trainer_id').eq('role', 'participant'),
         loadScenarioNames(),
         loadMaterials(),
@@ -116,6 +120,7 @@ export function Classe() {
         loadCourses(),
         loadMeetings([id]),
         loadEntryQuiz(memberIds),
+        loadPosts(id),
       ])
       const ids = (attempts.data ?? []).map((a) => a.attempt_id)
       const errors = ids.length ? await supabase.from('attempt_errors').select('*').in('attempt_id', ids) : { data: [] }
@@ -139,6 +144,7 @@ export function Classe() {
         course,
         material: material ? materialForCourse(material, course) : null,
         meetings,
+        posts,
         entryQuiz: course ? quiz.filter((q) => q.course_id === course.courseId) : [],
         attempts: attempts.data ?? [],
         errors: errors.data ?? [],
@@ -329,15 +335,15 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
         <p className="f-arcn">
           <FIcona name="archivio" />
           <span>
-            Classe archiviata il {longDate(cls.archived_at!)}. Puoi ancora consultarla; per avviare sessioni o aggiungere studenti e incontri,
+            Classe archiviata il {longDate(cls.archived_at!)}. Puoi ancora consultarla; per avviare sessioni o aggiungere studenti, incontri e annunci,
             riattivala.
           </span>
         </p>
       )}
 
-      {scheda === '' && <Bacheca dati={dati} attiva={attiva} reload={reload} />}
+      {scheda === '' && <Bacheca dati={dati} attiva={attiva} canEdit={canEdit} reload={reload} />}
       {scheda === 'studenti' && <Studenti dati={dati} canEdit={canEdit} attiva={attiva} reload={reload} />}
-      {scheda === 'lezioni' && <Lezioni dati={dati} />}
+      {scheda === 'lezioni' && <Lezioni dati={dati} consiglia={attiva && canEdit} />}
       {scheda === 'risultati' && <Risultati dati={dati} />}
 
       <Finestra open={elimina} onClose={() => setElimina(false)} labelledBy="f-eli-tit">
@@ -376,22 +382,16 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
   )
 }
 
-function DataTile({ iso }: { iso: string }) {
-  const d = new Date(iso)
-  const mese = new Intl.DateTimeFormat('it-IT', { month: 'short', timeZone: 'Europe/Rome' }).format(d).replace('.', '')
-  return (
-    <div className="f-data">
-      <b>{Number(dayKey(iso).slice(8))}</b>
-      <span>{mese}</span>
-    </div>
-  )
-}
-
-function Bacheca({ dati, attiva, reload }: { dati: Dati; attiva: boolean; reload: () => void }) {
+function Bacheca({ dati, attiva, canEdit, reload }: { dati: Dati; attiva: boolean; canEdit: boolean; reload: () => void }) {
   const { cls } = dati
-  const avviso = useAvviso()
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Lezione da consigliare, arrivata da "Consiglia in bacheca" nella scheda Lezioni.
+  const [consiglia] = useState<string | null>(() => (location.state as { consiglia?: string } | null)?.consiglia ?? null)
+  useEffect(() => {
+    if (consiglia) navigate(location.pathname, { replace: true, state: null })
+  }, [consiglia, navigate, location.pathname])
   const [now] = useState(() => new Date())
-  const [modulo, setModulo] = useState(false)
   const next = splitMeetings(dati.meetings, now).next
   const feed = useMemo(
     () =>
@@ -434,15 +434,21 @@ function Bacheca({ dati, attiva, reload }: { dati: Dati; attiva: boolean; reload
             Tutti gli incontri nel Calendario
           </Link>
         )}
-        {attiva && (
-          <button className="f-txt" type="button" onClick={() => setModulo(true)}>
-            Aggiungi un incontro
-          </button>
-        )}
       </section>
 
       <section>
-        <h2>Attività</h2>
+        <h2 className="f-nv">Annunci</h2>
+        <Annunci
+          classId={cls.id}
+          posts={dati.posts}
+          meetings={dati.meetings}
+          lessons={(dati.material?.lessons ?? []).map((l) => ({ id: l.id, title: l.title }))}
+          canWrite={attiva && canEdit}
+          canDelete={canEdit}
+          consiglia={consiglia}
+          onChanged={reload}
+        />
+        <h2 className="f-att-tit">Attività degli studenti</h2>
         {feed.length === 0 ? (
           <p className="f-gr">Ancora niente: le iscrizioni, le sessioni e le simulazioni compariranno qui.</p>
         ) : (
@@ -463,24 +469,6 @@ function Bacheca({ dati, attiva, reload }: { dati: Dati; attiva: boolean; reload
           </ol>
         )}
       </section>
-
-      <Finestra open={modulo} onClose={() => setModulo(false)} labelledBy="f-nin-tit" closeOnBackdrop={false}>
-        {modulo && (
-          <ModuloIncontro
-            meeting={null}
-            day=""
-            classes={[{ id: cls.id, name: cls.name }]}
-            defaultClass={cls.id}
-            today={dayKey(now)}
-            onCancel={() => setModulo(false)}
-            onSaved={() => {
-              setModulo(false)
-              avviso('Incontro aggiunto.')
-              reload()
-            }}
-          />
-        )}
-      </Finestra>
     </div>
   )
 }
@@ -652,8 +640,17 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
   )
 }
 
-function Lezioni({ dati }: { dati: Dati }) {
-  const { material, course } = dati
+function Lezioni({ dati, consiglia }: { dati: Dati; consiglia: boolean }) {
+  const { material, course, cls } = dati
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Lezione da aprire, arrivata da "Apri la lezione" in un annuncio.
+  const [apri] = useState<string | null>(() => (location.state as { apri?: string } | null)?.apri ?? null)
+  useEffect(() => {
+    if (!apri) return
+    document.getElementById(`f-lez-${apri}`)?.scrollIntoView({ block: 'center' })
+    navigate(location.pathname, { replace: true, state: null })
+  }, [apri, navigate, location.pathname])
   if (!material) {
     return (
       <div className="f-nul">
@@ -664,7 +661,7 @@ function Lezioni({ dati }: { dati: Dati }) {
   }
   return (
     <section aria-label="Lezioni della classe">
-      <p className="f-fac">Le lezioni sono facoltative: ogni studente le legge quando vuole, nella sua classe. Puoi aprirle per vedere cosa contengono.</p>
+      <p className="f-fac">Le lezioni sono facoltative: ogni studente le legge quando vuole, nella sua classe. Puoi aprirle per vedere cosa contengono{consiglia ? ' e consigliarne una nella bacheca' : ''}.</p>
       {PHASE_ORDER.map((phase) => {
         const lessons = material.lessons.filter((l) => l.phase === phase)
         if (lessons.length === 0) return null
@@ -673,7 +670,7 @@ function Lezioni({ dati }: { dati: Dati }) {
             <h2>{PHASE_LABELS[phase]}</h2>
             <div className="f-libri">
               {lessons.map((l) => (
-                <details key={l.id}>
+                <details key={l.id} id={`f-lez-${l.id}`} open={apri === l.id ? true : undefined}>
                   <summary>
                     <FIcona name="avanti" className="f-fr" />
                     <strong>{l.title}</strong>
@@ -693,6 +690,15 @@ function Lezioni({ dati }: { dati: Dati }) {
                           <p>{s.text}</p>
                         </div>
                       ))
+                    )}
+                    {consiglia && (
+                      <button
+                        className="f-btn f-due f-cons"
+                        type="button"
+                        onClick={() => navigate(`/classi/${cls.id}`, { state: { consiglia: l.id } })}
+                      >
+                        Consiglia in bacheca
+                      </button>
                     )}
                   </div>
                 </details>
