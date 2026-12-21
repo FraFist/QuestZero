@@ -2289,7 +2289,6 @@ a.attivita-riga:hover {
 .annuncio {
   padding: var(--s-4);
   border: 1px solid var(--p-line);
-  border-left: 4px solid var(--k, var(--p-action));
   border-radius: var(--r-md);
   background: var(--p-card);
   display: grid;
@@ -2310,6 +2309,9 @@ a.attivita-riga:hover {
   gap: var(--s-1) var(--s-3);
   align-items: baseline;
   margin: 0;
+}
+.annuncio-testa > strong {
+  color: var(--k, var(--p-action));
 }
 .annuncio-testa .muted {
   font-size: var(--t-small);
