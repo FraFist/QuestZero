@@ -1,305 +1,184 @@
 ---
 name: QuestZero
-description: Dashboard chiara e ordinata per chi forma alla sicurezza, con il blu solo dove si agisce
+description: Dashboard bianca e luminosa per chi forma alla sicurezza, a metà tra Notion e Google Classroom
 colors:
-  blu-elettrico: "#2b50ff"
-  blu-elettrico-premuto: "#2545e0"
-  notte: "#0b1026"
-  grigio-testo: "#616677"
-  fondo-pagina: "#f5f6f8"
-  fondo-spento: "#e9ebf0"
-  scelta: "#eceef3"
-  carta: "#ffffff"
-  linea: "rgb(11 16 38 / 0.12)"
-  esito-positivo: "#0a6b3b"
-  esito-negativo: "#b3261e"
-  grigio-su-notte: "#9297a4"
-  errore-su-notte: "#ff8a80"
+  inchiostro: "#141416"
+  grigio-testo: "#66666b"
+  linea: "#e6e6e9"
+  fondo: "#ffffff"
+  campo: "#f1f1f2"
+  campo-hover: "#e9e9eb"
+  riquadro-grigio: "#f6f6f7"
+  secondario: "#ededee"
+  secondario-hover: "#dfdfe1"
+  blu: "#2b50ff"
+  blu-hover: "#2545e0"
+  pericolo: "#b3201f"
+  pericolo-hover: "#971a19"
+  esito-superato: "#0a9a5f"
+  esito-da-ripetere: "#d3302f"
+  avatar: "#18224a"
+  avviso: "#7b3fd0"
+  incontro: "#0b7894"
+  lezione: "#8a5220"
 typography:
-  display:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
-    fontSize: "clamp(2.75rem, 5.2vw, 4.75rem)"
+  famiglia: "Public Sans Variable, system-ui, sans-serif"
+  titolo-pagina:
+    fontSize: "2.75rem"
     fontWeight: 700
-    lineHeight: 1
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.025em"
-  title:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 600
-    lineHeight: 1.15
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  titolo-sezione:
+    fontSize: "1.375rem"
+    fontWeight: 700
     letterSpacing: "-0.015em"
-  lead:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 400
-    lineHeight: 1.6
-  body:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
+  titolo-carta:
+    fontSize: "1.1875rem"
+    fontWeight: 650
+  testo:
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.6
-  small:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: "Reddit Sans Variable, system-ui, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 500
-    lineHeight: 1.6
-  code:
-    fontFamily: "JetBrains Mono Variable, ui-monospace, Consolas, monospace"
-    fontSize: "clamp(3rem, 7vw, 5.5rem)"
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: "0.02em"
+    lineHeight: 1.5
 rounded:
-  sm: "4px"
-  md: "4px"
-  lg: "6px"
-spacing:
-  s-1: "4px"
-  s-2: "8px"
-  s-3: "12px"
-  s-4: "16px"
-  s-5: "24px"
-  s-6: "32px"
-  s-7: "48px"
-  s-8: "64px"
-  s-9: "96px"
-components:
-  button-primary:
-    backgroundColor: "{colors.blu-elettrico}"
-    textColor: "{colors.carta}"
-    rounded: "{rounded.sm}"
-    padding: "0 24px"
-    height: "44px"
-  button-primary-hover:
-    backgroundColor: "{colors.blu-elettrico-premuto}"
-  button-secondary:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.notte}"
-    rounded: "{rounded.sm}"
-    padding: "0 24px"
-    height: "44px"
-  button-danger:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.esito-negativo}"
-    rounded: "{rounded.sm}"
-    padding: "0 24px"
-    height: "44px"
-  input:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.notte}"
-    rounded: "{rounded.sm}"
-    padding: "0 16px"
-    height: "48px"
-  card:
-    backgroundColor: "{colors.carta}"
-    textColor: "{colors.notte}"
-    rounded: "{rounded.lg}"
-    padding: "32px"
-  nav-item:
-    textColor: "{colors.grigio-testo}"
-    rounded: "{rounded.sm}"
-    padding: "0 12px"
-    height: "44px"
-  nav-item-active:
-    backgroundColor: "{colors.scelta}"
-    textColor: "{colors.notte}"
-  outcome-passed:
-    textColor: "{colors.esito-positivo}"
-    height: "24px"
-  outcome-failed:
-    textColor: "{colors.esito-negativo}"
-    height: "24px"
-  live-panel:
-    backgroundColor: "{colors.notte}"
-    textColor: "{colors.carta}"
-    rounded: "{rounded.lg}"
-    padding: "32px"
+  piccolo: "7px"
+  pulsante: "8px"
+  copertina: "10px"
+  riquadro: "12px"
+  finestra: "14px"
 ---
 
 # Design System: QuestZero
 
+Questo documento descrive lo stile approvato da Francesco il 21/12/2026 con le anteprime in
+`anteprime/definitive/`. Vale oggi per la **parte del formatore** (Classi, Calendario, Sessioni,
+Studenti, Report, Impostazioni). Le pagine dello **studente**, dell'**amministratore** e
+dell'**accesso** non sono ancora ridisegnate: tengono lo stile vecchio (`index.css` e
+`tema.css`, Reddit Sans) finché non avranno le loro anteprime.
+
+Nel codice lo stile nuovo sta in `dashboard/src/formatore.css`, tutto dentro la classe radice
+`.fo` con nomi che iniziano per `f-`: così non tocca le pagine con lo stile vecchio, e lo stile
+vecchio non entra nelle pagine nuove.
+
 ## Overview
 
-**Creative North Star: "Il registro dell'istruttore"**
-
-La dashboard è il registro di chi conduce l'aula: ordinato, chiaro, sempre pronto da consultare. I dati stanno su carte bianche con un filo di bordo, sopra un fondo grigio neutro, con un solo carattere e un solo colore forte. Chi la usa guarda soprattutto le persone, non lo schermo, quindi ogni pagina deve dire subito a che punto si è e cosa fare adesso.
-
-Il blu del marchio segna le azioni e il punto in cui ci si trova. Verde e rosso dicono solo com'è andata. Tutto il resto è neutro: niente pastelli, niente ombre sulle carte. La dashboard serve per corsi diversi, quindi colori, icone e testi non parlano solo di antincendio. Quando la sessione è dal vivo, il registro lascia il posto a un pannello scuro con numeri enormi: è l'unico cambio di scena dentro l'applicazione.
-
-I valori vengono da `dashboard/src/index.css` (la base) e da `dashboard/src/tema.css` (caricato dopo: dove i due differiscono, vale il tema).
-
-**Key Characteristics:**
-- Carte bianche con bordo sottile, su fondo neutro, senza ombra.
-- Elenchi a righe con ricerca: devono reggere decine di classi e centinaia di studenti.
-- Un solo carattere, Reddit Sans; JetBrains Mono solo per i codici.
-- Un solo pulsante pieno per gruppo di azioni.
-- Angoli poco tondi, da 4 a 6px.
-- Pannello scuro solo per la sessione dal vivo e per la vista in aula.
+Bianco, luminoso, poche linee. Il riferimento è un mix di Notion (menu chiaro a sinistra, testo
+nero, grigi caldi) e Google Classroom (ogni classe ha una copertina colorata con un disegno
+grande). Il colore pieno compare solo nelle copertine; il resto dell'interfaccia è nero, grigio
+e un solo blu per l'azione principale.
 
 ## Colors
 
-Una base neutra, un blu acceso per agire, verde e rosso per gli esiti. Nessun altro colore.
+- **Inchiostro `#141416`** per testo e titoli, mai nero puro. **Grigio `#66666b`** per il testo
+  secondario. **Linea `#e6e6e9`** per separare righe e la barra del menu.
+- **Blu `#2b50ff`** (premuto `#2545e0`): pulsante principale, link al passaggio del mouse,
+  bordo del campo attivo, pallino delle sessioni aperte. Un solo blu, niente Blu Luce.
+- **Grigi di superficie**: campi `#f1f1f2` (al passaggio `#e9e9eb`, attivo bianco con bordo blu),
+  pulsante secondario `#ededee` (al passaggio `#dfdfe1`), riquadri laterali `#f6f6f7`.
+- **Rosso `#b3201f`** solo per azioni che non si annullano (Elimina, Esci) e per gli errori.
+- **Esiti**: pallino verde `#0a9a5f` superata, rosso `#d3302f` da ripetere, cerchio vuoto grigio
+  per interrotta e mai iniziata. Il testo resta nero accanto al pallino.
+- **Annunci della bacheca**: colori fissi, diversi da quelli delle classi: avviso viola
+  `#7b3fd0`, incontro petrolio `#0b7894`, lezione marrone `#8a5220`.
 
-### Primary
-- **Blu Elettrico** (#2b50ff): il colore del marchio. Pulsante principale, link, contorno del focus, barre dei dati, scelta attiva. Riempie una pagina intera solo nell'accesso da computer.
-- **Blu Elettrico premuto** (#2545e0): il pulsante principale al passaggio del puntatore.
+### Tinte delle classi
 
-### Neutral
-- **Notte** (#0b1026): testo principale e fondo del pannello dal vivo. Sostituisce il nero ovunque.
-- **Grigio testo** (#616677): testi di supporto, etichette, voci non attive.
-- **Fondo pagina** (#f5f6f8): lo sfondo dietro le carte.
-- **Fondo spento** (#e9ebf0): avvisi neutri, avatar, binario delle barre di avanzamento.
-- **Scelta** (#eceef3): voce di menu, scheda o riga attiva, con testo Notte e un segno blu accanto (icona o pallino).
-- **Carta** (#ffffff): carte, tabelle, campi, barra laterale.
-- **Linea** (rgb(11 16 38 / 0.12)): bordo delle carte, separatori tra righe e sezioni.
+Sei tinte, ognuna con una sfumatura per la copertina e tre toni per il disegno
+(chiaro, medio, scuro):
 
-### Stati
-- **Esito positivo** (#0a6b3b) ed **esito negativo** (#b3261e), come testo e punto, mai come fondo: superato, non superato, errori, conferme.
-- **Sul pannello Notte**: etichette in grigio (#9297a4), errori in rosso chiaro (#ff8a80).
+| Nome | Sfumatura (115°) | Tinta piena | Chiaro | Medio | Scuro |
+|---|---|---|---|---|---|
+| Blu | `#101d6b → #2443e0 → #4a74ff` | `#2b50ff` | `#d6deff` | `#8fa5ff` | `#1a35b5` |
+| Arancione | `#7a1f08 → #c2410f → #ff7a45` | `#c2410f` | `#ffe3d8` | `#ffb296` | `#b93c14` |
+| Verde | `#04392a → #0a7a50 → #17b878` | `#0a7a50` | `#d2f5e4` | `#79d8ae` | `#07664a` |
+| Giallo | `#ee9500 → #ffbe1f → #ffd95e` | `#ffbe1f` | `#fff6d9` | `#e39a00` | `#6d4600` |
+| Rosa | `#6b0f3a → #c22763 → #f95f98` | `#b81f5b` | `#ffdfea` | `#ffa3c4` | `#a11d55` |
+| Notte | `#070b1d → #18224a → #3a4a8c` | `#18224a` | `#dce1f7` | `#7381b5` | `#3b4878` |
 
-### Named Rules
-**The Un Solo Blu Rule.** Il Blu Elettrico pieno vuol dire «qui si agisce» oppure «sei qui». Non si usa come decorazione delle pagine interne.
+Sul giallo il testo è scuro (`#141416`), sulle altre bianco. Nel Calendario gli incontri hanno
+la tinta piena della classe. Dentro la pagina di una classe il pulsante principale prende la
+tinta della classe; con una foto propria nel banner torna blu.
 
-**The Mai Solo Colore Rule.** Ogni stato ha anche la sua parola: «Superato», «Non superato», «In corso». Togliendo il colore, la pagina deve dire le stesse cose.
-
-**The Niente Pastelli Rule.** Nessun fondo tenue colorato, neanche per icone, avatar, date o esiti. Se una cosa va distinta, si usa la parola, la posizione o lo spessore.
+Disegni delle classi (SVG 120×100 con i tre toni): Casco, Furgone, Scatole, Cono, Muletto,
+Fabbrica. Finché il formatore non li sceglie, tinta e disegno si ricavano dall'identificativo
+della classe, sempre uguali per la stessa classe. Gli scenari hanno un disegno proprio; uno
+scenario nuovo senza disegno usa quello generico.
 
 ## Typography
 
-**Display Font:** Reddit Sans (con system-ui)
-**Body Font:** Reddit Sans (con system-ui)
-**Label/Mono Font:** JetBrains Mono (con ui-monospace, Consolas), solo per il codice di abbinamento
+Un solo carattere, **Public Sans** (variabile, già nelle dipendenze), 16px, interlinea 1,5.
 
-**Character:** Un sans aperto e amichevole ma ordinato. La gerarchia nasce da grandezza e colore, più che dallo spessore.
-
-### Hierarchy
-- **Display** (700, clamp(2.75rem, 5.2vw, 4.75rem), 1): solo la frase della pagina di accesso.
-- **Headline** (600, 2rem, 1.15): il titolo della pagina; sul telefono 1.625rem.
-- **Title** (600, 1.25rem, 1.15): titoli di sezione e nomi delle classi.
-- **Lead** (400, 1.125rem, 1.6): la riga sotto il titolo, in grigio testo.
-- **Body** (400, 1rem, 1.6): testo corrente, campi, pulsanti (a 500). Massimo 62 caratteri per riga.
-- **Small** (400, 0.875rem, 1.6): tabelle, testi di supporto, etichette dei campi (a 500).
-- **Label** (500, 0.8125rem): intestazioni di tabella, esiti, note brevi.
-- **Code** (JetBrains Mono 500, clamp(3rem, 7vw, 5.5rem), 1): le 6 cifre del visore.
-- **Misure dal vivo** (500, clamp(2.5rem, 4.4vw, 3.75rem), 1): tempo, errori, punti. In aula crescono fino a clamp(3.5rem, 9vw, 9rem).
-
-### Named Rules
-**The Seicento Massimo Rule.** Tre spessori: 400 per leggere, 500 per etichette e pulsanti, 600 per titoli, cifre e voci attive. Il 700 vive solo nella frase della pagina di accesso.
-
-**The Cifre in Colonna Rule.** Numeri in tabella, tempi e conteggi usano cifre a larghezza fissa e, in colonna, si allineano a destra.
+- Titolo della pagina: 2,75rem, peso 700, lettere strette (-0,03em); 2rem sul telefono.
+- Titolo di sezione: 1,375rem, peso 700. Titolo di carta: 1,1875rem, peso 650.
+- Etichette dei campi: 0,9375rem, peso 500. Testo secondario in grigio.
+- Numeri in colonna con cifre a larghezza fissa (`tabular-nums`).
 
 ## Layout
 
-- **Cornice:** barra laterale bianca fissa di 264px e contenuto accanto, largo al massimo 1240px, con margini laterali da 20 a 56px.
-- **Ritmo:** scala da 4 a 96px. 32px tra i blocchi della pagina, 24px dentro un blocco, 16px tra carte vicine, da 8 a 12px tra elementi dello stesso gruppo.
-- **Griglie:** carte che si dispongono da sole (almeno 300px le classi dello studente). La pagina iniziale affianca le classi a una colonna di 300px per l'agenda.
-- **Densità:** righe di tabella da 48px, controlli da 44 a 48px. Compatta ma facile da toccare anche su un tablet.
-- **Barra delle scelte:** nei moduli lunghi, il riepilogo e il pulsante principale restano fissi in basso.
-- **Sotto i 900px:** il menu diventa una barra di schede in basso, con icona ed etichetta; in alto restano logo, ente e uscita.
-- **Sotto i 640px:** le tabelle principali diventano schede, una per riga; le cifre vanno due per riga; i filtri si impilano. Niente esce dallo schermo di lato.
+- **Menu a sinistra**, largo 232px, bianco con una linea a destra, fisso in altezza: logo,
+  poi Classi, Calendario, Sessioni (con il numero di sessioni aperte in un tondino blu),
+  Studenti, Report. In fondo Impostazioni e il proprio nome con l'avatar.
+- **Contenuto**: margini 56px sopra e 48px ai lati, larghezza massima 1020px al centro
+  (1240px nel Calendario).
+- **Telefono** (sotto 760px): il menu diventa una barra in basso con cinque voci, Classi,
+  Calendario, Sessioni, Studenti, Profilo. Report e Impostazioni stanno dentro Profilo.
+  Le finestre diventano fogli che salgono dal basso.
+- Elenchi lunghi: righe con una linea sotto, raggruppate (per giorno, per lettera, per classe),
+  20-25 alla volta con "Mostra altri". Filtri sopra l'elenco, con il conteggio a destra.
 
 ## Elevation & Depth
 
-La pagina è piatta: un filo di bordo separa la carta dal fondo. L'ombra vuol dire solo «questo sta sopra la pagina».
-
-### Shadow Vocabulary
-- **Sopra** (`box-shadow: 0 4px 16px rgb(11 16 38 / 0.1)`): solo la finestra di dialogo e la barra fissa delle scelte.
-
-### Named Rules
-**The Filo di Bordo Rule.** Carte, tabelle e riquadri hanno un bordo di 1px e nessuna ombra. Al passaggio del puntatore il bordo si scurisce; la carta non si muove. Mai una fascia colorata su un solo lato.
+Niente ombre sulle carte e sulle righe. Un'ombra leggera (`0 10px 32px rgb(20 20 22 / .14)`)
+solo per ciò che galleggia: il pop-up del profilo, la scheda di un incontro, i menu "⋯".
+Le finestre al centro hanno lo sfondo scurito (`rgb(20 20 22 / .38)`) e nessuna ombra.
 
 ## Shapes
 
-- **Angoli contenuti:** 4px per controlli e riquadri interni, 6px per carte, tabelle e finestre.
-- **Cerchio:** solo avatar e punti di stato. Niente pillole.
-- **Icone:** disegnate per la dashboard in `dashboard/src/components/Icona.tsx`, a tratto singolo di 1.75 su griglia 24, estremità arrotondate. Sempre senza riquadro colorato dietro. La fiamma compare solo negli scenari di incendio; uno scenario sconosciuto usa il visore.
-- **La Z:** il simbolo del marchio, grande e trasparente (bianco all'8%), compare solo nella pagina di accesso. È sempre intero, dritto e di un solo colore, come vuole `brand/logo/GUIDA-LOGO.md`.
+Angoli poco tondi: 7px voci del menu, 8px pulsanti e campi, 10px copertine, 12px riquadri,
+14px finestre. Avatar e pallini tondi.
 
 ## Components
 
-### Buttons
-Netti e tranquilli: rispondono al tocco, non chiedono attenzione.
-- **Shape:** angoli appena smussati (4px), alti 44px; 36px dentro le tabelle.
-- **Primary:** Blu Elettrico pieno, testo bianco a 500, 24px ai lati, nessuna ombra.
-- **Hover / Focus:** al passaggio sale di 1px in 150ms, alla pressione scende di 1px in 90ms. Focus da tastiera: contorno blu di 2px, staccato di 2px (bianco su fondo blu o Notte).
-- **Secondary:** bianco con bordo sottile (Notte al 14%), testo Notte.
-- **Danger:** come il secondario, con testo e bordo rossi. Non è mai un rosso pieno.
-- **Disabled:** opacità 0.45.
+### Pulsanti
+Alti 44px, angoli 8px, peso 600. Principale blu con testo bianco; secondario grigio `#ededee`;
+pericolo rosso. Un solo pulsante principale per pagina, sempre nello stesso posto.
+Le azioni minori sono link sottolineati in grigio o voci di un menu "⋯".
 
-### Chips
-- **Esito:** la parola a 500 con un punto di 8px davanti, senza fondo. Punto pieno verde, rosso o blu («In corso»); punto vuoto grigio per ciò che aspetta o non ha esito.
-- **Contesto:** testo in grigio, per esempio l'ambiente in Nuova sessione VR.
+### Campi
+Alti 44px, fondo grigio senza bordo; al clic fondo bianco e bordo blu; con un errore bordo rosso
+e messaggio rosso sotto. Gli elenchi a tendina hanno la freccia disegnata a destra.
 
-### Cards / Containers
-- **Corner Style:** 6px.
-- **Background:** bianco sul fondo pagina.
-- **Border:** 1px, colore Linea. Nessuna ombra.
-- **Internal Padding:** 32px (24px sul telefono e nei pannelli secondari).
+### Copertine
+Sfumatura della tinta e disegno grande in basso a destra, che al passaggio del mouse si sposta
+appena a sinistra (niente movimento con "riduci animazioni"). Le carte delle classi stanno in
+una griglia di colonne da almeno 290px; sotto la copertina nome e una riga grigia.
 
-### Tables
-Il cuore del registro.
-- **Intestazione:** etichette a 500 in grigio testo, scritte normalmente.
-- **Righe:** 48px, separate da una linea sottile, senza righe alterne. L'ultima non ha linea.
-- **Azioni:** a destra, con pulsanti da 36px.
-- **Ricerca e conteggio:** sopra ogni elenco che può crescere (sessioni, studenti; le classi oltre le 8).
+### Finestre
+- **Pop-up del profilo**: in basso a sinistra, largo 340px: avatar grande, nome, email, ruolo
+  ed ente, "Esci" piccolo e rosso in basso a destra. Sul telefono contiene anche Report e
+  Impostazioni.
+- **Impostazioni**: finestra al centro larga 520px: profilo, email, password (con "Cambia"),
+  ente assegnato dall'amministratore, "Esci" in basso a destra.
+- **Conferme** per ciò che non si annulla: il testo dice cosa sparisce e cosa resta.
+- **Avviso a scomparsa**: in basso al centro, fondo inchiostro, testo bianco, 3,5 secondi.
 
-### Inputs / Fields
-- **Style:** alto 48px, bianco, bordo sottile (Notte al 16%), angoli da 4px. L'etichetta è sempre visibile sopra il campo.
-- **Focus:** bordo Blu Elettrico e alone di 3px al 20%.
-- **Error:** bordo rosso e spiegazione in parole sotto il campo.
-
-### Navigation
-- **Barra laterale:** voci da 44px con icona e testo a 500 in grigio; quella attiva ha fondo Scelta, testo Notte a 600 e icona blu. In fondo, chi è collegato e l'uscita.
-- **Schede interne:** gruppo compatto su carta bianca; quella attiva è trattata come nel menu.
-- **Telefono:** barra fissa in basso, con l'icona attiva in blu.
-
-### Classi
-- **Formatore e amministratore:** una riga per classe, con nome e corso insieme, studenti e prossimo incontro.
-- **Studente:** una carta bianca con nome, corso e cosa fare adesso, perché di solito ha una o due classi.
-- **Pagina della classe:** nome e corso direttamente sulla pagina, senza testata colorata.
-
-### Cifre in apertura
-Una sola striscia tra due linee, con le cifre separate da un filo. Non carte, non icone.
-
-### Pannello dal vivo
-L'unico riquadro scuro delle pagine interne: fondo Notte, quattro misure con numeri enormi e una riga sottile sopra ognuna. Gli errori diventano rosso chiaro. La vista per l'aula è lo stesso linguaggio a tutto schermo. Accanto, ogni evento appena arrivato si illumina di blu e in 1,6s torna normale: è l'unico richiamo in movimento.
-
-### Percorso a tappe
-Prima, In aula, Dopo: tre carte numerate. La tappa di adesso ha il bordo blu; lo stato è scritto accanto al titolo.
-
-### Pagina di accesso
-Il momento del marchio. Sul computer è tutta Blu Elettrico, con la frase grande a sinistra, il modulo su una targa bianca a destra e la Z che si disegna sullo sfondo; entrando, la pagina blu sale come un sipario. Sul telefono è bianca, con logo blu e modulo direttamente sulla pagina.
+### Esiti
+Pallino colorato più testo: "Superata", "Da ripetere", "Interrotta", "Mai iniziata", con il
+numero di errori dopo la virgola. L'esito di una sessione è quello dell'ultimo tentativo.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usare un solo pulsante Blu Elettrico pieno per gruppo di azioni; le altre sono secondarie.
-- **Do** riusare i pezzi e le variabili già presenti prima di crearne di nuovi.
-- **Do** mettere le informazioni su carte bianche da 6px con un filo di bordo.
-- **Do** scrivere sempre lo stato a parole, oltre a colorarlo.
-- **Do** tenere i controlli ad almeno 44px; 36px solo dentro le righe di tabella.
-- **Do** usare il movimento come risposta: da 90 a 180ms, e quasi nullo per chi ha chiesto meno animazioni.
-- **Do** progettare anche le pagine dello studente prima per il computer, poi controllarle sul telefono.
+- Testi brevi, in italiano semplice, neutri rispetto allo scenario: "Scenario", "studente",
+  "sessione VR". Mai "situazione" né "partecipante" nell'interfaccia.
+- Nome e cognome dello studente accanto al codice in tutte le pagine del formatore; finché il
+  nome manca si vede il codice.
+- Pagine che reggono centinaia di classi e studenti: ricerca, filtri, gruppi e "Mostra altri".
+- Pulsanti che salvano e rileggono dati veri; se una cosa non funziona ancora, il pulsante non
+  c'è.
 
 ### Don't:
-- **Don't** superare lo spessore 600 fuori dalla frase della pagina di accesso.
-- **Don't** usare il nero puro: il testo è Notte (#0b1026).
-- **Don't** usare il Blu Luce (#8fa2ff) o il Verde Uscita (#12c46b) nell'interfaccia chiara: come testo si leggono male.
-- **Don't** mettere il Blu Elettrico sul fondo Notte: il contrasto è solo 3,3:1.
-- **Don't** arrotondare le carte oltre i 6px.
-- **Don't** usare fondi pastello, ombre sulle carte, sfumature o cerchi decorativi.
-- **Don't** scrivere testi che valgono solo per l'antincendio: i nomi arrivano dal corso e dallo scenario.
-- **Don't** usare riquadri tratteggiati.
-- **Don't** aprire altri pannelli scuri oltre alla sessione dal vivo e alla vista per l'aula.
-- **Don't** ridisegnare, ricolorare, ruotare o tagliare il logo e la Z.
+- Niente pastelli, niente ombre pesanti, niente angoli molto tondi.
+- Niente grandi blocchi colorati pieni con un numero dentro: il colore pieno solo nelle
+  copertine con il disegno.
+- Niente riquadri tratteggiati, niente frasi di avviso in cima alla pagina.
+- Niente barra nera "Solo anteprima": esiste solo nei file di `anteprime/`.
