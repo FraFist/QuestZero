@@ -10,6 +10,7 @@ import { Classi as FClassi } from './pages/formatore/Classi'
 import { Sessioni as FSessioni } from './pages/formatore/Sessioni'
 import { Sessione as FSessione } from './pages/formatore/Sessione'
 import { NuovaSessione as FNuovaSessione } from './pages/formatore/NuovaSessione'
+import { Calendario as FCalendario } from './pages/formatore/Calendario'
 import { LayoutFormatore } from './components/formatore/LayoutFormatore'
 import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
@@ -132,6 +133,7 @@ function Pages() {
           {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
           <Route index element={<FClassi />} />
           <Route path="sessioni" element={<FSessioni />} />
+          <Route path="calendario" element={<FCalendario />} />
           <Route path="sessioni/nuova" element={<FNuovaSessione />} />
           <Route path="sessioni/:id" element={<FSessione />} />
           <Route element={<PaginaVecchia />}>

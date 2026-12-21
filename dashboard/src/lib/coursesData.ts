@@ -60,3 +60,16 @@ export async function deleteMeeting(id: string): Promise<boolean> {
   const res = await supabase.from('class_meetings').delete().eq('id', id)
   return !res.error
 }
+
+/** Il formatore modifica un incontro dal Calendario (RF-41); la RLS lo permette solo sulle sue classi. */
+export async function updateMeeting(
+  id: string,
+  m: { classId: string; startsAt: string; place: string; kind: MeetingKind; note: string },
+): Promise<boolean> {
+  const res = await supabase
+    .from('class_meetings')
+    .update({ class_id: m.classId, starts_at: m.startsAt, place: m.place.trim(), kind: m.kind, note: m.note.trim() || null })
+    .eq('id', id)
+    .select('id')
+  return !res.error && (res.data?.length ?? 0) === 1
+}
