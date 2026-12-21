@@ -8,6 +8,7 @@ import { mustSetPassword, supabase } from './lib/supabase'
 import { Layout } from './components/Layout'
 import { Classi as FClassi } from './pages/formatore/Classi'
 import { Sessioni as FSessioni } from './pages/formatore/Sessioni'
+import { Sessione as FSessione } from './pages/formatore/Sessione'
 import { LayoutFormatore } from './components/formatore/LayoutFormatore'
 import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
@@ -134,6 +135,7 @@ function Pages() {
           {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
           <Route index element={<FClassi />} />
           <Route path="sessioni" element={<FSessioni />} />
+          <Route path="sessioni/:id" element={<FSessione />} />
           <Route element={<PaginaVecchia />}>
             <Route path="classi" element={<Navigate to="/" replace />} />
             <Route path="classi/:id" element={<ClasseLayout />}>
@@ -146,7 +148,6 @@ function Pages() {
             <Route path="studenti/:id" element={<Studente />} />
             {reportRoutes}
             <Route path="sessioni/nuova" element={<NuovaSessione />} />
-            <Route path="sessioni/:id" element={<Sessione />} />
           </Route>
         </Route>
       )}

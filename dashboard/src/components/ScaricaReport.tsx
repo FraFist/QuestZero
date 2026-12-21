@@ -5,7 +5,19 @@ import { supabase } from '../lib/supabase'
 import { buildReport, type ReportSession } from '../lib/report'
 import { groupErrors } from '../lib/results'
 
-export function ScaricaReport({ sessionId, session }: { sessionId: string; session: ReportSession }) {
+export function ScaricaReport({
+  sessionId,
+  session,
+  className = 'btn btn-secondario',
+  label = 'Scarica report PDF',
+  errorClassName = 'errore-campo',
+}: {
+  sessionId: string
+  session: ReportSession
+  className?: string
+  label?: string
+  errorClassName?: string
+}) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
 
@@ -30,11 +42,11 @@ export function ScaricaReport({ sessionId, session }: { sessionId: string; sessi
 
   return (
     <>
-      <button className="btn btn-secondario" type="button" onClick={() => void download()} disabled={busy}>
-        {busy ? 'Preparazione…' : 'Scarica report PDF'}
+      <button className={className} type="button" onClick={() => void download()} disabled={busy}>
+        {busy ? 'Preparazione…' : label}
       </button>
       {error && (
-        <span className="errore-campo" role="alert">
+        <span className={errorClassName} role="alert">
           Report non creato: controlla la connessione e riprova.
         </span>
       )}
