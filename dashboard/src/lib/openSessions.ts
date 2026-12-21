@@ -2,8 +2,9 @@
 // Aperta = non chiusa e con un segno di vita nelle ultime 2 ore: una sessione dimenticata
 // con il codice scaduto non resta accesa per sempre. La RLS conta solo le sue (RF-22).
 import { supabase } from './supabase'
+import { OPEN_WINDOW_MS } from './elencoSessioni'
 
-export const OPEN_WINDOW_MS = 2 * 60 * 60 * 1000
+export { OPEN_WINDOW_MS }
 
 export function openSince(now: number): string {
   return new Date(now - OPEN_WINDOW_MS).toISOString()
