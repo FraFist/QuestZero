@@ -1,6 +1,6 @@
 // Test delle classi (RF-31): testi e ordine, senza database.
 import { describe, expect, it } from 'vitest'
-import { CLASS_COLORS, classColor, classOverview, membersLabel, sortClasses, validateClassName } from './classes'
+import { classOverview, filterClassRows, membersLabel, sortClasses, validateClassName } from './classes'
 
 describe('validateClassName (RF-31)', () => {
   it('rifiuta nomi vuoti o troppo lunghi', () => {
@@ -49,11 +49,16 @@ describe('classOverview (RF-31, RF-26)', () => {
   })
 })
 
-describe('classColor', () => {
-  it('stesso colore per la stessa classe, sempre dalla tavolozza', () => {
-    expect(classColor('abc')).toBe(classColor('abc'))
-    const used = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(classColor))
-    for (const c of used) expect(CLASS_COLORS).toContain(c)
-    expect(used.size).toBeGreaterThan(1)
+describe('ricerca nelle classi (RF-31)', () => {
+  const row = (id: string, name: string, course: string, trainer = '') => ({ id, name, course, trainer, students: 0, next: null })
+  const rows = [row('1', 'Azienda Rossi, dicembre', 'Livello 1', 'Anna Conti'), row('2', 'Porto Nord', 'Livello 3', 'Marco Riva')]
+  it('senza testo mostra tutto', () => {
+    expect(filterClassRows(rows, '  ')).toHaveLength(2)
+  })
+  it('cerca in nome, corso e formatore, senza badare a maiuscole e ordine', () => {
+    expect(filterClassRows(rows, 'dicembre ROSSI').map((r) => r.id)).toEqual(['1'])
+    expect(filterClassRows(rows, 'livello 3').map((r) => r.id)).toEqual(['2'])
+    expect(filterClassRows(rows, 'conti').map((r) => r.id)).toEqual(['1'])
+    expect(filterClassRows(rows, 'verdi')).toEqual([])
   })
 })

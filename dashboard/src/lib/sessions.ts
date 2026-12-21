@@ -97,7 +97,8 @@ export function situationIcon(id: string): IconName {
   if (/ciabatta|presa|ricarica|batteri/.test(id)) return 'presa'
   if (/quadro|elettric/.test(id)) return 'fulmine'
   if (/liquid|solvent/.test(id)) return 'goccia'
-  return 'fiamma'
+  if (/incend|fuoco|fiamm/.test(id)) return 'fiamma'
+  return 'visore' // corsi diversi dall'antincendio: nessuna fiamma
 }
 
 /** Testo della situazione per la pagina della sessione, es. "Quadro elettrico in fiamme (estratto a caso)". */

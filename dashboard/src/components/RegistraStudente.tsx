@@ -139,7 +139,7 @@ export function RegistraStudente({
               spellCheck={false}
               value={password}
               disabled={!email.trim()}
-              placeholder={email.trim() ? 'Almeno 8 caratteri' : 'Prima scrivi l’email'}
+              placeholder={email.trim() ? 'Almeno 8 caratteri' : 'Serve l’email'}
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={errors.password ? 'password-errore' : undefined}

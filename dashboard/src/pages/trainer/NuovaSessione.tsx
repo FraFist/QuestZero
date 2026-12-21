@@ -16,7 +16,6 @@ import { courseSituationIds, type CourseModel } from '../../lib/courses'
 import { membersLabel, type ClassItem } from '../../lib/classes'
 import { allowedSituations, situationIcon, situationsOf, type SituationOption } from '../../lib/sessions'
 import { formatDayMonth } from '../../lib/format'
-import type { IconName } from '../../lib/icons'
 import { Icona } from '../../components/Icona'
 
 interface StudentOption {
@@ -315,7 +314,7 @@ export function NuovaSessione() {
               <div className="ns-situazioni" role="radiogroup" aria-label="Scenario">
                 {situations.length > 1 && (
                   <Carta checked={!chosenSituation} onChange={() => setSituationId('')}>
-                    <span className="ns-icona tono-lavanda" aria-hidden="true">
+                    <span className="ns-icona" aria-hidden="true">
                       <Icona name="dado" size={18} />
                     </span>
                     <span className="ns-testo">
@@ -331,7 +330,7 @@ export function NuovaSessione() {
                   const icon = situationIcon(s.id)
                   return (
                     <Carta key={s.id} checked={s.id === chosenSituation?.id} onChange={() => setSituationId(s.id)}>
-                      <span className={`ns-icona ${ICON_TONES[icon]}`} aria-hidden="true">
+                      <span className="ns-icona" aria-hidden="true">
                         <Icona name={icon} size={18} />
                       </span>
                       <span className="ns-testo">
@@ -369,13 +368,6 @@ export function NuovaSessione() {
       )}
     </div>
   )
-}
-
-const ICON_TONES: Partial<Record<IconName, string>> = {
-  presa: 'tono-pesca',
-  fulmine: 'tono-sole',
-  goccia: 'tono-cielo',
-  fiamma: 'tono-pesca',
 }
 
 function randomOf(list: SituationOption[]): string | null {

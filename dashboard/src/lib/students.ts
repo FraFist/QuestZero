@@ -82,3 +82,9 @@ export async function registerStudent(
   }
   return { ok: false, message: 'Registrazione non riuscita. Riprova tra poco.' }
 }
+
+/** Ricerca per codice nelle pagine Studenti, senza badare a maiuscole e spazi ai lati. */
+export function searchByCode<T extends { participant_code: string | null }>(students: T[], query: string): T[] {
+  const q = query.trim().toLowerCase()
+  return q ? students.filter((s) => (s.participant_code ?? '').toLowerCase().includes(q)) : students
+}

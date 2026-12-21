@@ -9,6 +9,7 @@ import { RegistraStudente } from '../../components/RegistraStudente'
 import { loadMaterials, loadProgress } from '../../lib/studyData'
 import { loadClasses } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
+import { searchByCode } from '../../lib/students'
 import { studyShort, type ProgressRow, type StudyMaterial } from '../../lib/study'
 
 interface Student {
@@ -27,6 +28,7 @@ export function Studenti() {
   // Classi (RF-31): filtro dell'elenco e colonna con le classi di ogni studente.
   const [classes, setClasses] = useState<ClassItem[]>([])
   const [classFilter, setClassFilter] = useState('')
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     void loadClasses().then((c) => setClasses(c.classes))
@@ -61,6 +63,10 @@ export function Studenti() {
 
   const load = useCallback(() => setVersion((v) => v + 1), [])
 
+  const shown = searchByCode(students ?? [], query).filter(
+    (s) => !classFilter || classes.find((c) => c.id === classFilter)?.memberIds.includes(s.id),
+  )
+
   return (
     <>
       <div className="pagina-testa">
@@ -75,10 +81,25 @@ export function Studenti() {
       <section className="sezione">
         <div className="sezione-testa">
           <h2>I tuoi studenti</h2>
+        </div>
+        <div className="strumenti" role="search">
+          <label className="sr-only" htmlFor="cerca-studenti">
+            Cerca per codice studente
+          </label>
+          <input
+            id="cerca-studenti"
+            className="input input-strumenti"
+            type="search"
+            placeholder="Cerca codice studente"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           {classes.length > 0 && (
-            <div className="campo filtro-classe">
-              <label htmlFor="filtro-classe">Classe</label>
-              <select id="filtro-classe" className="select" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
+            <>
+              <label className="sr-only" htmlFor="filtro-classe">
+                Classe
+              </label>
+              <select id="filtro-classe" className="select input-strumenti" value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
                 <option value="">Tutte le classi</option>
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -87,8 +108,11 @@ export function Studenti() {
                   </option>
                 ))}
               </select>
-            </div>
+            </>
           )}
+          <span className="conteggio" aria-live="polite">
+            {students && (shown.length === students.length ? `${students.length} studenti` : `${shown.length} di ${students.length} studenti`)}
+          </span>
         </div>
         {loadError ? (
           <div className="avviso avviso-errore" role="alert">
@@ -101,6 +125,8 @@ export function Studenti() {
             <h3>Nessuno studente registrato</h3>
             <p>Usa il modulo qui sopra: basta il codice dello studente.</p>
           </div>
+        ) : shown.length === 0 ? (
+          <div className="vuoto-elenco">Nessuno studente con questi filtri. Cambia la ricerca o la classe.</div>
         ) : (
           <div className="tabella-contenitore">
             <table className="tabella tabella-carte">
@@ -116,9 +142,7 @@ export function Studenti() {
                 </tr>
               </thead>
               <tbody>
-                {students
-                  .filter((s) => !classFilter || classes.find((c) => c.id === classFilter)?.memberIds.includes(s.id))
-                  .map((s) => (
+                {shown.map((s) => (
                   <tr key={s.id}>
                     <td>
                       <Link className="codice link-codice" to={`/studenti/${s.id}`} aria-label={`Risultati di ${s.participant_code}`}>
