@@ -13,6 +13,7 @@ import { NuovaSessione as FNuovaSessione } from './pages/formatore/NuovaSessione
 import { Calendario as FCalendario } from './pages/formatore/Calendario'
 import { Studenti as FStudenti } from './pages/formatore/Studenti'
 import { Report as FReport } from './pages/formatore/Report'
+import { Classe as FClasse } from './pages/formatore/Classe'
 import { LayoutFormatore } from './components/formatore/LayoutFormatore'
 import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
@@ -137,15 +138,11 @@ function Pages() {
           <Route path="studenti" element={<FStudenti />} />
           <Route path="sessioni/nuova" element={<FNuovaSessione />} />
           <Route path="sessioni/:id" element={<FSessione />} />
+          <Route path="classi" element={<Navigate to="/" replace />} />
+          <Route path="classi/:id" element={<FClasse />} />
+          <Route path="classi/:id/:scheda" element={<FClasse />} />
           {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
           <Route element={<PaginaVecchia />}>
-            <Route path="classi" element={<Navigate to="/" replace />} />
-            <Route path="classi/:id" element={<ClasseLayout />}>
-              <Route index element={<Bacheca />} />
-              <Route path="lezioni" element={<Lezioni />} />
-              <Route path="persone" element={<Persone />} />
-              <Route path="risultati" element={<Risultati />} />
-            </Route>
             <Route path="studenti/:id" element={<Studente />} />
           </Route>
           <Route path="report" element={<FReport />} />

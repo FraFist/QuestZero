@@ -225,7 +225,7 @@ export function NuovaSessione() {
               {pool.length === 0 ? (
                 <p className="f-gr">
                   {cls ? 'Nessuno studente in questa classe: ' : 'Nessuno studente registrato: '}
-                  <Link className="f-link" to={cls ? `/classi/${cls.id}/persone` : '/studenti'}>
+                  <Link className="f-link" to={cls ? `/classi/${cls.id}/studenti` : '/studenti'}>
                     {cls ? 'iscrivili dalla classe' : 'registra uno studente'}
                   </Link>
                   .
