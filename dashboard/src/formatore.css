@@ -1,0 +1,634 @@
+/*
+  Stile nuovo della parte del formatore (DESIGN.md, anteprime in anteprime/definitive/).
+  Tutto sta dentro la classe .fo e i nomi iniziano per f-: così le pagine dello studente,
+  dell'amministratore e l'accesso, ancora con lo stile vecchio (index.css, tema.css), non
+  cambiano, e le regole vecchie sugli elementi (h1, p, a) non entrano nelle pagine nuove.
+*/
+@import '@fontsource-variable/public-sans';
+
+.fo {
+  --t: #141416;
+  --g: #66666b;
+  --l: #e6e6e9;
+  --blu: #2b50ff;
+  --blu2: #2545e0;
+  --rosso: #b3201f;
+  --campo: #f1f1f2;
+  font-family: 'Public Sans Variable', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--t);
+  caret-color: var(--blu);
+}
+.fo ::selection {
+  background: #c9d3ff;
+}
+.fo :focus-visible {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
+.fo :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  font-weight: inherit;
+  letter-spacing: normal;
+  line-height: inherit;
+  text-wrap: wrap;
+}
+.fo :where(h1, h2, h3, h4) {
+  font-weight: 700;
+}
+.fo :where(ul, ol) {
+  list-style: none;
+}
+.fo :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+.fo :where(strong, b) {
+  font-weight: 600;
+}
+.fo :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.fo :where(button) {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+.fo [hidden] {
+  display: none !important;
+}
+.f-i {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.f-nv {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Cornice: menu a sinistra, contenuto a destra
+   --------------------------------------------------------------------------- */
+.f-app {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+  background: #fff;
+}
+.f-lato {
+  background: #fff;
+  border-right: 1px solid var(--l);
+  padding: 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 3;
+}
+.f-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  padding: 0 8px 20px;
+}
+.f-logo svg {
+  width: 28px;
+  height: 28px;
+}
+.f-lato nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.f-lato nav a,
+.f-imp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: #555;
+}
+.f-lato nav a:hover,
+.f-imp:hover {
+  background: #f1f1f2;
+}
+.f-lato nav a[aria-current] {
+  background: #f1f1f2;
+  color: var(--t);
+  font-weight: 600;
+}
+.f-imp {
+  width: 100%;
+  margin-top: auto;
+}
+.f-n {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--blu);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.f-prof {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 8px;
+  margin-top: 6px;
+  border-radius: 7px;
+  font-weight: 600;
+  width: 100%;
+}
+.f-prof:hover,
+.f-prof[aria-expanded='true'] {
+  background: #f1f1f2;
+}
+.f-tl {
+  display: none;
+}
+.f-nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.f-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #18224a;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.f-av.f-gra {
+  width: 88px;
+  height: 88px;
+  font-size: 1.875rem;
+  letter-spacing: -0.02em;
+}
+.f-main {
+  min-width: 0;
+}
+.f-dentro {
+  padding: 56px 48px 80px;
+}
+.f-dentro > .f-box {
+  max-width: 1020px;
+  margin: 0 auto;
+}
+.f-dentro > .f-box.f-largo {
+  max-width: 1240px;
+}
+
+/* ---------------------------------------------------------------------------
+   Pezzi comuni delle pagine
+   --------------------------------------------------------------------------- */
+.fo h1.f-h1,
+.f-h1 {
+  font-size: 2.75rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.f-capo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.f-capo > p {
+  color: var(--g);
+  margin-top: 10px;
+  max-width: 56ch;
+}
+.f-az {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.f-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--blu);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+}
+.f-btn:hover {
+  background: var(--blu2);
+}
+.f-btn.f-due {
+  background: #ededee;
+  color: var(--t);
+}
+.f-btn.f-due:hover {
+  background: #dfdfe1;
+}
+.f-btn.f-per {
+  background: var(--rosso);
+  color: #fff;
+}
+.f-btn.f-per:hover {
+  background: #971a19;
+}
+.f-btn:disabled,
+.f-btn[aria-disabled='true'] {
+  background: #ededee;
+  color: #77777c;
+  cursor: not-allowed;
+}
+.f-link {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.f-gr {
+  color: var(--g);
+}
+.f-vuoto {
+  padding: 32px 0;
+  color: var(--g);
+}
+.f-vuoto strong {
+  display: block;
+  color: var(--t);
+  font-size: 1.125rem;
+  margin-bottom: 4px;
+}
+.f-errp {
+  color: var(--rosso);
+}
+
+/* Avviso a scomparsa */
+.f-avv {
+  position: fixed;
+  z-index: 20;
+  inset: auto auto 26px 50%;
+  margin: 0;
+  border: 0;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #141416;
+  color: #fff;
+  font-weight: 500;
+  max-width: calc(100vw - 32px);
+}
+
+/* ---------------------------------------------------------------------------
+   Finestre: pop-up del profilo e finestre al centro
+   --------------------------------------------------------------------------- */
+.f-pop {
+  position: fixed;
+  inset: auto auto 74px 10px;
+  margin: 0;
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--l);
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 10px 32px rgb(20 20 22 / 0.14);
+}
+.f-pop::backdrop {
+  background: transparent;
+}
+.f-pop h2 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  margin: 16px 0 4px;
+}
+.f-pop p {
+  color: var(--g);
+  overflow-wrap: anywhere;
+}
+.f-pop .f-tel {
+  display: none;
+}
+.f-esci,
+.f-pop .f-tel a,
+.f-pop .f-tel button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.f-esci {
+  width: fit-content;
+  margin: 12px -10px -10px auto;
+  padding: 0 10px;
+  gap: 8px;
+  border-radius: 8px;
+  color: var(--rosso);
+  font-size: 0.9375rem;
+}
+.f-esci .f-i {
+  width: 18px;
+  height: 18px;
+}
+.f-esci:hover {
+  background: #fbeeee;
+}
+.f-fin {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 520px;
+  max-width: calc(100vw - 32px);
+  height: fit-content;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 24px 28px 28px;
+  border: 1px solid var(--l);
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+}
+.f-fin::backdrop {
+  background: rgb(20 20 22 / 0.38);
+}
+.f-fc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.f-fin h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.f-fin > p,
+.f-fin form > p.f-aiu {
+  color: var(--g);
+  margin-top: 10px;
+}
+.f-chi {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.f-chi:hover {
+  background: #ededee;
+}
+.f-vo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--l);
+}
+.f-vo strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.f-vo p {
+  color: var(--g);
+  overflow-wrap: anywhere;
+}
+.f-pe {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.f-pe .f-av {
+  width: 52px;
+  height: 52px;
+  font-size: 1.125rem;
+}
+
+/* Moduli dentro le finestre */
+.f-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  margin-top: 16px;
+}
+.f-form label small {
+  color: var(--g);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+.f-campo,
+.f-form :is(input:not([type='file']):not([type='range']):not([type='radio']):not([type='checkbox']), select, textarea) {
+  height: 44px;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: var(--campo);
+  padding: 0 14px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.f-form textarea {
+  height: auto;
+  min-height: 104px;
+  padding: 11px 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.f-campo:hover,
+.f-form :is(input, select, textarea):hover {
+  background-color: #e9e9eb;
+}
+.f-campo:focus,
+.f-form :is(input, select, textarea):focus {
+  background-color: #fff;
+  border-color: var(--blu);
+  outline: 1px solid var(--blu);
+}
+.f-form [aria-invalid='true'] {
+  border-color: #c22a28;
+}
+.f-campo::placeholder,
+.f-form ::placeholder {
+  color: #5f5f63;
+}
+.f-form select,
+select.f-campo {
+  appearance: none;
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141416' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px;
+}
+.f-err {
+  color: var(--rosso);
+  font-size: 0.9375rem;
+  margin-top: 10px;
+}
+.f-err:empty {
+  display: none;
+}
+.f-pie {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Telefono: barra in basso con cinque voci, finestre che salgono dal basso
+   --------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .f-app {
+    display: block;
+  }
+  .f-lato {
+    position: fixed;
+    inset: auto 0 0;
+    height: auto;
+    flex-direction: row;
+    gap: 0;
+    padding: 4px 6px;
+    border-right: 0;
+    border-top: 1px solid var(--l);
+  }
+  .f-logo,
+  .f-pc {
+    display: none !important;
+  }
+  .f-lato nav {
+    flex: 4;
+    flex-direction: row;
+  }
+  .f-lato nav a,
+  .f-prof {
+    position: relative;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    padding: 0;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: #555;
+  }
+  .f-lato nav a[aria-current] {
+    font-weight: 600;
+  }
+  .f-prof .f-nm {
+    display: none;
+  }
+  .f-prof .f-tl {
+    display: block;
+  }
+  .f-prof .f-av {
+    width: 26px;
+    height: 26px;
+    font-size: 0.6875rem;
+    letter-spacing: -0.02em;
+  }
+  .f-n {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 8px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.75rem;
+  }
+  .f-dentro {
+    padding: 28px 18px 96px;
+  }
+  .fo h1.f-h1,
+  .f-h1 {
+    font-size: 2rem;
+  }
+  .f-capo .f-az {
+    width: 100%;
+  }
+  .f-capo .f-az .f-btn {
+    flex: 1;
+    padding: 0 10px;
+  }
+  .f-pop {
+    inset: auto 8px 72px;
+    width: auto;
+    max-width: none;
+  }
+  .f-pop .f-tel {
+    display: block;
+    margin-top: 14px;
+    border-top: 1px solid var(--l);
+    padding-top: 6px;
+  }
+  .f-avv {
+    bottom: 84px;
+  }
+  .f-fin {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92vh;
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
+    padding: 18px 20px 24px;
+  }
+  /* Le pagine non ancora ridisegnate lasciano posto alla barra in basso */
+  .f-main > .pagina {
+    padding-bottom: 96px;
+  }
+}

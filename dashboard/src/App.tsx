@@ -6,7 +6,8 @@ import { AuthProvider } from './lib/AuthProvider'
 import { useAuth } from './lib/auth-context'
 import { mustSetPassword, supabase } from './lib/supabase'
 import { Layout } from './components/Layout'
-import { ADMIN_MENU, PARTICIPANT_MENU, TRAINER_MENU } from './lib/navigation'
+import { LayoutFormatore } from './components/formatore/LayoutFormatore'
+import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
@@ -68,6 +69,15 @@ const reportRoutes = (
   </>
 )
 
+/** Pagina del formatore non ancora ridisegnata: tiene lo stile vecchio dentro il menu nuovo. */
+function PaginaVecchia() {
+  return (
+    <div className="pagina">
+      <Outlet />
+    </div>
+  )
+}
+
 /** Redirect che conserva i parametri (es. /riepilogo?classe=… → /report?classe=…). */
 function RedirectWithSearch({ to }: { to: string }) {
   const { search } = useLocation()
@@ -118,14 +128,17 @@ function Pages() {
       {/* Vista per l'aula (RF-28): senza menu, da proiettare. */}
       {(role === 'trainer' || role === 'admin') && <Route path="aula/:id" element={<Aula />} />}
       {role === 'trainer' && (
-        <Route element={<Layout menu={TRAINER_MENU} />}>
-          {classRoutes}
-          <Route path="studenti" element={<Studenti />} />
-          <Route path="studenti/:id" element={<Studente />} />
-          {reportRoutes}
-          <Route path="sessioni" element={<Sessioni />} />
-          <Route path="sessioni/nuova" element={<NuovaSessione />} />
-          <Route path="sessioni/:id" element={<Sessione />} />
+        <Route element={<LayoutFormatore />}>
+          {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
+          <Route element={<PaginaVecchia />}>
+            {classRoutes}
+            <Route path="studenti" element={<Studenti />} />
+            <Route path="studenti/:id" element={<Studente />} />
+            {reportRoutes}
+            <Route path="sessioni" element={<Sessioni />} />
+            <Route path="sessioni/nuova" element={<NuovaSessione />} />
+            <Route path="sessioni/:id" element={<Sessione />} />
+          </Route>
         </Route>
       )}
       {role === 'participant' && (
