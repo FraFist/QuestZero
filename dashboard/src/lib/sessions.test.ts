@@ -99,6 +99,7 @@ describe('icone delle situazioni in Nuova sessione VR', () => {
     expect(situationIcon('ciabatta-imballaggi')).toBe('presa')
     expect(situationIcon('quadro-elettrico')).toBe('fulmine')
     expect(situationIcon('incendio-liquido-merci')).toBe('goccia')
-    expect(situationIcon('rifiuti-uscita')).toBe('fiamma')
+    expect(situationIcon('incendio-rifiuti')).toBe('fiamma')
+    expect(situationIcon('caduta-dall-alto')).toBe('visore')
   })
 })

@@ -113,7 +113,6 @@ export function ClasseLayout() {
           {cls.archived_at && <span className="esito esito-neutro"> Archiviata</span>}
         </p>
         <ClasseTestata
-          id={cls.id}
           level={data.course?.level}
           name={cls.name}
           subtitle={data.course?.title ?? data.scenarioName}
@@ -126,7 +125,7 @@ export function ClasseLayout() {
           }
           actions={
             canEdit && !cls.archived_at ? (
-              <Link className="btn btn-testata" to={`/sessioni/nuova?classe=${cls.id}`}>
+              <Link className="btn btn-primario" to={`/sessioni/nuova?classe=${cls.id}`}>
                 <Icona name="visore" />
                 Nuova sessione
               </Link>

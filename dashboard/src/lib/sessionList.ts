@@ -63,7 +63,7 @@ export const STATE_CLASSES: Record<ListState, string> = {
   'non-superato': 'esito-non-superato',
   interrotto: 'esito-neutro',
   'in-corso': 'esito-attivo',
-  'in-attesa': 'esito-attivo',
+  'in-attesa': 'esito-neutro',
   'senza-tentativi': 'esito-neutro',
 }
 

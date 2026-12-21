@@ -99,7 +99,6 @@ function ElencoCorsi({ courses, data }: { courses: Course[]; data: StudentData &
         return (
           <li key={courseBase(c)}>
             <ClasseCarta
-              id={c.classId ?? c.scenarioId}
               to={courseBase(c)}
               name={c.className ?? scenario}
               subtitle={model ? model.title : c.className ? scenario : 'Senza classe'}

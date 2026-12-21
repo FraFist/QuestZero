@@ -108,7 +108,6 @@ export function Corso() {
           {data.archived && <span className="esito esito-neutro"> Corso finito</span>}
         </p>
         <ClasseTestata
-          id={data.course.classId ?? data.course.scenarioId}
           name={data.title}
           subtitle={data.subtitle}
           level={data.model?.level}

@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/format'
 import { staffLabel } from '../../lib/admin'
+import { searchByCode } from '../../lib/students'
 import { RegistraStudente } from '../../components/RegistraStudente'
 import { useEnte } from '../../lib/ente-context'
 
@@ -27,6 +28,7 @@ export function AdminStudenti() {
   const [status, setStatus] = useState<{ kind: 'ok' | 'errore'; text: string } | null>(null)
   const [version, setVersion] = useState(0)
   const ente = useEnte()
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     let current = true
@@ -67,6 +69,8 @@ export function AdminStudenti() {
   const shown = students?.filter((s) => ente.inScope(s.trainer_id)) ?? null
   const trainersInScope = trainers.filter((t) => ente.inScope(t.id))
 
+  const found = searchByCode(shown ?? [], query)
+
   return (
     <>
       <div className="pagina-testa">
@@ -95,6 +99,26 @@ export function AdminStudenti() {
           <p>Registrali qui sopra, oppure li registrano i formatori dalla loro pagina Studenti.</p>
         </section>
       ) : (
+        <>
+        <div className="strumenti" role="search">
+          <label className="sr-only" htmlFor="cerca-studenti">
+            Cerca per codice studente
+          </label>
+          <input
+            id="cerca-studenti"
+            className="input input-strumenti"
+            type="search"
+            placeholder="Cerca codice studente"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <span className="conteggio" aria-live="polite">
+            {found.length === shown.length ? `${shown.length} studenti` : `${found.length} di ${shown.length} studenti`}
+          </span>
+        </div>
+        {found.length === 0 ? (
+          <div className="vuoto-elenco">Nessuno studente corrisponde a “{query.trim()}”.</div>
+        ) : (
         <div className="tabella-contenitore">
           <table className="tabella tabella-carte">
             <thead>
@@ -105,7 +129,7 @@ export function AdminStudenti() {
               </tr>
             </thead>
             <tbody>
-              {shown.map((s) => (
+              {found.map((s) => (
                 <tr key={s.id}>
                   <td>
                     <Link className="codice link-codice" to={`/studenti/${s.id}`} aria-label={`Risultati di ${s.participant_code}`}>
@@ -135,6 +159,8 @@ export function AdminStudenti() {
             </tbody>
           </table>
         </div>
+        )}
+        </>
       )}
     </>
   )

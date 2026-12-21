@@ -116,7 +116,6 @@ function StatoTentativo({ attempt }: { attempt: Attempt }) {
   if (!attempt.ended_at) {
     return (
       <span className="esito esito-dal-vivo">
-        <span className="punto-vivo" aria-hidden="true" />
         In corso
       </span>
     )
