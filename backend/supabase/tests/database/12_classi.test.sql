@@ -118,10 +118,12 @@ select throws_ok(
   '23514', null,
   'Lo scenario della sessione deve essere quello della classe'
 );
-select throws_ok(
-  $$ delete from public.classes where id = '00000000-0000-0000-0000-0000000c1a55' $$,
-  '23503', null,
-  'Una classe con sessioni non si cancella (si archivia)'
+-- Una classe attiva non si elimina: prima si archivia (migrazione 18, test in 18_elimina_classi).
+delete from public.classes where id = '00000000-0000-0000-0000-0000000c1a55';
+select is(
+  (select count(*)::integer from public.classes where id = '00000000-0000-0000-0000-0000000c1a55'),
+  1,
+  'Una classe attiva non si elimina (prima si archivia)'
 );
 select pg_temp.logout();
 

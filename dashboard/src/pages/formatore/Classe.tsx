@@ -2,13 +2,13 @@
 // banner con la tinta della classe, quattro schede (Bacheca, Studenti, Lezioni, Risultati) e le
 // azioni della classe. Solo il formatore della classe modifica (RLS, RF-22); l'amministratore usa
 // ancora la pagina di prima. Niente avanzamento nelle lezioni (punto 8): il quiz d'ingresso resta.
-// Annunci, colore e disegno, eliminazione e foto arrivano nei passi successivi: fino ad allora i
-// loro pulsanti non ci sono.
+// Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Annunci, colore e
+// disegno e foto arrivano nei passi successivi: fino ad allora i loro pulsanti non ci sono.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { addMember, removeMember, setArchived } from '../../lib/classesData'
+import { addMember, deleteClass, removeMember, setArchived } from '../../lib/classesData'
 import { loadScenarioNames } from '../../lib/sessions'
 import { loadMaterials } from '../../lib/studyData'
 import { PHASE_LABELS, PHASE_ORDER, type StudyMaterial } from '../../lib/study'
@@ -180,7 +180,22 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
   const archived = Boolean(cls.archived_at)
   const attiva = canEdit && !archived
   const [conferma, setConferma] = useState(false)
+  const [elimina, setElimina] = useState(false)
+  const [eliminando, setEliminando] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
+
+  async function remove() {
+    setEliminando(true)
+    const ok = await deleteClass(cls.id)
+    setEliminando(false)
+    setElimina(false)
+    if (!ok) {
+      setErrore('Classe non eliminata. Riprova tra poco.')
+      return
+    }
+    avviso('Classe eliminata.')
+    navigate('/', { replace: true })
+  }
 
   async function archive(value: boolean) {
     setErrore(null)
@@ -235,13 +250,17 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
                 Avvia sessione VR
               </button>
             )}
-            {!archived && (
-              <Menu label="Altre azioni" className="f-grande">
+            <Menu label="Altre azioni" className="f-grande">
+              {archived ? (
+                <button type="button" className="f-rosso" onClick={() => setElimina(true)}>
+                  Elimina classe
+                </button>
+              ) : (
                 <button type="button" onClick={() => setConferma(true)}>
                   Archivia classe
                 </button>
-              </Menu>
-            )}
+              )}
+            </Menu>
           </div>
         )}
       </div>
@@ -265,6 +284,22 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
       {scheda === 'lezioni' && <Lezioni dati={dati} />}
       {scheda === 'risultati' && <Risultati dati={dati} />}
 
+      <Finestra open={elimina} onClose={() => setElimina(false)} labelledBy="f-eli-tit">
+        <div className="f-form">
+          <h2 id="f-eli-tit">Eliminare {cls.name}?</h2>
+          <p className="f-gr">
+            Spariscono la bacheca, gli incontri e l'elenco degli iscritti. Gli studenti e le loro sessioni restano. Non si può annullare.
+          </p>
+          <div className="f-pie">
+            <button className="f-btn f-per" type="button" disabled={eliminando} onClick={() => void remove()}>
+              {eliminando ? 'Eliminazione…' : 'Elimina la classe'}
+            </button>
+            <button className="f-btn f-due" type="button" onClick={() => setElimina(false)}>
+              Annulla
+            </button>
+          </div>
+        </div>
+      </Finestra>
       <Finestra open={conferma} onClose={() => setConferma(false)} labelledBy="f-arc-tit">
         <div className="f-form">
           <h2 id="f-arc-tit">Archiviare la classe?</h2>
