@@ -105,14 +105,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "archived_at": string | null,"course_id": string | null,"cover_drawing": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                    "archived_at": string | null,"course_id": string | null,"cover_drawing": number,"cover_image": string | null,"cover_position": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
+                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"first_name": string | null,"id": string,"last_name": string | null,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
+                    "avatar_path": string | null,"created_at": string,"display_name": string | null,"first_name": string | null,"id": string,"last_name": string | null,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id": string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "avatar_path"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id": string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id"?: string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "avatar_path"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id"?: string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -611,6 +611,9 @@ isOneToOne: false
                            },
 "session_for_token":
 { Args: { "p_token": string }; Returns: string
+                           },
+"set_my_avatar":
+{ Args: { "p_path": string }; Returns: boolean
                            },
 "set_my_name":
 { Args: { "p_first_name": string,"p_last_name": string }; Returns: boolean

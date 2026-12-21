@@ -96,7 +96,7 @@ select throws_ok(
 );
 delete from public.class_posts;
 select pg_temp.logout();
-select is((select count(*)::int from public.class_posts), 3, 'Lo studente non elimina annunci');
+select is((select count(*)::int from public.class_posts where class_id = '00000000-0000-0000-0000-0000000c1a51'), 3, 'Lo studente non elimina annunci');
 
 select pg_temp.login('00000000-0000-0000-0000-00000000a002');
 select is((select count(*)::int from public.class_posts), 0, 'RF-22: chi non è iscritto non legge gli annunci');
