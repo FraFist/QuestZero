@@ -10,6 +10,10 @@ export interface ClassItem {
   trainer_id: string
   created_at: string
   archived_at: string | null
+  /** Tinta della copertina, 0-5 (punto 4, migrazione 19). */
+  cover_tint: number
+  /** Disegno della copertina, 0-5 (punto 4, migrazione 19). */
+  cover_drawing: number
   /** Studenti iscritti. */
   memberIds: string[]
 }

@@ -30,7 +30,7 @@ import { dayKey, longDate } from '../../lib/quando'
 import { plural } from '../../lib/cerca'
 import { etichetta, nomeCompleto, type Persona } from '../../lib/nomi'
 import { loadPersone } from '../../lib/nomiData'
-import { classLook } from '../../lib/tinte'
+import { classLook, lookOf } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
 
 const PAGE = 12
@@ -51,6 +51,10 @@ export function Report() {
   const [d1, setD1] = useState(() => `${today.slice(0, 8)}01`)
   const [d2, setD2] = useState(today)
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
+  const lookFor = (id: string) => {
+    const c = classes?.find((x) => x.id === id)
+    return c ? lookOf(c) : classLook(id)
+  }
   const [people, setPeople] = useState<Map<string, Persona>>(new Map())
   const [scenarios, setScenarios] = useState<Map<string, string>>(new Map())
   const [scenarioSel, setScenarioSel] = useState('')
@@ -321,7 +325,7 @@ export function Report() {
                 <div className="f-cl">
                   {report.classi.map((r) => (
                     <button type="button" key={r.id} onClick={() => chooseClass(r.id)}>
-                      <Copertina aspetto={classLook(r.id)} />
+                      <Copertina aspetto={lookFor(r.id)} />
                       <div>
                         <strong>{r.name}</strong>
                         <small>

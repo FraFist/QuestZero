@@ -1,12 +1,14 @@
 // Lettura e scrittura delle classi (RF-31). La RLS decide cosa si vede e cosa si cambia.
 import { supabase } from './supabase'
 import { sortClasses, type ClassItem } from './classes'
+import { drawingIndex, type Aspetto } from './tinte'
+
 
 /** Classi visibili a chi ha fatto il login (RLS), con gli iscritti. */
 export async function loadClasses(): Promise<{ classes: ClassItem[]; error: boolean }> {
   const res = await supabase
     .from('classes')
-    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, class_members(participant_id)')
+    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, cover_tint, cover_drawing, class_members(participant_id)')
   const classes = (res.data ?? []).map((c) => ({
     id: c.id,
     name: c.name,
@@ -15,6 +17,8 @@ export async function loadClasses(): Promise<{ classes: ClassItem[]; error: bool
     trainer_id: c.trainer_id,
     created_at: c.created_at,
     archived_at: c.archived_at,
+    cover_tint: c.cover_tint,
+    cover_drawing: c.cover_drawing,
     memberIds: (c.class_members ?? []).map((m) => m.participant_id),
   }))
   return { classes: sortClasses(classes), error: Boolean(res.error) }
@@ -28,13 +32,26 @@ export async function createClass(
   courseId: string | null = null,
   /** Id scelto prima di salvare, così la copertina mostrata nel pop-up è quella vera. */
   id?: string,
+  /** Colore e disegno scelti nel pop-up (punto 4); senza, il database ne sceglie uno a caso. */
+  look?: Aspetto,
 ): Promise<string | null> {
+  const cover = look ? { cover_tint: look.tinta, cover_drawing: drawingIndex(look.disegno) } : {}
   const { data, error } = await supabase
     .from('classes')
-    .insert({ ...(id ? { id } : {}), trainer_id: trainerId, name: name.trim(), scenario_id: scenarioId, course_id: courseId })
+    .insert({ ...(id ? { id } : {}), trainer_id: trainerId, name: name.trim(), scenario_id: scenarioId, course_id: courseId, ...cover })
     .select('id')
     .single()
   return error || !data ? null : data.id
+}
+
+/** Cambia colore e disegno della copertina (punto 4): solo il formatore della classe (RF-22). */
+export async function saveClassLook(classId: string, look: Aspetto): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('classes')
+    .update({ cover_tint: look.tinta, cover_drawing: drawingIndex(look.disegno) })
+    .eq('id', classId)
+    .select('id')
+  return !error && (data ?? []).length === 1
 }
 
 export async function addMember(classId: string, participantId: string): Promise<boolean> {

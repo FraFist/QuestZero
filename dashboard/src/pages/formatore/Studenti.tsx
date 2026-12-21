@@ -24,7 +24,7 @@ import {
 import { esitoTesto, type Esito } from '../../lib/elencoSessioni'
 import { relDay } from '../../lib/quando'
 import { plural } from '../../lib/cerca'
-import { classLook, tintVars } from '../../lib/tinte'
+import { lookOf, tintVars } from '../../lib/tinte'
 import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
 import { useAvviso } from '../../components/formatore/avviso-context'
@@ -80,7 +80,7 @@ export function Studenti() {
             code: s.participant_code ?? '',
             firstName: s.first_name,
             lastName: s.last_name,
-            classes: sorted.filter((k) => k.memberIds.includes(s.id)).map((k) => ({ id: k.id, name: k.name })),
+            classes: sorted.filter((k) => k.memberIds.includes(s.id)).map((k) => ({ id: k.id, name: k.name, cover_tint: k.cover_tint, cover_drawing: k.cover_drawing })),
             esito: l?.esito ?? 'no',
             errors: l?.errors ?? 0,
             lastAt: l?.at ?? null,
@@ -295,7 +295,7 @@ function Riga({
     <tr className="f-r" onClick={onOpen}>
       <td>
         <div className="f-pers">
-          <span className="f-tond" style={first ? tintVars(classLook(first.id).tinta) : undefined} aria-hidden="true">
+          <span className="f-tond" style={first ? tintVars(lookOf(first).tinta) : undefined} aria-hidden="true">
             {sigla(s)}
           </span>
           <div>

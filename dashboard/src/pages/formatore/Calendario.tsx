@@ -22,7 +22,7 @@ import {
   type Mese,
 } from '../../lib/calendario'
 import { clock, dayKey, weekdayDate } from '../../lib/quando'
-import { classLook, tintVars } from '../../lib/tinte'
+import { lookOf, tintVars } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
 import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
@@ -330,7 +330,7 @@ function Evento({ m, cls, past, onOpen }: { m: Meeting; cls: ClassItem; past: bo
     <button
       type="button"
       className={past ? 'f-cev f-pas' : 'f-cev'}
-      style={tintVars(classLook(cls.id).tinta)}
+      style={tintVars(lookOf(cls).tinta)}
       title={`${cls.name}, ${kind}`}
       onClick={(e) => onOpen(e.currentTarget)}
     >
@@ -388,7 +388,7 @@ function Elenco({
                   onClick={(e) => onOpen(m, e.currentTarget)}
                 >
                   <time dateTime={m.starts_at}>{clock(m.starts_at)}</time>
-                  <Copertina aspetto={classLook(cls.id)} />
+                  <Copertina aspetto={lookOf(cls)} />
                   <div>
                     <strong>{cls.name}</strong>
                     <p>{meetingKindLabel(m.kind)}</p>
@@ -482,7 +482,7 @@ function Scheda({
   const { day } = romeParts(m.starts_at)
   return (
     <>
-      <Copertina aspetto={classLook(cls.id)} />
+      <Copertina aspetto={lookOf(cls)} />
       <button className="f-chi" type="button" onClick={onClose} aria-label="Chiudi" title="Chiudi">
         <FIcona name="chiudi" />
       </button>

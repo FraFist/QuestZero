@@ -99,8 +99,9 @@ la tinta piena della classe. Dentro la pagina di una classe il pulsante principa
 tinta della classe; con una foto propria nel banner torna blu.
 
 Disegni delle classi (SVG 120×100 con i tre toni): Casco, Furgone, Scatole, Cono, Muletto,
-Fabbrica. Finché il formatore non li sceglie, tinta e disegno si ricavano dall'identificativo
-della classe, sempre uguali per la stessa classe. Gli scenari hanno un disegno proprio; uno
+Fabbrica. Tinta e disegno sono salvati con la classe: alla creazione partono in automatico e il
+formatore li cambia con il pennello, nel pop-up "Nuova classe" o sul banner della classe (pannello
+con 6 tinte e 6 disegni; quelli scelti hanno il contorno scuro). Gli scenari hanno un disegno proprio; uno
 scenario nuovo senza disegno usa quello generico.
 
 ## Typography

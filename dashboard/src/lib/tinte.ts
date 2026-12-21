@@ -1,6 +1,6 @@
-// Tinte e disegni delle copertine (DESIGN.md, "Tinte delle classi"). Finché il formatore non li
-// sceglie (punto 4 di docs/da-fare.md), si ricavano dall'id della classe: sempre uguali per la
-// stessa classe. Gli scenari hanno un disegno proprio dedotto dalla situazione; uno scenario
+// Tinte e disegni delle copertine (DESIGN.md, "Tinte delle classi"). Ogni classe ha i suoi,
+// salvati nel database (punto 4, migrazione 19) e scelti con il pennello; per le classi già
+// create la migrazione ha salvato quelli che prima si ricavavano dall'id (classLook). Gli scenari hanno un disegno proprio dedotto dalla situazione; uno scenario
 // nuovo senza disegno usa quello generico. Funzioni pure, testate in tinte.test.ts.
 
 export interface Tinta {
@@ -46,6 +46,18 @@ export function hashOf(text: string): number {
 export function classLook(classId: string): Aspetto {
   const h = hashOf(classId)
   return { tinta: h % TINTE.length, disegno: `d${Math.floor(h / TINTE.length) % DISEGNI.length}` }
+}
+
+/** Aspetto salvato di una classe; senza valori salvati, quello ricavato dall'id. */
+export function lookOf(c: { id: string; cover_tint?: number | null; cover_drawing?: number | null }): Aspetto {
+  if (c.cover_tint == null || c.cover_drawing == null) return classLook(c.id)
+  return { tinta: c.cover_tint, disegno: `d${c.cover_drawing}` }
+}
+
+/** "d3" → 3: il numero del disegno salvato nel database. */
+export function drawingIndex(disegno: string): number {
+  const n = Number(disegno.slice(1))
+  return Number.isInteger(n) && n >= 0 && n < DISEGNI.length ? n : 0
 }
 
 /** Disegno e tinta dello scenario giocato, dedotti dalla situazione (il catalogo non li ha). */
