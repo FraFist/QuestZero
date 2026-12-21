@@ -1,0 +1,33 @@
+{
+  "brand": "QuestZero",
+  "tagline": "La tua prima missione per completare tutte le altre",
+  "brief": "Piattaforma di formazione sulla sicurezza sul lavoro con realta' virtuale, gamification e serious game. Il lavoratore affronta scenari di emergenza nel visore; il formatore segue la sessione in tempo reale. Per aziende ed enti che devono erogare la formazione obbligatoria e vogliono renderla meno passiva.",
+  "adjectives": ["affidabile", "coinvolgente", "moderna", "precisa"],
+  "criteria": "Successo: distinto dai cliche' della sicurezza (scudi, caschetti, fiamme, visori), leggibile a 16 px e su sfondo scuro, giocoso senza essere infantile.",
+  "nav": ["Come funziona", "Scenari", "Per i formatori"],
+  "mockups": ["website", "favicon-tab", "app-icon", "badge", "signage", "social"],
+  "brand_color": "#2B50FF",
+  "greyscale": false,
+  "designer": "Team QuestZero",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Via di fuga",
+      "symbol": "kit/simbolo/questzero-simbolo-blu.svg",
+      "lockup": "kit/lockup/questzero-orizzontale-blu.svg",
+      "idea": "La Z disegnata come percorso d'evacuazione: dal punto zero, lungo la via di fuga, fino all'uscita.",
+      "rationale": [
+        "Unisce la Z di Zero e il percorso della missione: sicurezza e gioco nello stesso segno",
+        "Nasce dallo scenario dell'MVP (esodo dal magazzino) e si estende a ogni scenario futuro",
+        "Logotipo disegnato su misura con la stessa logica a tre barre della Z: nessuna licenza di font",
+        "Versione piccola dedicata per favicon e icone: leggibile a 16 px"
+      ]
+    }
+  ],
+  "recommendation": "Via di fuga: l'unica direzione con un'idea propria di QuestZero, pronta per sito, dashboard e HUD.",
+  "next_steps": [
+    "Applicare favicon e logo alla dashboard React",
+    "Animare la freccia lungo il percorso per l'avvio delle missioni nel visore",
+    "Ricerca di anteriorita' del marchio prima dell'uso pubblico"
+  ]
+}

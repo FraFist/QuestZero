@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>QuestZero - concept A v4</title>
+  <!-- A v4: zero intero (stadio, spessore 30) + coda staccata a 45° (gap 12, lunghezza 62) -->
+  <g transform="translate(126 128) scale(0.9) translate(-141 -128)">
+    <rect x="64" y="20" width="112" height="174" rx="56" fill="none" stroke="#000" stroke-width="30"/>
+    <line x1="178.7" y1="196.7" x2="222.7" y2="240.7" stroke="#000" stroke-width="30"/>
+  </g>
+</svg>

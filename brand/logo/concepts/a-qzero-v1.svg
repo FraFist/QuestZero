@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- A: Q + zero barrato. Anello r=78 (spessore 30), barra a 45° che attraversa il counter ed esce come coda della Q -->
+  <circle cx="122" cy="122" r="78" fill="none" stroke="#000" stroke-width="30"/>
+  <line x1="62" y1="62" x2="214" y2="214" stroke="#000" stroke-width="30"/>
+</svg>
