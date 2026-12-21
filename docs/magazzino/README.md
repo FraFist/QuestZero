@@ -1,15 +1,15 @@
 # QuestZero · Magazzino antincendio
-La revisione 06 è il riferimento geometrico proposto per lo scenario `incendio-magazzino`. Le verifiche disponibili riguardano il modello 2D. Le prove in Unity e la validazione dei contenuti da parte dell’esperto D2 restano aperte.
+La revisione 07 è il riferimento geometrico proposto per lo scenario `incendio-magazzino`. Ha la stessa struttura della 06 e aggiunge i punti usati dalle varianti degli scenari (quadro della ricarica, quadro generale spostato, rifiuti RF1–RF3, montacarichi MC, partenze del collega C1–C4): vedi [le modifiche](rev07/QuestZero_Verifica_Rev07.md). La Rev. 06 resta in `rev06/` come riferimento delle prove originali. Le verifiche disponibili riguardano il modello 2D. Le prove in Unity e la validazione dei contenuti da parte dell’esperto D2 restano aperte.
 
 | Tavola | Contenuto |
 |---|---|
-| [00 · Piano terra](rev06/QuestZero_Rev06_0.png) | Scaffali, postazioni, viabilità e varchi |
-| [01 · Soppalco](rev06/QuestZero_Rev06_1.png) | Scale SC1 e SC2, ufficio, passaggio e vuoti |
-| [02 · Piazzale](rev06/QuestZero_Rev06_2.png) | Raccordi esterni e punto di raccolta PR |
+| [00 · Piano terra](rev07/QuestZero_Rev07_0.png) | Scaffali, postazioni, viabilità e varchi |
+| [01 · Soppalco](rev07/QuestZero_Rev07_1.png) | Scale SC1 e SC2, ufficio, passaggio e vuoti |
+| [02 · Piazzale](rev07/QuestZero_Rev07_2.png) | Raccordi esterni e punto di raccolta PR |
 
-![Piano terra del magazzino](rev06/QuestZero_Rev06_0.png)
+![Piano terra del magazzino](rev07/QuestZero_Rev07_0.png)
 
-[File Draw.io](rev06/QuestZero_Rev06.drawio) · [Quote e limiti delle prove](rev06/QuestZero_Verifica_Rev06.md) · [Attività Unity](attivita.md)
+[File Draw.io](rev07/QuestZero_Rev07.drawio) · [Modifiche e prove Rev. 07](rev07/QuestZero_Verifica_Rev07.md) · [Quote e limiti delle prove](rev06/QuestZero_Verifica_Rev06.md) · [Attività Unity](attivita.md)
 
 ## Integrazione nel client
 Il client è stato esaminato sul branch `claude/unity-client` della [PR #1](https://github.com/FraFist/QuestZero/pull/1). Prima di intervenire controllare il README dentro `unity/` e le istruzioni in `unity/Assets/QuestZero/Scenari/LEGGIMI.md` sul branch di lavoro.
@@ -23,11 +23,11 @@ Il client è stato esaminato sul branch `claude/unity-client` della [PR #1](http
 Dalla radice del repository, con Python 3, NumPy e SciPy installati, eseguire in Git Bash in una cartella temporanea.
 
 ```bash
-src="$PWD/docs/magazzino/rev06"
+src="$PWD/docs/magazzino/rev07"
 tmp=$(mktemp -d) && (
   cd "$tmp" &&
-  python "$src/verifica_rev06.py" &&
-  cmp "$src/QuestZero_Rev06.drawio" deliverables/QuestZero_Rev06.drawio
+  python "$src/verifica_rev07.py" &&
+  cmp "$src/QuestZero_Rev07.drawio" deliverables/QuestZero_Rev07.drawio
 )
 ```
 
