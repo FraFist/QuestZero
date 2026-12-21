@@ -59,3 +59,18 @@ Dashboard (dalla cartella `dashboard/`, con il backend locale acceso):
 - Per modifiche su più file: prima piano, poi codice.
 - Dopo ogni modifica esegui i test pertinenti e mostra l'output.
 - Commit piccoli, messaggi in italiano, formato: `tipo(area): descrizione` (es. `feat(backend): endpoint eventi sessione`).
+
+## Ramo, anteprima e commit
+- Lavora SOLO sul ramo `claude/project-thread-zlja8g` (è la PR 2). Prima di iniziare: `git fetch` e `git pull`. Non toccare `main`.
+- Ogni push di quel ramo aggiorna da sola l'anteprima Vercel: https://questzero-git-claude-project-thread-zlja8g-quest-zero.vercel.app
+- Dopo ogni modifica da far vedere a Francesco: `npm test` in `dashboard/`, commit, push; poi digli che l'anteprima si sta aggiornando.
+- Commit a nome di Francesco, SENZA righe Co-Authored-By né altri riferimenti a Claude.
+- Accessi di prova dell'anteprima: `formatore@questzero.test`, `studente@questzero.test`, `admin@questzero.test`. Le password le dà Francesco: non vanno scritte nel repository.
+
+## Grafica della dashboard (con Impeccable, vedi `DESIGN.md`)
+- Il meno "AI slop" possibile: niente pastelli, niente ombre pesanti, angoli poco tondi.
+- Testi neutri rispetto allo scenario: in futuro ci saranno anche corsi diversi dall'antincendio.
+- Le pagine devono reggere tante classi e tanti studenti.
+- Nell'interfaccia si dice "Scenario", non "situazione".
+- Nuova sessione VR: la struttura NON si cambia (filtri Classe e Cerca, tabella studenti, link "Oppure avvia come ospite", carte scenario in riga, barra in basso con "Genera il codice"). Si può cambiare solo l'aspetto.
+- Nel lavoro sulla grafica non toccare backend, migrazioni, contratto xAPI né `unity/`.
