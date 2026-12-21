@@ -26,8 +26,13 @@ namespace QuestZero.Tracciamento
         public string SessionId;
         public string SessionToken;
         public string ScenarioId;
+        /// <summary>Situazione da caricare (contratto 0.9, RF-37); null se lo scenario non ne ha.</summary>
+        public string SituationId;
         public bool PrivacyRichiesta;
         public string VersioneInformativa;
+        /// <summary>Ultimo seq e ultimo tentativo già salvati dal backend (0 se nessuno).</summary>
+        public int UltimoSeq;
+        public int UltimoTentativo;
     }
 
     /// <summary>Abbinamento con il codice di 6 cifre (contratto, "Avvio sul visore"; RF-11, RNF-11).</summary>
@@ -69,8 +74,12 @@ namespace QuestZero.Tracciamento
                 SessionId = Json.Testo(dati, "sessionId"),
                 SessionToken = Json.Testo(dati, "sessionToken"),
                 ScenarioId = Json.Testo(dati, "scenarioId"),
+                SituationId = Json.Testo(dati, "situationId"),
                 PrivacyRichiesta = dati != null && Json.Vero(dati, "privacyRequired"),
                 VersioneInformativa = Json.Testo(dati, "privacyNoticeVersion"),
+                // Un backend precedente alla 0.9 non li manda: valgono 0 e conta solo il disco.
+                UltimoSeq = dati == null ? 0 : Math.Max(0, Json.Intero(dati, "lastSeq")),
+                UltimoTentativo = dati == null ? 0 : Math.Max(0, Json.Intero(dati, "lastAttemptNumber")),
             };
             // Un 200 senza i dati attesi non viene dal nostro backend (es. pagina di accesso di un Wi-Fi).
             if (!Guid.TryParse(abbinamento.SessionId, out _) || string.IsNullOrEmpty(abbinamento.SessionToken) ||

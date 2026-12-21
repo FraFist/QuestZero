@@ -3,7 +3,8 @@ namespace QuestZero.Tracciamento
     /// <summary>Gli eventi del contratto visti dallo scenario. RegistratoreEventi li salva e li invia.</summary>
     public interface IRegistroEventi
     {
-        void ScenarioIniziato();
+        /// <param name="variantId">Variante estratta per il tentativo (RF-37), null se nessuna.</param>
+        void ScenarioIniziato(string variantId = null);
         void ObiettivoCompletato(string objectiveId, int completati, int totali, int punti, int puntiTotali);
         void SceltaEffettuata(string choiceId, string optionId, bool corretta, int punti, int puntiTotali);
         void ErroreCommesso(string errorCode, int erroriTotali, string relatedChoiceId = null);

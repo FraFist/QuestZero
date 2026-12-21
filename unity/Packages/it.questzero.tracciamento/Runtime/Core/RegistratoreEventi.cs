@@ -51,18 +51,25 @@ namespace QuestZero.Tracciamento
             _sessione.SegnaInformativaAccettata();
         }
 
-        /// <summary>Inizia un tentativo, il primo o una ripetizione (RF-3).</summary>
-        public void ScenarioIniziato()
+        /// <summary>
+        /// Inizia un tentativo, il primo o una ripetizione (RF-3). <paramref name="variantId"/> è la
+        /// variante estratta dallo scenario per questo tentativo (RF-37, es. "banco-2"), se ne ha.
+        /// La situazione la aggiunge da sé, quella ricevuta con l'abbinamento.
+        /// </summary>
+        public void ScenarioIniziato(string variantId = null)
         {
             if (_sessione.PrivacyRichiesta)
                 throw new InvalidOperationException("Prima serve l'accettazione dell'informativa (RNF-18)");
             if (TentativoInCorso) throw new InvalidOperationException("C'è già un tentativo in corso");
             var id = Guid.NewGuid().ToString();
-            Accoda("scenario.started", id, new JObject
+            var payload = new JObject
             {
                 ["attemptNumber"] = _sessione.NuovoTentativo(),
                 ["clientVersion"] = _versioneClient,
-            });
+            };
+            if (_sessione.SituationId != null) payload["situationId"] = _sessione.SituationId;
+            if (variantId != null) payload["variantId"] = variantId;
+            Accoda("scenario.started", id, payload);
             _tentativo = id;
         }
 

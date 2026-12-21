@@ -148,7 +148,7 @@ namespace QuestZero.Tracciamento.Tests
             StringAssert.Contains("\"timestamp\":\"2026-12-10T10:15:32.481Z\"", _backend.Richieste.Last());
 
             AssertPayload(eventi[0], "{'privacyNoticeVersion':'2026-12-01'}");
-            AssertPayload(eventi[1], "{'attemptNumber':1,'clientVersion':'0.3.0'}");
+            AssertPayload(eventi[1], "{'attemptNumber':1,'clientVersion':'0.3.0','situationId':'quadro-elettrico'}");
             AssertPayload(eventi[2], "{'objectiveId':'dare-allarme','objectivesCompleted':1,'objectivesTotal':2," +
                                      "'pointsAwarded':10,'pointsTotal':10}");
             AssertPayload(eventi[3], "{'choiceId':'tipo-estintore','optionId':'acqua','correct':false," +
@@ -217,6 +217,77 @@ namespace QuestZero.Tracciamento.Tests
             var inizi = _backend.Salvati.Where(e => (string)e["type"] == "scenario.started").ToList();
             CollectionAssert.AreEqual(new[] { 1, 2, 3 }, inizi.Select(e => (int)e["payload"]["attemptNumber"]).ToArray());
             Assert.AreEqual(3, inizi.Select(e => (string)e["attemptId"]).Distinct().Count());
+        }
+
+        // --- Situazione e numerazione dall'abbinamento (contratto 0.9) --------------------------
+
+        [Test]
+        public void RF37_LaSituazioneArrivaConLAbbinamentoEResisteAlRiavvio()
+        {
+            AbbinaNuova();
+            Riavvia();
+            Assert.AreEqual("quadro-elettrico", _archivio.Corrente.SituationId);
+        }
+
+        [Test]
+        public void RF37_LInizioDelTentativoPortaSituazioneEVariante()
+        {
+            AbbinaNuova();
+            var r = Registratore();
+            r.ScenarioIniziato("quadro-2");
+            r.ScenarioInterrotto(new Indicatori(0, 1, true), 0, 0, 0, 2);
+            Invia();
+            var payload = _backend.Salvati.Single(e => (string)e["type"] == "scenario.started")["payload"];
+            Assert.AreEqual("quadro-elettrico", (string)payload["situationId"]);
+            Assert.AreEqual("quadro-2", (string)payload["variantId"]);
+        }
+
+        [Test]
+        public void RF37_SenzaSituazioneNeVarianteICampiMancano()
+        {
+            _backend.Situazione = null;
+            AbbinaNuova();
+            Registratore().ScenarioIniziato();
+            Invia();
+            var payload = (JObject)_backend.Salvati.Single()["payload"];
+            Assert.IsNull(payload["situationId"]);
+            Assert.IsNull(payload["variantId"]);
+        }
+
+        [Test]
+        public void RNF9_SuUnAltroVisoreNumerazioneETentativiRipartonoDalBackend()
+        {
+            var id = AbbinaNuova();
+            var r = Registratore();
+            r.ScenarioIniziato();
+            r.ScenarioInterrotto(new Indicatori(0, 1, true), 0, 0, 0, 2);
+            Invia();
+
+            // Un altro visore: disco vuoto, nuovo codice per la stessa sessione.
+            Directory.Delete(_cartella, true);
+            Riavvia();
+            _backend.Codici["111111"] = id;
+            Assert.AreEqual(EsitoAbbinamento.Abbinato, Abbina("111111"));
+            Registratore().ScenarioIniziato();
+            Invia();
+
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, SeqSalvati(id));
+            var tentativi = _backend.Salvati.Where(e => (string)e["type"] == "scenario.started")
+                .Select(e => (int)e["payload"]["attemptNumber"]).ToArray();
+            CollectionAssert.AreEqual(new[] { 1, 2 }, tentativi);
+            Assert.AreEqual(0, _log.Count, string.Join("\n", _log));
+        }
+
+        [Test]
+        public void RNF9_GliEventiAncoraInCodaContanoPiuDelBackend()
+        {
+            var id = AbbinaNuova();
+            Registratore().ScenarioIniziato();   // seq 1, rimasto in coda: il backend non lo conosce
+            _backend.Codici["222222"] = id;
+            Assert.AreEqual(EsitoAbbinamento.Abbinato, Abbina("222222"));
+            Registratore().ScenarioIniziato();   // nuovo registratore: niente tentativo in corso
+            Invia();
+            CollectionAssert.AreEqual(new[] { 1, 2 }, SeqSalvati(id));
         }
 
         // --- Coda e invio --------------------------------------------------------------------

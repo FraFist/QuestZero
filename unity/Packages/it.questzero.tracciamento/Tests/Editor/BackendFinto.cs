@@ -17,6 +17,8 @@ namespace QuestZero.Tracciamento.Tests
         public readonly List<JObject> Salvati = new List<JObject>();
         public readonly List<string> Richieste = new List<string>();
         public bool PrivacyRichiesta;
+        /// <summary>Situazione restituita da "pair" (RF-37); null come uno scenario senza situazioni.</summary>
+        public string Situazione = "quadro-elettrico";
 
         /// <summary>Guasto prima (la richiesta non arriva) o dopo il salvataggio (si perde la risposta).</summary>
         public Func<HttpRisposta?> PrimaDiSalvare = () => null;
@@ -49,8 +51,15 @@ namespace QuestZero.Tracciamento.Tests
                 ["sessionId"] = sessione,
                 ["sessionToken"] = token,
                 ["scenarioId"] = "incendio-magazzino",
+                ["situationId"] = Situazione,
                 ["privacyRequired"] = PrivacyRichiesta,
                 ["privacyNoticeVersion"] = "2026-12-01",
+                // Come il backend: il massimo già salvato per la sessione.
+                ["lastSeq"] = Salvati.Where(e => (string)e["sessionId"] == sessione)
+                    .Select(e => (int)e["seq"]).DefaultIfEmpty(0).Max(),
+                ["lastAttemptNumber"] = Salvati
+                    .Where(e => (string)e["sessionId"] == sessione && (string)e["type"] == "scenario.started")
+                    .Select(e => (int)e["payload"]["attemptNumber"]).DefaultIfEmpty(0).Max(),
             }.ToString());
         }
 
