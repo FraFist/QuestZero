@@ -11,7 +11,8 @@ export interface RigaStudente {
   firstName: string | null
   lastName: string | null
   /** Classi dello studente, già ordinate per nome. */
-  classes: { id: string; name: string }[]
+  /** Classi dello studente, con l'aspetto salvato per il tondo con le iniziali. */
+  classes: { id: string; name: string; cover_tint?: number; cover_drawing?: number }[]
   esito: Esito
   errors: number
   /** Inizio dell'ultima prova, null se mai provato. */

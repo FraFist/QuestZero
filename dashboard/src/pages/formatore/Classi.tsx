@@ -13,7 +13,8 @@ import { coursesForOrg } from '../../lib/ente'
 import { loadScenarioNames } from '../../lib/sessions'
 import { splitMeetings, type CourseModel, type Meeting } from '../../lib/courses'
 import { validateClassName, type ClassItem } from '../../lib/classes'
-import { classLook } from '../../lib/tinte'
+import { classLook, lookOf } from '../../lib/tinte'
+import { SceltaAspetto } from '../../components/formatore/SceltaAspetto'
 import { longDate, whenAt } from '../../lib/quando'
 import { matchesWords, plural } from '../../lib/cerca'
 import { Copertina } from '../../components/formatore/Disegni'
@@ -140,7 +141,7 @@ export function Classi() {
               {shown.map((c) => (
                 <li key={c.id}>
                   <Link className="f-carta" to={`/classi/${c.id}`}>
-                    <Copertina aspetto={classLook(c.id)} />
+                    <Copertina aspetto={lookOf(c)} />
                     <h3>{c.name}</h3>
                     <p>{subtitle(c)}</p>
                   </Link>
@@ -246,7 +247,7 @@ function Archiviate({
               </li>
             ) : (
             <li key={c.id}>
-              <Copertina aspetto={classLook(c.id)} />
+              <Copertina aspetto={lookOf(c)} />
               <div>
                 <Link to={`/classi/${c.id}`}>{c.name}</Link>
                 <p>
@@ -286,6 +287,9 @@ function NuovaClasse({
   const navigate = useNavigate()
   // L'id si sceglie subito: la copertina che si vede qui è quella che avrà la classe.
   const [id] = useState(() => crypto.randomUUID())
+  // Colore e disegno partono in automatico; il pennello li cambia (punto 4).
+  const [look, setLook] = useState(() => classLook(id))
+  const [pen, setPen] = useState(false)
   const [name, setName] = useState('')
   // "corso:<id>" oppure "scenario:<id>" (classe senza corso, solo lo scenario).
   const [choice, setChoice] = useState('')
@@ -319,7 +323,7 @@ function NuovaClasse({
     setError(problem)
     if (problem) return
     setSending(true)
-    const created = await createClass(auth.session.user.id, n, scenarioId, course?.courseId ?? null, id)
+    const created = await createClass(auth.session.user.id, n, scenarioId, course?.courseId ?? null, id, look)
     setSending(false)
     if (!created) {
       setError('Classe non creata. Riprova tra poco.')
@@ -331,7 +335,30 @@ function NuovaClasse({
   return (
     <form className="f-form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <h2 id="f-ncl-tit">Nuova classe</h2>
-      <Copertina aspetto={classLook(id)} />
+      <div className="f-cop-box">
+        <Copertina aspetto={look} />
+        <button
+          className="f-pen"
+          type="button"
+          aria-label="Modifica il banner"
+          title="Modifica il banner"
+          aria-expanded={pen}
+          onClick={() => setPen(!pen)}
+        >
+          <FIcona name="pennello" />
+        </button>
+      </div>
+      {pen ? (
+        <>
+          <SceltaAspetto aspetto={look} onChange={setLook} />
+          <div className="f-pie">
+            <button className="f-btn" type="button" onClick={() => setPen(false)}>
+              Fatto
+            </button>
+          </div>
+        </>
+      ) : (
+      <>
       <label>
         Nome
         <input
@@ -371,6 +398,8 @@ function NuovaClasse({
           Annulla
         </button>
       </div>
+      </>
+      )}
     </form>
   )
 }

@@ -3770,3 +3770,95 @@ select.f-campo {
 .f-arc li.f-conf .f-btn {
   margin-top: 0;
 }
+
+/* Colore e disegno della classe (punto 4): pennello e scelte */
+.f-scelta h3 {
+  font-size: 1rem;
+  margin: 18px 0 10px;
+}
+.f-scelta h3:first-child {
+  margin-top: 0;
+}
+.f-scelte {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.f-scelte button {
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(120deg, var(--sf));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.f-scelte svg {
+  width: 38px;
+  height: 32px;
+}
+.f-scelte [aria-pressed='true'] {
+  outline: 2px solid var(--t);
+  outline-offset: 2px;
+}
+.f-pen {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--t);
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+}
+.f-pen:hover {
+  background: #ececef;
+}
+.fo .f-pen:focus-visible {
+  outline-color: var(--t);
+  box-shadow: 0 0 0 4px #fff;
+}
+.f-testa-box {
+  position: relative;
+}
+.f-ban {
+  position: absolute;
+  right: 16px;
+  top: calc(100% - 8px);
+  z-index: 5;
+  width: 348px;
+  max-width: calc(100% - 32px);
+  background: #fff;
+  color: var(--t);
+  border: 1px solid var(--l);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 4px 16px rgb(20 20 22 / 0.12);
+}
+.f-ban .f-btn {
+  margin-top: 18px;
+  width: 100%;
+  justify-content: center;
+}
+.f-ncl .f-cop-box {
+  position: relative;
+}
+.f-ncl .f-pen {
+  right: 12px;
+  bottom: 12px;
+}
+.f-ncl .f-scelta {
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  .f-ban {
+    right: 0;
+    max-width: 100%;
+  }
+}

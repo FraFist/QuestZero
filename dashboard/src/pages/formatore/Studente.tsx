@@ -20,7 +20,7 @@ import { daRivedere, fraseProve, prove, tempoProva, type Prova } from '../../lib
 import type { AttemptError, AttemptOverview } from '../../lib/results'
 import { plural } from '../../lib/cerca'
 import { whenAt } from '../../lib/quando'
-import { classLook, situationLook, tintVars } from '../../lib/tinte'
+import { lookOf, situationLook, tintVars } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
 import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
@@ -146,7 +146,7 @@ export function Studente() {
         </p>
       )}
       <div className="f-sch-capo">
-        <span className="f-tond" style={first ? (tintVars(classLook(first.id).tinta) as CSSProperties) : undefined} aria-hidden="true">
+        <span className="f-tond" style={first ? (tintVars(lookOf(first).tinta) as CSSProperties) : undefined} aria-hidden="true">
           {sigla(dati)}
         </span>
         <div>
@@ -226,7 +226,7 @@ export function Studente() {
                 {sue.map((c) => (
                   <li key={c.id}>
                     <Link to={`/classi/${c.id}/studenti`}>
-                      <Copertina aspetto={classLook(c.id)} />
+                      <Copertina aspetto={lookOf(c)} />
                       <strong>{c.name}</strong>
                       {c.archived_at && <small>Archiviata</small>}
                     </Link>

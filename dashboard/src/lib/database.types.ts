@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"classes": {
                   Row: {
-                    "archived_at": string | null,"course_id": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                    "archived_at": string | null,"course_id": string | null,"cover_drawing": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
+                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
                   }
                   Relationships: [
                     {

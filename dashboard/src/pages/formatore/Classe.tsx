@@ -2,13 +2,14 @@
 // banner con la tinta della classe, quattro schede (Bacheca, Studenti, Lezioni, Risultati) e le
 // azioni della classe. Solo il formatore della classe modifica (RLS, RF-22); l'amministratore usa
 // ancora la pagina di prima. Niente avanzamento nelle lezioni (punto 8): il quiz d'ingresso resta.
-// Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Annunci, colore e
-// disegno e foto arrivano nei passi successivi: fino ad allora i loro pulsanti non ci sono.
+// Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Il pennello sul
+// banner cambia colore e disegno (punto 4). Annunci e foto arrivano nei passi successivi: fino ad
+// allora i loro pulsanti non ci sono.
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { addMember, deleteClass, removeMember, setArchived } from '../../lib/classesData'
+import { addMember, deleteClass, removeMember, saveClassLook, setArchived } from '../../lib/classesData'
 import { loadScenarioNames } from '../../lib/sessions'
 import { loadMaterials } from '../../lib/studyData'
 import { PHASE_LABELS, PHASE_ORDER, type StudyMaterial } from '../../lib/study'
@@ -32,7 +33,8 @@ import { buildGroupSummary } from '../../lib/riepilogo'
 import { matchesWords, plural } from '../../lib/cerca'
 import { confrontaPersone, etichetta, nomeCompleto, personaDa, testoRicerca, type Persona } from '../../lib/nomi'
 import { clock, dayKey, longDate, whenAt } from '../../lib/quando'
-import { classLook, DISEGNI, TINTE, tintVars } from '../../lib/tinte'
+import { DISEGNI, lookOf, TINTE, tintVars, type Aspetto } from '../../lib/tinte'
+import { SceltaAspetto } from '../../components/formatore/SceltaAspetto'
 import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
 import { Menu } from '../../components/formatore/Menu'
@@ -53,7 +55,17 @@ interface Iscritto extends Persona {
 }
 
 interface Dati {
-  cls: { id: string; name: string; scenario_id: string; course_id: string | null; trainer_id: string; archived_at: string | null; created_at: string }
+  cls: {
+    id: string
+    name: string
+    scenario_id: string
+    course_id: string | null
+    trainer_id: string
+    archived_at: string | null
+    created_at: string
+    cover_tint: number
+    cover_drawing: number
+  }
   scenarioName: string
   members: Iscritto[]
   /** Studenti del formatore non ancora iscritti. */
@@ -80,7 +92,7 @@ export function Classe() {
     void (async () => {
       const cls = await supabase
         .from('classes')
-        .select('id, name, scenario_id, course_id, trainer_id, archived_at, created_at, class_members(participant_id, added_at)')
+        .select('id, name, scenario_id, course_id, trainer_id, archived_at, created_at, cover_tint, cover_drawing, class_members(participant_id, added_at)')
         .eq('id', id)
         .maybeSingle()
       if (!cls.data) {
@@ -175,7 +187,9 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
   const { cls } = dati
   const avviso = useAvviso()
   const navigate = useNavigate()
-  const look = classLook(cls.id)
+  // Aspetto mostrato: cambia subito al clic sul pennello, poi si salva (punto 4).
+  const [look, setLook] = useState<Aspetto>(() => lookOf(cls))
+  const [pen, setPen] = useState(false)
   const tinta = TINTE[look.tinta]
   const archived = Boolean(cls.archived_at)
   const attiva = canEdit && !archived
@@ -183,6 +197,25 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
   const [elimina, setElimina] = useState(false)
   const [eliminando, setEliminando] = useState(false)
   const [errore, setErrore] = useState<string | null>(null)
+
+  async function changeLook(next: Aspetto) {
+    const before = look
+    setLook(next)
+    setErrore(null)
+    if (!(await saveClassLook(cls.id, next))) {
+      setLook(before)
+      setErrore('Colore e disegno non salvati. Riprova tra poco.')
+    }
+  }
+
+  useEffect(() => {
+    if (!pen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [pen])
 
   async function remove() {
     setEliminando(true)
@@ -219,15 +252,38 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
         <FIcona name="indietro" size={18} />
         Classi
       </Link>
-      <div className="f-testa">
-        <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-          <title>{DISEGNI[Number(look.disegno.slice(1))]}</title>
-          <use href={`#${look.disegno}`} />
-        </svg>
-        <div className="f-nome">
-          <h1>{cls.name}</h1>
-          <p>{dati.course?.title ?? dati.scenarioName}</p>
+      <div className="f-testa-box">
+        <div className="f-testa">
+          <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+            <title>{DISEGNI[Number(look.disegno.slice(1))]}</title>
+            <use href={`#${look.disegno}`} />
+          </svg>
+          <div className="f-nome">
+            <h1>{cls.name}</h1>
+            <p>{dati.course?.title ?? dati.scenarioName}</p>
+          </div>
+          {canEdit && (
+            <button
+              className="f-pen"
+              type="button"
+              aria-label="Modifica il banner"
+              title="Modifica il banner"
+              aria-expanded={pen}
+              aria-controls="f-ban"
+              onClick={() => setPen(!pen)}
+            >
+              <FIcona name="pennello" />
+            </button>
+          )}
         </div>
+        {pen && (
+          <div className="f-ban" id="f-ban">
+            <SceltaAspetto aspetto={look} onChange={(a) => void changeLook(a)} />
+            <button className="f-btn" type="button" onClick={() => setPen(false)}>
+              Fatto
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="f-sotto1">

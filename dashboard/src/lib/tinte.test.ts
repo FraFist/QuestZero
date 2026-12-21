@@ -1,6 +1,6 @@
 // Aspetto delle copertine: stabile per la stessa classe, disegno generico per scenari nuovi (RF-31).
 import { describe, expect, it } from 'vitest'
-import { DISEGNI, TINTE, classLook, situationLook, tintVars } from './tinte'
+import { DISEGNI, TINTE, classLook, drawingIndex, lookOf, situationLook, tintVars } from './tinte'
 
 describe('classLook', () => {
   it('la stessa classe ha sempre lo stesso aspetto', () => {
@@ -17,6 +17,23 @@ describe('classLook', () => {
   it('classi diverse non hanno tutte la stessa tinta', () => {
     const tinte = new Set(Array.from({ length: 30 }, (_, i) => classLook(`classe-${i}`).tinta))
     expect(tinte.size).toBeGreaterThan(3)
+  })
+})
+
+describe('lookOf (punto 4)', () => {
+  it('usa colore e disegno salvati', () => {
+    expect(lookOf({ id: 'x', cover_tint: 4, cover_drawing: 1 })).toEqual({ tinta: 4, disegno: 'd1' })
+  })
+  it('senza valori salvati, quelli ricavati dall’id', () => {
+    expect(lookOf({ id: 'x' })).toEqual(classLook('x'))
+  })
+  it('lo stesso calcolo della migrazione 19 per le classi già create', () => {
+    expect(classLook('9653d844-94e3-48df-9795-d6b9cd675490')).toEqual({ tinta: 2, disegno: 'd2' })
+  })
+  it('numero del disegno', () => {
+    expect(drawingIndex('d5')).toBe(5)
+    expect(drawingIndex('s1')).toBe(1)
+    expect(drawingIndex('zz')).toBe(0)
   })
 })
 
