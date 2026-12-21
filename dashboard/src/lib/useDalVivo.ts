@@ -1,5 +1,5 @@
-// Dati dal vivo di una sessione (RF-16, RNF-4), condivisi dalla vista del formatore e dalla
-// vista per l'aula (RF-28): tentativi ed eventi letti una volta e poi aggiornati con Realtime.
+// Dati dal vivo di una sessione (RF-16, RNF-4), per le pagine della sessione di formatore e
+// amministratore: tentativi ed eventi letti una volta e poi aggiornati con Realtime.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import {
