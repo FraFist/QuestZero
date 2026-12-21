@@ -28,6 +28,7 @@ export function isActive(item: MenuItem, pathname: string): boolean {
 // le sessioni VR di tutte le classi e la creazione di una nuova.
 export const TRAINER_MENU: MenuItem[] = [
   { to: '/', label: 'Classi', icon: 'classi', also: ['/classi'] },
+  { to: '/calendario', label: 'Calendario', icon: 'calendario' },
   { to: '/sessioni', label: 'Sessioni', icon: 'visore' },
   { to: '/studenti', label: 'Studenti', icon: 'studenti' },
   { to: '/report', label: 'Report', icon: 'report' },
