@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T12:40:09+00:00",
+  "title": "Design System: QuestZero",
+  "extensions": {
+    "colorMeta": {
+      "blu-elettrico": {
+        "role": "primary",
+        "displayName": "Blu elettrico",
+        "canonical": "#2b50ff",
+        "tonalRamp": [
+          "oklch(15% 0.130 267)",
+          "oklch(26% 0.178 267)",
+          "oklch(38% 0.226 267)",
+          "oklch(49% 0.259 267)",
+          "oklch(61% 0.259 267)",
+          "oklch(72% 0.226 267)",
+          "oklch(84% 0.178 267)",
+          "oklch(95% 0.130 267)"
+        ]
+      },
+      "blu-elettrico-premuto": {
+        "role": "primary",
+        "displayName": "Blu elettrico premuto",
+        "canonical": "#2545e0",
+        "tonalRamp": [
+          "oklch(15% 0.118 267)",
+          "oklch(26% 0.161 267)",
+          "oklch(38% 0.205 267)",
+          "oklch(49% 0.235 267)",
+          "oklch(61% 0.235 267)",
+          "oklch(72% 0.205 267)",
+          "oklch(84% 0.161 267)",
+          "oklch(95% 0.118 267)"
+        ]
+      },
+      "notte": {
+        "role": "neutral",
+        "displayName": "Notte",
+        "canonical": "#0b1026",
+        "tonalRamp": [
+          "oklch(15% 0.023 272)",
+          "oklch(26% 0.031 272)",
+          "oklch(38% 0.040 272)",
+          "oklch(49% 0.046 272)",
+          "oklch(61% 0.046 272)",
+          "oklch(72% 0.040 272)",
+          "oklch(84% 0.031 272)",
+          "oklch(95% 0.023 272)"
+        ]
+      },
+      "grigio-testo": {
+        "role": "neutral",
+        "displayName": "Grigio testo",
+        "canonical": "#616677",
+        "tonalRamp": [
+          "oklch(15% 0.014 272)",
+          "oklch(26% 0.019 272)",
+          "oklch(38% 0.024 272)",
+          "oklch(49% 0.028 272)",
+          "oklch(61% 0.028 272)",
+          "oklch(72% 0.024 272)",
+          "oklch(84% 0.019 272)",
+          "oklch(95% 0.014 272)"
+        ]
+      },
+      "fondo-pagina": {
+        "role": "neutral",
+        "displayName": "Fondo pagina",
+        "canonical": "#eef1f7",
+        "tonalRamp": [
+          "oklch(15% 0.004 265)",
+          "oklch(26% 0.006 265)",
+          "oklch(38% 0.008 265)",
+          "oklch(49% 0.009 265)",
+          "oklch(61% 0.009 265)",
+          "oklch(72% 0.008 265)",
+          "oklch(84% 0.006 265)",
+          "oklch(95% 0.004 265)"
+        ]
+      },
+      "fondo-spento": {
+        "role": "neutral",
+        "displayName": "Fondo spento",
+        "canonical": "#e3e7f0",
+        "tonalRamp": [
+          "oklch(15% 0.006 267)",
+          "oklch(26% 0.009 267)",
+          "oklch(38% 0.011 267)",
+          "oklch(49% 0.013 267)",
+          "oklch(61% 0.013 267)",
+          "oklch(72% 0.011 267)",
+          "oklch(84% 0.009 267)",
+          "oklch(95% 0.006 267)"
+        ]
+      },
+      "carta": {
+        "role": "neutral",
+        "displayName": "Carta",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "testata-tabella": {
+        "role": "neutral",
+        "displayName": "Testata tabella",
+        "canonical": "#f7f8fc",
+        "tonalRamp": [
+          "oklch(15% 0.003 275)",
+          "oklch(26% 0.004 275)",
+          "oklch(38% 0.005 275)",
+          "oklch(49% 0.005 275)",
+          "oklch(61% 0.005 275)",
+          "oklch(72% 0.005 275)",
+          "oklch(84% 0.004 275)",
+          "oklch(95% 0.003 275)"
+        ]
+      },
+      "linea": {
+        "role": "neutral",
+        "displayName": "Linea",
+        "canonical": "rgb(11 16 38 / 0.09)",
+        "tonalRamp": [
+          "oklch(15% 0.023 272)",
+          "oklch(26% 0.031 272)",
+          "oklch(38% 0.040 272)",
+          "oklch(49% 0.046 272)",
+          "oklch(61% 0.046 272)",
+          "oklch(72% 0.040 272)",
+          "oklch(84% 0.031 272)",
+          "oklch(95% 0.023 272)"
+        ]
+      },
+      "cielo": {
+        "role": "secondary",
+        "displayName": "Cielo",
+        "canonical": "#e1e7ff",
+        "tonalRamp": [
+          "oklch(15% 0.017 275)",
+          "oklch(26% 0.023 275)",
+          "oklch(38% 0.029 275)",
+          "oklch(49% 0.033 275)",
+          "oklch(61% 0.033 275)",
+          "oklch(72% 0.029 275)",
+          "oklch(84% 0.023 275)",
+          "oklch(95% 0.017 275)"
+        ]
+      },
+      "cielo-inchiostro": {
+        "role": "secondary",
+        "displayName": "Cielo inchiostro",
+        "canonical": "#2541d9",
+        "tonalRamp": [
+          "oklch(15% 0.115 267)",
+          "oklch(26% 0.158 267)",
+          "oklch(38% 0.201 267)",
+          "oklch(49% 0.231 267)",
+          "oklch(61% 0.231 267)",
+          "oklch(72% 0.201 267)",
+          "oklch(84% 0.158 267)",
+          "oklch(95% 0.115 267)"
+        ]
+      },
+      "menta": {
+        "role": "secondary",
+        "displayName": "Menta",
+        "canonical": "#d9f3e6",
+        "tonalRamp": [
+          "oklch(15% 0.016 164)",
+          "oklch(26% 0.022 164)",
+          "oklch(38% 0.028 164)",
+          "oklch(49% 0.032 164)",
+          "oklch(61% 0.032 164)",
+          "oklch(72% 0.028 164)",
+          "oklch(84% 0.022 164)",
+          "oklch(95% 0.016 164)"
+        ]
+      },
+      "menta-inchiostro": {
+        "role": "secondary",
+        "displayName": "Menta inchiostro",
+        "canonical": "#0a6b3b",
+        "tonalRamp": [
+          "oklch(15% 0.056 154)",
+          "oklch(26% 0.077 154)",
+          "oklch(38% 0.098 154)",
+          "oklch(49% 0.113 154)",
+          "oklch(61% 0.113 154)",
+          "oklch(72% 0.098 154)",
+          "oklch(84% 0.077 154)",
+          "oklch(95% 0.056 154)"
+        ]
+      },
+      "pesca": {
+        "role": "secondary",
+        "displayName": "Pesca",
+        "canonical": "#ffe6d3",
+        "tonalRamp": [
+          "oklch(15% 0.019 60)",
+          "oklch(26% 0.026 60)",
+          "oklch(38% 0.033 60)",
+          "oklch(49% 0.037 60)",
+          "oklch(61% 0.037 60)",
+          "oklch(72% 0.033 60)",
+          "oklch(84% 0.026 60)",
+          "oklch(95% 0.019 60)"
+        ]
+      },
+      "pesca-inchiostro": {
+        "role": "secondary",
+        "displayName": "Pesca inchiostro",
+        "canonical": "#94420c",
+        "tonalRamp": [
+          "oklch(15% 0.063 47)",
+          "oklch(26% 0.086 47)",
+          "oklch(38% 0.109 47)",
+          "oklch(49% 0.126 47)",
+          "oklch(61% 0.126 47)",
+          "oklch(72% 0.109 47)",
+          "oklch(84% 0.086 47)",
+          "oklch(95% 0.063 47)"
+        ]
+      },
+      "lavanda": {
+        "role": "secondary",
+        "displayName": "Lavanda",
+        "canonical": "#e8e4fc",
+        "tonalRamp": [
+          "oklch(15% 0.016 293)",
+          "oklch(26% 0.022 293)",
+          "oklch(38% 0.028 293)",
+          "oklch(49% 0.033 293)",
+          "oklch(61% 0.033 293)",
+          "oklch(72% 0.028 293)",
+          "oklch(84% 0.022 293)",
+          "oklch(95% 0.016 293)"
+        ]
+      },
+      "lavanda-inchiostro": {
+        "role": "secondary",
+        "displayName": "Lavanda inchiostro",
+        "canonical": "#4a3bb0",
+        "tonalRamp": [
+          "oklch(15% 0.089 282)",
+          "oklch(26% 0.122 282)",
+          "oklch(38% 0.155 282)",
+          "oklch(49% 0.178 282)",
+          "oklch(61% 0.178 282)",
+          "oklch(72% 0.155 282)",
+          "oklch(84% 0.122 282)",
+          "oklch(95% 0.089 282)"
+        ]
+      },
+      "sole": {
+        "role": "secondary",
+        "displayName": "Sole",
+        "canonical": "#fff0c2",
+        "tonalRamp": [
+          "oklch(15% 0.031 92)",
+          "oklch(26% 0.042 92)",
+          "oklch(38% 0.054 92)",
+          "oklch(49% 0.061 92)",
+          "oklch(61% 0.061 92)",
+          "oklch(72% 0.054 92)",
+          "oklch(84% 0.042 92)",
+          "oklch(95% 0.031 92)"
+        ]
+      },
+      "sole-inchiostro": {
+        "role": "secondary",
+        "displayName": "Sole inchiostro",
+        "canonical": "#6f5200",
+        "tonalRamp": [
+          "oklch(15% 0.047 85)",
+          "oklch(26% 0.064 85)",
+          "oklch(38% 0.082 85)",
+          "oklch(49% 0.094 85)",
+          "oklch(61% 0.094 85)",
+          "oklch(72% 0.082 85)",
+          "oklch(84% 0.064 85)",
+          "oklch(95% 0.047 85)"
+        ]
+      },
+      "esito-positivo": {
+        "role": "state",
+        "displayName": "Esito positivo",
+        "canonical": "#0a6b3b",
+        "tonalRamp": [
+          "oklch(15% 0.056 154)",
+          "oklch(26% 0.077 154)",
+          "oklch(38% 0.098 154)",
+          "oklch(49% 0.113 154)",
+          "oklch(61% 0.113 154)",
+          "oklch(72% 0.098 154)",
+          "oklch(84% 0.077 154)",
+          "oklch(95% 0.056 154)"
+        ]
+      },
+      "esito-positivo-fondo": {
+        "role": "state",
+        "displayName": "Esito positivo fondo",
+        "canonical": "#e2f5ea",
+        "tonalRamp": [
+          "oklch(15% 0.012 161)",
+          "oklch(26% 0.017 161)",
+          "oklch(38% 0.022 161)",
+          "oklch(49% 0.025 161)",
+          "oklch(61% 0.025 161)",
+          "oklch(72% 0.022 161)",
+          "oklch(84% 0.017 161)",
+          "oklch(95% 0.012 161)"
+        ]
+      },
+      "esito-negativo": {
+        "role": "state",
+        "displayName": "Esito negativo",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "oklch(15% 0.089 29)",
+          "oklch(26% 0.122 29)",
+          "oklch(38% 0.155 29)",
+          "oklch(49% 0.178 29)",
+          "oklch(61% 0.178 29)",
+          "oklch(72% 0.155 29)",
+          "oklch(84% 0.122 29)",
+          "oklch(95% 0.089 29)"
+        ]
+      },
+      "esito-negativo-fondo": {
+        "role": "state",
+        "displayName": "Esito negativo fondo",
+        "canonical": "#fbe9e7",
+        "tonalRamp": [
+          "oklch(15% 0.010 25)",
+          "oklch(26% 0.014 25)",
+          "oklch(38% 0.017 25)",
+          "oklch(49% 0.020 25)",
+          "oklch(61% 0.020 25)",
+          "oklch(72% 0.017 25)",
+          "oklch(84% 0.014 25)",
+          "oklch(95% 0.010 25)"
+        ]
+      },
+      "grigio-su-notte": {
+        "role": "neutral",
+        "displayName": "Grigio su notte",
+        "canonical": "#9297a4",
+        "tonalRamp": [
+          "oklch(15% 0.010 269)",
+          "oklch(26% 0.014 269)",
+          "oklch(38% 0.017 269)",
+          "oklch(49% 0.020 269)",
+          "oklch(61% 0.020 269)",
+          "oklch(72% 0.017 269)",
+          "oklch(84% 0.014 269)",
+          "oklch(95% 0.010 269)"
+        ]
+      },
+      "errore-su-notte": {
+        "role": "state",
+        "displayName": "Errore su notte",
+        "canonical": "#ff8a80",
+        "tonalRamp": [
+          "oklch(15% 0.072 26)",
+          "oklch(26% 0.098 26)",
+          "oklch(38% 0.125 26)",
+          "oklch(49% 0.144 26)",
+          "oklch(61% 0.144 26)",
+          "oklch(72% 0.125 26)",
+          "oklch(84% 0.098 26)",
+          "oklch(95% 0.072 26)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Solo la frase della pagina di accesso."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titolo della pagina."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titoli di sezione e nomi delle classi."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Riga sotto il titolo."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Testo corrente e campi."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Tabelle e testi di supporto."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Intestazioni di tabella ed esiti."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Codice di abbinamento di 6 cifre."
+      }
+    },
+    "shadows": [
+      {
+        "name": "Foglio",
+        "value": "0 1px 2px rgb(11 16 38 / 0.04), 0 4px 14px rgb(11 16 38 / 0.05)",
+        "purpose": "carte, tabelle, cifre e schede a riposo."
+      },
+      {
+        "name": "Sollevato",
+        "value": "0 2px 4px rgb(11 16 38 / 0.05), 0 14px 32px rgb(11 16 38 / 0.1)",
+        "purpose": "carta cliccabile al passaggio, finestra di dialogo, barra delle scelte."
+      },
+      {
+        "name": "Azione",
+        "value": "0 1px 2px rgb(43 80 255 / 0.25), 0 6px 16px rgb(43 80 255 / 0.22)",
+        "purpose": "solo il pulsante principale."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Curva di tutte le risposte."
+      },
+      {
+        "name": "entrata",
+        "value": "150ms",
+        "purpose": "Passaggio del puntatore."
+      },
+      {
+        "name": "uscita",
+        "value": "120ms",
+        "purpose": "Ritorno allo stato normale."
+      },
+      {
+        "name": "pressione",
+        "value": "90ms",
+        "purpose": "Pulsante premuto."
+      },
+      {
+        "name": "evento-nuovo",
+        "value": "1.6s",
+        "purpose": "Evento appena arrivato dal visore."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "telefono",
+        "value": "640px"
+      },
+      {
+        "name": "barra-laterale",
+        "value": "900px"
+      },
+      {
+        "name": "agenda-a-lato",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pulsante principale",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "L'azione della pagina: uno per gruppo.",
+      "html": "<button class=\"ds-pri\">Nuova sessione VR</button>",
+      "css": ".ds-pri{font-family:var(--font);font-size:1rem;font-weight:500;line-height:1;height:44px;padding:0 24px;border-radius:var(--r-sm);border:1px solid transparent;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease),transform 120ms var(--ease);background:var(--p-action);color:#fff;box-shadow:0 1px 2px rgb(43 80 255 / .25),0 6px 16px rgb(43 80 255 / .22);}.ds-pri:hover{transform:translateY(-1px)}.ds-pri:active{transform:translateY(1px) scale(.985)}.ds-pri:focus-visible{outline:2px solid var(--p-action);outline-offset:2px}.ds-pri:hover{background:var(--p-action-hover)}"
+    },
+    {
+      "name": "Pulsante secondario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Le altre azioni.",
+      "html": "<button class=\"ds-sec\">Nuova classe</button>",
+      "css": ".ds-sec{font-family:var(--font);font-size:1rem;font-weight:500;line-height:1;height:44px;padding:0 24px;border-radius:var(--r-sm);border:1px solid transparent;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease),transform 120ms var(--ease);background:var(--p-card);color:var(--p-ink);border-color:rgb(11 16 38 / .14);}.ds-sec:hover{transform:translateY(-1px)}.ds-sec:active{transform:translateY(1px) scale(.985)}.ds-sec:focus-visible{outline:2px solid var(--p-action);outline-offset:2px}.ds-sec:hover{background:var(--p-bg);border-color:var(--p-ink)}"
+    },
+    {
+      "name": "Pulsante di pericolo",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Azioni che chiudono o tolgono qualcosa.",
+      "html": "<button class=\"ds-per\">Chiudi sessione</button>",
+      "css": ".ds-per{font-family:var(--font);font-size:1rem;font-weight:500;line-height:1;height:44px;padding:0 24px;border-radius:var(--r-sm);border:1px solid transparent;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease),transform 120ms var(--ease);background:var(--p-card);color:var(--err-ink);border-color:rgb(179 38 30 / .4);}.ds-per:hover{transform:translateY(-1px)}.ds-per:active{transform:translateY(1px) scale(.985)}.ds-per:focus-visible{outline:2px solid var(--p-action);outline-offset:2px}.ds-per:hover{background:var(--err-bg);border-color:var(--err-ink)}"
+    },
+    {
+      "name": "Campo di testo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Etichetta sempre visibile sopra il campo.",
+      "html": "<label class=\"ds-campo\">Email<input class=\"ds-input\" placeholder=\"nome@azienda.it\"></label>",
+      "css": ".ds-campo{font-family:var(--font);display:grid;gap:6px;font-size:.875rem;font-weight:500;color:var(--p-ink)}.ds-input{font:400 1rem var(--font);height:48px;padding:0 16px;border:1px solid rgb(11 16 38 / .16);border-radius:var(--r-sm);background:var(--p-card);color:var(--p-ink)}.ds-input:hover{border-color:rgb(11 16 38 / .45)}.ds-input:focus-visible{outline:none;border-color:var(--p-action);box-shadow:0 0 0 3px rgb(43 80 255 / .2)}"
+    },
+    {
+      "name": "Menu laterale",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Voce attiva su fondo Cielo.",
+      "html": "<nav class=\"ds-menu\"><a href=\"#\" aria-current=\"page\">Classi</a><a href=\"#\">Studenti</a><a href=\"#\">Report</a></nav>",
+      "css": ".ds-menu{font-family:var(--font);display:grid;gap:4px;width:232px;padding:16px;background:var(--p-card)}.ds-menu a{display:flex;align-items:center;height:44px;padding:0 12px;border-radius:var(--r-sm);color:var(--p-muted);font-weight:500;text-decoration:none}.ds-menu a:hover{background:var(--p-bg);color:var(--p-ink)}.ds-menu a[aria-current]{background:var(--cielo);color:var(--cielo-ink);font-weight:600}.ds-menu a:focus-visible{outline:2px solid var(--p-action);outline-offset:2px}"
+    },
+    {
+      "name": "Esiti",
+      "kind": "chip",
+      "refersTo": "outcome-passed",
+      "description": "Stato scritto a parole, con il suo tono.",
+      "html": "<span class=\"ds-esito ds-ok\">Superato</span> <span class=\"ds-esito ds-no\">Non superato</span>",
+      "css": ".ds-esito{font-family:var(--font);display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:999px;font-size:.8125rem;font-weight:500;}.ds-ok{color:var(--ok-ink);background:var(--ok-bg)}.ds-no{color:var(--err-ink);background:var(--err-bg)}"
+    },
+    {
+      "name": "Carta",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Foglio bianco senza bordo.",
+      "html": "<div class=\"ds-carta\"><h3>Prossimo incontro</h3><p>Data, luogo e tipo.</p></div>",
+      "css": ".ds-carta{font-family:var(--font);background:var(--p-card);color:var(--p-ink);border-radius:var(--r-lg);padding:32px;box-shadow:var(--ombra-1)}.ds-carta h3{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.015em}.ds-carta p{margin:8px 0 0;color:var(--p-muted)}"
+    },
+    {
+      "name": "Pannello dal vivo",
+      "kind": "custom",
+      "refersTo": "live-panel",
+      "description": "Numeri enormi su fondo Notte, solo per la sessione in corso.",
+      "html": "<dl class=\"ds-vivo\"><div><dt>Tempo</dt><dd>02:14</dd></div><div><dt>Errori</dt><dd class=\"ds-err\">1</dd></div></dl>",
+      "css": ".ds-vivo{font-family:var(--font);display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0;padding:32px;border-radius:var(--r-lg);background:var(--p-ink);color:#fff}.ds-vivo div{display:grid;gap:8px;border-top:1px solid rgb(255 255 255 / .16);padding-top:16px}.ds-vivo dt{font-size:.8125rem;font-weight:500;color:#9297a4}.ds-vivo dd{margin:0;font-size:2.5rem;font-weight:500;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.ds-vivo .ds-err{color:#ff8a80}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Il registro dell'istruttore",
+    "overview": "La dashboard è il registro di chi conduce l'aula: ordinato, chiaro, sempre pronto da consultare. I dati stanno su carte bianche sopra un fondo grigio-azzurro tenue, con un solo carattere e un solo colore forte. Chi la usa guarda soprattutto le persone, non lo schermo, quindi ogni pagina deve dire subito a che punto si è e cosa fare adesso.\n\nIl blu del marchio segna le azioni e il punto in cui ci si trova. I colori pastello accompagnano icone, avatar e date per far distinguere le cose a colpo d'occhio, senza portare da soli un'informazione. Quando la sessione è dal vivo, il registro lascia il posto a un pannello scuro con numeri enormi: è l'unico cambio di scena dentro l'applicazione.\n\nI valori vengono da `dashboard/src/index.css` (la base) e da `dashboard/src/tema.css` (caricato dopo: dove i due differiscono, vale il tema).",
+    "keyCharacteristics": [
+      "Carte bianche senza bordo, su fondo tenue, con ombra appena visibile.",
+      "Un solo carattere, Reddit Sans; JetBrains Mono solo per i codici.",
+      "Un solo pulsante pieno per gruppo di azioni.",
+      "Angoli contenuti, da 6 a 10px.",
+      "Pannello scuro solo per la sessione dal vivo e per la vista in aula."
+    ],
+    "rules": [
+      {
+        "name": "The Un Solo Blu Rule",
+        "body": "Il Blu Elettrico pieno vuol dire «qui si agisce» oppure «sei qui». Non si usa come decorazione delle pagine interne.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mai Solo Colore Rule",
+        "body": "Ogni stato ha anche la sua parola: «Superato», «Non superato», «In corso». Togliendo il colore, la pagina deve dire le stesse cose.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pastello in Coppia Rule",
+        "body": "Su un fondo pastello va solo il suo inchiostro, mai il grigio testo né un altro colore.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seicento Massimo Rule",
+        "body": "Tre spessori: 400 per leggere, 500 per etichette e pulsanti, 600 per titoli, cifre e voci attive. Il 700 vive solo nella frase della pagina di accesso.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cifre in Colonna Rule",
+        "body": "Numeri in tabella, tempi e conteggi usano cifre a larghezza fissa e, in colonna, si allineano a destra.",
+        "section": "typography"
+      },
+      {
+        "name": "The Foglio Senza Bordo Rule",
+        "body": "Una carta ha l'ombra oppure un bordo, mai tutti e due. Il bordo resta a campi, pulsanti secondari e opzioni da scegliere. *Eccezione:* la barra delle scelte li ha entrambi, perché deve staccarsi da qualsiasi contenuto le scorra sotto.",
+        "section": "elevation & depth"
+      }
+    ],
+    "dos": [
+      "**Do** usare un solo pulsante Blu Elettrico pieno per gruppo di azioni; le altre sono secondarie.",
+      "**Do** riusare i pezzi e le variabili già presenti prima di crearne di nuovi.",
+      "**Do** mettere le informazioni su carte bianche da 10px con ombra Foglio.",
+      "**Do** scrivere sempre lo stato a parole, oltre a colorarlo.",
+      "**Do** tenere i controlli ad almeno 44px; 36px solo dentro le righe di tabella.",
+      "**Do** usare il movimento come risposta: da 90 a 180ms, e quasi nullo per chi ha chiesto meno animazioni.",
+      "**Do** progettare anche le pagine dello studente prima per il computer, poi controllarle sul telefono."
+    ],
+    "donts": [
+      "**Don't** superare lo spessore 600 fuori dalla frase della pagina di accesso.",
+      "**Don't** usare il nero puro: il testo è Notte (#0b1026).",
+      "**Don't** usare il Blu Luce (#8fa2ff) o il Verde Uscita (#12c46b) nell'interfaccia chiara: come testo si leggono male.",
+      "**Don't** mettere il Blu Elettrico sul fondo Notte: il contrasto è solo 3,3:1.",
+      "**Don't** arrotondare le carte oltre i 10px.",
+      "**Don't** usare riquadri tratteggiati.",
+      "**Don't** aprire altri pannelli scuri oltre alla sessione dal vivo e alla vista per l'aula.",
+      "**Don't** ridisegnare, ricolorare, ruotare o tagliare il logo e la Z.",
+      "**Don't** estendere ad altri componenti i colori e i cerchi delle carte delle classi: sono da rivedere."
+    ]
+  }
+}
