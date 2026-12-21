@@ -2428,3 +2428,165 @@ select.f-campo {
     background: rgb(20 20 22 / 0.38);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Studenti (punto 16): gruppi secondo "Ordina per", tondo con la tinta della prima classe
+   --------------------------------------------------------------------------- */
+.f-stu .f-filtri label {
+  flex: 1 1 0;
+  max-width: 250px;
+}
+.f-st {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.f-st .f-g th {
+  text-align: left;
+  padding: 26px 0 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--l);
+}
+.f-st td {
+  height: 68px;
+  padding: 8px 20px 8px 0;
+  border-bottom: 1px solid var(--l);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.f-st .f-r {
+  cursor: pointer;
+}
+.f-st .f-r:hover td {
+  background: #f7f7f8;
+}
+.f-st a {
+  font-weight: 600;
+}
+.f-st .f-r:hover a {
+  color: var(--blu);
+}
+.f-st small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--g);
+}
+.f-st td:last-child {
+  padding: 0 4px 0 0;
+  text-align: right;
+}
+.f-pers {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.f-pers > div {
+  min-width: 0;
+}
+.f-tond {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--c, #66666b);
+  color: var(--ct, #fff);
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.f-vis {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: #55555a;
+}
+.f-vis:hover {
+  background: #dfdfe1;
+  color: var(--t);
+}
+.f-vis .f-i {
+  width: 22px;
+  height: 22px;
+}
+.f-spri {
+  margin-top: 44px;
+  max-width: 52ch;
+}
+.f-spri h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+.f-spri p {
+  color: var(--g);
+  margin: 8px 0 20px;
+}
+.f-form .f-aiu {
+  color: var(--g);
+  font-size: 0.9375rem;
+  margin-top: 14px;
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  .f-stu .f-filtri {
+    flex-wrap: wrap;
+  }
+  .f-stu .f-filtri label {
+    flex: 1 1 40%;
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .f-stu .f-capo .f-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .f-stu .f-filtri label {
+    flex: 1 1 40%;
+    max-width: none;
+  }
+  .f-st,
+  .f-st tbody,
+  .f-st .f-g,
+  .f-st .f-g th {
+    display: block;
+  }
+  .f-st colgroup {
+    display: none;
+  }
+  .f-st .f-r {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 4px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--l);
+  }
+  .f-st .f-r td {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .f-st .f-r td:first-child {
+    grid-column: 1;
+  }
+  .f-st .f-r td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .f-st .f-r td:nth-child(2) {
+    display: none;
+  }
+  .f-st .f-r td:nth-child(3) {
+    grid-column: 1 / 3;
+    padding-left: 54px;
+  }
+  .f-st .f-r td:nth-child(3) small {
+    display: inline;
+    margin-left: 8px;
+  }
+}
