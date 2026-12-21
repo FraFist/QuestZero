@@ -53,9 +53,10 @@ select throws_ok(
   $$ update public.profiles set first_name = ' Anna', last_name = 'Neri' where id = '00000000-0000-0000-0000-00000000a001' $$,
   '23514', null, 'Niente spazi ai lati del nome'
 );
+-- Dalla migrazione 20 anche formatori e amministratori hanno nome e cognome (test 20).
 select throws_ok(
-  $$ update public.profiles set first_name = 'Anna', last_name = 'Neri' where id = '00000000-0000-0000-0000-0000000000a1' $$,
-  '23514', null, 'Il nome in due campi è solo degli studenti'
+  $$ update public.profiles set first_name = 'Anna', last_name = null where id = '00000000-0000-0000-0000-0000000000a1' $$,
+  '23514', null, 'Anche per il formatore nome e cognome vanno insieme'
 );
 
 -- Il formatore scrive il nome del proprio studente, con gli spazi tolti.

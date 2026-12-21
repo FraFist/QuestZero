@@ -24,6 +24,7 @@ Fonte: specifica dei requisiti consegnata il 18/11/2026 (ISO/IEC/IEEE 29148). Qu
 > - Nome e cognome degli studenti (21/12/2026): il formatore li inserisce alla registrazione e li cambia dalla scheda dello studente; si vedono nelle pagine del formatore, nel PDF e nel file per Excel, mai nel visore né in xAPI. Gli studenti registrati prima mostrano il codice finché il nome non viene aggiunto (modificati RF-17, RF-20, RNF-19 e P-9).
 > - Eliminare una classe (21/12/2026): si elimina solo una classe archiviata; con lei spariscono iscrizioni e incontri, mentre studenti e sessioni restano, con le sessioni senza classe (modificato RF-31).
 > - Colore e disegno della classe (21/12/2026): ogni classe ha una tinta e un disegno salvati, scelti in automatico e cambiati dal formatore con il pennello (modificato RF-31).
+> - Proprio nome (21/12/2026): formatori e amministratori cambiano da soli il proprio nome e cognome dalle Impostazioni; nient'altro del proprio account (RF-22 invariato).
 > - Report in una pagina (21/12/2026): riepilogo per l'azienda ed errori più frequenti stanno in una sola pagina con filtri per classe e periodo; CSV e PDF non contengono più l'avanzamento nelle lezioni (modificato RF-30).
 > - Calendario (21/12/2026): il formatore vede in un calendario gli incontri di tutte le sue classi non archiviate e da lì li aggiunge, modifica ed elimina (nuovo RF-41). Restano fuori presenze, ore e iscrizioni agli incontri.
 

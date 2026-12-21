@@ -577,6 +577,9 @@ isOneToOne: false
 "session_for_token":
 { Args: { "p_token": string }; Returns: string
                            },
+"set_my_name":
+{ Args: { "p_first_name": string,"p_last_name": string }; Returns: boolean
+                           },
 "set_student_name":
 { Args: { "p_first_name": string,"p_last_name": string,"p_student_id": string }; Returns: boolean
                            },
