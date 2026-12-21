@@ -1,9 +1,12 @@
 // Impostazioni del formatore: finestra al centro con profilo, email, password ed ente
 // (DESIGN.md, Finestre). La password si cambia davvero, controllando quella attuale (RF-40).
 // "Modifica" cambia nome e cognome (punto 6, funzione set_my_name): lo stesso modulo si apre anche
-// dalla matita del pop-up del profilo. L'immagine del profilo arriva più avanti (punto 7):
-// finché non salva, il pulsante non c'è.
-import { useRef, useState, type FormEvent } from 'react'
+// dalla matita del pop-up del profilo, insieme all'immagine del profilo (punto 7): si sceglie,
+// si vede subito nel cerchio e si salva con Salva.
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { AVATAR_MAX_MB, checkImageFile, IMAGE_TYPES } from '../../lib/immagini'
+import { removeImage, resizeImage, setMyAvatar, uploadImage } from '../../lib/immaginiData'
+import { Avatar } from './Avatar'
 import { useReloadProfile } from '../../lib/auth-context'
 import { controllaNome, NAME_MAX, type NomeProprio } from '../../lib/nomeProprio'
 import { saveMyName } from '../../lib/nomeProprioData'
@@ -23,11 +26,17 @@ export function Impostazioni({
   role,
   nome,
   editName,
+  userId,
+  avatarPath,
+  avatarUrl,
   onSignOut,
 }: {
   open: boolean
   onClose: () => void
   name: string
+  userId: string
+  avatarPath: string | null
+  avatarUrl: string | null
   sigla: string
   email: string
   ente: string
@@ -52,7 +61,7 @@ export function Impostazioni({
   return (
     <Finestra open={open} onClose={close} labelledBy="f-imp-tit" closeOnBackdrop={!pw && !edit}>
       {edit ? (
-        <ModificaNome nome={nome} onDone={endEdit} />
+        <ModificaNome nome={nome} onDone={endEdit} sigla={sigla} userId={userId} avatarPath={avatarPath} avatarUrl={avatarUrl} />
       ) : pw ? (
         <CambiaPassword email={email} onDone={() => setPw(false)} />
       ) : (
@@ -65,9 +74,7 @@ export function Impostazioni({
           </div>
           <div className="f-vo">
             <div className="f-pe">
-              <span className="f-av" aria-hidden="true">
-                {sigla}
-              </span>
+              <Avatar sigla={sigla} url={avatarUrl} />
               <div>
                 <strong>{name}</strong>
                 <p>{role}</p>
@@ -108,10 +115,67 @@ export function Impostazioni({
   )
 }
 
-function ModificaNome({ nome, onDone }: { nome: NomeProprio; onDone: () => void }) {
+type FotoScelta = { kind: 'keep' } | { kind: 'none' } | { kind: 'new'; blob: Blob; url: string }
+
+function ModificaNome({
+  nome,
+  onDone,
+  sigla,
+  userId,
+  avatarPath,
+  avatarUrl,
+}: {
+  nome: NomeProprio
+  onDone: () => void
+  sigla: string
+  userId: string
+  avatarPath: string | null
+  avatarUrl: string | null
+}) {
   const avvisa = useAvviso()
   const reload = useReloadProfile()
   const [values, setValues] = useState<NomeProprio>(nome)
+  // Immagine scelta ma non ancora salvata: si vede subito nel cerchio.
+  const [foto, setFoto] = useState<FotoScelta>({ kind: 'keep' })
+  const [fotoError, setFotoError] = useState<string | null>(null)
+  const draftUrl = foto.kind === 'new' ? foto.url : null
+  useEffect(() => {
+    if (!draftUrl) return
+    return () => URL.revokeObjectURL(draftUrl)
+  }, [draftUrl])
+  const shownUrl = foto.kind === 'new' ? foto.url : foto.kind === 'none' ? null : avatarUrl
+  const hasFoto = foto.kind === 'new' || (foto.kind === 'keep' && Boolean(avatarPath))
+
+  async function onFile(file: File) {
+    const bad = checkImageFile(file, AVATAR_MAX_MB)
+    setFotoError(bad)
+    if (bad) return
+    try {
+      const blob = await resizeImage(file, 256, true)
+      setFoto({ kind: 'new', blob, url: URL.createObjectURL(blob) })
+    } catch {
+      setFotoError('Questa immagine non si apre: provane un’altra.')
+    }
+  }
+
+  /** Salva la scelta dell'immagine; false se non riesce. */
+  async function saveFoto(): Promise<boolean> {
+    if (foto.kind === 'keep') return true
+    if (foto.kind === 'none') {
+      if (!avatarPath) return true
+      if (!(await setMyAvatar(null))) return false
+      await removeImage('profili', avatarPath)
+      return true
+    }
+    const path = await uploadImage('profili', userId, foto.blob)
+    if (!path) return false
+    if (!(await setMyAvatar(path))) {
+      await removeImage('profili', path)
+      return false
+    }
+    await removeImage('profili', avatarPath)
+    return true
+  }
   const [errors, setErrors] = useState<Partial<Record<keyof NomeProprio | 'form', string>>>({})
   const [sending, setSending] = useState(false)
   const first = useRef<HTMLInputElement>(null)
@@ -126,13 +190,19 @@ function ModificaNome({ nome, onDone }: { nome: NomeProprio; onDone: () => void 
     if (problems.lastName) return last.current?.focus()
     setSending(true)
     const ok = await saveMyName(values)
+    const fotoOk = ok && (await saveFoto())
     if (ok) await reload()
     setSending(false)
     if (!ok) {
       setErrors({ form: 'Nome non salvato. Riprova tra poco.' })
       return
     }
-    avvisa('Nome salvato.')
+    if (!fotoOk) {
+      setFoto({ kind: 'keep' })
+      setErrors({ form: 'Nome salvato, immagine no. Riprova tra poco.' })
+      return
+    }
+    avvisa(foto.kind === 'keep' ? 'Nome salvato.' : 'Profilo salvato.')
     onDone()
   }
 
@@ -140,6 +210,36 @@ function ModificaNome({ nome, onDone }: { nome: NomeProprio; onDone: () => void 
   return (
     <form className="f-form" onSubmit={(e) => void onSubmit(e)} noValidate>
       <h2 id="f-imp-tit">Modifica il profilo</h2>
+      <div className="f-foto-pro">
+        <Avatar sigla={sigla} url={shownUrl} big />
+        <div>
+          <label className="f-btn f-due f-carica">
+            <FIcona name="carica" />
+            Cambia immagine
+            <input
+              type="file"
+              accept={IMAGE_TYPES.join(',')}
+              disabled={sending}
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                e.target.value = ''
+                if (f) void onFile(f)
+              }}
+            />
+          </label>
+          {hasFoto && (
+            <button className="f-txt" type="button" disabled={sending} onClick={() => setFoto({ kind: 'none' })}>
+              Togli l’immagine
+            </button>
+          )}
+          <p className="f-aiu">JPG, PNG o WebP, fino a {AVATAR_MAX_MB} MB.</p>
+        </div>
+      </div>
+      {fotoError && (
+        <p className="f-err" role="alert">
+          {fotoError}
+        </p>
+      )}
       <label>
         Nome
         <input

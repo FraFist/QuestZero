@@ -10,6 +10,8 @@ export interface Profile {
   /** Nome e cognome (migrazioni 17 e 20); per formatori e amministratori formano display_name. */
   first_name: string | null
   last_name: string | null
+  /** Immagine del profilo nello spazio file profili (punto 7); null = iniziali. */
+  avatar_path?: string | null
 }
 
 export type AuthState =
