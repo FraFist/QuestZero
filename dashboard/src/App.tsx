@@ -6,6 +6,7 @@ import { AuthProvider } from './lib/AuthProvider'
 import { useAuth } from './lib/auth-context'
 import { mustSetPassword, supabase } from './lib/supabase'
 import { Layout } from './components/Layout'
+import { Classi as FClassi } from './pages/formatore/Classi'
 import { LayoutFormatore } from './components/formatore/LayoutFormatore'
 import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
@@ -130,8 +131,15 @@ function Pages() {
       {role === 'trainer' && (
         <Route element={<LayoutFormatore />}>
           {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
+          <Route index element={<FClassi />} />
           <Route element={<PaginaVecchia />}>
-            {classRoutes}
+            <Route path="classi" element={<Navigate to="/" replace />} />
+            <Route path="classi/:id" element={<ClasseLayout />}>
+              <Route index element={<Bacheca />} />
+              <Route path="lezioni" element={<Lezioni />} />
+              <Route path="persone" element={<Persone />} />
+              <Route path="risultati" element={<Risultati />} />
+            </Route>
             <Route path="studenti" element={<Studenti />} />
             <Route path="studenti/:id" element={<Studente />} />
             {reportRoutes}

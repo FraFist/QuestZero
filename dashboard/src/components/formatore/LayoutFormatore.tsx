@@ -13,6 +13,7 @@ import { countOpenSessions } from '../../lib/openSessions'
 import { AvvisoProvider } from './Avviso'
 import { FIcona, Simbolo, type FIconName } from './FIcona'
 import { Finestra } from './Finestra'
+import { DisegniDefs } from './Disegni'
 import { Impostazioni } from './Impostazioni'
 
 const ICONS: Record<string, FIconName> = {
@@ -133,6 +134,7 @@ function Cornice() {
         </button>
       </aside>
 
+      <DisegniDefs />
       <main className="f-main">
         <Outlet />
       </main>

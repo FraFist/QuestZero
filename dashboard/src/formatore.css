@@ -632,3 +632,373 @@ select.f-campo {
     padding-bottom: 96px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Copertine con disegno (classi e scenari)
+   --------------------------------------------------------------------------- */
+.f-cop {
+  background: linear-gradient(115deg, var(--sf));
+  height: 168px;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+.f-cop > svg {
+  position: absolute;
+  right: -6px;
+  bottom: -16px;
+  width: 218px;
+  height: 182px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .f-cop > svg {
+    transition: none;
+  }
+}
+/* Copertine piccole (righe di elenco): il disegno sta dentro, senza movimento */
+.f-cop.f-mini {
+  height: 60px;
+  width: 88px;
+  border-radius: 8px;
+}
+.f-cop.f-mini > svg {
+  transition: none;
+  width: 70px;
+  height: 58px;
+  right: 4px;
+  bottom: -2px;
+}
+.f-cop.f-micro {
+  height: 36px;
+  width: 52px;
+  border-radius: 6px;
+}
+.f-cop.f-micro > svg {
+  transition: none;
+  width: 42px;
+  height: 35px;
+  right: 3px;
+  bottom: -2px;
+}
+@media (max-width: 760px) {
+  .f-cop.f-mini {
+    width: 60px;
+  }
+  .f-cop.f-mini > svg {
+    width: 62px;
+    height: 52px;
+    right: -1px;
+  }
+}
+
+/* Pallino dell'esito: verde superata, rosso da ripetere, vuoto il resto */
+.f-es {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.f-es::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+  border: 1.5px solid #8d8d92;
+}
+.f-es.f-ok::before {
+  background: #0a9a5f;
+  border-color: #0a9a5f;
+}
+.f-es.f-ko::before {
+  background: #d3302f;
+  border-color: #d3302f;
+}
+.f-es.f-on::before {
+  background: var(--blu);
+  border-color: var(--blu);
+}
+
+/* ---------------------------------------------------------------------------
+   Ricerca, filtri ed elenchi
+   --------------------------------------------------------------------------- */
+.f-cerca {
+  position: relative;
+  max-width: 360px;
+}
+.f-cerca .f-i {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  color: var(--g);
+  pointer-events: none;
+}
+.f-cerca input {
+  height: 44px;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 14px 0 44px;
+  background: var(--campo);
+}
+.f-cerca input:hover {
+  background: #e9e9eb;
+}
+.f-cerca input:focus {
+  background: #fff;
+  border-color: var(--blu);
+  outline: 1px solid var(--blu);
+}
+.f-cerca input::placeholder {
+  color: #5f5f63;
+}
+.f-filtri {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  margin: 36px 0 8px;
+}
+.f-filtri label {
+  display: grid;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  flex: 0 1 220px;
+  min-width: 0;
+}
+.f-filtri .f-conta {
+  margin-left: auto;
+  color: var(--g);
+  line-height: 44px;
+  white-space: nowrap;
+}
+.f-piu {
+  margin-top: 22px;
+}
+.f-nes {
+  padding: 34px 0;
+  color: var(--g);
+}
+.f-nes button {
+  font-weight: 600;
+  color: var(--t);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 44px;
+}
+@media (max-width: 760px) {
+  .f-filtri {
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .f-filtri label {
+    flex: 1 1 40%;
+  }
+  .f-filtri label.f-tutta {
+    flex-basis: 100%;
+  }
+  .f-filtri .f-conta {
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Le tue classi
+   --------------------------------------------------------------------------- */
+.f-riga {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 28px 0 32px;
+}
+.f-riga .f-cerca {
+  flex: 0 1 360px;
+}
+.f-ar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  margin-right: -10px;
+  border-radius: 7px;
+  color: var(--g);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.f-ar:hover {
+  background: #f1f1f2;
+  color: var(--t);
+}
+.f-ar .f-i {
+  width: 18px;
+  height: 18px;
+}
+.f-carte {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 36px 24px;
+}
+.f-carta {
+  display: block;
+  border-radius: 10px;
+}
+.f-carta:hover .f-cop > svg {
+  transform: translateX(-10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .f-carta:hover .f-cop > svg {
+    transform: none;
+  }
+}
+.f-carta h3 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.f-carta p {
+  color: var(--g);
+  margin-top: 3px;
+}
+.f-carta:hover h3 {
+  color: var(--blu);
+}
+.f-tro {
+  min-height: 44px;
+  margin-top: 20px;
+  color: var(--g);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.f-tro:hover {
+  color: var(--t);
+}
+.f-arc {
+  width: 600px;
+  padding-bottom: 12px;
+  overflow: hidden;
+}
+.f-arc[open] {
+  display: flex;
+  flex-direction: column;
+}
+.f-arc .f-cerca {
+  margin: 8px 0 12px;
+  max-width: none;
+  flex: none;
+}
+.f-arc ul {
+  overflow: auto;
+  margin: 0 -28px;
+  padding: 0 28px;
+  min-height: 0;
+  height: min(480px, 58vh);
+}
+.f-arc li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--l);
+}
+.f-arc li:last-child {
+  border: 0;
+}
+.f-arc .f-cop {
+  height: 44px;
+  width: 64px;
+  border-radius: 7px;
+}
+.f-arc .f-cop > svg {
+  transition: none;
+  width: 50px;
+  height: 42px;
+  right: 4px;
+  bottom: -3px;
+}
+.f-arc a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.f-arc a:hover {
+  color: var(--blu);
+}
+.f-arc li p {
+  color: var(--g);
+  font-size: 0.9375rem;
+}
+.f-arc .f-nie {
+  display: block;
+  padding: 32px 0;
+  color: var(--g);
+  border: 0;
+}
+.f-aa button {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+.f-aa button:hover {
+  background: #ededee;
+}
+/* Pop-up Nuova classe */
+.f-ncl .f-cop {
+  height: 132px;
+  margin-top: 18px;
+}
+.f-ncl .f-cop > svg {
+  transition: none;
+  width: 158px;
+  height: 132px;
+  right: 2px;
+  bottom: -6px;
+}
+.f-aiu {
+  color: var(--g);
+  font-size: 0.9375rem;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+@media (max-width: 760px) {
+  .f-capo .f-az {
+    flex-wrap: nowrap;
+  }
+  .f-riga {
+    margin: 18px 0 24px;
+    gap: 8px;
+  }
+  .f-riga .f-cerca {
+    flex: 1;
+  }
+  .f-carte {
+    gap: 28px;
+  }
+  .f-arc {
+    width: 100%;
+  }
+  .f-arc ul {
+    margin: 0 -20px;
+    padding: 0 20px;
+    height: 62vh;
+  }
+  .f-arc li {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .f-arc .f-cop {
+    width: 48px;
+    height: 40px;
+  }
+  .f-arc .f-cop > svg {
+    width: 40px;
+    height: 34px;
+  }
+}

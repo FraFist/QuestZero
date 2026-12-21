@@ -26,10 +26,12 @@ export async function createClass(
   name: string,
   scenarioId: string,
   courseId: string | null = null,
+  /** Id scelto prima di salvare, così la copertina mostrata nel pop-up è quella vera. */
+  id?: string,
 ): Promise<string | null> {
   const { data, error } = await supabase
     .from('classes')
-    .insert({ trainer_id: trainerId, name: name.trim(), scenario_id: scenarioId, course_id: courseId })
+    .insert({ ...(id ? { id } : {}), trainer_id: trainerId, name: name.trim(), scenario_id: scenarioId, course_id: courseId })
     .select('id')
     .single()
   return error || !data ? null : data.id
