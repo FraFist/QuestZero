@@ -17,6 +17,7 @@ import { courseSituationIds, type CourseModel } from '../../lib/courses'
 import type { ClassItem } from '../../lib/classes'
 import { allowedSituations, situationsOf, type SituationOption } from '../../lib/sessions'
 import { relDay } from '../../lib/quando'
+import { nomeCompleto } from '../../lib/nomi'
 import { matchesWords, plural } from '../../lib/cerca'
 import { situationLook } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
@@ -59,7 +60,7 @@ export function NuovaSessione() {
   useEffect(() => {
     let current = true
     void Promise.all([
-      supabase.from('profiles').select('id, participant_code, display_name').eq('role', 'participant').order('participant_code'),
+      supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant').order('participant_code'),
       supabase.from('scenarios_latest').select('scenario_id, name, catalog').order('name'),
       loadClasses(),
       loadCourses(),
@@ -76,7 +77,7 @@ export function NuovaSessione() {
       const last = new Map<string, string>()
       for (const r of se.data ?? []) if (r.participant_id && !last.has(r.participant_id)) last.set(r.participant_id, r.created_at)
       setLastSession(last)
-      setStudents((st.data ?? []).map((s) => ({ id: s.id, code: s.participant_code ?? s.id, name: s.display_name })))
+      setStudents((st.data ?? []).map((s) => ({ id: s.id, code: s.participant_code ?? s.id, name: nomeCompleto({ firstName: s.first_name, lastName: s.last_name }) })))
       const scen = (sc.data ?? []).map((s) => ({
         id: s.scenario_id,
         label: s.name ?? s.scenario_id,

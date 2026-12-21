@@ -54,6 +54,16 @@ describe('registerErrorFromResponse (risposte di invite-participant)', () => {
   })
 })
 
+describe('validateStudentForm con nome e cognome (RF-20, punto 1)', () => {
+  it('chiede nome e cognome quando il modulo li ha', () => {
+    expect(validateStudentForm('P-1', '', '', { firstName: ' ', lastName: '' })).toEqual({
+      firstName: 'Scrivi il nome.',
+      lastName: 'Scrivi il cognome.',
+    })
+    expect(validateStudentForm('P-1', '', '', { firstName: 'Anna', lastName: 'Neri' })).toEqual({})
+  })
+})
+
 describe('validateStudentForm con password iniziale (RF-35)', () => {
   it('password solo insieme all’email, almeno 8 caratteri', () => {
     expect(validateStudentForm('P-1', 'a@b.it', 'abcdefgh')).toEqual({})

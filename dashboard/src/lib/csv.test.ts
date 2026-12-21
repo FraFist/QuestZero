@@ -26,6 +26,7 @@ describe('csvCell', () => {
 describe('attemptsCsv (RF-29)', () => {
   const csv = attemptsCsv(
     [attempt({ attempt_id: 'a2', attempt_number: 2, started_at: '2026-12-11T09:00:00Z', end_reason: 'aborted_by_participant', outcome: null, completion_time_ms: null, sequence_respected: null }), attempt({})],
+    new Map([['p1', { code: 'P-001', firstName: 'Anna', lastName: 'Neri' }]]),
   )
   const lines = csv.replace('﻿', '').trim().split('\r\n')
 
@@ -33,7 +34,7 @@ describe('attemptsCsv (RF-29)', () => {
     expect(csv.startsWith('﻿')).toBe(true)
     expect(lines[0]).toBe(CSV_HEADER.join(';'))
     expect(lines).toHaveLength(3)
-    expect(lines[1]).toBe('P-001;"Incendio; magazzino";1.0.0;1;2026-12-10T09:00:00Z;2026-12-10T09:05:00Z;superato;1;125;si;2;2;30;2')
+    expect(lines[1]).toBe('P-001;Anna;Neri;"Incendio; magazzino";1.0.0;1;2026-12-10T09:00:00Z;2026-12-10T09:05:00Z;superato;1;125;si;2;2;30;2')
     expect(lines[2]).toContain(';interrotto;')
   })
 

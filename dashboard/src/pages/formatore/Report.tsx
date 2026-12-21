@@ -28,6 +28,8 @@ import { ESITI_STUDENTE } from '../../lib/elencoStudenti'
 import { esitoTesto } from '../../lib/elencoSessioni'
 import { dayKey, longDate } from '../../lib/quando'
 import { plural } from '../../lib/cerca'
+import { etichetta, nomeCompleto, type Persona } from '../../lib/nomi'
+import { loadPersone } from '../../lib/nomiData'
 import { classLook } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
 
@@ -49,7 +51,7 @@ export function Report() {
   const [d1, setD1] = useState(() => `${today.slice(0, 8)}01`)
   const [d2, setD2] = useState(today)
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
-  const [codes, setCodes] = useState<Map<string, string>>(new Map())
+  const [people, setPeople] = useState<Map<string, Persona>>(new Map())
   const [scenarios, setScenarios] = useState<Map<string, string>>(new Map())
   const [scenarioSel, setScenarioSel] = useState('')
   const [dati, setDati] = useState<Dati | null>(null)
@@ -67,12 +69,12 @@ export function Report() {
     let current = true
     void Promise.all([
       loadClasses(),
-      supabase.from('profiles').select('id, participant_code').eq('role', 'participant'),
+      loadPersone(),
       loadScenarioNames(),
     ]).then(([c, p, n]) => {
       if (!current) return
       setClasses([...c.classes].sort((a, b) => a.name.localeCompare(b.name, 'it')))
-      setCodes(new Map((p.data ?? []).map((s) => [s.id, s.participant_code ?? ''])))
+      setPeople(p)
       setScenarios(n)
     })
     return () => {
@@ -126,10 +128,10 @@ export function Report() {
             dati.errors,
             classes.map((c) => ({ id: c.id, name: c.name, memberIds: c.memberIds })),
             classId,
-            codes,
+            people,
           )
         : null,
-    [dati, classes, classId, codes],
+    [dati, classes, classId, people],
   )
   const cls = classes?.find((c) => c.id === classId)
   const periodText = range ? frasePeriodo(range.from, range.to) : ''
@@ -143,7 +145,7 @@ export function Report() {
   function excel() {
     if (!report || !range) return
     const name = cls ? cls.name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'tutte-le-classi'
-    downloadText(`prove-${name || 'classe'}-${range.from}-${range.to}.csv`, attemptsCsv(report.attempts))
+    downloadText(`prove-${name || 'classe'}-${range.from}-${range.to}.csv`, attemptsCsv(report.attempts, people))
   }
 
   async function pdf() {
@@ -152,7 +154,7 @@ export function Report() {
     setPdfError(false)
     try {
       const { downloadGroupPdf } = await import('../../lib/riepilogoPdf')
-      await downloadGroupPdf(buildGroupSummary(report.attempts, dati.errors), {
+      await downloadGroupPdf(buildGroupSummary(report.attempts, dati.errors, people), {
         scenarioName: scenarios.get(scenarioId) ?? scenarioId,
         className: cls?.name ?? 'Tutte le classi',
         from: range.from,
@@ -291,7 +293,8 @@ export function Report() {
                       {report.studenti.slice(0, max).map((s) => (
                         <tr key={s.id}>
                           <td>
-                            <Link to={`/studenti/${s.id}`}>{s.code}</Link>
+                            <Link to={`/studenti/${s.id}`}>{etichetta(s)}</Link>
+                            {nomeCompleto(s) && <small>{s.code}</small>}
                           </td>
                           <td>
                             <span className={`f-es f-${s.esito}`}>

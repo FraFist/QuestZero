@@ -7,6 +7,7 @@ const {
   formatPairingCode,
   msUntil,
   participantLabel,
+  participantName,
   situationIcon,
   situationText,
   situationsOf,
@@ -91,6 +92,8 @@ describe('chi è nel visore (RF-38)', () => {
   it('altrimenti il codice dello studente', () => {
     expect(participantLabel({ participant_id: 'x', participant: { participant_code: 'MR-001' } })).toBe('MR-001')
     expect(participantLabel({ participant_id: 'x', participant: null })).toBe('Studente spostato')
+    expect(participantName({ participant_id: 'x', participant: { participant_code: 'MR-001', first_name: 'Mario', last_name: 'Rossi' } })).toBe('Mario Rossi')
+    expect(participantName({ participant_id: 'x', participant: { participant_code: 'MR-001', first_name: null, last_name: null } })).toBe('MR-001')
   })
 })
 

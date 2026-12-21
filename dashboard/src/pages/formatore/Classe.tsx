@@ -30,6 +30,7 @@ import { buildReport, frasePeriodo, istantiDel } from '../../lib/reportFormatore
 import { attemptsCsv, downloadText } from '../../lib/csv'
 import { buildGroupSummary } from '../../lib/riepilogo'
 import { matchesWords, plural } from '../../lib/cerca'
+import { confrontaPersone, etichetta, nomeCompleto, personaDa, testoRicerca, type Persona } from '../../lib/nomi'
 import { clock, dayKey, longDate, whenAt } from '../../lib/quando'
 import { classLook, DISEGNI, TINTE, tintVars } from '../../lib/tinte'
 import { FIcona } from '../../components/formatore/FIcona'
@@ -46,9 +47,8 @@ const SCHEDE = [
 ] as const
 type Scheda = (typeof SCHEDE)[number]['id']
 
-interface Iscritto {
+interface Iscritto extends Persona {
   id: string
-  code: string
   addedAt: string
 }
 
@@ -57,7 +57,7 @@ interface Dati {
   scenarioName: string
   members: Iscritto[]
   /** Studenti del formatore non ancora iscritti. */
-  others: { id: string; code: string }[]
+  others: (Persona & { id: string })[]
   course: CourseModel | null
   material: StudyMaterial | null
   meetings: Meeting[]
@@ -90,13 +90,15 @@ export function Classe() {
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
       const addedAt = new Map((cls.data.class_members ?? []).map((m) => [m.participant_id, m.added_at]))
       const [students, names, materials, attempts, sessions, courses, meetings, quiz] = await Promise.all([
-        supabase.from('profiles').select('id, participant_code, trainer_id').eq('role', 'participant'),
+        supabase.from('profiles').select('id, participant_code, first_name, last_name, trainer_id').eq('role', 'participant'),
         loadScenarioNames(),
         loadMaterials(),
         supabase.from('attempt_overview').select('*').eq('class_id', id).order('started_at'),
         supabase
           .from('sessions')
-          .select('id, status, created_at, started_at, last_activity_at, participant_id, participant:profiles!sessions_participant_id_fkey(participant_code)')
+          .select(
+            'id, status, created_at, started_at, last_activity_at, participant_id, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name)',
+          )
           .eq('class_id', id)
           .order('created_at', { ascending: false }),
         loadCourses(),
@@ -110,14 +112,18 @@ export function Classe() {
       const course = courses.courses.find((c) => c.courseId === plain.course_id) ?? null
       const material = materials.materials.find((m) => m.scenarioId === plain.scenario_id) ?? null
       const all = (students.data ?? [])
-        .map((s) => ({ id: s.id, code: s.participant_code ?? s.id, trainerId: s.trainer_id }))
-        .sort((a, b) => a.code.localeCompare(b.code, 'it', { numeric: true }))
+        .map((s) => ({ id: s.id, ...personaDa(s), trainerId: s.trainer_id }))
+        .sort(confrontaPersone)
       setDati({
         cls: plain,
         scenarioName: names.get(plain.scenario_id) ?? plain.scenario_id,
-        members: all.filter((s) => memberIds.includes(s.id)).map((s) => ({ id: s.id, code: s.code, addedAt: addedAt.get(s.id) ?? plain.created_at })),
+        members: all
+          .filter((s) => memberIds.includes(s.id))
+          .map((s) => ({ id: s.id, code: s.code, firstName: s.firstName, lastName: s.lastName, addedAt: addedAt.get(s.id) ?? plain.created_at })),
         // Si iscrivono solo gli studenti del formatore della classe (controllo anche nel database).
-        others: all.filter((s) => !memberIds.includes(s.id) && s.trainerId === plain.trainer_id),
+        others: all
+          .filter((s) => !memberIds.includes(s.id) && s.trainerId === plain.trainer_id)
+          .map((s) => ({ id: s.id, code: s.code, firstName: s.firstName, lastName: s.lastName })),
         course,
         material: material ? materialForCourse(material, course) : null,
         meetings,
@@ -131,7 +137,7 @@ export function Classe() {
           startedAt: s.started_at,
           lastActivityAt: s.last_activity_at,
           participantId: s.participant_id,
-          participantCode: s.participant?.participant_code ?? 'Ospite',
+          participantCode: s.participant ? etichetta(personaDa(s.participant)) : 'Ospite',
         })),
       })
     })()
@@ -299,9 +305,13 @@ function Bacheca({ dati, attiva, reload }: { dati: Dati; attiva: boolean; reload
   const feed = useMemo(
     () =>
       trainerFeed({
-        members: dati.members.map((m) => ({ participantId: m.id, code: m.code, addedAt: m.addedAt })),
-        sessions: dati.sessions.map((s) => ({ id: s.id, status: s.status as never, createdAt: s.createdAt, participantCode: s.participantCode })),
-        attempts: dati.attempts,
+        members: dati.members.map((m) => ({ participantId: m.id, code: etichetta(m), addedAt: m.addedAt })),
+        sessions: dati.sessions.map((s) => ({ id: s.id, createdAt: s.createdAt, participantCode: s.participantCode })),
+        // Nel testo delle attività lo studente si chiama per nome, se ce l'ha (punto 1).
+        attempts: dati.attempts.map((a) => {
+          const m = dati.members.find((x) => x.id === a.participant_id)
+          return m ? { ...a, participant_code: etichetta(m) } : a
+        }),
       }).slice(0, 30),
     [dati],
   )
@@ -401,15 +411,15 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
     live,
     now,
   )
-  const shown = dati.members.filter((m) => matchesWords(m.code, cerca))
+  const shown = dati.members.filter((m) => matchesWords(testoRicerca(m), cerca))
 
   async function add() {
     if (!scelto) return
     setErrore(null)
     if (await addMember(cls.id, scelto)) {
-      const code = dati.others.find((s) => s.id === scelto)?.code
+      const who = dati.others.find((s) => s.id === scelto)
       setScelto('')
-      avviso(`${code ?? 'Studente'} aggiunto alla classe.`)
+      avviso(`${who ? etichetta(who) : 'Studente'} aggiunto alla classe.`)
       reload()
     } else setErrore('Studente non aggiunto. Riprova tra poco.')
   }
@@ -418,7 +428,7 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
     setErrore(null)
     if (await removeMember(cls.id, m.id)) {
       setTogli(null)
-      avviso(`${m.code} tolto dalla classe.`)
+      avviso(`${etichetta(m)} tolto dalla classe.`)
       reload()
     } else {
       setTogli(null)
@@ -431,7 +441,7 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
       <div className="f-barra">
         <label className="f-cerca">
           <FIcona name="cerca" />
-          <input type="search" value={cerca} placeholder="Codice dello studente" aria-label="Cerca uno studente" onChange={(e) => setCerca(e.target.value)} />
+          <input type="search" value={cerca} placeholder="Nome, cognome o codice" aria-label="Cerca uno studente" onChange={(e) => setCerca(e.target.value)} />
         </label>
         {attiva && (
           <button className="f-btn f-due" type="button" aria-expanded={aggiungi} onClick={() => setAggiungi((v) => !v)}>
@@ -455,7 +465,7 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
                 <option value="">Scegli uno studente</option>
                 {dati.others.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.code}
+                    {nomeCompleto(s) ? `${nomeCompleto(s)}, ${s.code}` : s.code}
                   </option>
                 ))}
               </select>
@@ -494,13 +504,14 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
               return (
                 <tr key={m.id}>
                   <td>
-                    <Link to={`/studenti/${m.id}`}>{m.code}</Link>
+                    <Link to={`/studenti/${m.id}`}>{etichetta(m)}</Link>
+                    {nomeCompleto(m) && <small>{m.code}</small>}
                   </td>
                   <td>
                     <span className={`f-es f-${s.stato}`}>{s.testo}</span>
                   </td>
                   <td className="f-fx">
-                    <Menu label={`Azioni per ${m.code}`}>
+                    <Menu label={`Azioni per ${etichetta(m)}`}>
                       {s.sessionId ? (
                         <button type="button" onClick={() => navigate(`/sessioni/${s.sessionId}`)}>
                           Guarda dal vivo
@@ -528,12 +539,12 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
           </tbody>
         </table>
       )}
-      {dati.members.length > 0 && shown.length === 0 && <p className="f-gr f-no">Nessuno studente con questo codice.</p>}
+      {dati.members.length > 0 && shown.length === 0 && <p className="f-gr f-no">Nessuno studente con questo nome o codice.</p>}
 
       <Finestra open={togli !== null} onClose={() => setTogli(null)} labelledBy="f-tog-tit">
         {togli && (
           <div className="f-form">
-            <h2 id="f-tog-tit">Togliere {togli.code} dalla classe?</h2>
+            <h2 id="f-tog-tit">Togliere {etichetta(togli)} dalla classe?</h2>
             <p className="f-gr">Lo studente resta tra i tuoi studenti, con le sue prove. Puoi aggiungerlo di nuovo quando vuoi.</p>
             <div className="f-pie">
               <button className="f-btn f-per" type="button" onClick={() => void remove(togli)}>
@@ -623,8 +634,8 @@ function Risultati({ dati }: { dati: Dati }) {
   const memberIds = dati.members.map((m) => m.id)
   const r = risultatiClasse(memberIds, dati.attempts)
   const classi = [{ id: cls.id, name: cls.name, memberIds }]
-  const codes = new Map(dati.members.map((m) => [m.id, m.code]))
-  const errori = buildReport(dati.attempts, dati.errors, classi, cls.id, codes).errori.slice(0, 5)
+  const people = new Map<string, Persona>(dati.members.map((m) => [m.id, m]))
+  const errori = buildReport(dati.attempts, dati.errors, classi, cls.id, people).errori.slice(0, 5)
   const [today] = useState(() => dayKey(new Date()))
   const firstDay = dati.attempts[0] ? dayKey(dati.attempts[0].started_at) : dayKey(cls.created_at)
   const [d1, setD1] = useState(firstDay < today ? firstDay : today)
@@ -646,7 +657,7 @@ function Risultati({ dati }: { dati: Dati }) {
 
   function excel() {
     const list = inPeriodo()
-    if (list) downloadText(`prove-classe-${d1}-${d2}.csv`, attemptsCsv(list))
+    if (list) downloadText(`prove-classe-${d1}-${d2}.csv`, attemptsCsv(list, people))
   }
 
   async function pdf() {
@@ -660,6 +671,7 @@ function Risultati({ dati }: { dati: Dati }) {
         buildGroupSummary(
           list,
           dati.errors.filter((e) => e.attempt_id && ids.has(e.attempt_id)),
+          people,
         ),
         { scenarioName: dati.scenarioName, className: cls.name, from: d1, to: d2, periodText: frasePeriodo(d1, d2), author, generatedAt: new Date().toISOString() },
       )

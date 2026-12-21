@@ -1,12 +1,15 @@
 // Riepilogo di gruppo per l'azienda (RF-30): esiti ed errori più frequenti del gruppo,
 // da allegare al fascicolo del corso. Funzioni pure, testate in riepilogo.test.ts.
-// Solo codici studente (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
+// Codice e, se c'è, nome dello studente (punto 1); mai l'email (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
 import { formatDuration } from './format'
 import { OUTCOME_LABELS, outcomeOf, type AttemptOverview, type AttemptError } from './results'
+import { confrontaPersone, nomeCompleto, type Persona } from './nomi'
 
 export interface StudentRow {
   participantId: string
   code: string
+  /** Nome e cognome, null se lo studente non li ha. */
+  name: string | null
   attempts: number
   /** Ha superato lo scenario almeno una volta. */
   passed: boolean
@@ -27,7 +30,11 @@ export interface GroupSummary {
   topErrors: { label: string; kind: 'errore' | 'zona'; occurrences: number; students: number }[]
 }
 
-export function buildGroupSummary(attempts: AttemptOverview[], errors: AttemptError[]): GroupSummary {
+export function buildGroupSummary(
+  attempts: AttemptOverview[],
+  errors: AttemptError[],
+  people: Map<string, Persona> = new Map(),
+): GroupSummary {
   const byStudent = new Map<string, AttemptOverview[]>()
   for (const a of attempts) {
     if (!a.participant_id) continue
@@ -43,6 +50,7 @@ export function buildGroupSummary(attempts: AttemptOverview[], errors: AttemptEr
     return {
       participantId: id,
       code: last.participant_code ?? '—',
+      name: nomeCompleto(people.get(id)),
       attempts: list.length,
       passed: sorted.some((a) => outcomeOf(a) === 'superato'),
       lastOutcome: OUTCOME_LABELS[outcomeOf(last)],
@@ -51,7 +59,8 @@ export function buildGroupSummary(attempts: AttemptOverview[], errors: AttemptEr
       errors: list.reduce((n, a) => n + a.errors_total, 0),
     }
   })
-  rows.sort((a, b) => a.code.localeCompare(b.code))
+  const persona = (r: StudentRow) => people.get(r.participantId) ?? { code: r.code, firstName: null, lastName: null }
+  rows.sort((a, b) => confrontaPersone(persona(a), persona(b)))
 
   const ids = new Set(attempts.map((a) => a.attempt_id))
   const studentOf = new Map(attempts.map((a) => [a.attempt_id, a.participant_id]))

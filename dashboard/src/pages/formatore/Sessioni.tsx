@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'
-import { SESSION_COLUMNS, loadSituations, participantLabel, type SessionRow, type SituationOption } from '../../lib/sessions'
+import { SESSION_COLUMNS, loadSituations, participantLabel, participantName, type SessionRow, type SituationOption } from '../../lib/sessions'
 import { latestAttempts, type AttemptSummary } from '../../lib/sessionList'
 import { ESITI, durata, esitoDi, esitoTesto, isLive, perGiorno, type Esito } from '../../lib/elencoSessioni'
 import { clock, dayTitle } from '../../lib/quando'
@@ -102,7 +102,7 @@ export function Sessioni() {
     (p) =>
       (!classe || (classe === SENZA ? !p.row.class_id : p.row.class_id === classe)) &&
       (!esito || p.esito === esito) &&
-      matchesWords(`${participantLabel(p.row)} ${p.row.cls?.name ?? ''}`, query),
+      matchesWords(`${participantName(p.row)} ${participantLabel(p.row)} ${p.row.cls?.name ?? ''}`, query),
   )
   const shown = found.slice(0, max)
   const filtered = Boolean(classe || esito || query.trim())
@@ -177,7 +177,7 @@ export function Sessioni() {
                 <input
                   className="f-campo"
                   type="search"
-                  placeholder="Codice o classe"
+                  placeholder="Studente o classe"
                   value={query}
                   onChange={(e) => reset(() => setQuery(e.target.value))}
                 />
@@ -223,8 +223,9 @@ export function Sessioni() {
                         <td>{clock(p.row.created_at)}</td>
                         <td>
                           <Link to={`/sessioni/${p.row.id}`} onClick={(e) => e.stopPropagation()}>
-                            {participantLabel(p.row)}
+                            {participantName(p.row)}
                           </Link>
+                          {participantName(p.row) !== participantLabel(p.row) && <small>{participantLabel(p.row)}</small>}
                         </td>
                         <td>
                           {p.row.cls?.name ?? 'Senza classe'}
@@ -270,7 +271,7 @@ function DalVivo({ row, situation }: { row: Row; situation: string | null }) {
           <i aria-hidden="true" />
           <span>{row.started_at ? `In corso da ${durata(now - Date.parse(row.started_at))}` : 'In attesa del visore'}</span>
         </p>
-        <h2>{participantLabel(row)}</h2>
+        <h2>{participantName(row)}</h2>
         {where && <p>{where}</p>}
       </div>
       <Link className="f-btn" to={`/sessioni/${row.id}`} onClick={(e) => e.stopPropagation()}>

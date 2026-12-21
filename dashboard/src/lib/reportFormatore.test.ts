@@ -68,7 +68,10 @@ describe('contenuto del report', () => {
     { attempt_id: 'a1', kind: 'error', code: 'acqua', label: 'Acqua su incendio elettrico' },
     { attempt_id: 'a4', kind: 'error', code: 'fumo', label: 'Ingresso nel fumo' },
   ] as AttemptError[]
-  const codes = new Map([['p3', 'P3']])
+  const codes = new Map([
+    ['p3', { code: 'P3', firstName: null, lastName: null }],
+    ['p2', { code: 'P2', firstName: 'Anna', lastName: 'Neri' }],
+  ])
 
   it('tutte le classi: chi è in due classi conta una volta, la prova a metà non conta', () => {
     const r = buildReport(attempts, errors, classes, '', codes)
@@ -83,9 +86,9 @@ describe('contenuto del report', () => {
   it('una classe: i suoi studenti con l’ultima prova del periodo, anche chi non ha provato', () => {
     const r = buildReport(attempts, errors, classes, 'A', codes)
     expect(r.studenti).toEqual([
-      { id: 'p1', code: 'P1', esito: 'ok', errors: 0, lastAt: '2026-12-20T10:00:00Z', prove: 2 },
-      { id: 'p2', code: 'P2', esito: 'in', errors: 0, lastAt: '2026-12-20T10:00:00Z', prove: 1 },
-      { id: 'p3', code: 'P3', esito: 'no', errors: 0, lastAt: null, prove: 0 },
+      { id: 'p2', code: 'P2', firstName: 'Anna', lastName: 'Neri', esito: 'in', errors: 0, lastAt: '2026-12-20T10:00:00Z', prove: 1 },
+      { id: 'p1', code: 'P1', firstName: null, lastName: null, esito: 'ok', errors: 0, lastAt: '2026-12-20T10:00:00Z', prove: 2 },
+      { id: 'p3', code: 'P3', firstName: null, lastName: null, esito: 'no', errors: 0, lastAt: null, prove: 0 },
     ])
     expect(r.errori.map((e) => [e.label, e.occurrences])).toEqual([
       ['Acqua su incendio elettrico', 1],

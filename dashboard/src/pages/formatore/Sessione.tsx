@@ -14,6 +14,7 @@ import {
   loadSituations,
   msUntil,
   participantLabel,
+  participantName,
   type SessionRow,
   type SessionStatus,
 } from '../../lib/sessions'
@@ -142,7 +143,9 @@ function PaginaSessione({ id }: { id: string }) {
     )
   }
 
-  const who = participantLabel(session)
+  // Nome e cognome se lo studente li ha (punto 1), altrimenti il codice; il codice resta accanto.
+  const who = participantName(session)
+  const code = participantLabel(session)
   const guest = session.participant_id === null
   const stato: Stato = statoDi(session.status, live.attempt)
   const waiting = stato === 'codice' || stato === 'collegato'
@@ -207,11 +210,12 @@ function PaginaSessione({ id }: { id: string }) {
     navigate(session.class_id ? `/sessioni/nuova?classe=${session.class_id}` : '/sessioni/nuova')
   }
 
-  const whereLine = [session.participant_id ? who : null, session.cls?.name ?? (guest ? 'Senza account' : 'Senza classe')]
+  const whereLine = [session.participant_id && who !== code ? code : null, session.cls?.name ?? (guest ? 'Senza account' : 'Senza classe')]
     .filter(Boolean)
     .join(', ')
   const reportSession = {
-    participantCode: who,
+    participantCode: code,
+    participantName: who !== code ? who : null,
     scenarioName,
     status: session.status,
     createdAt: session.created_at,
@@ -522,6 +526,19 @@ function Numeri({ live }: { live: ReturnType<typeof useDalVivo> }) {
           <dt>Punti</dt>
           <dd>{attempt.points_total}</dd>
         </div>
+        {/* Indicatori del visore a prova finita (RF-13, RF-17): non sono più nella scheda dello studente. */}
+        {attempt.ended_at && attempt.level !== null && (
+          <div>
+            <dt>Livello</dt>
+            <dd>{attempt.level}</dd>
+          </div>
+        )}
+        {attempt.ended_at && attempt.sequence_respected !== null && (
+          <div>
+            <dt>Sequenza rispettata</dt>
+            <dd>{attempt.sequence_respected ? 'Sì' : 'No'}</dd>
+          </div>
+        )}
       </dl>
       {list.length > 0 && (
         <ul className="f-ob" aria-label="Obiettivi">

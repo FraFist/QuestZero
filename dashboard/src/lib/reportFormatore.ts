@@ -4,6 +4,7 @@
 import { outcomeOf, type AttemptError, type AttemptOverview } from './results'
 import { esitoDi, type Esito } from './elencoSessioni'
 import { romeInstant } from './calendario'
+import { confrontaPersone, type Persona } from './nomi'
 
 export type Periodo = '7' | '30' | 'anno' | 'date'
 
@@ -73,6 +74,8 @@ export interface RigaClasse {
 export interface RigaStudenteReport {
   id: string
   code: string
+  firstName: string | null
+  lastName: string | null
   esito: Esito
   errors: number
   lastAt: string | null
@@ -106,7 +109,7 @@ export function buildReport(
   errors: AttemptError[],
   classes: ClasseReport[],
   classId: string,
-  codes: Map<string, string>,
+  people: Map<string, Persona>,
 ): Report {
   const cls = classes.find((c) => c.id === classId)
   const members = cls ? new Set(cls.memberIds) : null
@@ -130,16 +133,19 @@ export function buildReport(
     .map((id) => {
       const list = [...(byStudent.get(id) ?? [])].sort((a, b) => b.started_at.localeCompare(a.started_at))
       const last = list[0]
+      const p = people.get(id)
       return {
         id,
-        code: codes.get(id) ?? last?.participant_code ?? '',
+        code: p?.code || last?.participant_code || '',
+        firstName: p?.firstName ?? null,
+        lastName: p?.lastName ?? null,
         esito: last ? esitoDi(last) : ('no' as const),
         errors: last?.errors_total ?? 0,
         lastAt: last?.started_at ?? null,
         prove: list.length,
       }
     })
-    .sort((a, b) => a.code.localeCompare(b.code, 'it'))
+    .sort(confrontaPersone)
 
   const ids = new Set(done.map((a) => a.attempt_id))
   const studentOf = new Map(done.map((a) => [a.attempt_id, a.participant_id!]))

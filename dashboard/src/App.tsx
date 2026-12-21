@@ -11,6 +11,7 @@ import { Sessioni as FSessioni } from './pages/formatore/Sessioni'
 import { Sessione as FSessione } from './pages/formatore/Sessione'
 import { NuovaSessione as FNuovaSessione } from './pages/formatore/NuovaSessione'
 import { Calendario as FCalendario } from './pages/formatore/Calendario'
+import { Studente as FStudente } from './pages/formatore/Studente'
 import { Studenti as FStudenti } from './pages/formatore/Studenti'
 import { Report as FReport } from './pages/formatore/Report'
 import { Classe as FClasse } from './pages/formatore/Classe'
@@ -74,15 +75,6 @@ const reportRoutes = (
   </>
 )
 
-/** Pagina del formatore non ancora ridisegnata: tiene lo stile vecchio dentro il menu nuovo. */
-function PaginaVecchia() {
-  return (
-    <div className="pagina">
-      <Outlet />
-    </div>
-  )
-}
-
 /** Redirect che conserva i parametri (es. /riepilogo?classe=… → /report?classe=…). */
 function RedirectWithSearch({ to }: { to: string }) {
   const { search } = useLocation()
@@ -141,10 +133,7 @@ function Pages() {
           <Route path="classi" element={<Navigate to="/" replace />} />
           <Route path="classi/:id" element={<FClasse />} />
           <Route path="classi/:id/:scheda" element={<FClasse />} />
-          {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
-          <Route element={<PaginaVecchia />}>
-            <Route path="studenti/:id" element={<Studente />} />
-          </Route>
+          <Route path="studenti/:id" element={<FStudente />} />
           <Route path="report" element={<FReport />} />
           <Route path="report/errori" element={<Navigate to="/report" replace />} />
           <Route path="riepilogo" element={<RedirectWithSearch to="/report" />} />
