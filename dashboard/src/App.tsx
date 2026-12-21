@@ -14,7 +14,6 @@ import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
-import { Aula } from './pages/Aula'
 import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
 import { ErroriFrequenti } from './pages/trainer/ErroriFrequenti'
@@ -128,8 +127,6 @@ function Pages() {
   return (
     <Routes>
       <Route path="/login" element={inUscita() ? <Login /> : <Navigate to="/" replace />} />
-      {/* Vista per l'aula (RF-28): senza menu, da proiettare. */}
-      {(role === 'trainer' || role === 'admin') && <Route path="aula/:id" element={<Aula />} />}
       {role === 'trainer' && (
         <Route element={<LayoutFormatore />}>
           {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}

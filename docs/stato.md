@@ -4,7 +4,7 @@ Aggiornato al **16/12/2026**. Serve a chi riprende il lavoro (anche in una nuova
 Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.8), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
 
 ## In una riga
-Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, vista per l'aula, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali) e le **classi** del formatore; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11, la 12 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
+Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali) e le **classi** del formatore; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11, la 12 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
 
 ## Fatto
 
@@ -54,7 +54,6 @@ Schede (16/12, classi come un'aula virtuale):
 | Studia (studente) | Lezioni da fare prima del visore e di approfondimento, con domande di autoverifica e spiegazioni; ripasso delle lezioni collegate agli errori dell'ultima simulazione | RF-24, RF-25 |
 | Studio (formatore) | Colonna "Studio" nell'elenco studenti e tabella lezione per lezione nella pagina dello studente | RF-26 |
 | Debriefing | Aprendo un tentativo: linea del tempo degli eventi, errori in rosso, primo errore | RF-27 |
-| Vista per l'aula | Dalla sessione, in una nuova scheda: numeri grandi e ultimi eventi, senza dati personali | RF-28 |
 | Riepilogo per l'azienda | Scenario e periodo; cifre del gruppo, tabella per studente, errori più frequenti del gruppo; download CSV (Excel) e PDF per il fascicolo | RF-29, RF-30 |
 | Corsi | Nuova classe sceglie il corso (livello 1, 2, 3) o solo lo scenario; nella bacheca della classe incontri in aula e argomenti deboli dal quiz d'ingresso; lezioni filtrate per corso. Studente: percorso a tappe Prima / In aula / Dopo e quiz d'ingresso | RF-32, RF-33, RF-34 |
 | Classe | Bacheca con attività e cosa fare adesso, lezioni con avanzamento del gruppo, persone e iscrizioni, risultati con CSV/PDF; filtro per classe in Studenti, Nuova sessione e Report | RF-31 |
@@ -133,7 +132,7 @@ Da segnalare al docente e nella relazione (elenco completo in testa a `requisiti
 - Studente registrabile con il solo codice, email facoltativa (RF-20, A8).
 - Interruzione dalla dashboard esplicitamente fuori dall'MVP.
 - LRS di prova scelto (D1).
-- Formazione ibrida: area di studio, debriefing, vista per l'aula, export CSV e PDF di gruppo (RU-9, RF-24–RF-30).
+- Formazione ibrida: area di studio, debriefing, export CSV e PDF di gruppo (RU-9, RF-24–RF-27, RF-29, RF-30). La vista per l'aula (RF-28) è stata eliminata il 21/12/2026.
 - Classi del formatore (RF-31): i gruppi erano fuori perimetro.
 
 ## Cose da sapere sull'ambiente locale (Windows)

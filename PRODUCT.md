@@ -27,7 +27,7 @@ L'esito e gli indicatori (errori, tempo, sequenza rispettata) li calcola il viso
 ## Operating Context
 
 - **Prima dell'aula:** il formatore crea la classe scegliendo il corso, iscrive gli studenti e fissa gli incontri (data, luogo, tipo). Lo studente fa il quiz d'ingresso e le lezioni; il formatore vede chi è preparato e gli argomenti deboli, senza classifiche (RF-33).
-- **Durante la sessione:** il formatore è accanto allo studente che indossa il visore, con un portatile o un tablet, e guarda la dashboard a colpo d'occhio mentre segue la persona. Crea la sessione, legge il codice di 6 cifre allo studente, poi segue tempo, errori e punti. Per il resto dell'aula può proiettare una vista a parte, a caratteri grandi e senza dati personali (RF-28).
+- **Durante la sessione:** il formatore è accanto allo studente che indossa il visore, con un portatile o un tablet, e guarda la dashboard a colpo d'occhio mentre segue la persona. Crea la sessione, legge il codice di 6 cifre allo studente, poi segue tempo, errori e punti. Al resto dell'aula si proietta quello che vede chi indossa il visore (RF-9), dal client VR.
 - **Dopo la sessione:** debriefing sulla linea del tempo del tentativo (RF-27). Poi, alla scrivania, il formatore rivede risultati ed errori più frequenti e scarica il report PDF della sessione, il CSV o il riepilogo PDF di gruppo per il fascicolo dell'azienda (RF-19, RF-29, RF-30).
 - Lingua dell'interfaccia: italiano.
 

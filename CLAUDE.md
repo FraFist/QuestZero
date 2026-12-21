@@ -10,7 +10,7 @@ Progetto universitario (Ingegneria del Software), team di 3, consegna MVP entro 
 - Invio dei risultati in formato xAPI a un LRS di prova.
 - Account del partecipante per consultare i propri risultati (RF-20, RF-21).
 - Area di studio del partecipante (formazione ibrida): lezioni e domande dello scenario prima e dopo il visore, ripasso degli errori (RF-24–RF-26). È un supporto allo studio, non un corso e-learning certificato.
-- Debriefing con linea del tempo, vista per l'aula, export CSV e riepilogo PDF per l'azienda (RF-27–RF-30). xAPI è uno dei formati di uscita.
+- Debriefing con linea del tempo, export CSV e riepilogo PDF per l'azienda (RF-27, RF-29, RF-30). La vista per l'aula (RF-28) è stata eliminata il 21/12/2026: si proietta il visore (RF-9). xAPI è uno dei formati di uscita.
 - Classi del formatore, ognuna con uno scenario; uno studente può stare in più classi (RF-31).
 - Corsi antincendio livello 1, 2 e 3 come dati (lezioni prima/dopo, quiz d'ingresso, moduli VR); la classe sceglie il corso e ha incontri con data e luogo; percorso a tappe dello studente (RF-32–RF-34).
 - L'amministratore crea gli account (RF-35) e gestisce gli enti clienti: ogni ente sceglie i corsi offerti, i formatori appartengono a un ente, studenti e classi seguono il formatore (RF-36).
