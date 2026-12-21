@@ -7,6 +7,9 @@ export interface Profile {
   role: UserRole
   participant_code: string | null
   display_name: string | null
+  /** Nome e cognome (migrazioni 17 e 20); per formatori e amministratori formano display_name. */
+  first_name: string | null
+  last_name: string | null
 }
 
 export type AuthState =
@@ -20,4 +23,11 @@ export const AuthContext = createContext<AuthState>({ status: 'loading' })
 
 export function useAuth(): AuthState {
   return useContext(AuthContext)
+}
+
+/** Rilegge il profilo dal database, per esempio dopo aver cambiato il proprio nome (punto 6). */
+export const ReloadProfileContext = createContext<() => Promise<void>>(async () => {})
+
+export function useReloadProfile(): () => Promise<void> {
+  return useContext(ReloadProfileContext)
 }

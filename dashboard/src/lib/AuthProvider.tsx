@@ -1,16 +1,16 @@
 // Tiene traccia di chi ha fatto il login e del suo ruolo (tabella profiles).
 // Il ruolo decide quali pagine mostrare; i dati che ognuno può leggere li limita comunque
 // il database con le regole RLS (RNF-11, RF-22).
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import { AuthContext, type AuthState } from './auth-context'
+import { AuthContext, ReloadProfileContext, type AuthState } from './auth-context'
 
 async function loadState(session: Session | null): Promise<AuthState> {
   if (!session) return { status: 'signed_out' }
   const { data } = await supabase
     .from('profiles')
-    .select('id, role, participant_code, display_name')
+    .select('id, role, participant_code, display_name, first_name, last_name')
     .eq('id', session.user.id)
     .maybeSingle()
   return data
@@ -45,5 +45,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>
+  // Dopo una modifica del proprio profilo: stessa sessione, profilo riletto.
+  const reload = useCallback(async () => {
+    const { data } = await supabase.auth.getSession()
+    setState(await loadState(data.session))
+  }, [])
+
+  return (
+    <AuthContext.Provider value={state}>
+      <ReloadProfileContext.Provider value={reload}>{children}</ReloadProfileContext.Provider>
+    </AuthContext.Provider>
+  )
 }

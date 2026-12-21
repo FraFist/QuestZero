@@ -15,6 +15,7 @@ import { FIcona, Simbolo, type FIconName } from './FIcona'
 import { Finestra } from './Finestra'
 import { DisegniDefs } from './Disegni'
 import { Impostazioni } from './Impostazioni'
+import { nomeIniziale } from '../../lib/nomeProprio'
 
 const ICONS: Record<string, FIconName> = {
   '/': 'classi',
@@ -37,6 +38,8 @@ function Cornice() {
   const { pathname } = useLocation()
   const [pop, setPop] = useState(false)
   const [settings, setSettings] = useState(false)
+  // Impostazioni aperte dalla matita del profilo, direttamente sul modulo del nome (punto 6).
+  const [editName, setEditName] = useState(false)
   const [ente, setEnte] = useState<string | null | undefined>(undefined)
   const [open, setOpen] = useState(0)
 
@@ -140,6 +143,19 @@ function Cornice() {
       </main>
 
       <Finestra open={pop} onClose={() => setPop(false)} className="f-pop" labelledBy="f-pop-nome">
+        <button
+          className="f-kpen"
+          type="button"
+          aria-label="Modifica il profilo"
+          title="Modifica il profilo"
+          onClick={() => {
+            setPop(false)
+            setEditName(true)
+            setSettings(true)
+          }}
+        >
+          <FIcona name="matita" />
+        </button>
         <span className="f-av f-gra" aria-hidden="true">
           {sigla}
         </span>
@@ -164,7 +180,13 @@ function Cornice() {
 
       <Impostazioni
         open={settings}
-        onClose={() => setSettings(false)}
+        onClose={() => {
+          setSettings(false)
+          setEditName(false)
+        }}
+        role="Formatore"
+        nome={profile ? nomeIniziale(profile) : { firstName: '', lastName: '' }}
+        editName={editName}
         name={name}
         sigla={sigla}
         email={email}

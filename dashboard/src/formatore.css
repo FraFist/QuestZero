@@ -3862,3 +3862,22 @@ select.f-campo {
     max-width: 100%;
   }
 }
+
+/* Matita del pop-up del profilo (punto 6): apre "Modifica il profilo" */
+.f-kpen {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #ededee;
+  color: var(--t);
+  border: 0;
+  cursor: pointer;
+}
+.f-kpen:hover {
+  background: #dfdfe1;
+}
