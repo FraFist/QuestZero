@@ -12,6 +12,7 @@ import { Sessione as FSessione } from './pages/formatore/Sessione'
 import { NuovaSessione as FNuovaSessione } from './pages/formatore/NuovaSessione'
 import { Calendario as FCalendario } from './pages/formatore/Calendario'
 import { Studenti as FStudenti } from './pages/formatore/Studenti'
+import { Report as FReport } from './pages/formatore/Report'
 import { LayoutFormatore } from './components/formatore/LayoutFormatore'
 import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
@@ -130,13 +131,13 @@ function Pages() {
       <Route path="/login" element={inUscita() ? <Login /> : <Navigate to="/" replace />} />
       {role === 'trainer' && (
         <Route element={<LayoutFormatore />}>
-          {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
           <Route index element={<FClassi />} />
           <Route path="sessioni" element={<FSessioni />} />
           <Route path="calendario" element={<FCalendario />} />
           <Route path="studenti" element={<FStudenti />} />
           <Route path="sessioni/nuova" element={<FNuovaSessione />} />
           <Route path="sessioni/:id" element={<FSessione />} />
+          {/* Pagine non ancora ridisegnate: dentro il menu nuovo, con il loro stile di prima. */}
           <Route element={<PaginaVecchia />}>
             <Route path="classi" element={<Navigate to="/" replace />} />
             <Route path="classi/:id" element={<ClasseLayout />}>
@@ -146,8 +147,11 @@ function Pages() {
               <Route path="risultati" element={<Risultati />} />
             </Route>
             <Route path="studenti/:id" element={<Studente />} />
-            {reportRoutes}
           </Route>
+          <Route path="report" element={<FReport />} />
+          <Route path="report/errori" element={<Navigate to="/report" replace />} />
+          <Route path="riepilogo" element={<RedirectWithSearch to="/report" />} />
+          <Route path="errori" element={<Navigate to="/report" replace />} />
         </Route>
       )}
       {role === 'participant' && (
