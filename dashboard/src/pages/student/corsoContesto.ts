@@ -1,8 +1,8 @@
-// Dati del corso condivisi tra la pagina del corso e le sue sotto-schede (RF-21, RF-24, RF-25).
+// Dati della classe dello studente condivisi tra la pagina e le sue schede (RF-21, RF-24, RF-25).
 import { useOutletContext } from 'react-router'
 import type { Course } from '../../lib/navigation'
-import type { ProgressRow, ReviewItem, StudyMaterial } from '../../lib/study'
-import type { AttemptOverview, ErrorItem } from '../../lib/results'
+import type { ProgressRow, StudyMaterial } from '../../lib/study'
+import type { AttemptError, AttemptOverview } from '../../lib/results'
 import type { CourseModel, EntryQuizRow, Meeting } from '../../lib/courses'
 import type { Annuncio } from '../../lib/annunci'
 
@@ -24,10 +24,8 @@ export interface CourseContext {
   progress: ProgressRow[]
   /** Tentativi del corso, dal più recente. */
   attempts: AttemptOverview[]
-  errors: Map<string, ErrorItem[]>
-  review: { at: string; items: ReviewItem[] } | null
-  /** Cosa deve fare adesso lo studente (stato del corso). */
-  status: { text: string; tone: 'azione' | 'ok' | 'neutro' }
+  /** Errori di tutti i tentativi del corso. */
+  errors: AttemptError[]
 }
 
 export function useCorso(): CourseContext {

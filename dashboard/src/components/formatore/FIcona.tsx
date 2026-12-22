@@ -42,6 +42,12 @@ const P = {
   avviso: ['M4 10v4h4l7 4V6l-7 4zM18.5 9.5a4 4 0 0 1 0 5'],
   lezione: ['M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z'],
   carica: ['M12 16V4M7 9l5-5 5 5M4 16v4h16v-4'],
+  // Traguardi e lezioni dello studente (anteprima definitive/studente/classe.html).
+  quiz: ['M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z', 'm8.5 9 1.5 1.5 3-3M8.5 15.5l1.5 1.5 3-3M15 10h.5M15 16.5h.5'],
+  aula: ['M12 3.5 20 7.5V9H4V7.5zM6 10v7M10 10v7M14 10v7M18 10v7M3.5 20h17'],
+  obiettivo: ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z', 'M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z', 'M12 11.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z'],
+  scudo: ['M12 3.5 19 6v5.5c0 4.3-3 7.5-7 9-4-1.5-7-4.7-7-9V6z', 'm9 12 2 2 4-4'],
+  ripasso: ['M4 12a8 8 0 1 0 2.5-5.8', 'M4 4v4.5h4.5'],
 } as const
 
 export type FIconName = keyof typeof P | 'altro'
