@@ -1,7 +1,8 @@
-// Cornice delle pagine del formatore (DESIGN.md, Layout): menu chiaro a sinistra con Classi,
-// Calendario, Sessioni, Studenti e Report; in fondo Impostazioni e il proprio nome, che apre il
-// pop-up del profilo. Sul telefono il menu diventa una barra in basso con cinque voci e Report
-// e Impostazioni stanno dentro Profilo (RF-40 per la password).
+// Cornice delle pagine del formatore e dello studente (DESIGN.md, Layout): menu chiaro a sinistra;
+// in fondo Impostazioni e il proprio nome, che apre il pop-up del profilo. Formatore: Classi,
+// Calendario, Sessioni, Studenti e Report; sul telefono una barra in basso con cinque voci, Report
+// e Impostazioni dentro Profilo (RF-40 per la password). Studente (docs/da-fare-studente.md,
+// punto 2): Classi e Calendario; sul telefono Classi, Calendario e Profilo.
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { supabase } from '../../lib/supabase'
@@ -9,7 +10,7 @@ import { useAuth } from '../../lib/auth-context'
 import { initials } from '../../lib/format'
 import { useSignedUrls } from '../../lib/immaginiData'
 import { Avatar } from './Avatar'
-import { isActive, TRAINER_MENU } from '../../lib/navigation'
+import { isActive, STUDENT_MENU, TRAINER_MENU } from '../../lib/navigation'
 import { loadOrganizations } from '../../lib/enteData'
 import { countOpenSessions } from '../../lib/openSessions'
 import { AvvisoProvider } from './Avviso'
@@ -30,12 +31,21 @@ const ICONS: Record<string, FIconName> = {
 export function LayoutFormatore() {
   return (
     <AvvisoProvider>
-      <Cornice />
+      <Cornice studente={false} />
     </AvvisoProvider>
   )
 }
 
-function Cornice() {
+/** La stessa cornice per lo studente. */
+export function LayoutStudente() {
+  return (
+    <AvvisoProvider>
+      <Cornice studente />
+    </AvvisoProvider>
+  )
+}
+
+function Cornice({ studente }: { studente: boolean }) {
   const auth = useAuth()
   const { pathname } = useLocation()
   const [pop, setPop] = useState(false)
@@ -47,7 +57,10 @@ function Cornice() {
 
   const profile = auth.status === 'signed_in' ? auth.profile : null
   const email = auth.status === 'signed_in' ? (auth.session.user.email ?? '') : ''
-  const name = profile?.display_name?.trim() || 'Formatore'
+  // Lo studente ha nome e cognome (migrazione 17) o, finché manca, il codice.
+  const studentName = [profile?.first_name, profile?.last_name].filter(Boolean).join(' ')
+  const code = profile?.participant_code ?? ''
+  const name = studente ? studentName || code || 'Studente' : profile?.display_name?.trim() || 'Formatore'
   const sigla = initials(name)
   // Immagine del profilo (punto 7): link firmato, perché lo spazio file è privato.
   const avatarPath = profile?.avatar_path ?? null
@@ -55,6 +68,7 @@ function Cornice() {
 
   // L'ente lo assegna l'amministratore; la RLS fa vedere al formatore solo il proprio (RF-36).
   useEffect(() => {
+    if (studente) return
     let current = true
     void loadOrganizations().then(({ orgs, error }) => {
       if (current) setEnte(error ? undefined : (orgs[0]?.name ?? null))
@@ -62,11 +76,12 @@ function Cornice() {
     return () => {
       current = false
     }
-  }, [])
+  }, [studente])
 
   // Sessioni aperte nel tondino blu del menu: si ricontano a ogni cambio di pagina e quando
   // una sessione cambia (Realtime).
   useEffect(() => {
+    if (studente) return
     let current = true
     const load = () =>
       void countOpenSessions().then((n) => {
@@ -81,7 +96,7 @@ function Cornice() {
       current = false
       void supabase.removeChannel(channel)
     }
-  }, [pathname])
+  }, [pathname, studente])
 
   const openSettings = () => {
     setPop(false)
@@ -102,7 +117,7 @@ function Cornice() {
           QuestZero
         </Link>
         <nav aria-label="Menu principale">
-          {TRAINER_MENU.map((item) => (
+          {(studente ? STUDENT_MENU : TRAINER_MENU).map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -146,6 +161,7 @@ function Cornice() {
       </main>
 
       <Finestra open={pop} onClose={() => setPop(false)} className="f-pop" labelledBy="f-pop-nome">
+        {!studente && (
         <button
           className="f-kpen"
           type="button"
@@ -159,15 +175,18 @@ function Cornice() {
         >
           <FIcona name="matita" />
         </button>
+        )}
         <Avatar sigla={sigla} url={avatarUrl} big />
         <h2 id="f-pop-nome">{name}</h2>
         {email && <p>{email}</p>}
-        <p>{enteText ? `Formatore, ${enteText}` : 'Formatore'}</p>
+        <p>{studente ? (code ? `Studente, codice ${code}` : 'Studente') : enteText ? `Formatore, ${enteText}` : 'Formatore'}</p>
         <div className="f-tel">
-          <Link to="/report" onClick={() => setPop(false)}>
-            <FIcona name="report" />
-            Report
-          </Link>
+          {!studente && (
+            <Link to="/report" onClick={() => setPop(false)}>
+              <FIcona name="report" />
+              Report
+            </Link>
+          )}
           <button type="button" onClick={openSettings}>
             <FIcona name="impostazioni" />
             Impostazioni
@@ -185,7 +204,16 @@ function Cornice() {
           setSettings(false)
           setEditName(false)
         }}
-        role="Formatore"
+        role={studente ? 'Studente' : 'Formatore'}
+        canEdit={!studente}
+        rows={
+          studente
+            ? [
+                { title: 'Codice', text: code ? `${code}, usato nel visore e nei risultati` : 'Nessun codice' },
+                { title: 'Informativa privacy', text: 'Quella che hai accettato, da rileggere quando vuoi', link: { to: '/profilo', label: 'Leggi' } },
+              ]
+            : undefined
+        }
         nome={profile ? nomeIniziale(profile) : { firstName: '', lastName: '' }}
         editName={editName}
         userId={profile?.id ?? ''}
