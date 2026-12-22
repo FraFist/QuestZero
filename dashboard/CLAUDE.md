@@ -12,4 +12,4 @@ Lo stile approvato è in `DESIGN.md`, le parole dell'interfaccia in `PRODUCT.md`
 - Testi neutri rispetto allo scenario: in futuro ci saranno anche corsi diversi dall'antincendio. Nell'interfaccia si dice "Scenario", non "situazione".
 - Le pagine devono reggere tante classi e tanti studenti.
 - Nuova sessione VR: la struttura NON si cambia (filtri Classe e Cerca, tabella studenti, link "Oppure avvia come ospite", carte scenario in riga, barra in basso con "Genera il codice"). Si può cambiare solo l'aspetto.
-- Nel lavoro sulla grafica non toccare backend, migrazioni, contratto xAPI né `unity/`.
+- Se una pagina lo richiede, backend e migrazioni si possono modificare in locale; online solo con l'ok di Francesco. Contratto xAPI (`docs/eventi-xapi.md`) e `unity/` non si toccano.
