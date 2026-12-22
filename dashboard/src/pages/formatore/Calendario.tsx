@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type Reac
 import { Link } from 'react-router'
 import { loadClasses } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
-import { addMeeting, deleteMeeting, loadMeetings, updateMeeting } from '../../lib/coursesData'
+import { addMeeting, deleteMeeting, leggiIncontri, updateMeeting } from '../../lib/coursesData'
 import { MEETING_KINDS, meetingKindLabel, type Meeting, type MeetingKind } from '../../lib/courses'
 import {
   checkMeeting,
@@ -65,10 +65,10 @@ export function Calendario({ soloLettura = false }: { soloLettura?: boolean }) {
     const { classes: all, error: e1 } = await loadClasses()
     // Gli incontri delle classi archiviate non compaiono nel Calendario.
     const active = all.filter((c) => !c.archived_at)
-    const list = await loadMeetings(active.map((c) => c.id))
+    const list = await leggiIncontri(active.map((c) => c.id))
     setClasses(active)
-    setMeetings(list)
-    setError(e1)
+    setMeetings(list.data)
+    setError(e1 || list.error)
   }
 
   useEffect(() => {
@@ -76,11 +76,11 @@ export function Calendario({ soloLettura = false }: { soloLettura?: boolean }) {
     void (async () => {
       const { classes: all, error: e1 } = await loadClasses()
       const active = all.filter((c) => !c.archived_at)
-      const list = await loadMeetings(active.map((c) => c.id))
+      const list = await leggiIncontri(active.map((c) => c.id))
       if (!current) return
       setClasses(active)
-      setMeetings(list)
-      setError(e1)
+      setMeetings(list.data)
+      setError(e1 || list.error)
     })()
     return () => {
       current = false
@@ -118,7 +118,7 @@ export function Calendario({ soloLettura = false }: { soloLettura?: boolean }) {
     return true
   }
 
-  const noClasses = classes !== null && classes.length === 0
+  const noClasses = classes !== null && classes.length === 0 && !error
 
   return (
     <div className="f-dentro f-cal">
@@ -191,7 +191,7 @@ export function Calendario({ soloLettura = false }: { soloLettura?: boolean }) {
         </div>
       ) : grid ? (
         <>
-          {meetings.length === 0 && <Vuoto any={false} filtered={false} soloLettura={soloLettura} />}
+          {meetings.length === 0 && !error && <Vuoto any={false} filtered={false} soloLettura={soloLettura} />}
           <table className="f-mese">
             <thead>
               <tr>
@@ -252,7 +252,7 @@ export function Calendario({ soloLettura = false }: { soloLettura?: boolean }) {
             </tbody>
           </table>
         </>
-      ) : inMonth.length === 0 ? (
+      ) : inMonth.length === 0 && error ? null : inMonth.length === 0 ? (
         <Vuoto any={meetings.length > 0} filtered={filtro !== ''} soloLettura={soloLettura} />
       ) : (
         <Elenco

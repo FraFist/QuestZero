@@ -15,7 +15,7 @@ import { addMember, addTrainer, deleteClass, loadBrowserBuild, loadTrainerCandid
 import { loadScenarioNames } from '../../lib/sessions'
 import { loadMaterials } from '../../lib/studyData'
 import { PHASE_LABELS, PHASE_ORDER, type StudyMaterial } from '../../lib/study'
-import { loadCourses, loadEntryQuiz, loadMeetings } from '../../lib/coursesData'
+import { leggiIncontri, leggiQuiz, loadCourses } from '../../lib/coursesData'
 import {
   materialForCourse,
   meetingKindLabel,
@@ -89,8 +89,11 @@ interface Dati {
   /** Indirizzo della versione browser dello scenario (RF-47); null se non c'è ancora. */
   browserUrl: string | null
   meetings: Meeting[]
+  /** Incontri o quiz d'ingresso non arrivati: non è come non averne. */
+  meetingsError: boolean
+  quizError: boolean
   /** Annunci della bacheca (RF-42). */
-  posts: Annuncio[]
+  posts: Annuncio[] | null
   entryQuiz: EntryQuizRow[]
   attempts: AttemptOverview[]
   errors: AttemptError[]
@@ -104,6 +107,8 @@ export function Classe() {
   const auth = useAuth()
   const me = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [dati, setDati] = useState<Dati | null | undefined>(undefined)
+  // La classe non è arrivata per un problema di rete: diverso da "non esiste".
+  const [nonCaricata, setNonCaricata] = useState(false)
   const [version, setVersion] = useState(0)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
@@ -116,7 +121,10 @@ export function Classe() {
         .eq('id', id)
         .maybeSingle()
       if (!cls.data) {
-        if (current) setDati(null)
+        if (current) {
+          setNonCaricata(Boolean(cls.error))
+          setDati(null)
+        }
         return
       }
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
@@ -142,8 +150,8 @@ export function Classe() {
             .range(da, fino),
         ),
         loadCourses(),
-        loadMeetings([id]),
-        loadEntryQuiz(memberIds),
+        leggiIncontri([id]),
+        leggiQuiz(memberIds),
         loadPosts(id),
         loadClassPeople(id),
         loadBrowserBuild(cls.data.scenario_id),
@@ -170,9 +178,11 @@ export function Classe() {
         course,
         material: material ? materialForCourse(material, course) : null,
         browserUrl,
-        meetings,
+        meetings: meetings.data,
+        meetingsError: meetings.error,
+        quizError: quiz.error,
         posts,
-        entryQuiz: course ? quiz.filter((q) => q.course_id === course.courseId) : [],
+        entryQuiz: course ? quiz.data.filter((q) => q.course_id === course.courseId) : [],
         attempts: attempts.data,
         errors: errors.data,
         incompleti: attempts.error || errors.error,
@@ -205,8 +215,8 @@ export function Classe() {
     return (
       <div className="f-dentro">
         <div className="f-nul">
-          <strong>Classe non trovata</strong>
-          <p>Non esiste, oppure è una classe di un altro formatore.</p>
+          <strong>{nonCaricata ? 'Classe non caricata' : 'Classe non trovata'}</strong>
+          <p>{nonCaricata ? 'Controlla la connessione e ricarica la pagina.' : 'Non esiste, oppure è una classe di un altro formatore.'}</p>
           <Link className="f-btn f-due" to="/" style={{ marginTop: 16 }}>
             Torna alle classi
           </Link>
@@ -512,7 +522,9 @@ function Bacheca({ dati, attiva, canEdit, reload }: { dati: Dati; attiva: boolea
       <section>
         <h2>Prossimi incontri</h2>
         <ul className="f-inc">
-          {next.length === 0 ? (
+          {dati.meetingsError ? (
+            <li className="f-errp" role="alert">Incontri non caricati: controlla la connessione e ricarica la pagina.</li>
+          ) : next.length === 0 ? (
             <li className="f-gr">Nessun incontro in programma.</li>
           ) : (
             next.slice(0, 5).map((m) => (
@@ -1074,9 +1086,15 @@ function Risultati({ dati }: { dati: Dati }) {
       {course && course.entryQuiz.length > 0 && r.iscritti > 0 && (
         <div className="f-sez">
           <h2>Quiz d’ingresso</h2>
-          <p className="f-gr" style={{ marginTop: 4 }}>
-            Fatto da {quizDone} su {r.iscritti}. Serve a capire cosa sanno già, non è un voto.
-          </p>
+          {dati.quizError ? (
+            <p className="f-errp" role="alert" style={{ marginTop: 4 }}>
+              Quiz non caricati: controlla la connessione e ricarica la pagina.
+            </p>
+          ) : (
+            <p className="f-gr" style={{ marginTop: 4 }}>
+              Fatto da {quizDone} su {r.iscritti}. Serve a capire cosa sanno già, non è un voto.
+            </p>
+          )}
           {weak.length > 0 ? (
             <ul className="f-att2">
               {weak.map((w) => (

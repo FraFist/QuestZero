@@ -16,7 +16,7 @@ import { initials } from '../../lib/format'
 const MAX_INCONTRI = 5
 
 export function CorsoBacheca() {
-  const { material, base, course, meetings, posts, reload, trainerName } = useCorso()
+  const { material, base, course, meetings, meetingsError, posts, reload, trainerName } = useCorso()
   const [now] = useState(() => new Date())
   if (!course.classId) return <CorsoLezioni />
   const next = splitMeetings(meetings, now).next
@@ -25,7 +25,9 @@ export function CorsoBacheca() {
       <section>
         <h2>Prossimi incontri</h2>
         <ul className="f-inc">
-          {next.length === 0 ? (
+          {meetingsError ? (
+            <li className="f-errp" role="alert">Incontri non caricati: controlla la connessione e ricarica la pagina.</li>
+          ) : next.length === 0 ? (
             <li className="f-gr">Nessun incontro in programma.</li>
           ) : (
             next.slice(0, MAX_INCONTRI).map((m) => (

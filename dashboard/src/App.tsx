@@ -100,6 +100,25 @@ function Pages() {
     )
   }
 
+  if (auth.status === 'error') {
+    return (
+      <main className="pagina">
+        <h1>Profilo non caricato</h1>
+        <div className="avviso avviso-errore" role="alert">
+          Il server non risponde: controlla la connessione e riprova.
+        </div>
+        <div>
+          <button className="btn btn-primario" type="button" onClick={() => window.location.reload()}>
+            Riprova
+          </button>{' '}
+          <button className="btn btn-secondario" type="button" onClick={() => void supabase.auth.signOut()}>
+            Esci
+          </button>
+        </div>
+      </main>
+    )
+  }
+
   if (auth.status === 'no_profile') {
     return (
       <main className="pagina">

@@ -6,12 +6,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
-import { loadAttemptErrors, loadStudentData, type StudentData } from '../../lib/studentData'
+import { loadErrori, loadStudentData, type StudentData } from '../../lib/studentData'
 import { courseBase, inCourse, lessonLink, listCourses, type Course } from '../../lib/navigation'
 import { reviewFor, summarizeStudy } from '../../lib/study'
 import { outcomeOf, type AttemptError } from '../../lib/results'
 import { materialForCourse, type Meeting } from '../../lib/courses'
-import { loadMeetings } from '../../lib/coursesData'
+import { leggiIncontri } from '../../lib/coursesData'
 import { greeting } from '../../lib/format'
 import { cartaStudente } from '../../lib/homeStudente'
 import { classLook, lookOf, tintVars } from '../../lib/tinte'
@@ -40,10 +40,10 @@ export function LeMieClassi() {
         .map((c) => d.attempts.find((a) => a.ended_at && inCourse(c, a))?.attempt_id)
         .filter((x): x is string => Boolean(x))
       const [errors, meetings] = await Promise.all([
-        loadAttemptErrors([...new Set(lastIds)]),
-        loadMeetings(d.classes.filter((c) => !c.archived_at).map((c) => c.id)),
+        loadErrori([...new Set(lastIds)]),
+        leggiIncontri(d.classes.filter((c) => !c.archived_at).map((c) => c.id)),
       ])
-      if (current) setData({ ...d, errors, meetings })
+      if (current) setData({ ...d, errors: errors.data, meetings: meetings.data, error: d.error || errors.error || meetings.error })
     })()
     return () => {
       current = false
@@ -77,7 +77,7 @@ export function LeMieClassi() {
 
       {data.error && <p className="f-errp">Dati non caricati del tutto: controlla la connessione e ricarica la pagina.</p>}
 
-      {courses.length === 0 ? (
+      {courses.length === 0 && data.error ? null : courses.length === 0 ? (
         <div className="f-vuoto">
           <strong>Ancora nessuna classe</strong>
           Quando il formatore ti iscrive a una classe, la trovi qui con le lezioni per prepararti.

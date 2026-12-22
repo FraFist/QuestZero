@@ -7,7 +7,7 @@ import { loadMaterials, loadProgress } from './studyData'
 import type { ProgressRow, StudyMaterial } from './study'
 import type { ClassItem } from './classes'
 import type { AttemptError, AttemptOverview } from './results'
-import { loadCourses, loadEntryQuiz } from './coursesData'
+import { leggiQuiz, loadCourses } from './coursesData'
 import type { CourseModel, EntryQuizRow } from './courses'
 import type { RigaPersona } from './partecipanti'
 
@@ -34,7 +34,7 @@ export async function loadStudentData(userId: string): Promise<StudentData> {
     ),
     supabase.from('scenarios_latest').select('scenario_id, name'),
     loadCourses(),
-    loadEntryQuiz([userId]),
+    leggiQuiz([userId]),
   ])
   return {
     classes: cl.classes,
@@ -43,8 +43,8 @@ export async function loadStudentData(userId: string): Promise<StudentData> {
     attempts: a.data,
     scenarioNames: new Map((s.data ?? []).map((x) => [x.scenario_id, x.name ?? x.scenario_id])),
     courses: k.courses,
-    entryQuiz: q,
-    error: cl.error || m.error || p.error || a.error,
+    entryQuiz: q.data,
+    error: cl.error || m.error || p.error || a.error || k.error || q.error,
   }
 }
 
