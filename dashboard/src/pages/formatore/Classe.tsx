@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { addMember, addTrainer, deleteClass, loadTrainerCandidates, removeMember, removeTrainer, saveClassLook, setArchived } from '../../lib/classesData'
+import { addMember, addTrainer, deleteClass, loadBrowserBuild, loadTrainerCandidates, removeMember, removeTrainer, saveClassLook, setArchived, setBrowserTraining } from '../../lib/classesData'
 import { loadScenarioNames } from '../../lib/sessions'
 import { loadMaterials } from '../../lib/studyData'
 import { PHASE_LABELS, PHASE_ORDER, type StudyMaterial } from '../../lib/study'
@@ -70,6 +70,7 @@ interface Dati {
     course_id: string | null
     trainer_id: string
     archived_at: string | null
+    browser_training: boolean
     created_at: string
     cover_tint: number
     cover_drawing: number
@@ -84,6 +85,8 @@ interface Dati {
   others: (Persona & { id: string })[]
   course: CourseModel | null
   material: StudyMaterial | null
+  /** Indirizzo della versione browser dello scenario (RF-47); null se non c'è ancora. */
+  browserUrl: string | null
   meetings: Meeting[]
   /** Annunci della bacheca (RF-42). */
   posts: Annuncio[]
@@ -106,7 +109,7 @@ export function Classe() {
     void (async () => {
       const cls = await supabase
         .from('classes')
-        .select('id, name, scenario_id, course_id, trainer_id, archived_at, created_at, cover_tint, cover_drawing, cover_image, cover_position, class_members(participant_id, added_at)')
+        .select('id, name, scenario_id, course_id, trainer_id, archived_at, browser_training, created_at, cover_tint, cover_drawing, cover_image, cover_position, class_members(participant_id, added_at)')
         .eq('id', id)
         .maybeSingle()
       if (!cls.data) {
@@ -115,7 +118,7 @@ export function Classe() {
       }
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
       const addedAt = new Map((cls.data.class_members ?? []).map((m) => [m.participant_id, m.added_at]))
-      const [students, names, materials, attempts, sessions, courses, meetings, quiz, posts, people] = await Promise.all([
+      const [students, names, materials, attempts, sessions, courses, meetings, quiz, posts, people, browserUrl] = await Promise.all([
         supabase.from('profiles').select('id, participant_code, first_name, last_name, trainer_id').eq('role', 'participant'),
         loadScenarioNames(),
         loadMaterials(),
@@ -132,6 +135,7 @@ export function Classe() {
         loadEntryQuiz(memberIds),
         loadPosts(id),
         loadClassPeople(id),
+        loadBrowserBuild(cls.data.scenario_id),
       ])
       const ids = (attempts.data ?? []).map((a) => a.attempt_id)
       const errors = ids.length ? await supabase.from('attempt_errors').select('*').in('attempt_id', ids) : { data: [] }
@@ -155,6 +159,7 @@ export function Classe() {
         trainers: people ? persone(people).filter((p) => p.kind === 'trainer') : null,
         course,
         material: material ? materialForCourse(material, course) : null,
+        browserUrl,
         meetings,
         posts,
         entryQuiz: course ? quiz.filter((q) => q.course_id === course.courseId) : [],
@@ -426,7 +431,7 @@ function Pagina({ dati, scheda, canEdit, me, reload }: { dati: Dati; scheda: Sch
       )}
 
       {scheda === '' && <Bacheca dati={dati} attiva={!archived} canEdit reload={reload} />}
-      {scheda === 'lezioni' && <Lezioni dati={dati} consiglia={!archived} />}
+      {scheda === 'lezioni' && <Lezioni dati={dati} consiglia={!archived} attiva={attiva} reload={reload} />}
       {scheda === 'partecipanti' && <Partecipanti dati={dati} canEdit={canEdit} attiva={attiva} me={me} reload={reload} />}
       {scheda === 'risultati' && <Risultati dati={dati} />}
 
@@ -806,7 +811,59 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
   )
 }
 
-function Lezioni({ dati, consiglia }: { dati: Dati; consiglia: boolean }) {
+/** Interruttore dell'allenamento da casa (RF-47): solo se la versione browser dello scenario esiste. */
+function Allenamento({ dati, attiva, reload }: { dati: Dati; attiva: boolean; reload: () => void }) {
+  const { cls, browserUrl } = dati
+  const avviso = useAvviso()
+  const [on, setOn] = useState(cls.browser_training)
+  const [busy, setBusy] = useState(false)
+  const [errore, setErrore] = useState(false)
+  if (!browserUrl) return null
+
+  async function change(next: boolean) {
+    setBusy(true)
+    setErrore(false)
+    setOn(next)
+    const ok = await setBrowserTraining(cls.id, next)
+    setBusy(false)
+    if (!ok) {
+      setOn(!next)
+      setErrore(true)
+      return
+    }
+    avviso(next ? 'Allenamento acceso per la classe.' : 'Allenamento spento per la classe.')
+    reload()
+  }
+
+  return (
+    <div className="f-alb">
+      <div>
+        <h2 id="f-alb-t">Allenamento da casa</h2>
+        <p>
+          Lo scenario nel browser, quante volte si vuole. Non è una prova: non ha esito e non entra nei risultati.{' '}
+          <a className="f-link" href={browserUrl} target="_blank" rel="noopener noreferrer">
+            Provalo
+          </a>
+        </p>
+        {errore && (
+          <p className="f-err" role="alert">
+            Modifica non salvata. Riprova tra poco.
+          </p>
+        )}
+      </div>
+      {attiva ? (
+        <label className="f-alb-s">
+          <input type="checkbox" role="switch" aria-labelledby="f-alb-t" checked={on} disabled={busy} onChange={(e) => void change(e.target.checked)} />
+          {on ? 'Acceso' : 'Spento'}
+        </label>
+      ) : (
+        <span className="f-gr">{on ? 'Acceso' : 'Spento'}</span>
+      )}
+    </div>
+  )
+}
+
+function Lezioni({ dati, consiglia, attiva, reload }: { dati: Dati; consiglia: boolean; attiva: boolean; reload: () => void }) {
   const { material, course, cls } = dati
   const navigate = useNavigate()
   const location = useLocation()
@@ -827,6 +884,7 @@ function Lezioni({ dati, consiglia }: { dati: Dati; consiglia: boolean }) {
   }
   return (
     <section aria-label="Lezioni della classe">
+      <Allenamento dati={dati} attiva={attiva} reload={reload} />
       <p className="f-fac">Le lezioni sono facoltative: ogni studente le legge quando vuole, nella sua classe. Puoi aprirle per vedere cosa contengono{consiglia ? ' e consigliarne una nella bacheca' : ''}.</p>
       {PHASE_ORDER.map((phase) => {
         const lessons = material.lessons.filter((l) => l.phase === phase)

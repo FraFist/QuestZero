@@ -13,6 +13,8 @@ export interface CourseContext {
   model: CourseModel | null
   /** Materiale dello scenario, già ristretto alle lezioni del corso se c'è. */
   material: StudyMaterial | null
+  /** Allenamento nel browser (RF-47): indirizzo, solo se è pubblicato e acceso in questa classe. */
+  browserUrl: string | null
   /** Incontri in aula della classe (RF-34). */
   meetings: Meeting[]
   /** Annunci del formatore nella bacheca della classe (RF-42). */
