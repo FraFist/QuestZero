@@ -39,7 +39,10 @@ export function InformativaPrivacy({ userId, children }: { userId: string; child
         .eq('participant_id', userId)
         .eq('notice_version', latest.data.version)
         .maybeSingle()
-      if (current) setNotice(accepted.data ? null : latest.data)
+      if (!current) return
+      // Senza risposta non si sa se l'ha già accettata: non si chiede di nuovo per errore.
+      if (accepted.error) setLoadError(true)
+      else setNotice(accepted.data ? null : latest.data)
     })()
     return () => {
       current = false
@@ -64,31 +67,41 @@ export function InformativaPrivacy({ userId, children }: { userId: string; child
 
   if (loadError) {
     return (
-      <div className="avviso avviso-errore" role="alert">
-        Informativa non caricata: controlla la connessione e ricarica la pagina.
+      <div className="f-dentro">
+        <div className="f-box">
+          <p className="f-errp" role="alert">
+            Informativa non caricata: controlla la connessione e ricarica la pagina.
+          </p>
+        </div>
       </div>
     )
   }
-  if (notice === undefined) return <p className="muted">Caricamento…</p>
+  if (notice === undefined) {
+    return (
+      <div className="f-dentro">
+        <p className="f-gr">Caricamento…</p>
+      </div>
+    )
+  }
   if (notice === null) return <>{children}</>
 
   return (
-    <section className="carta sezione informativa" aria-labelledby="titolo-informativa">
-      <div>
-        <h1 id="titolo-informativa">Informativa sul trattamento dei dati</h1>
-        <p className="muted">Versione {notice.version}. Leggila prima di vedere i tuoi risultati.</p>
-      </div>
-      <div className="informativa-testo">{notice.content}</div>
-      <div className="azioni-informativa">
-        <button className="btn btn-primario" type="button" onClick={() => void accept()} disabled={sending}>
-          {sending ? 'Registrazione…' : "Accetto l'informativa"}
+    <div className="f-dentro">
+      <section className="f-box" aria-labelledby="titolo-informativa">
+        <h1 id="titolo-informativa" className="f-h1">
+          Informativa privacy
+        </h1>
+        <p className="f-gr f-inf-sotto">Leggila e accettala per vedere le tue classi. Versione {notice.version}.</p>
+        <div className="f-inf-testo">{notice.content}</div>
+        <button className="f-btn f-inf-ok" type="button" onClick={() => void accept()} disabled={sending}>
+          {sending ? 'Registrazione…' : 'Accetto l’informativa'}
         </button>
         {error && (
-          <span className="errore-campo" role="alert">
-            Accettazione non registrata, riprova.
-          </span>
+          <p className="f-errp f-inf-sotto" role="alert">
+            Accettazione non registrata. Riprova.
+          </p>
         )}
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

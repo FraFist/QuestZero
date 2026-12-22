@@ -5577,3 +5577,34 @@ label.f-carica {
     transition: none;
   }
 }
+
+/* Informativa privacy dello studente (RNF-18): al primo accesso e da rileggere */
+.f-inf-sotto {
+  margin-top: 10px;
+}
+.f-inf-testo {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--l);
+  max-width: 68ch;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.f-inf-ok {
+  margin-top: 28px;
+}
+.f-inf-chi {
+  margin: 12px 0 0;
+  max-width: 68ch;
+}
+.f-inf-chi > div {
+  padding: 14px 0;
+  border-top: 1px solid var(--l);
+}
+.f-inf-chi dt {
+  font-weight: 600;
+}
+.f-inf-chi dd {
+  margin: 2px 0 0;
+  color: var(--g);
+}
