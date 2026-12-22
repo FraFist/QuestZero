@@ -9,8 +9,8 @@ const rows = [
   { kind: 'student', first_name: 'Giulia', last_name: 'Bianco', is_me: true },
 ]
 
-describe('persone', () => {
-  it('RF-31: formatori prima, poi studenti per cognome, senza nome in fondo', () => {
+describe('persone (RF-44)', () => {
+  it('RF-44: formatori prima, poi studenti per cognome, senza nome in fondo', () => {
     expect(persone(rows).map((p) => p.name)).toEqual(['Marco Riva', 'Giulia Bianco', 'Luca Verdi', 'Nome non ancora inserito'])
   })
   it('riconosce lo studente che ha fatto il login', () => {
