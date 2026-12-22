@@ -28,6 +28,7 @@ export function Impostazioni({
   nome,
   editName,
   canEdit = true,
+  conFoto = true,
   rows,
   userId,
   avatarPath,
@@ -49,8 +50,10 @@ export function Impostazioni({
   nome: NomeProprio
   /** Aperta dalla matita del profilo: si parte dal modulo e "Annulla" chiude tutto. */
   editName?: boolean
-  /** Nome e immagine modificabili qui (formatore e amministratore; per lo studente da decidere). */
+  /** Nome (e immagine) modificabili qui. */
   canEdit?: boolean
+  /** Con l'immagine del profilo (formatore e amministratore); lo studente cambia solo il nome. */
+  conFoto?: boolean
   /** Righe in fondo al posto dell'ente (per lo studente: codice e informativa). */
   rows?: { title: string; text: string; link?: { to: string; label: string } }[]
   onSignOut: () => void
@@ -68,7 +71,7 @@ export function Impostazioni({
   return (
     <Finestra open={open} onClose={close} labelledBy="f-imp-tit" closeOnBackdrop={!pw && !edit}>
       {edit ? (
-        <ModificaNome nome={nome} onDone={endEdit} sigla={sigla} userId={userId} avatarPath={avatarPath} avatarUrl={avatarUrl} />
+        <ModificaNome nome={nome} onDone={endEdit} sigla={sigla} userId={userId} avatarPath={avatarPath} avatarUrl={avatarUrl} conFoto={conFoto} />
       ) : pw ? (
         <CambiaPassword email={email} onDone={() => setPw(false)} />
       ) : (
@@ -140,6 +143,7 @@ function ModificaNome({
   userId,
   avatarPath,
   avatarUrl,
+  conFoto,
 }: {
   nome: NomeProprio
   onDone: () => void
@@ -147,6 +151,7 @@ function ModificaNome({
   userId: string
   avatarPath: string | null
   avatarUrl: string | null
+  conFoto: boolean
 }) {
   const avvisa = useAvviso()
   const reload = useReloadProfile()
@@ -225,32 +230,34 @@ function ModificaNome({
   const message = errors.firstName ?? errors.lastName ?? errors.form ?? ''
   return (
     <form className="f-form" onSubmit={(e) => void onSubmit(e)} noValidate>
-      <h2 id="f-imp-tit">Modifica il profilo</h2>
-      <div className="f-foto-pro">
-        <Avatar sigla={sigla} url={shownUrl} big />
-        <div>
-          <label className="f-btn f-due f-carica">
-            <FIcona name="carica" />
-            Cambia immagine
-            <input
-              type="file"
-              accept={IMAGE_TYPES.join(',')}
-              disabled={sending}
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (f) void onFile(f)
-              }}
-            />
-          </label>
-          {hasFoto && (
-            <button className="f-txt" type="button" disabled={sending} onClick={() => setFoto({ kind: 'none' })}>
-              Togli l’immagine
-            </button>
-          )}
-          <p className="f-aiu">JPG, PNG o WebP, fino a {AVATAR_MAX_MB} MB.</p>
+      <h2 id="f-imp-tit">{conFoto ? 'Modifica il profilo' : 'Modifica il nome'}</h2>
+      {conFoto && (
+        <div className="f-foto-pro">
+          <Avatar sigla={sigla} url={shownUrl} big />
+          <div>
+            <label className="f-btn f-due f-carica">
+              <FIcona name="carica" />
+              Cambia immagine
+              <input
+                type="file"
+                accept={IMAGE_TYPES.join(',')}
+                disabled={sending}
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (f) void onFile(f)
+                }}
+              />
+            </label>
+            {hasFoto && (
+              <button className="f-txt" type="button" disabled={sending} onClick={() => setFoto({ kind: 'none' })}>
+                Togli l’immagine
+              </button>
+            )}
+            <p className="f-aiu">JPG, PNG o WebP, fino a {AVATAR_MAX_MB} MB.</p>
+          </div>
         </div>
-      </div>
+      )}
       {fotoError && (
         <p className="f-err" role="alert">
           {fotoError}

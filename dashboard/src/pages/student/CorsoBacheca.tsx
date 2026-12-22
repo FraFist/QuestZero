@@ -1,5 +1,5 @@
 // Bacheca della classe dello studente (docs/da-fare-studente.md, punto 3; RF-31, RF-34, RF-42):
-// a sinistra i prossimi incontri, a destra gli annunci del formatore, solo da leggere. "Apri la
+// a sinistra i prossimi incontri e il formatore (migrazione 23), a destra gli annunci del formatore, solo da leggere. "Apri la
 // lezione" in un annuncio apre la lezione. Uno scenario fuori dalle classi non ha bacheca: si
 // vedono subito le lezioni.
 import { useState } from 'react'
@@ -10,11 +10,13 @@ import { lessonLink } from '../../lib/navigation'
 import { meetingKindLabel, splitMeetings } from '../../lib/courses'
 import { clock } from '../../lib/quando'
 import { Annunci, DataTile } from '../../components/formatore/Annunci'
+import { Avatar } from '../../components/formatore/Avatar'
+import { initials } from '../../lib/format'
 
 const MAX_INCONTRI = 5
 
 export function CorsoBacheca() {
-  const { material, base, course, meetings, posts, reload } = useCorso()
+  const { material, base, course, meetings, posts, reload, trainerName } = useCorso()
   const [now] = useState(() => new Date())
   if (!course.classId) return <CorsoLezioni />
   const next = splitMeetings(meetings, now).next
@@ -44,6 +46,15 @@ export function CorsoBacheca() {
           <Link className="f-txt" to="/calendario">
             {next.length > MAX_INCONTRI ? 'Tutti gli incontri nel Calendario' : 'Apri il Calendario'}
           </Link>
+        )}
+        {trainerName && (
+          <div className="f-mio">
+            <Avatar sigla={initials(trainerName)} />
+            <div>
+              <strong>{trainerName}</strong>
+              <p>Il tuo formatore</p>
+            </div>
+          </div>
         )}
       </section>
       <section>

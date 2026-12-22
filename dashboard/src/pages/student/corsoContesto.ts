@@ -24,6 +24,8 @@ export interface CourseContext {
   progress: ProgressRow[]
   /** Tentativi del corso, dal più recente. */
   attempts: AttemptOverview[]
+  /** Nome del formatore della classe (migrazione 23); null fuori dalle classi o se manca. */
+  trainerName: string | null
   /** Errori di tutti i tentativi del corso. */
   errors: AttemptError[]
 }

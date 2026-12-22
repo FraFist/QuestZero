@@ -591,6 +591,9 @@ isOneToOne: false
 "is_my_student":
 { Args: { "student_id": string }; Returns: boolean
                            },
+"is_staff_of_my_classes":
+{ Args: { "p_profile": string }; Returns: boolean
+                           },
 "is_trainer":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
