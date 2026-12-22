@@ -29,11 +29,12 @@ export function msUntil(expiresAt: string, now: number): number {
 // Lettura dal database (la RLS limita alle sessioni del formatore, RF-22)
 // ---------------------------------------------------------------------------
 export const SESSION_COLUMNS =
-  'id, status, scenario_id, situation_id, situation_random, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name), cls:classes(name)'
+  'id, status, trainer_id, scenario_id, situation_id, situation_random, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name), cls:classes(name)'
 
 export interface SessionRow {
   id: string
   status: SessionStatus
+  trainer_id: string
   scenario_id: string
   /** Situazione della sessione (RF-37); null se lo scenario non ne ha. */
   situation_id: string | null

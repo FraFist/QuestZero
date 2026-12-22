@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth-context'
 import { loadClasses, addMember } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
 import { NAME_MAX, registerStudent, validateStudentForm, type StudentFormErrors } from '../../lib/students'
@@ -45,6 +46,9 @@ function savedOrder(): Ordine {
 export function Studenti() {
   const avviso = useAvviso()
   const navigate = useNavigate()
+  // "I tuoi studenti": quelli visti solo grazie a una classe condivisa restano in quella classe (RF-46).
+  const auth = useAuth()
+  const me = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [rows, setRows] = useState<RigaStudente[] | null>(null)
   const [classes, setClasses] = useState<ClassItem[]>([])
   const [error, setError] = useState(false)
@@ -58,10 +62,11 @@ export function Studenti() {
   const [nuovo, setNuovo] = useState(false)
 
   useEffect(() => {
+    if (!me) return
     let current = true
     void (async () => {
       const [p, c, a] = await Promise.all([
-        supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant'),
+        supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant').eq('trainer_id', me),
         loadClasses(),
         supabase
           .from('attempt_overview')
@@ -70,7 +75,7 @@ export function Studenti() {
       ])
       if (!current) return
       const last = ultimaProva(a.data ?? [], Date.now())
-      const sorted = [...c.classes].sort((x, y) => x.name.localeCompare(y.name, 'it'))
+      const sorted = c.classes.filter((x) => x.trainer_id === me).sort((x, y) => x.name.localeCompare(y.name, 'it'))
       setClasses(sorted)
       setRows(
         (p.data ?? []).map((s) => {
@@ -92,7 +97,7 @@ export function Studenti() {
     return () => {
       current = false
     }
-  }, [version])
+  }, [version, me])
 
   function changeOrder(o: Ordine) {
     setOrdine(o)

@@ -57,10 +57,14 @@ export function NuovaSessione() {
   const [sending, setSending] = useState(false)
   const [now] = useState(() => new Date())
 
+  // Solo i propri studenti e le classi di cui si è il formatore principale: nelle classi di un
+  // collega le sessioni le avvia lui (RF-46, RF-22).
+  const me = auth.status === 'signed_in' ? auth.session.user.id : ''
   useEffect(() => {
+    if (!me) return
     let current = true
     void Promise.all([
-      supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant').order('participant_code'),
+      supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant').eq('trainer_id', me).order('participant_code'),
       supabase.from('scenarios_latest').select('scenario_id, name, catalog').order('name'),
       loadClasses(),
       loadCourses(),
@@ -72,7 +76,7 @@ export function NuovaSessione() {
         .limit(2000),
     ]).then(([st, sc, cl, co, se]) => {
       if (!current) return
-      setClasses(cl.classes.filter((c) => !c.archived_at))
+      setClasses(cl.classes.filter((c) => !c.archived_at && c.trainer_id === me))
       setCourses(co.courses)
       const last = new Map<string, string>()
       for (const r of se.data ?? []) if (r.participant_id && !last.has(r.participant_id)) last.set(r.participant_id, r.created_at)
@@ -90,7 +94,7 @@ export function NuovaSessione() {
     return () => {
       current = false
     }
-  }, [])
+  }, [me])
 
   if (auth.status !== 'signed_in') return null
 
@@ -226,7 +230,7 @@ export function NuovaSessione() {
               {pool.length === 0 ? (
                 <p className="f-gr">
                   {cls ? 'Nessuno studente in questa classe: ' : 'Nessuno studente registrato: '}
-                  <Link className="f-link" to={cls ? `/classi/${cls.id}/studenti` : '/studenti'}>
+                  <Link className="f-link" to={cls ? `/classi/${cls.id}/partecipanti` : '/studenti'}>
                     {cls ? 'iscrivili dalla classe' : 'registra uno studente'}
                   </Link>
                   .

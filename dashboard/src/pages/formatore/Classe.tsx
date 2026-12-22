@@ -1,6 +1,7 @@
 // Pagina di una classe del formatore (RF-31), sul modello di anteprime/definitive/classe.html:
-// banner con la tinta della classe, quattro schede (Bacheca, Studenti, Lezioni, Risultati) e le
-// azioni della classe. Solo il formatore della classe modifica (RLS, RF-22); l'amministratore usa
+// banner con la tinta della classe, quattro schede (Bacheca, Lezioni, Partecipanti, Risultati) e le
+// azioni della classe. Il formatore principale fa tutto; un collega
+// aggiunto alla classe gestisce incontri, annunci e risultati (RF-46, RLS, RF-22); l'amministratore usa
 // ancora la pagina di prima. Niente avanzamento nelle lezioni (punto 8): il quiz d'ingresso resta.
 // Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Il pennello sul
 // banner cambia colore e disegno (punto 4). Annunci e foto arrivano nei passi successivi: fino ad
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { addMember, deleteClass, removeMember, saveClassLook, setArchived } from '../../lib/classesData'
+import { addMember, addTrainer, deleteClass, loadTrainerCandidates, removeMember, removeTrainer, saveClassLook, setArchived } from '../../lib/classesData'
 import { loadScenarioNames } from '../../lib/sessions'
 import { loadMaterials } from '../../lib/studyData'
 import { PHASE_LABELS, PHASE_ORDER, type StudyMaterial } from '../../lib/study'
@@ -26,7 +27,7 @@ import {
 import type { AttemptError, AttemptOverview } from '../../lib/results'
 import { trainerFeed } from '../../lib/bacheca'
 import { isLive } from '../../lib/elencoSessioni'
-import { fraseRisultati, risultatiClasse, simulazioni } from '../../lib/paginaClasse'
+import { fraseRisultati, risultatiClasse } from '../../lib/paginaClasse'
 import { buildReport, frasePeriodo, istantiDel } from '../../lib/reportFormatore'
 import { attemptsCsv, downloadText } from '../../lib/csv'
 import { buildGroupSummary } from '../../lib/riepilogo'
@@ -43,12 +44,15 @@ import { Menu } from '../../components/formatore/Menu'
 import { useAvviso } from '../../components/formatore/avviso-context'
 import { Annunci, DataTile } from '../../components/formatore/Annunci'
 import { loadPosts } from '../../lib/annunciData'
+import { loadClassPeople } from '../../lib/studentData'
+import { persone, type Persona as PersonaClasse } from '../../lib/partecipanti'
+import { ProfiloPersona, RigaPersona } from '../../components/formatore/Persone'
 import type { Annuncio } from '../../lib/annunci'
 
 const SCHEDE = [
   { id: '', label: 'Bacheca' },
-  { id: 'studenti', label: 'Studenti' },
   { id: 'lezioni', label: 'Lezioni' },
+  { id: 'partecipanti', label: 'Partecipanti' },
   { id: 'risultati', label: 'Risultati' },
 ] as const
 type Scheda = (typeof SCHEDE)[number]['id']
@@ -74,6 +78,8 @@ interface Dati {
   }
   scenarioName: string
   members: Iscritto[]
+  /** Formatori della classe, il principale per primo (RF-46); null se non caricati. */
+  trainers: PersonaClasse[] | null
   /** Studenti del formatore non ancora iscritti. */
   others: (Persona & { id: string })[]
   course: CourseModel | null
@@ -109,7 +115,7 @@ export function Classe() {
       }
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
       const addedAt = new Map((cls.data.class_members ?? []).map((m) => [m.participant_id, m.added_at]))
-      const [students, names, materials, attempts, sessions, courses, meetings, quiz, posts] = await Promise.all([
+      const [students, names, materials, attempts, sessions, courses, meetings, quiz, posts, people] = await Promise.all([
         supabase.from('profiles').select('id, participant_code, first_name, last_name, trainer_id').eq('role', 'participant'),
         loadScenarioNames(),
         loadMaterials(),
@@ -125,6 +131,7 @@ export function Classe() {
         loadMeetings([id]),
         loadEntryQuiz(memberIds),
         loadPosts(id),
+        loadClassPeople(id),
       ])
       const ids = (attempts.data ?? []).map((a) => a.attempt_id)
       const errors = ids.length ? await supabase.from('attempt_errors').select('*').in('attempt_id', ids) : { data: [] }
@@ -145,6 +152,7 @@ export function Classe() {
         others: all
           .filter((s) => !memberIds.includes(s.id) && s.trainerId === plain.trainer_id)
           .map((s) => ({ id: s.id, code: s.code, firstName: s.firstName, lastName: s.lastName })),
+        trainers: people ? persone(people).filter((p) => p.kind === 'trainer') : null,
         course,
         material: material ? materialForCourse(material, course) : null,
         meetings,
@@ -168,7 +176,7 @@ export function Classe() {
     }
   }, [id, version])
 
-  if (scheda === 'persone') return <Navigate to={`/classi/${id}/studenti`} replace />
+  if (scheda === 'persone' || scheda === 'studenti') return <Navigate to={`/classi/${id}/partecipanti`} replace />
   if (!SCHEDE.some((s) => s.id === scheda)) return <Navigate to={`/classi/${id}`} replace />
   if (dati === undefined) {
     return (
@@ -190,10 +198,11 @@ export function Classe() {
       </div>
     )
   }
-  return <Pagina dati={dati} scheda={scheda as Scheda} canEdit={dati.cls.trainer_id === me} reload={reload} />
+  return <Pagina dati={dati} scheda={scheda as Scheda} canEdit={dati.cls.trainer_id === me} me={me} reload={reload} />
 }
 
-function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda; canEdit: boolean; reload: () => void }) {
+/** canEdit = formatore principale. Un collega (RF-46) scrive nella bacheca ma non cambia la classe. */
+function Pagina({ dati, scheda, canEdit, me, reload }: { dati: Dati; scheda: Scheda; canEdit: boolean; me: string; reload: () => void }) {
   const { cls } = dati
   const avviso = useAvviso()
   const navigate = useNavigate()
@@ -408,15 +417,17 @@ function Pagina({ dati, scheda, canEdit, reload }: { dati: Dati; scheda: Scheda;
         <p className="f-arcn">
           <FIcona name="archivio" />
           <span>
-            Classe archiviata il {longDate(cls.archived_at!)}. Puoi ancora consultarla; per avviare sessioni o aggiungere studenti, incontri e annunci,
-            riattivala.
+            Classe archiviata il {longDate(cls.archived_at!)}. Puoi ancora consultarla;{' '}
+            {canEdit
+              ? 'per avviare sessioni o aggiungere studenti, incontri e annunci, riattivala.'
+              : 'per aggiungere incontri e annunci deve riattivarla il formatore principale.'}
           </span>
         </p>
       )}
 
-      {scheda === '' && <Bacheca dati={dati} attiva={attiva} canEdit={canEdit} reload={reload} />}
-      {scheda === 'studenti' && <Studenti dati={dati} canEdit={canEdit} attiva={attiva} reload={reload} />}
-      {scheda === 'lezioni' && <Lezioni dati={dati} consiglia={attiva && canEdit} />}
+      {scheda === '' && <Bacheca dati={dati} attiva={!archived} canEdit reload={reload} />}
+      {scheda === 'lezioni' && <Lezioni dati={dati} consiglia={!archived} />}
+      {scheda === 'partecipanti' && <Partecipanti dati={dati} canEdit={canEdit} attiva={attiva} me={me} reload={reload} />}
       {scheda === 'risultati' && <Risultati dati={dati} />}
 
       <Finestra open={elimina} onClose={() => setElimina(false)} labelledBy="f-eli-tit">
@@ -546,65 +557,168 @@ function Bacheca({ dati, attiva, canEdit, reload }: { dati: Dati; attiva: boolea
   )
 }
 
-function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: boolean; attiva: boolean; reload: () => void }) {
+/** Chi c'è nella classe (RF-44, RF-46): formatori e studenti. Niente esiti, stanno in Risultati. */
+function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEdit: boolean; attiva: boolean; me: string; reload: () => void }) {
   const { cls } = dati
   const avviso = useAvviso()
   const navigate = useNavigate()
   const [now] = useState(() => new Date())
   const [cerca, setCerca] = useState('')
-  const [aggiungi, setAggiungi] = useState(false)
+  const [aggiungi, setAggiungi] = useState<'studente' | 'formatore' | null>(null)
   const [scelto, setScelto] = useState('')
-  const [togli, setTogli] = useState<Iscritto | null>(null)
+  const [colleghi, setColleghi] = useState<{ id: string; name: string }[] | null | undefined>(undefined)
+  const [aperta, setAperta] = useState<PersonaClasse | null>(null)
+  const [togli, setTogli] = useState<{ kind: 'studente' | 'formatore'; id: string; name: string } | null>(null)
   const [errore, setErrore] = useState<string | null>(null)
-  const live = new Set(dati.sessions.filter((s) => isLive({ status: s.status, last_activity_at: s.lastActivityAt }, now.getTime())).map((s) => s.id))
-  const stati = simulazioni(
-    dati.members.map((m) => m.id),
-    dati.attempts,
-    live,
-    now,
+  const live = new Map(
+    dati.sessions
+      .filter((s) => s.participantId && isLive({ status: s.status, last_activity_at: s.lastActivityAt }, now.getTime()))
+      .map((s) => [s.participantId, s.id]),
   )
   const shown = dati.members.filter((m) => matchesWords(testoRicerca(m), cerca))
+  const trainers = dati.trainers ?? []
+
+  function apri(kind: 'studente' | 'formatore') {
+    setErrore(null)
+    setScelto('')
+    setAggiungi((v) => (v === kind ? null : kind))
+    if (kind === 'formatore') void loadTrainerCandidates(cls.id).then(setColleghi)
+  }
 
   async function add() {
-    if (!scelto) return
+    if (!scelto || !aggiungi) return
     setErrore(null)
-    if (await addMember(cls.id, scelto)) {
-      const who = dati.others.find((s) => s.id === scelto)
-      setScelto('')
-      avviso(`${who ? etichetta(who) : 'Studente'} aggiunto alla classe.`)
-      reload()
-    } else setErrore('Studente non aggiunto. Riprova tra poco.')
+    const formatore = aggiungi === 'formatore'
+    if (!(formatore ? await addTrainer(cls.id, scelto) : await addMember(cls.id, scelto))) {
+      setErrore(`${formatore ? 'Formatore' : 'Studente'} non aggiunto. Riprova tra poco.`)
+      return
+    }
+    const student = dati.others.find((s) => s.id === scelto)
+    const who = formatore ? colleghi?.find((c) => c.id === scelto)?.name : student && etichetta(student)
+    if (formatore) setAggiungi(null)
+    setScelto('')
+    avviso(`Nella classe ora c’è anche ${who ?? 'la persona scelta'}.`)
+    reload()
   }
 
-  async function remove(m: Iscritto) {
+  async function remove() {
+    if (!togli) return
     setErrore(null)
-    if (await removeMember(cls.id, m.id)) {
-      setTogli(null)
-      avviso(`${etichetta(m)} tolto dalla classe.`)
-      reload()
-    } else {
-      setTogli(null)
-      setErrore('Studente non tolto. Riprova tra poco.')
+    const esco = togli.id === me
+    const ok = togli.kind === 'formatore' ? await removeTrainer(cls.id, togli.id) : await removeMember(cls.id, togli.id)
+    setTogli(null)
+    if (!ok) {
+      setErrore('Modifica non salvata. Riprova tra poco.')
+      return
     }
+    setAggiungi(null)
+    avviso(esco ? `Non fai più parte di ${cls.name}.` : `${togli.name} non è più nella classe.`)
+    if (esco) navigate('/', { replace: true })
+    else reload()
   }
+
+  const personaStudente = (m: Iscritto): PersonaClasse => ({
+    kind: 'student',
+    name: etichetta(m),
+    senzaNome: !nomeCompleto(m),
+    isMe: false,
+    bio: null,
+    contactEmail: null,
+    ente: null,
+    id: m.id,
+    principale: false,
+  })
+
+  const scegli = (label: string, empty: string, options: { id: string; label: string }[]) => (
+    <div className="f-aggiungi">
+      <select className="f-campo" aria-label={label} value={scelto} onChange={(e) => setScelto(e.target.value)}>
+        <option value="">{empty}</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <button className="f-btn" type="button" disabled={!scelto} onClick={() => void add()}>
+        Aggiungi
+      </button>
+    </div>
+  )
 
   return (
-    <section aria-label="Studenti della classe">
-      <div className="f-barra">
-        <label className="f-cerca">
-          <FIcona name="cerca" />
-          <input type="search" value={cerca} placeholder="Nome, cognome o codice" aria-label="Cerca uno studente" onChange={(e) => setCerca(e.target.value)} />
-        </label>
-        {attiva && (
-          <button className="f-btn f-due" type="button" aria-expanded={aggiungi} onClick={() => setAggiungi((v) => !v)}>
-            Aggiungi studente
-          </button>
+    <div className="f-gn">
+      {errore && (
+        <p className="f-errp" role="alert">
+          {errore}
+        </p>
+      )}
+      <section className="f-gn-g" aria-labelledby="f-gn-fo">
+        <div className="f-gn-h">
+          <h2 id="f-gn-fo">
+            Formatori<span>{trainers.length || ''}</span>
+          </h2>
+          {attiva && (
+            <button className="f-btn f-due" type="button" aria-expanded={aggiungi === 'formatore'} onClick={() => apri('formatore')}>
+              Aggiungi formatore
+            </button>
+          )}
+        </div>
+        {aggiungi === 'formatore' &&
+          attiva &&
+          (colleghi === undefined ? (
+            <p className="f-gr f-gn-av">Caricamento…</p>
+          ) : colleghi === null ? (
+            <p className="f-gr f-gn-av">Elenco dei colleghi non caricato. Riprova tra poco.</p>
+          ) : colleghi.length === 0 ? (
+            <p className="f-gr f-gn-av">Nel tuo ente non ci sono altri formatori da aggiungere.</p>
+          ) : (
+            <>
+              <p className="f-gr f-gn-av">Potrà gestire incontri e annunci e vedere i risultati di questa classe. Studenti, sessioni VR e archivio restano a te.</p>
+              {scegli('Formatore da aggiungere', 'Scegli chi aggiungere', colleghi.map((c) => ({ id: c.id, label: c.name })))}
+            </>
+          ))}
+        {dati.trainers === null ? (
+          <p className="f-gr f-gn-av">Formatori non caricati. Ricarica la pagina.</p>
+        ) : (
+          <ul>
+            {trainers.map((p, i) => (
+              <RigaPersona key={p.id ?? i} p={p} sotto={p.principale && trainers.length > 1 ? 'Formatore principale' : undefined} onOpen={() => setAperta(p)}>
+                {!p.principale && p.id && (canEdit || p.id === me) && (
+                  <Menu label={`Azioni per ${p.name}`}>
+                    <button type="button" className="f-rosso" onClick={() => setTogli({ kind: 'formatore', id: p.id!, name: p.name })}>
+                      {p.id === me ? 'Esci dalla classe' : 'Togli dalla classe'}
+                    </button>
+                  </Menu>
+                )}
+              </RigaPersona>
+            ))}
+          </ul>
         )}
-      </div>
-      {aggiungi && attiva && (
-        <div className="f-aggiungi">
-          {dati.others.length === 0 ? (
-            <p className="f-gr">
+      </section>
+
+      <section className="f-gn-g" aria-labelledby="f-gn-st">
+        <div className="f-gn-h">
+          <h2 id="f-gn-st">
+            Studenti<span>{dati.members.length}</span>
+          </h2>
+          <div className="f-gn-z">
+            {dati.members.length > 8 && (
+              <label className="f-cerca">
+                <FIcona name="cerca" />
+                <input type="search" value={cerca} placeholder="Nome, cognome o codice" aria-label="Cerca uno studente" onChange={(e) => setCerca(e.target.value)} />
+              </label>
+            )}
+            {attiva && (
+              <button className="f-btn f-due" type="button" aria-expanded={aggiungi === 'studente'} onClick={() => apri('studente')}>
+                Aggiungi studente
+              </button>
+            )}
+          </div>
+        </div>
+        {aggiungi === 'studente' &&
+          attiva &&
+          (dati.others.length === 0 ? (
+            <p className="f-gr f-gn-av">
               Tutti i tuoi studenti sono già in questa classe. Per registrarne uno nuovo vai su{' '}
               <Link className="f-link" to="/studenti">
                 Studenti
@@ -612,95 +726,74 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
               .
             </p>
           ) : (
-            <>
-              <select className="f-campo" aria-label="Studente da aggiungere" value={scelto} onChange={(e) => setScelto(e.target.value)}>
-                <option value="">Scegli uno studente</option>
-                {dati.others.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {nomeCompleto(s) ? `${nomeCompleto(s)}, ${s.code}` : s.code}
-                  </option>
-                ))}
-              </select>
-              <button className="f-btn" type="button" disabled={!scelto} onClick={() => void add()}>
-                Aggiungi
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {errore && (
-        <p className="f-errp" role="alert">
-          {errore}
-        </p>
-      )}
-
-      {dati.members.length === 0 ? (
-        <div className="f-nul">
-          <strong>Nessuno studente</strong>
-          <p>{attiva ? 'Aggiungili con "Aggiungi studente". Uno studente può stare in più classi.' : 'Nessuno è iscritto a questa classe.'}</p>
-        </div>
-      ) : (
-        <table className="f-tcl">
-          <thead>
-            <tr>
-              <th scope="col">Studente</th>
-              <th scope="col">Simulazione</th>
-              <th scope="col">
-                <span className="f-nv">Azioni</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+            scegli(
+              'Studente da aggiungere',
+              'Scegli uno studente',
+              dati.others.map((s) => ({ id: s.id, label: nomeCompleto(s) ? `${nomeCompleto(s)}, ${s.code}` : s.code })),
+            )
+          ))}
+        {dati.members.length === 0 ? (
+          <div className="f-nul">
+            <strong>Nessuno studente</strong>
+            <p>{attiva ? 'Usa "Aggiungi studente". Uno studente può stare in più classi.' : 'Nessuno è iscritto a questa classe.'}</p>
+          </div>
+        ) : (
+          <ul>
             {shown.map((m) => {
-              const s = stati.get(m.id)!
+              const sessionId = live.get(m.id)
               return (
-                <tr key={m.id}>
-                  <td>
-                    <Link to={`/studenti/${m.id}`}>{etichetta(m)}</Link>
-                    {nomeCompleto(m) && <small>{m.code}</small>}
-                  </td>
-                  <td>
-                    <span className={`f-es f-${s.stato}`}>{s.testo}</span>
-                  </td>
-                  <td className="f-fx">
-                    <Menu label={`Azioni per ${etichetta(m)}`}>
-                      {s.sessionId ? (
-                        <button type="button" onClick={() => navigate(`/sessioni/${s.sessionId}`)}>
-                          Guarda dal vivo
-                        </button>
-                      ) : (
-                        attiva && (
-                          <button type="button" onClick={() => navigate(`/sessioni/nuova?classe=${cls.id}&studente=${m.id}`)}>
-                            Avvia sessione VR
-                          </button>
-                        )
-                      )}
-                      <button type="button" onClick={() => navigate(`/studenti/${m.id}`)}>
-                        Apri scheda
+                <RigaPersona key={m.id} p={personaStudente(m)} sotto={nomeCompleto(m) ? m.code : undefined} onOpen={() => setAperta(personaStudente(m))}>
+                  <Menu label={`Azioni per ${etichetta(m)}`}>
+                    {sessionId ? (
+                      <button type="button" onClick={() => navigate(`/sessioni/${sessionId}`)}>
+                        Guarda dal vivo
                       </button>
-                      {canEdit && (
-                        <button type="button" className="f-rosso" onClick={() => setTogli(m)}>
-                          Togli dalla classe
+                    ) : (
+                      attiva && (
+                        <button type="button" onClick={() => navigate(`/sessioni/nuova?classe=${cls.id}&studente=${m.id}`)}>
+                          Avvia sessione VR
                         </button>
-                      )}
-                    </Menu>
-                  </td>
-                </tr>
+                      )
+                    )}
+                    <button type="button" onClick={() => navigate(`/studenti/${m.id}`)}>
+                      Apri scheda
+                    </button>
+                    {canEdit && (
+                      <button type="button" className="f-rosso" onClick={() => setTogli({ kind: 'studente', id: m.id, name: etichetta(m) })}>
+                        Togli dalla classe
+                      </button>
+                    )}
+                  </Menu>
+                </RigaPersona>
               )
             })}
-          </tbody>
-        </table>
-      )}
-      {dati.members.length > 0 && shown.length === 0 && <p className="f-gr f-no">Nessuno studente con questo nome o codice.</p>}
+            {shown.length === 0 && <li className="f-gn-no">Nessuno studente con questo nome o codice.</li>}
+          </ul>
+        )}
+      </section>
+
+      <ProfiloPersona p={aperta} onClose={() => setAperta(null)}>
+        {aperta?.kind === 'student' && aperta.id && (
+          <Link className="f-btn" to={`/studenti/${aperta.id}`}>
+            Apri la scheda dello studente
+          </Link>
+        )}
+      </ProfiloPersona>
 
       <Finestra open={togli !== null} onClose={() => setTogli(null)} labelledBy="f-tog-tit">
         {togli && (
           <div className="f-form">
-            <h2 id="f-tog-tit">Togliere {etichetta(togli)} dalla classe?</h2>
-            <p className="f-gr">Lo studente resta tra i tuoi studenti, con le sue prove. Puoi aggiungerlo di nuovo quando vuoi.</p>
+            <h2 id="f-tog-tit">{togli.id === me ? 'Uscire dalla classe?' : `Togliere ${togli.name} dalla classe?`}</h2>
+            <p className="f-gr">
+              {togli.kind === 'studente'
+                ? 'Lo studente resta tra i tuoi studenti, con le sue prove. Puoi aggiungerlo di nuovo quando vuoi.'
+                : togli.id === me
+                  ? 'Non vedrai più la classe. Annunci e incontri che hai aggiunto restano. Per rientrare deve aggiungerti il formatore principale.'
+                  : 'Non vedrà più la classe e i suoi risultati. Annunci e incontri che ha aggiunto restano.'}
+            </p>
             <div className="f-pie">
-              <button className="f-btn f-per" type="button" onClick={() => void remove(togli)}>
-                Togli dalla classe
+              <button className="f-btn f-per" type="button" onClick={() => void remove()}>
+                {togli.id === me ? 'Esci dalla classe' : 'Togli dalla classe'}
               </button>
               <button className="f-btn f-due" type="button" onClick={() => setTogli(null)}>
                 Annulla
@@ -709,7 +802,7 @@ function Studenti({ dati, canEdit, attiva, reload }: { dati: Dati; canEdit: bool
           </div>
         )}
       </Finestra>
-    </section>
+    </div>
   )
 }
 

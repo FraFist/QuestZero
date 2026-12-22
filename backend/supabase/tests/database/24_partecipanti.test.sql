@@ -60,7 +60,7 @@ select pg_temp.logout();
 -- La funzione restituisce solo tipo, nome, cognome e "sei tu": niente codici né risultati.
 select is(
   (select array_to_string(proargnames, ',') from pg_proc where proname = 'class_people'),
-  'p_class_id,kind,first_name,last_name,is_me',
+  'p_class_id,kind,first_name,last_name,is_me,bio,contact_email,organization,person_id,is_owner',
   'RNF-19: solo nomi, mai il codice né i risultati'
 );
 

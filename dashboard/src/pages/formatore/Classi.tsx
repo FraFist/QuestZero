@@ -201,6 +201,9 @@ function Archiviate({
   onReactivate: (c: ClassItem) => void
   onDelete: (c: ClassItem) => Promise<boolean>
 }) {
+  const auth = useAuth()
+  // Riattivare ed eliminare tocca al formatore principale (RF-46).
+  const me = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [query, setQuery] = useState(initialQuery)
   // Classe di cui si sta chiedendo la conferma, dentro l'elenco come nell'anteprima.
   const [confirm, setConfirm] = useState<string | null>(null)
@@ -263,6 +266,7 @@ function Archiviate({
                   {c.archived_at ? `, archiviata il ${longDate(c.archived_at)}` : ''}
                 </p>
               </div>
+              {c.trainer_id === me && (
               <div className="f-aa">
                 <button type="button" aria-label={`Riattiva ${c.name}`} onClick={() => onReactivate(c)}>
                   Riattiva
@@ -271,6 +275,7 @@ function Archiviate({
                   <FIcona name="cestino" />
                 </button>
               </div>
+              )}
             </li>
             ),
           )
@@ -355,7 +360,7 @@ function NuovaClasse({
       }
     }
     setSending(false)
-    navigate(`/classi/${created}/studenti`)
+    navigate(`/classi/${created}/partecipanti`)
   }
 
   return (
