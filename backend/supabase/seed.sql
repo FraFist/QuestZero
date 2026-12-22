@@ -43,11 +43,11 @@ insert into public.scenarios (scenario_id, version, catalog) values (
 -- prima di usarli con lavoratori veri. Online si pubblica con lo stesso insert.
 insert into public.study_materials (scenario_id, version, content) values (
   'incendio-magazzino',
-  '1.1.0',
+  '1.2.0',
   $json$
 {
   "scenarioId": "incendio-magazzino",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "Emergenza incendio in magazzino: prepararsi e ripassare",
   "lessons": [
     {
@@ -55,6 +55,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Come nasce un incendio e le classi di fuoco",
       "phase": "prima",
       "minutes": 5,
+      "description": "Che cosa serve perché un fuoco parta e come si riconoscono le classi di fuoco.",
+      "image": "/lezioni/triangolo-del-fuoco.svg",
       "sections": [
         {
           "heading": "Il triangolo del fuoco",
@@ -101,6 +103,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Fumo, gas e calore: cosa fanno alle persone",
       "phase": "prima",
       "minutes": 5,
+      "description": "Perché in un incendio il fumo è più pericoloso delle fiamme e come proteggersi.",
+      "image": "/lezioni/fumo.svg",
       "sections": [
         {
           "heading": "Si muore più per il fumo che per le fiamme",
@@ -150,6 +154,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Le cause più comuni e come prevenirle",
       "phase": "prima",
       "minutes": 6,
+      "description": "Le cause più frequenti in un magazzino e le abitudini che le evitano.",
+      "image": "/lezioni/ciabatta.svg",
       "sections": [
         {
           "heading": "Da dove partono gli incendi",
@@ -197,6 +203,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Scegliere l'estintore giusto",
       "phase": "prima",
       "minutes": 6,
+      "description": "Come leggere l'etichetta e quale estintore usare su ogni tipo di fuoco.",
+      "image": "/lezioni/estintore.svg",
       "sections": [
         {
           "heading": "Leggi l'etichetta",
@@ -260,6 +268,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Segnaletica e illuminazione di sicurezza",
       "phase": "prima",
       "minutes": 5,
+      "description": "Come trovare uscite, estintori e punti di raccolta anche con poca luce.",
+      "image": "/lezioni/segnaletica.svg",
       "sections": [
         {
           "heading": "I colori dei cartelli",
@@ -307,6 +317,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Dare l'allarme: la sequenza giusta",
       "phase": "prima",
       "minutes": 4,
+      "description": "Chi avvisare e in che ordine, prima di provare a spegnere.",
+      "image": "/lezioni/allarme.svg",
       "sections": [
         {
           "heading": "Prima l'allarme",
@@ -353,6 +365,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Usare l'estintore in sicurezza",
       "phase": "prima",
       "minutes": 5,
+      "description": "Come avvicinarsi, dove dirigere il getto e quando allontanarsi.",
+      "image": "/lezioni/usare-estintore.svg",
       "sections": [
         {
           "heading": "I passaggi",
@@ -399,6 +413,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Fumo, distanze e vie di fuga",
       "phase": "approfondimento",
       "minutes": 4,
+      "description": "Perché evitare il fumo, come comportarsi se va attraversato e come uscire.",
+      "image": "/lezioni/via-di-fuga.svg",
       "sections": [
         {
           "heading": "Il fumo è il pericolo più grande",
@@ -447,6 +463,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Compartimentazione, porte tagliafuoco e resistenza al fuoco",
       "phase": "prima",
       "minutes": 6,
+      "description": "A cosa servono porte tagliafuoco e compartimenti, e perché non vanno bloccati.",
+      "image": "/lezioni/porta-tagliafuoco.svg",
       "sections": [
         {
           "heading": "Protezione passiva",
@@ -494,6 +512,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Idranti, naspi, sprinkler e rivelatori",
       "phase": "prima",
       "minutes": 7,
+      "description": "Come funzionano gli impianti fissi e quando si usano idranti e naspi.",
+      "image": "/lezioni/idrante.svg",
       "sections": [
         {
           "heading": "La rete idranti",
@@ -541,6 +561,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "DPI, collaborazione con i Vigili del Fuoco, piano di emergenza",
       "phase": "prima",
       "minutes": 6,
+      "description": "Protezioni personali, il piano di emergenza e cosa fare all'arrivo dei Vigili del Fuoco.",
+      "image": "/lezioni/casco-e-piano.svg",
       "sections": [
         {
           "heading": "Il piano di emergenza",
@@ -588,6 +610,8 @@ insert into public.study_materials (scenario_id, version, content) values (
       "title": "Liquidi e gas infiammabili, esplosioni, autorespiratori",
       "phase": "approfondimento",
       "minutes": 8,
+      "description": "I rischi di liquidi e gas infiammabili e quando serve l'autorespiratore.",
+      "image": "/lezioni/gas-e-liquidi.svg",
       "sections": [
         {
           "heading": "Liquidi infiammabili",

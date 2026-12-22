@@ -39,6 +39,16 @@ describe('parseMaterial (RF-24, RNF-14)', () => {
     expect(material.lessons[1].minutes).toBeNull()
   })
 
+  it('descrizione e immagine sono facoltative; un indirizzo non sicuro si scarta', () => {
+    expect(material.lessons[0].description).toBeNull()
+    expect(material.lessons[0].image).toBeNull()
+    const con = (image: string) =>
+      parseMaterial({ ...raw, lessons: [{ ...raw.lessons[0], description: ' Cosa brucia. ', image }] })!.lessons[0]
+    expect(con('/lezioni/fumo.svg')).toMatchObject({ description: 'Cosa brucia.', image: '/lezioni/fumo.svg' })
+    expect(con('javascript:alert(1)').image).toBeNull()
+    expect(con('//altro.sito/x.png').image).toBeNull()
+  })
+
   it('restituisce null senza lezioni leggibili', () => {
     expect(parseMaterial({ title: 'x', lessons: [] })).toBeNull()
     expect(parseMaterial(null)).toBeNull()
