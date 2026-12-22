@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { tutteLeRighe } from '../../lib/righe'
 import { useAuth } from '../../lib/auth-context'
 import { loadClasses, addMember } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
@@ -66,19 +67,32 @@ export function Studenti() {
     let current = true
     void (async () => {
       const [p, c, a] = await Promise.all([
-        supabase.from('profiles').select('id, participant_code, first_name, last_name').eq('role', 'participant').eq('trainer_id', me),
+        tutteLeRighe((da, fino) =>
+          supabase
+            .from('profiles')
+            .select('id, participant_code, first_name, last_name')
+            .eq('role', 'participant')
+            .eq('trainer_id', me)
+            .order('id')
+            .range(da, fino),
+        ),
         loadClasses(),
-        supabase
-          .from('attempt_overview')
-          .select('participant_id, started_at, ended_at, end_reason, outcome, errors_total')
-          .not('participant_id', 'is', null),
+        tutteLeRighe((da, fino) =>
+          supabase
+            .from('attempt_overview')
+            .select('participant_id, started_at, ended_at, end_reason, outcome, errors_total')
+            .not('participant_id', 'is', null)
+            .order('started_at')
+            .order('attempt_id')
+            .range(da, fino),
+        ),
       ])
       if (!current) return
-      const last = ultimaProva(a.data ?? [], Date.now())
+      const last = ultimaProva(a.data, Date.now())
       const sorted = c.classes.filter((x) => x.trainer_id === me).sort((x, y) => x.name.localeCompare(y.name, 'it'))
       setClasses(sorted)
       setRows(
-        (p.data ?? []).map((s) => {
+        p.data.map((s) => {
           const l = last.get(s.id)
           return {
             id: s.id,
@@ -92,7 +106,7 @@ export function Studenti() {
           }
         }),
       )
-      setError(Boolean(p.error) || c.error || Boolean(a.error))
+      setError(p.error || c.error || a.error)
     })()
     return () => {
       current = false

@@ -1,6 +1,7 @@
 // Dati dello studente per "Le mie classi" e per la pagina del corso (RF-21, RF-24, RF-25, RF-31).
 // La RLS restituisce solo le sue classi, i suoi tentativi e il suo avanzamento.
 import { supabase } from './supabase'
+import { righePerId, tutteLeRighe, type Lettura } from './righe'
 import { loadClasses } from './classesData'
 import { loadMaterials, loadProgress } from './studyData'
 import type { ProgressRow, StudyMaterial } from './study'
@@ -28,7 +29,9 @@ export async function loadStudentData(userId: string): Promise<StudentData> {
     loadClasses(),
     loadMaterials(),
     loadProgress([userId]),
-    supabase.from('attempt_overview').select('*').order('started_at', { ascending: false }),
+    tutteLeRighe((da, fino) =>
+      supabase.from('attempt_overview').select('*').order('started_at', { ascending: false }).order('attempt_id').range(da, fino),
+    ),
     supabase.from('scenarios_latest').select('scenario_id, name'),
     loadCourses(),
     loadEntryQuiz([userId]),
@@ -37,19 +40,24 @@ export async function loadStudentData(userId: string): Promise<StudentData> {
     classes: cl.classes,
     materials: m.materials,
     progress: p.rows,
-    attempts: a.data ?? [],
+    attempts: a.data,
     scenarioNames: new Map((s.data ?? []).map((x) => [x.scenario_id, x.name ?? x.scenario_id])),
     courses: k.courses,
     entryQuiz: q,
-    error: cl.error || m.error || p.error || Boolean(a.error),
+    error: cl.error || m.error || p.error || a.error,
   }
+}
+
+/** Errori dei tentativi indicati, anche centinaia; `error` se non sono arrivati tutti. */
+export function loadErrori(attemptIds: (string | null)[]): Promise<Lettura<AttemptError>> {
+  return righePerId(attemptIds, (ids, da, fino) =>
+    supabase.from('attempt_errors').select('*').in('attempt_id', ids).order('occurred_at').order('event_id').range(da, fino),
+  )
 }
 
 /** Errori dei tentativi indicati (per il debriefing e per il ripasso). */
 export async function loadAttemptErrors(attemptIds: string[]): Promise<AttemptError[]> {
-  if (attemptIds.length === 0) return []
-  const res = await supabase.from('attempt_errors').select('*').in('attempt_id', attemptIds)
-  return res.data ?? []
+  return (await loadErrori(attemptIds)).data
 }
 
 /**

@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { tutteLeRighe } from '../../lib/righe'
 import { SESSION_COLUMNS, loadSituations, participantLabel, participantName, type SessionRow, type SituationOption } from '../../lib/sessions'
 import { latestAttempts, type AttemptSummary } from '../../lib/sessionList'
 import { ESITI, durata, esitoDi, esitoTesto, isLive, perGiorno, type Esito } from '../../lib/elencoSessioni'
@@ -34,31 +35,27 @@ export function Sessioni() {
 
   useEffect(() => {
     let current = true
-    void supabase
-      .from('sessions')
-      .select(`${SESSION_COLUMNS}, last_activity_at`)
-      .order('created_at', { ascending: false })
-      .limit(1000)
-      .then(async (s) => {
-        const list = (s.data ?? []) as unknown as Row[]
-        const ids = list.map((r) => r.id)
-        const scenarios = [...new Set(list.map((r) => r.scenario_id))]
-        const [a, sit] = await Promise.all([
-          ids.length
-            ? supabase
-                .from('attempt_overview')
-                .select('session_id, attempt_number, ended_at, end_reason, outcome, points_total, errors_total, completion_time_ms')
-                .in('session_id', ids)
-            : Promise.resolve({ data: [], error: null }),
-          Promise.all(scenarios.map(async (id) => [id, await loadSituations(id)] as const)),
-        ])
-        if (!current) return
-        setRows(list)
-        setError(Boolean(s.error || a.error))
-        setAttempts(latestAttempts((a.data ?? []) as AttemptSummary[]))
-        setSituations(new Map(sit))
-        setNow(Date.now())
-      })
+    // I tentativi arrivano insieme alla loro sessione: una sola richiesta ogni 1000 sessioni.
+    void tutteLeRighe((da, fino) =>
+      supabase
+        .from('sessions')
+        .select(
+          `${SESSION_COLUMNS}, last_activity_at, attempts(session_id, attempt_number, ended_at, end_reason, outcome, points_total, errors_total, completion_time_ms)`,
+        )
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(da, fino),
+    ).then(async (s) => {
+      const list = s.data as unknown as (Row & { attempts: AttemptSummary[] })[]
+      const scenarios = [...new Set(list.map((r) => r.scenario_id))]
+      const sit = await Promise.all(scenarios.map(async (id) => [id, await loadSituations(id)] as const))
+      if (!current) return
+      setRows(list)
+      setError(s.error)
+      setAttempts(latestAttempts(list.flatMap((r) => r.attempts)))
+      setSituations(new Map(sit))
+      setNow(Date.now())
+    })
     return () => {
       current = false
     }
