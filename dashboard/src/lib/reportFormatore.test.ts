@@ -57,11 +57,11 @@ describe('contenuto del report', () => {
     { id: 'C', name: 'Gamma', memberIds: ['p5'] },
   ]
   const attempts = [
-    prova({ attempt_id: 'a1', participant_id: 'p1', outcome: 'failed', errors_total: 2, started_at: '2026-12-18T10:00:00Z' }),
-    prova({ attempt_id: 'a2', participant_id: 'p1', started_at: '2026-12-20T10:00:00Z' }),
-    prova({ attempt_id: 'a3', participant_id: 'p2', end_reason: 'aborted_by_participant', outcome: null }),
-    prova({ attempt_id: 'a4', participant_id: 'p4', outcome: 'failed', errors_total: 1 }),
-    prova({ attempt_id: 'a5', participant_id: 'p3', ended_at: null }),
+    prova({ attempt_id: 'a1', class_id: 'A', participant_id: 'p1', outcome: 'failed', errors_total: 2, started_at: '2026-12-18T10:00:00Z' }),
+    prova({ attempt_id: 'a2', class_id: 'A', participant_id: 'p1', started_at: '2026-12-20T10:00:00Z' }),
+    prova({ attempt_id: 'a3', class_id: 'A', participant_id: 'p2', end_reason: 'aborted_by_participant', outcome: null }),
+    prova({ attempt_id: 'a4', class_id: 'B', participant_id: 'p4', outcome: 'failed', errors_total: 1 }),
+    prova({ attempt_id: 'a5', class_id: 'A', participant_id: 'p3', ended_at: null }),
   ]
   const errors = [
     { attempt_id: 'a1', kind: 'error', code: 'fumo', label: 'Ingresso nel fumo' },
@@ -79,7 +79,8 @@ describe('contenuto del report', () => {
     expect([r.provato, r.superato, r.interrotte]).toEqual([3, 1, 1])
     expect(r.classi).toEqual([
       { id: 'A', name: 'Alfa', iscritti: 3, superato: 1, senzaProve: 1 },
-      { id: 'B', name: 'Beta', iscritti: 2, superato: 1, senzaProve: 0 },
+      // p1 è anche in Beta, ma le sue prove sono di Alfa: come nella pagina della classe.
+      { id: 'B', name: 'Beta', iscritti: 2, superato: 0, senzaProve: 1 },
     ])
     expect(r.errori[0]).toEqual({ key: 'error:fumo', label: 'Ingresso nel fumo', occurrences: 2, students: 2 })
   })

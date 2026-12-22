@@ -102,7 +102,8 @@ export interface Report {
 
 /**
  * Tutto il report da prove del periodo (`attempts`), classi e codici degli studenti.
- * Con una classe scelta conta solo i suoi iscritti; chi è in più classi conta una volta sola.
+ * Per ogni classe contano solo le prove fatte in quella classe dai suoi iscritti, come nella pagina
+ * della classe (RF-30, RF-31). Nel totale di tutte le classi chi è in più classi conta una volta sola.
  */
 export function buildReport(
   attempts: AttemptOverview[],
@@ -113,19 +114,24 @@ export function buildReport(
 ): Report {
   const cls = classes.find((c) => c.id === classId)
   const members = cls ? new Set(cls.memberIds) : null
-  const done = attempts.filter((a) => a.ended_at && a.participant_id && (!members || members.has(a.participant_id)))
+  const done = attempts.filter((a) => a.ended_at && a.participant_id && (!members || (a.class_id === classId && members.has(a.participant_id))))
   const byStudent = new Map<string, AttemptOverview[]>()
   for (const a of done) byStudent.set(a.participant_id!, [...(byStudent.get(a.participant_id!) ?? []), a])
   const passed = (id: string) => (byStudent.get(id) ?? []).some((a) => outcomeOf(a) === 'superato')
 
   const classi = classes
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      iscritti: c.memberIds.length,
-      superato: c.memberIds.filter(passed).length,
-      senzaProve: c.memberIds.filter((id) => !byStudent.has(id)).length,
-    }))
+    .map((c) => {
+      const sue = done.filter((a) => a.class_id === c.id)
+      const provato = new Set(sue.map((a) => a.participant_id))
+      const superato = new Set(sue.filter((a) => outcomeOf(a) === 'superato').map((a) => a.participant_id))
+      return {
+        id: c.id,
+        name: c.name,
+        iscritti: c.memberIds.length,
+        superato: c.memberIds.filter((id) => superato.has(id)).length,
+        senzaProve: c.memberIds.filter((id) => !provato.has(id)).length,
+      }
+    })
     .filter((r) => r.iscritti > r.senzaProve)
     .sort((a, b) => a.name.localeCompare(b.name, 'it'))
 
