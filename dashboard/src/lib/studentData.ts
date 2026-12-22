@@ -50,3 +50,19 @@ export async function loadAttemptErrors(attemptIds: string[]): Promise<AttemptEr
   const res = await supabase.from('attempt_errors').select('*').in('attempt_id', attemptIds)
   return res.data ?? []
 }
+
+/**
+ * Errori dell'ultima prova conclusa nello scenario (RF-25), per dire nella lezione quale errore
+ * spiega. La RLS restituisce solo le prove dello studente.
+ */
+export async function loadLastAttemptErrors(scenarioId: string): Promise<AttemptError[]> {
+  const res = await supabase
+    .from('attempt_overview')
+    .select('attempt_id')
+    .eq('scenario_id', scenarioId)
+    .not('ended_at', 'is', null)
+    .order('ended_at', { ascending: false })
+    .limit(1)
+  const id = res.data?.[0]?.attempt_id
+  return id ? loadAttemptErrors([id]) : []
+}
