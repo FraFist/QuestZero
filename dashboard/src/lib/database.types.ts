@@ -25,6 +25,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"browser_builds": {
+                  Row: {
+                    "published_at": string,"scenario_id": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "published_at"?: string,"scenario_id": string,"url": string
+                  }
+                  Update: {
+                    "published_at"?: string,"scenario_id"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"class_meetings": {
                   Row: {
                     "class_id": string,"created_at": string,"id": string,"kind": string,"note": string | null,"place": string,"starts_at": string
@@ -103,16 +117,42 @@ isOneToOne: false
       referencedColumns: ["id","class_id"]
     }
                   ]
-                },"classes": {
+                },"class_trainers": {
                   Row: {
-                    "archived_at": string | null,"course_id": string | null,"cover_drawing": number,"cover_image": string | null,"cover_position": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                    "added_at": string,"class_id": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                    "added_at"?: string,"class_id": string,"trainer_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
+                    "added_at"?: string,"class_id"?: string,"trainer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_trainers_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_trainers_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classes": {
+                  Row: {
+                    "archived_at": string | null,"browser_training": boolean,"course_id": string | null,"cover_drawing": number,"cover_image": string | null,"cover_position": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"browser_training"?: boolean,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"browser_training"?: boolean,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -279,14 +319,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"display_name": string | null,"first_name": string | null,"id": string,"last_name": string | null,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
+                    "avatar_path": string | null,"bio": string | null,"contact_email": string | null,"created_at": string,"display_name": string | null,"first_name": string | null,"id": string,"last_name": string | null,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id": string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"contact_email"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id": string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id"?: string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"contact_email"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id"?: string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -543,6 +583,9 @@ isOneToOne: false
 "can_see_session":
 { Args: { "p_session_id": string }; Returns: boolean
                            },
+"can_train_in_browser":
+{ Args: { "p_scenario_id": string }; Returns: boolean
+                           },
 "catalog_label":
 { Args: { "p_code": string,"p_kind": string,"p_scenario_id": string,"p_version": string }; Returns: string
                            },
@@ -556,7 +599,12 @@ isOneToOne: false
                            },
 "class_people":
 { Args: { "p_class_id": string }; Returns: {
-              "first_name": string,"is_me": boolean,"kind": string,"last_name": string
+              "bio": string,"contact_email": string,"first_name": string,"is_me": boolean,"is_owner": boolean,"kind": string,"last_name": string,"organization": string,"person_id": string
+            }[]
+                           },
+"class_trainer_candidates":
+{ Args: { "p_class_id": string }; Returns: {
+              "display_name": string,"id": string
             }[]
                            },
 "close_inactive_sessions":
@@ -587,6 +635,9 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_class_owner":
+{ Args: { "p_class_id": string }; Returns: boolean
+                           },
 "is_class_trainer":
 { Args: { "p_class_id": string }; Returns: boolean
                            },
@@ -595,6 +646,12 @@ isOneToOne: false
                            },
 "is_my_student":
 { Args: { "student_id": string }; Returns: boolean
+                           },
+"is_shared_course_student":
+{ Args: { "p_course_id": string,"p_student_id": string }; Returns: boolean
+                           },
+"is_shared_student":
+{ Args: { "p_student_id": string }; Returns: boolean
                            },
 "is_staff_of_my_classes":
 { Args: { "p_profile": string }; Returns: boolean
@@ -622,6 +679,9 @@ isOneToOne: false
                            },
 "set_my_avatar":
 { Args: { "p_path": string }; Returns: boolean
+                           },
+"set_my_contacts":
+{ Args: { "p_bio": string,"p_contact_email": string }; Returns: boolean
                            },
 "set_my_name":
 { Args: { "p_first_name": string,"p_last_name": string }; Returns: boolean

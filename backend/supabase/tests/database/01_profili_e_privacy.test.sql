@@ -52,8 +52,10 @@ $$;
 -- ---------------------------------------------------------------------------
 select is_empty(
   $$ select table_name, column_name from information_schema.columns
-     where table_schema = 'public' and column_name ilike '%email%' $$,
-  'RNF-19: nessuna colonna email nelle tabelle del progetto'
+     where table_schema = 'public' and column_name ilike '%email%'
+       -- L'unica ammessa: contatto scritto dal formatore (RF-45), vietato agli studenti dal test 25.
+       and not (table_name = 'profiles' and column_name = 'contact_email') $$,
+  'RNF-19: nessuna colonna con l''email del partecipante nelle tabelle del progetto'
 );
 
 select ok(

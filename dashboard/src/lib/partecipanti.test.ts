@@ -1,6 +1,6 @@
 // Test della scheda Partecipanti (RF-31, RNF-19).
 import { describe, expect, it } from 'vitest'
-import { cercaPersone, persone, sigla, tinta } from './partecipanti'
+import { cercaPersone, persone, ruolo, sigla, tinta } from './partecipanti'
 
 const rows = [
   { kind: 'student', first_name: 'Luca', last_name: 'Verdi', is_me: false },
@@ -20,6 +20,33 @@ describe('persone (RF-44)', () => {
     const p = persone(rows).find((x) => x.senzaNome)
     expect(p?.name).toBe('Nome non ancora inserito')
     expect(sigla(p!)).toBe('–')
+  })
+})
+
+describe('più formatori (RF-46)', () => {
+  it('RF-46: il formatore principale è il primo', () => {
+    const list = persone([
+      { kind: 'trainer', first_name: null, last_name: 'Anna Alba', is_me: false, is_owner: false },
+      { kind: 'trainer', first_name: null, last_name: 'Marco Riva', is_me: true, is_owner: true },
+    ])
+    expect(list.map((p) => [p.name, p.principale])).toEqual([
+      ['Marco Riva', true],
+      ['Anna Alba', false],
+    ])
+  })
+})
+
+describe('contatti (RF-45)', () => {
+  it('RF-45: il formatore ha ente, descrizione ed email solo se ci sono', () => {
+    const [p] = persone([
+      { kind: 'trainer', first_name: null, last_name: 'Marco Riva', is_me: false, bio: ' Dodici anni in aula. ', contact_email: '', organization: 'Ente uno' },
+    ])
+    expect(p).toMatchObject({ bio: 'Dodici anni in aula.', contactEmail: null, ente: 'Ente uno' })
+    expect(ruolo(p)).toBe('Formatore, Ente uno')
+  })
+  it('uno studente ha solo il ruolo', () => {
+    const p = persone(rows)[1]
+    expect([ruolo(p), p.bio, p.contactEmail]).toEqual(['Studente in questa classe', null, null])
   })
 })
 
