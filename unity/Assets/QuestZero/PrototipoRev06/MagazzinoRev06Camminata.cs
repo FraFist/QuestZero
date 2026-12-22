@@ -16,6 +16,9 @@ public sealed class MagazzinoRev06Camminata : MonoBehaviour
     private Vector3 partenza;
     private Quaternion orientamento;
     private float verticale;
+    private const float VelocitaNormale = 3.4f;
+    private const float VelocitaRapida = 5.2f;
+    private float velocita = VelocitaNormale;
     private float pitch;
     private int ripristini;
     private float messaggioFino;
@@ -65,7 +68,10 @@ public sealed class MagazzinoRev06Camminata : MonoBehaviour
         // Un solo Move per frame: appoggio, gradini e collisioni usano CharacterController.
         if (controller.isGrounded && verticale < 0) verticale = -2f;
         verticale += -9.81f * Time.deltaTime;
-        Vector3 movimento = (transform.right*input.x + transform.forward*input.y)*2.8f;
+        // Shift premuto: passo rapido (solo collaudo desktop). Nessun aumento in diagonale.
+        bool rapido = (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed) && input.sqrMagnitude > .001f;
+        velocita = Mathf.MoveTowards(velocita, rapido ? VelocitaRapida : VelocitaNormale, 8f * Time.deltaTime);
+        Vector3 movimento = (transform.right*input.x + transform.forward*input.y)*velocita;
         movimento.y = verticale;
         CollisionFlags hit=controller.Move(movimento*Time.deltaTime);
         if ((hit & CollisionFlags.Below)!=0 && verticale<0) verticale=-2f;
@@ -79,7 +85,7 @@ public sealed class MagazzinoRev06Camminata : MonoBehaviour
         transform.SetPositionAndRotation(partenza,orientamento);
         if(vista!=null) vista.transform.localRotation=Quaternion.identity;
         controller.enabled=true;
-        pitch=0; verticale=0;
+        pitch=0; verticale=0; velocita=VelocitaNormale;
         if(caduta)
         {
             ripristini++;
@@ -91,16 +97,18 @@ public sealed class MagazzinoRev06Camminata : MonoBehaviour
     private void OnGUI()
     {
         if(!ready) return;
-        GUI.Box(new Rect(12,12,370,78),"");
-        GUI.Label(new Rect(22,17,350,21),"QuestZero - prova geometrica Rev06");
-        GUI.Label(new Rect(22,39,350,21),"WASD: cammina  •  Mouse: guarda  •  R: riparti");
-        GUI.Label(new Rect(22,59,350,22),"Esc: libera mouse  |  Quota: "+transform.position.y.ToString("F2")+" m");
+        GUI.Box(new Rect(12,12,420,98),"");
+        GUI.Label(new Rect(22,17,400,21),"QuestZero - prova geometrica Rev06");
+        GUI.Label(new Rect(22,39,400,21),"WASD: cammina  •  Mouse: guarda  •  R: riparti");
+        GUI.Label(new Rect(22,59,400,21),"Shift: passo rapido  |  "+velocita.ToString("F1")+" m/s (max)");
+        GUI.Label(new Rect(22,79,400,22),"Esc: libera mouse  |  Quota: "+transform.position.y.ToString("F2")+" m");
         if(Time.unscaledTime<messaggioFino)
-            GUI.Box(new Rect(12,98,370,30),"Caduta rilevata: ritorno alla partenza.");
+            GUI.Box(new Rect(12,118,420,30),"Caduta rilevata: ritorno alla partenza.");
     }
 
     private void OnDisable()
     {
+        velocita=VelocitaNormale;
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
     }
