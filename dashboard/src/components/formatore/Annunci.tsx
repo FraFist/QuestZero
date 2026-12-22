@@ -45,7 +45,8 @@ export function Annunci({
   lessonHref,
 }: {
   classId: string
-  posts: Annuncio[]
+  /** null = non caricati. */
+  posts: Annuncio[] | null
   meetings: Meeting[]
   lessons: LezioneScelta[]
   /** Formatore della classe e classe attiva. */
@@ -67,7 +68,7 @@ export function Annunci({
   const scrivi = useRef<HTMLButtonElement>(null)
   const byId = new Map(meetings.map((m) => [m.id, m]))
   const titles = new Map(lessons.map((l) => [l.id, l.title]))
-  const shown = annunciDaMostrare(posts, meetings)
+  const shown = annunciDaMostrare(posts ?? [], meetings)
 
   async function remove(p: Annuncio) {
     setEliminando(true)
@@ -105,7 +106,11 @@ export function Annunci({
           </button>
         ))}
 
-      {shown.length === 0 ? (
+      {posts === null ? (
+        <p className="f-errp f-ann-no" role="alert">
+          Annunci non caricati: controlla la connessione e ricarica la pagina.
+        </p>
+      ) : shown.length === 0 ? (
         <p className="f-gr f-ann-no">Ancora nessun annuncio.</p>
       ) : (
         shown.map((p) => {

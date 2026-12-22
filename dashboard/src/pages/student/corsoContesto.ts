@@ -17,8 +17,11 @@ export interface CourseContext {
   browserUrl: string | null
   /** Incontri in aula della classe (RF-34). */
   meetings: Meeting[]
+  /** Incontri non arrivati: non è come non averne. */
+  meetingsError: boolean
   /** Annunci del formatore nella bacheca della classe (RF-42). */
-  posts: Annuncio[]
+  /** null = non caricati. */
+  posts: Annuncio[] | null
   /** Il quiz d'ingresso fatto dallo studente per questo corso (RF-33), se l'ha fatto. */
   quiz: EntryQuizRow | null
   /** Ricarica i dati (dopo il quiz d'ingresso). */

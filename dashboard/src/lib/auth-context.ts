@@ -21,6 +21,8 @@ export type AuthState =
   | { status: 'signed_out' }
   /** Login riuscito ma nessuna riga in profiles: account creato a mano senza ruolo. */
   | { status: 'no_profile'; session: Session }
+  /** Login riuscito ma profilo non arrivato (rete o server): non è un account senza ruolo. */
+  | { status: 'error'; session: Session }
   | { status: 'signed_in'; session: Session; profile: Profile }
 
 export const AuthContext = createContext<AuthState>({ status: 'loading' })

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { createClass, deleteClass, loadClasses, setArchived } from '../../lib/classesData'
-import { loadCourses, loadMeetings } from '../../lib/coursesData'
+import { leggiIncontri, loadCourses } from '../../lib/coursesData'
 import { loadOrganizations } from '../../lib/enteData'
 import { coursesForOrg } from '../../lib/ente'
 import { loadScenarioNames } from '../../lib/sessions'
@@ -55,8 +55,10 @@ export function Classi() {
       // Il formatore crea classi solo con i corsi offerti dal suo ente (RF-36).
       setCourses(coursesForOrg(k.courses, o.orgs[0]?.courseIds ?? []))
       setScenarios(n)
-      void loadMeetings(c.classes.filter((x) => !x.archived_at).map((x) => x.id)).then((m) => {
-        if (current) setMeetings(m)
+      void leggiIncontri(c.classes.filter((x) => !x.archived_at).map((x) => x.id)).then((m) => {
+        if (!current) return
+        setMeetings(m.data)
+        if (m.error) setError(true)
       })
     })
     return () => {
@@ -137,7 +139,7 @@ export function Classi() {
 
         {classes === null ? (
           <p className="f-gr">Caricamento…</p>
-        ) : active.length === 0 && !query.trim() ? (
+        ) : active.length === 0 && error ? null : active.length === 0 && !query.trim() ? (
           <div className="f-vuoto">
             <strong>Ancora nessuna classe attiva</strong>
             Crea la prima con Nuova classe: per esempio il gruppo di un’azienda in un mese.

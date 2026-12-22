@@ -6,11 +6,11 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, Outlet, useLocation, useParams } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
-import { loadAttemptErrors, loadStudentData } from '../../lib/studentData'
+import { loadErrori, loadStudentData } from '../../lib/studentData'
 import { courseBase, inCourse, type Course } from '../../lib/navigation'
 import type { CourseContext } from './corsoContesto'
 import { materialForCourse } from '../../lib/courses'
-import { loadMeetings } from '../../lib/coursesData'
+import { leggiIncontri } from '../../lib/coursesData'
 import { loadBrowserBuild } from '../../lib/classesData'
 import { loadPosts } from '../../lib/annunciData'
 import { classLook, DISEGNI, lookOf, tintVars, TINTE, type Aspetto } from '../../lib/tinte'
@@ -32,6 +32,8 @@ export function Corso() {
   const auth = useAuth()
   const userId = auth.status === 'signed_in' ? auth.session.user.id : ''
   const [data, setData] = useState<Loaded | null | undefined>(undefined)
+  // Classi non arrivate per un problema di rete: diverso da "non sei più nella classe".
+  const [nonCaricata, setNonCaricata] = useState(false)
   const [version, setVersion] = useState(0)
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
@@ -41,7 +43,10 @@ export function Corso() {
       const d = await loadStudentData(userId)
       const cls = id ? d.classes.find((c) => c.id === id) : undefined
       if ((id && !cls) || (!id && !scenarioId)) {
-        if (current) setData(null)
+        if (current) {
+          setNonCaricata(d.error)
+          setData(null)
+        }
         return
       }
       const course: Course = cls
@@ -50,8 +55,8 @@ export function Corso() {
       const model = d.courses.find((c) => c.courseId === course.courseId) ?? null
       const attempts = d.attempts.filter((a) => inCourse(course, a))
       const [errors, meetings, posts, trainer, browserUrl] = await Promise.all([
-        loadAttemptErrors(attempts.map((a) => a.attempt_id)),
-        cls ? loadMeetings([cls.id]) : Promise.resolve([]),
+        loadErrori(attempts.map((a) => a.attempt_id)),
+        leggiIncontri(cls ? [cls.id] : []),
         cls ? loadPosts(cls.id) : Promise.resolve([]),
         cls ? supabase.from('profiles').select('display_name').eq('id', cls.trainer_id).maybeSingle() : null,
         cls?.browser_training && !cls.archived_at ? loadBrowserBuild(cls.scenario_id) : null,
@@ -65,17 +70,18 @@ export function Corso() {
         model,
         material: full ? materialForCourse(full, model) : null,
         browserUrl,
-        meetings,
+        meetings: meetings.data,
+        meetingsError: meetings.error,
         posts,
         quiz: model ? (d.entryQuiz.find((q) => q.course_id === model.courseId) ?? null) : null,
         progress: d.progress,
         attempts,
-        errors,
+        errors: errors.data,
         trainerName: trainer?.data?.display_name?.trim() || null,
         title: course.className ?? scenarioName,
         subtitle: model ? model.title : course.className ? scenarioName : 'Senza classe',
         archived: Boolean(cls?.archived_at),
-        error: d.error,
+        error: d.error || errors.error,
         look: cls ? lookOf(cls) : classLook(course.scenarioId),
         cover: { path: cls?.cover_image ?? null, pos: cls?.cover_position ?? 50 },
       })
@@ -99,8 +105,8 @@ export function Corso() {
     return (
       <div className="f-dentro">
         <div className="f-vuoto">
-          <strong>Classe non trovata</strong>
-          Forse il formatore ti ha tolto da questa classe.
+          <strong>{nonCaricata ? 'Classe non caricata' : 'Classe non trovata'}</strong>
+          {nonCaricata ? 'Controlla la connessione e ricarica la pagina.' : 'Forse il formatore ti ha tolto da questa classe.'}
           <Link className="f-btn f-due" to="/">
             Torna alle classi
           </Link>

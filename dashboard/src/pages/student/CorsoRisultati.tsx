@@ -174,6 +174,8 @@ export function CorsoRisultati() {
                   })}
                 </ul>
               </>
+            ) : (v.errors_total ?? 0) > 0 ? (
+              <p className="f-errp">Errori della prova non caricati: controlla la connessione e ricarica la pagina.</p>
             ) : v.ended_at ? (
               <p className="f-rz-ok">Nessun errore in questa prova: non c’è niente da ripassare.</p>
             ) : null}

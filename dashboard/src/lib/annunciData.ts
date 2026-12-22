@@ -4,13 +4,15 @@ import { supabase } from './supabase'
 import type { Annuncio, TipoAnnuncio } from './annunci'
 import type { MeetingKind } from './courses'
 
-export async function loadPosts(classId: string): Promise<Annuncio[]> {
-  const { data } = await supabase
+/** Annunci della classe; null se non sono arrivati, da non confondere con "nessun annuncio". */
+export async function loadPosts(classId: string): Promise<Annuncio[] | null> {
+  const { data, error } = await supabase
     .from('class_posts')
     .select('id, kind, body, meeting_id, lesson_id, created_at, author:profiles!class_posts_author_id_fkey(display_name)')
     .eq('class_id', classId)
     .order('created_at', { ascending: false })
-  return (data ?? []).map((p) => ({
+  if (error) return null
+  return data.map((p) => ({
     id: p.id,
     kind: p.kind as TipoAnnuncio,
     body: p.body,

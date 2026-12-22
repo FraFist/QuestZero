@@ -8,14 +8,23 @@ import { AuthContext, ReloadProfileContext, type AuthState } from './auth-contex
 
 async function loadState(session: Session | null): Promise<AuthState> {
   if (!session) return { status: 'signed_out' }
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('profiles')
     .select('id, role, participant_code, display_name, first_name, last_name, avatar_path, trainer_id')
     .eq('id', session.user.id)
     .maybeSingle()
+  if (error) return { status: 'error', session }
   return data
     ? { status: 'signed_in', session, profile: data }
     : { status: 'no_profile', session }
+}
+
+/**
+ * Se il profilo non si rilegge (rete che va e viene) e la persona è la stessa, si tiene quello che
+ * c'è: la pagina aperta non sparisce.
+ */
+function unisci(prima: AuthState, dopo: AuthState): AuthState {
+  return dopo.status === 'error' && prima.status === 'signed_in' && prima.session.user.id === dopo.session.user.id ? prima : dopo
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let current = true
     const apply = (session: Session | null) => {
       void loadState(session).then((next) => {
-        if (current) setState(next)
+        if (current) setState((prima) => unisci(prima, next))
       })
     }
 
@@ -48,7 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Dopo una modifica del proprio profilo: stessa sessione, profilo riletto.
   const reload = useCallback(async () => {
     const { data } = await supabase.auth.getSession()
-    setState(await loadState(data.session))
+    const next = await loadState(data.session)
+    setState((prima) => unisci(prima, next))
   }, [])
 
   return (
