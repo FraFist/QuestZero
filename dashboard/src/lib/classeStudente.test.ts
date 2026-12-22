@@ -74,7 +74,7 @@ describe('classe dello studente', () => {
       ['X9', null],
     ])
   })
-  it('traguardi: prima gli ottenuti, poi gli altri; il quiz solo se il corso ce l’ha', () => {
+  it('RF-43: traguardi, prima gli ottenuti, poi gli altri; il quiz solo se il corso ce l’ha', () => {
     const t = traguardi({
       material,
       progress: [row('a', '2026-12-20T10:00:00Z'), row('b', '2026-12-20T11:00:00Z'), row('a', '2026-12-21T12:00:00Z')],
@@ -91,7 +91,7 @@ describe('classe dello studente', () => {
       ['ripasso', '2026-12-21T12:00:00Z'],
     ])
   })
-  it('traguardi da ottenere senza dati; il quiz conta solo tutto giusto', () => {
+  it('RF-43: traguardi da ottenere senza dati; il quiz conta solo tutto giusto', () => {
     const t = traguardi({
       material,
       progress: [],
