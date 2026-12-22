@@ -50,10 +50,11 @@ rounded:
 # Design System: QuestZero
 
 Questo documento descrive lo stile approvato da Francesco il 21/12/2026 con le anteprime in
-`anteprime/definitive/`. Vale oggi per la **parte del formatore** (Classi, Calendario, Sessioni,
-Studenti, Report, Impostazioni). Le pagine dello **studente**, dell'**amministratore** e
-dell'**accesso** non sono ancora ridisegnate: tengono lo stile vecchio (`index.css` e
-`tema.css`, Reddit Sans) finché non avranno le loro anteprime.
+`anteprime/definitive/`. Vale per la **parte del formatore** (Classi, Calendario, Sessioni,
+Studenti, Report, Impostazioni) e per quella dello **studente** (home, classe, lezione, quiz
+d'ingresso, calendario). Le pagine dell'**amministratore** e dell'**accesso** e il profilo dello
+studente non sono ancora ridisegnati: tengono lo stile vecchio (`index.css` e `tema.css`, Reddit
+Sans) finché non avranno le loro anteprime.
 
 Nel codice lo stile nuovo sta in `dashboard/src/formatore.css`, tutto dentro la classe radice
 `.fo` con nomi che iniziano per `f-`: così non tocca le pagine con lo stile vecchio, e lo stile
@@ -185,7 +186,8 @@ numero di errori dopo la virgola. L'esito di una sessione è quello dell'ultimo 
 
 ### Do:
 - Testi brevi, in italiano semplice, neutri rispetto allo scenario: "Scenario", "studente",
-  "sessione VR". Mai "situazione" né "partecipante" nell'interfaccia.
+  "sessione VR". Mai "situazione" né "partecipante" nell'interfaccia,
+  tranne la scheda "Partecipanti" della classe.
 - Nome e cognome dello studente accanto al codice in tutte le pagine del formatore; finché il
   nome manca si vede il codice.
 - Pagine che reggono centinaia di classi e studenti: ricerca, filtri, gruppi e "Mostra altri".

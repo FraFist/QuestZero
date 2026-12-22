@@ -39,12 +39,13 @@ L'esito e gli indicatori (errori, tempo, sequenza rispettata) li calcola il viso
 - Enti: studenti, classi e sessioni stanno nell'ente del loro formatore, che crea classi solo con i corsi offerti dal suo ente (RF-36).
 - Sessione: per uno studente, oppure per un ospite senza account che resta fuori da risultati, riepiloghi e xAPI (RF-38). Il visore si abbina con un codice di 6 cifre valido 10 minuti; la sessione si chiude dal formatore o dopo 30 minuti di inattività (RF-23). Un solo visore alla volta.
 - Scelta dell'emergenza: il formatore ne sceglie una o "Casuale" (RF-37); nelle sessioni di classe compaiono solo quelle previste dal corso (RF-39).
-- **Parole dell'interfaccia:** quella che requisiti e codice chiamano "situazione" (es. quadro elettrico in fiamme), nell'interfaccia si chiama **scenario**; il luogo simulato, che requisiti e codice chiamano "scenario" (il magazzino), nella nuova sessione si chiama **ambiente**. Nell'interfaccia si dice "studente", non "partecipante".
+- **Parole dell'interfaccia:** quella che requisiti e codice chiamano "situazione" (es. quadro elettrico in fiamme), nell'interfaccia si chiama **scenario**; il luogo simulato, che requisiti e codice chiamano "scenario" (il magazzino), nella nuova sessione si chiama **ambiente**. Nell'interfaccia si dice "studente", non "partecipante"; fa eccezione la scheda "Partecipanti" della classe, che comprende anche il formatore (RF-44).
 - Vista dal vivo: gli eventi devono comparire entro 3 secondi (RNF-4) e la vista va raggiunta in al massimo 3 clic dalla pagina iniziale (RNF-8).
 - Privacy: nelle pagine del formatore, nel PDF e nel file per Excel lo studente ha nome, cognome e codice; nel visore e in xAPI solo il codice. La sua email non esce mai dal sistema di login (RNF-19). Informativa da accettare al primo accesso (RNF-18).
 - Un solo ambiente nell'MVP (il magazzino); altri si aggiungono senza toccare dashboard e backend: etichette di errori, obiettivi e zone arrivano dal catalogo, mai scritte nella dashboard (RNF-14).
 - Uscite: PDF, CSV e xAPI verso un sistema esterno (RF-15).
-- Fuori dall'MVP: certificati, presenze e ore di frequenza, modifica dei corsi dalla dashboard, esito della prova pratica reale, ripassi programmati, SCORM/cmi5, gioco web, avvio da LMS, più visori insieme, interruzione dalla dashboard. Elenco completo in `docs/requisiti.md`.
+- Fuori dall'MVP: certificati, presenze e ore di frequenza, modifica dei corsi dalla dashboard, esito della prova pratica reale, ripassi programmati, SCORM/cmi5, avvio da LMS, più visori insieme, interruzione dalla dashboard. Elenco completo in `docs/requisiti.md`.
+- Allenamento da casa nel browser: deciso per l'MVP il 21/12/2026, ancora da fare. Lo accende il formatore per classe; non è una prova e non cambia l'esito.
 - **Fase attuale (21/12/2026):** le pagine esistenti sono quelle dell'MVP e si rifiniscono una per una prima della consegna. Superata la decisione di novembre di lavorare solo sulle fondamenta.
 - Stack esistente: React + Vite + TypeScript (dashboard), Supabase (backend), Unity/OpenXR (visore, sviluppato a parte).
 
