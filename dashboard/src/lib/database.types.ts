@@ -265,14 +265,14 @@ isOneToOne: false
                   ]
                 },"pairing_failures": {
                   Row: {
-                    "failed_at": string,"id": number
+                    "failed_at": string,"id": number,"origin_hash": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "failed_at"?: string,"id"?: never
+                    "failed_at"?: string,"id"?: never,"origin_hash"?: string | null
                   }
                   Update: {
-                    "failed_at"?: string,"id"?: never
+                    "failed_at"?: string,"id"?: never,"origin_hash"?: string | null
                   }
                   Relationships: [
                     
@@ -669,7 +669,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "pair_device":
-{ Args: { "p_code": string }; Returns: Json
+{ Args: { "p_code": string,"p_origin"?: string }; Returns: Json
                            },
 "privacy_required":
 { Args: { "student_id": string }; Returns: boolean

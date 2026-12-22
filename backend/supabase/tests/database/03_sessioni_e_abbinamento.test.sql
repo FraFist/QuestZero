@@ -6,7 +6,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(37);
 
 -- ---------------------------------------------------------------------------
 -- Dati di prova: 1 amministratore, 2 formatori, 1 studente per formatore, 1 scenario.
@@ -311,11 +311,33 @@ select is(
 -- ---------------------------------------------------------------------------
 -- Limite ai codici sbagliati (429)
 -- ---------------------------------------------------------------------------
-insert into public.pairing_failures (failed_at) select now() from generate_series(1, 20);
+delete from public.pairing_failures;
+do $$ begin for i in 1..20 loop perform public.pair_device('999999', '203.0.113.7'); end loop; end $$;
 select is(
-  public.pair_device('999999') ->> 'error',
+  public.pair_device('999999', '203.0.113.7') ->> 'error',
   'too_many_attempts',
-  'dopo 20 codici sbagliati in 10 minuti l''abbinamento si blocca'
+  'dopo 20 codici sbagliati in 10 minuti la rete si blocca'
+);
+select is(
+  public.pair_device('999999', '198.51.100.4') ->> 'error',
+  'invalid_code',
+  'RNF-11: un''altra rete continua ad abbinarsi'
+);
+select is(
+  (select count(*)::int from public.pairing_failures where origin_hash like '%203.0.113.7%'), 0,
+  'l''indirizzo non si salva in chiaro'
+);
+update public.pairing_failures set failed_at = now() - interval '11 minutes';
+select is(
+  public.pair_device('999999', '203.0.113.7') ->> 'error',
+  'invalid_code',
+  'passati 10 minuti la rete si sblocca'
+);
+insert into public.pairing_failures (origin_hash) select 'rete-' || i from generate_series(1, 200) i;
+select is(
+  public.pair_device('999999', '192.0.2.9') ->> 'error',
+  'too_many_attempts',
+  'con 200 codici sbagliati da tante reti si blocca comunque'
 );
 
 select * from finish();
