@@ -8,6 +8,7 @@ import type { ClassItem } from './classes'
 import type { AttemptError, AttemptOverview } from './results'
 import { loadCourses, loadEntryQuiz } from './coursesData'
 import type { CourseModel, EntryQuizRow } from './courses'
+import type { RigaPersona } from './partecipanti'
 
 export interface StudentData {
   classes: ClassItem[]
@@ -65,4 +66,10 @@ export async function loadLastAttemptErrors(scenarioId: string): Promise<Attempt
     .limit(1)
   const id = res.data?.[0]?.attempt_id
   return id ? loadAttemptErrors([id]) : []
+}
+
+/** Chi c'è nella classe, solo nomi (migrazione 24, RF-31); null se il caricamento non riesce. */
+export async function loadClassPeople(classId: string): Promise<RigaPersona[] | null> {
+  const { data, error } = await supabase.rpc('class_people', { p_class_id: classId })
+  return error ? null : (data ?? [])
 }
