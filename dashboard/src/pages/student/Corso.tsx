@@ -11,6 +11,7 @@ import { courseBase, inCourse, type Course } from '../../lib/navigation'
 import type { CourseContext } from './corsoContesto'
 import { materialForCourse } from '../../lib/courses'
 import { loadMeetings } from '../../lib/coursesData'
+import { loadBrowserBuild } from '../../lib/classesData'
 import { loadPosts } from '../../lib/annunciData'
 import { classLook, DISEGNI, lookOf, tintVars, TINTE, type Aspetto } from '../../lib/tinte'
 import { useSignedUrls } from '../../lib/immaginiData'
@@ -48,11 +49,12 @@ export function Corso() {
         : { classId: null, scenarioId: scenarioId ?? '', className: null }
       const model = d.courses.find((c) => c.courseId === course.courseId) ?? null
       const attempts = d.attempts.filter((a) => inCourse(course, a))
-      const [errors, meetings, posts, trainer] = await Promise.all([
+      const [errors, meetings, posts, trainer, browserUrl] = await Promise.all([
         loadAttemptErrors(attempts.map((a) => a.attempt_id)),
         cls ? loadMeetings([cls.id]) : Promise.resolve([]),
         cls ? loadPosts(cls.id) : Promise.resolve([]),
         cls ? supabase.from('profiles').select('display_name').eq('id', cls.trainer_id).maybeSingle() : null,
+        cls?.browser_training && !cls.archived_at ? loadBrowserBuild(cls.scenario_id) : null,
       ])
       const full = d.materials.find((m) => m.scenarioId === course.scenarioId) ?? null
       const scenarioName = d.scenarioNames.get(course.scenarioId) ?? course.scenarioId
@@ -62,6 +64,7 @@ export function Corso() {
         base: courseBase(course),
         model,
         material: full ? materialForCourse(full, model) : null,
+        browserUrl,
         meetings,
         posts,
         quiz: model ? (d.entryQuiz.find((q) => q.course_id === model.courseId) ?? null) : null,

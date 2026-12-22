@@ -13,7 +13,7 @@ import { FIcona } from '../../components/formatore/FIcona'
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 export function CorsoLezioni() {
-  const { material, progress, attempts, errors, base, course, model, quiz } = useCorso()
+  const { material, progress, attempts, errors, base, course, model, quiz, browserUrl } = useCorso()
   if (!material) {
     return (
       <div className="f-nul">
@@ -135,6 +135,15 @@ export function CorsoLezioni() {
       </div>
 
       <aside className="f-sd">
+        {browserUrl && (
+          <div className="f-bx">
+            <h3>Allenamento da casa</h3>
+            <p>Lo scenario nel browser, quante volte vuoi. Non è una prova e non cambia i tuoi risultati.</p>
+            <a className="f-btn" href={browserUrl} target="_blank" rel="noopener noreferrer">
+              Allenati nel browser
+            </a>
+          </div>
+        )}
         <div className="f-bx">
           <h3>Il tuo andamento</h3>
           <div className="f-tacche" aria-hidden="true">

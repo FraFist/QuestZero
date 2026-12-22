@@ -5394,9 +5394,9 @@ label.f-carica {
   color: var(--g);
   padding: 20px 12px;
 }
-/* Quattro schede nella classe dello studente: sul telefono stanno tutte senza scorrere. */
+/* Quattro schede nella classe, formatore e studente: sul telefono stanno tutte senza scorrere. */
 @media (max-width: 760px) {
-  .f-sclasse .f-schede a {
+  .f-classe .f-schede a {
     padding: 0 7px;
   }
 }
@@ -5460,6 +5460,11 @@ label.f-carica {
   align-items: flex-start;
   padding: 14px;
 }
+@media (max-width: 760px) {
+  .f-gn-f {
+    margin: -18px -20px 0;
+  }
+}
 .f-gn-f .f-chi {
   color: #fff;
 }
@@ -5503,4 +5508,72 @@ label.f-carica {
 }
 .f-gn .f-aggiungi {
   margin: 14px 0;
+}
+/* Allenamento da casa nel browser (RF-47): interruttore nella scheda Lezioni del formatore */
+.f-alb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--l);
+  border-radius: 10px;
+}
+.f-alb > div {
+  flex: 1 1 280px;
+}
+.f-alb h2 {
+  font-size: 1.125rem;
+}
+.f-alb p {
+  color: var(--g);
+  margin-top: 4px;
+  max-width: 62ch;
+}
+.f-alb-s {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.f-alb-s input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  background: #8a8a91;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.f-alb-s input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.f-alb-s input:checked {
+  background: var(--tema);
+}
+.f-alb-s input:checked::after {
+  transform: translateX(18px);
+}
+.f-sd .f-bx .f-btn {
+  margin-top: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .f-alb-s input,
+  .f-alb-s input::after {
+    transition: none;
+  }
 }

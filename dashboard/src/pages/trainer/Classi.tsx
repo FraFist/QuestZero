@@ -22,7 +22,7 @@ import { ElencoClassi } from '../../components/ElencoClassi'
 import { Icona } from '../../components/Icona'
 import { ElencoSessioni } from '../../components/ElencoSessioni'
 
-type Row = SessionRow & { trainer_id: string; trainer: { display_name: string | null } | null }
+type Row = SessionRow & { trainer: { display_name: string | null } | null }
 
 export function Classi() {
   const auth = useAuth()
@@ -49,7 +49,7 @@ export function Classi() {
       loadScenarioNames(),
       supabase
         .from('sessions')
-        .select(`${SESSION_COLUMNS}, trainer_id, trainer:profiles!sessions_trainer_id_fkey(display_name)`)
+        .select(`${SESSION_COLUMNS}, trainer:profiles!sessions_trainer_id_fkey(display_name)`)
         .order('created_at', { ascending: false })
         .limit(200),
       isTrainer ? Promise.resolve(null) : supabase.from('profiles').select('id, display_name').eq('role', 'trainer'),

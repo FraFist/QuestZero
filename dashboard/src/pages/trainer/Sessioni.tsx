@@ -13,7 +13,7 @@ import type { SessionListItem } from '../../lib/sessionList'
 import { ElencoSessioni } from '../../components/ElencoSessioni'
 import { Icona } from '../../components/Icona'
 
-type Row = SessionRow & { trainer_id: string; trainer: { display_name: string | null } | null }
+type Row = SessionRow & { trainer: { display_name: string | null } | null }
 
 export function Sessioni() {
   const auth = useAuth()
@@ -29,7 +29,7 @@ export function Sessioni() {
     void Promise.all([
       supabase
         .from('sessions')
-        .select(`${SESSION_COLUMNS}, trainer_id, trainer:profiles!sessions_trainer_id_fkey(display_name)`)
+        .select(`${SESSION_COLUMNS}, trainer:profiles!sessions_trainer_id_fkey(display_name)`)
         .order('created_at', { ascending: false })
         .limit(500),
       loadScenarioNames(),

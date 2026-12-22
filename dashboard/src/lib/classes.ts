@@ -10,6 +10,8 @@ export interface ClassItem {
   trainer_id: string
   created_at: string
   archived_at: string | null
+  /** Allenamento nel browser acceso per la classe (RF-47). */
+  browser_training: boolean
   /** Tinta della copertina, 0-5 (punto 4, migrazione 19). */
   cover_tint: number
   /** Disegno della copertina, 0-5 (punto 4, migrazione 19). */

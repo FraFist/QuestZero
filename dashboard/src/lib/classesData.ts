@@ -8,7 +8,7 @@ import { drawingIndex, type Aspetto } from './tinte'
 export async function loadClasses(): Promise<{ classes: ClassItem[]; error: boolean }> {
   const res = await supabase
     .from('classes')
-    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, cover_tint, cover_drawing, cover_image, cover_position, class_members(participant_id)')
+    .select('id, name, scenario_id, course_id, trainer_id, created_at, archived_at, browser_training, cover_tint, cover_drawing, cover_image, cover_position, class_members(participant_id)')
   const classes = (res.data ?? []).map((c) => ({
     id: c.id,
     name: c.name,
@@ -17,6 +17,7 @@ export async function loadClasses(): Promise<{ classes: ClassItem[]; error: bool
     trainer_id: c.trainer_id,
     created_at: c.created_at,
     archived_at: c.archived_at,
+    browser_training: c.browser_training,
     cover_tint: c.cover_tint,
     cover_drawing: c.cover_drawing,
     cover_image: c.cover_image,
@@ -64,6 +65,21 @@ export async function addMember(classId: string, participantId: string): Promise
 export async function removeMember(classId: string, participantId: string): Promise<boolean> {
   const { error } = await supabase.from('class_members').delete().eq('class_id', classId).eq('participant_id', participantId)
   return !error
+}
+
+/**
+ * Indirizzo della versione browser dello scenario (RF-47); null se non è pubblicata. Lo studente la
+ * riceve solo se una sua classe ha l'allenamento acceso (RLS, migrazione 27).
+ */
+export async function loadBrowserBuild(scenarioId: string): Promise<string | null> {
+  const { data } = await supabase.from('browser_builds').select('url').eq('scenario_id', scenarioId).maybeSingle()
+  return data?.url ?? null
+}
+
+/** Accende o spegne l'allenamento per tutta la classe: solo il formatore principale (RF-47). */
+export async function setBrowserTraining(classId: string, on: boolean): Promise<boolean> {
+  const { data, error } = await supabase.from('classes').update({ browser_training: on }).eq('id', classId).select('id')
+  return !error && (data ?? []).length === 1
 }
 
 /** Colleghi dello stesso ente che il formatore principale può aggiungere (RF-46). */
