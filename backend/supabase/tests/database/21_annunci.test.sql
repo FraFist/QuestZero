@@ -1,11 +1,11 @@
--- Test della migrazione 21: annunci nella bacheca della classe.
--- Requisiti: RF-42, RF-34, RF-22, RNF-11.
+-- Test delle migrazioni 21 e 28: annunci nella bacheca della classe.
+-- Requisiti: RF-42, RF-41, RF-34, RF-22, RNF-11.
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(22);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'trainer.a@test.local', 'authenticated', 'authenticated'),
@@ -128,6 +128,25 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 select throws_ok(
   $$ update public.class_posts set body = 'Cambiato' where id = '00000000-0000-0000-0000-00000000f001' $$,
   '42501', null, 'Gli annunci non si modificano'
+);
+
+-- Migrazione 28: l'annuncio segue l'incontro spostato in un'altra classe (P-18).
+select pg_temp.logout();
+insert into public.classes (id, trainer_id, name, scenario_id) values
+  ('00000000-0000-0000-0000-0000000c1a53', '00000000-0000-0000-0000-0000000000a1', 'Seconda', 'scenario-test'),
+  ('00000000-0000-0000-0000-0000000c1b51', '00000000-0000-0000-0000-0000000000b1', 'Di un altro', 'scenario-test');
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+select public.create_meeting_post('00000000-0000-0000-0000-0000000c1a51', now() + interval '3 days', 'Aula 5', 'teoria', null);
+select lives_ok(
+  $$ update public.class_meetings set class_id = '00000000-0000-0000-0000-0000000c1a53' where place = 'Aula 5' $$,
+  'RF-41: un incontro con un annuncio si sposta in un''altra classe'
+);
+select is(
+  (select p.class_id from public.class_posts p join public.class_meetings m on m.id = p.meeting_id where m.place = 'Aula 5'),
+  '00000000-0000-0000-0000-0000000c1a53'::uuid, 'RF-42: l''annuncio segue l''incontro nella nuova classe');
+select throws_ok(
+  $$ update public.class_meetings set class_id = '00000000-0000-0000-0000-0000000c1b51' where place = 'Aula 5' $$,
+  '42501', null, 'RF-22: non si sposta nella classe di un altro formatore'
 );
 select pg_temp.logout();
 
