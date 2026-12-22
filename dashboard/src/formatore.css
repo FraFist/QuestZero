@@ -4864,3 +4864,422 @@ label.f-carica {
     max-height: 88dvh;
   }
 }
+
+/* Lezione, test e quiz d'ingresso a tutto schermo (docs/da-fare-studente.md, punto 5) */
+.f-pp {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #fff;
+  overflow-y: auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+.f-pp-load {
+  padding: 40px;
+}
+.f-pp-h {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 32px;
+  border-bottom: 1px solid var(--l);
+}
+.f-pp-h > strong {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40%;
+}
+.f-pp-x {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--g);
+  flex: none;
+}
+.f-pp-x:hover {
+  background: #f1f1f2;
+  color: var(--t);
+}
+.f-pp-b {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+.f-pp-b i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #e6e6e9;
+}
+.f-pp-b i.f-si {
+  background: var(--blu);
+}
+.f-pp-sp {
+  flex: 1;
+}
+.f-pp-m {
+  max-width: 688px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 56px 24px 40px;
+  align-self: center;
+}
+.f-pp-m h1,
+.f-pp-d h1 {
+  font-size: 2.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.f-pp h1:focus,
+.f-pp legend:focus {
+  outline: 0;
+}
+.f-pp-t {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: #2b2b2f;
+  margin-top: 16px;
+  max-width: 60ch;
+}
+.f-pp-err {
+  color: #4d4d52;
+  border: 1px solid var(--l);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+}
+.f-pp-err strong {
+  color: #b3201f;
+  font-weight: 600;
+}
+.f-pp-f {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--l);
+  background: #fff;
+}
+.f-pp-f > div {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 40px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.f-pp .f-btn:disabled {
+  background: #ededee;
+  color: var(--g);
+  cursor: default;
+}
+.f-pp-q {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.f-pp-q legend {
+  padding: 0;
+  margin-bottom: 20px;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.f-pp-o {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid #d3d3d8;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.f-pp-o:hover {
+  border-color: #8b8b91;
+}
+.f-pp-o:has(:checked) {
+  border-color: var(--blu);
+  box-shadow: inset 0 0 0 1px var(--blu);
+}
+.f-pp-o:has(:focus-visible) {
+  outline: 2px solid var(--blu);
+  outline-offset: 2px;
+}
+.f-pp-o input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: 1.5px solid #8b8b91;
+  border-radius: 50%;
+  outline: 0;
+  cursor: inherit;
+}
+.f-pp-o input:checked {
+  border: 7px solid var(--blu);
+}
+.f-pp-o em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.f-pp-v .f-pp-o {
+  cursor: default;
+  color: var(--g);
+  border-color: var(--l);
+  box-shadow: none;
+}
+.f-pp-v .f-pp-o.f-pp-g {
+  border-color: #0a7a50;
+  box-shadow: inset 0 0 0 1px #0a7a50;
+  color: var(--t);
+}
+.f-pp-g em {
+  color: #08704a;
+}
+.f-pp-v .f-pp-g input:checked {
+  border-color: #0a7a50;
+}
+.f-pp-v .f-pp-o.f-pp-s {
+  border-color: #b3201f;
+  box-shadow: inset 0 0 0 1px #b3201f;
+  color: var(--t);
+}
+.f-pp-s em {
+  color: #b3201f;
+}
+.f-pp-v .f-pp-s input:checked {
+  border-color: #b3201f;
+}
+.f-pp-sp2 {
+  margin-top: 16px;
+  line-height: 1.6;
+  color: #4d4d52;
+  max-width: 62ch;
+}
+.f-pp-sp2 strong {
+  color: var(--t);
+  font-weight: 600;
+}
+.f-pp-d {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 56px 40px;
+}
+.f-pp-d > p {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: #4d4d52;
+  margin-top: 12px;
+  max-width: 56ch;
+}
+.f-pp-d h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 40px 0 6px;
+}
+.f-pp-pa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 28px 0 36px;
+}
+.f-pp-pa button {
+  text-align: left;
+  border: 1px solid var(--l);
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  min-height: 88px;
+}
+.f-pp-pa button:hover {
+  border-color: #8b8b91;
+  color: var(--blu2);
+}
+.f-pp-pa span {
+  display: block;
+  color: var(--g);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  margin-bottom: 6px;
+}
+.f-pp-go {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.f-pp-go2 {
+  margin-top: 32px;
+}
+.f-pp-go p {
+  color: var(--g);
+}
+.f-btn.f-pp-gr {
+  min-height: 64px;
+  padding: 0 34px;
+  font-size: 1.25rem;
+  border-radius: 10px;
+}
+.f-pp-ri {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+}
+.f-pp-d h2 + .f-pp-ri {
+  margin-top: 0;
+}
+.f-pp-ri li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--l);
+}
+.f-pp-ri .f-i {
+  margin-top: 2px;
+  stroke-width: 2.2;
+  color: #0a7a50;
+}
+.f-pp-ri .f-pp-no .f-i {
+  color: #b3201f;
+}
+.f-pp-ri strong {
+  font-weight: 600;
+}
+.f-pp-ri p {
+  color: #4d4d52;
+  margin-top: 3px;
+}
+.f-pp-le {
+  margin-top: 22px;
+}
+.f-pp-le a {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 10px;
+  margin: 0 -10px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.f-pp-le a:hover {
+  background: #f1f1f2;
+}
+.f-pp-le a > span:first-child {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--tema, var(--blu));
+  color: var(--su, #fff);
+  display: grid;
+  place-items: center;
+}
+.f-pp-le strong {
+  display: block;
+  font-weight: 600;
+}
+.f-pp-le span span {
+  color: var(--g);
+}
+.f-pp-dopo {
+  color: var(--g);
+  margin-top: 28px;
+}
+.f-pp-az {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+@media (max-width: 760px) {
+  .f-pp-h {
+    padding: 4px 12px;
+    gap: 10px;
+  }
+  .f-pp-h > strong {
+    display: none;
+  }
+  .f-pp-m {
+    padding: 24px 20px 28px;
+    align-self: start;
+  }
+  .f-pp-m h1 {
+    font-size: 1.75rem;
+  }
+  .f-pp-t {
+    font-size: 1.125rem;
+    margin-top: 10px;
+  }
+  .f-pp-f > div {
+    padding: 12px 20px;
+  }
+  .f-pp-f .f-btn:last-child {
+    flex: 1;
+    justify-content: center;
+  }
+  .f-pp-q legend {
+    font-size: 1.5rem;
+  }
+  .f-pp-o {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .f-pp-o em {
+    grid-column: 2;
+  }
+  .f-pp-d {
+    padding: 22px 20px 40px;
+  }
+  .f-pp-d h1 {
+    font-size: 2rem;
+  }
+  .f-pp-pa {
+    grid-template-columns: 1fr 1fr;
+    margin: 24px 0 28px;
+  }
+  .f-btn.f-pp-gr {
+    width: 100%;
+    justify-content: center;
+  }
+  .f-pp-go {
+    gap: 12px;
+  }
+  .f-pp-go p {
+    width: 100%;
+    text-align: center;
+  }
+  .f-pp-az .f-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+/* Dentro la classe i pulsanti prendono la sua tinta; nelle schermate a tutto schermo restano blu. */
+.f-pp .f-btn:not(.f-due):not(.f-per):not(:disabled) {
+  background: var(--blu);
+  color: #fff;
+}
+.f-pp .f-btn:not(.f-due):not(.f-per):not(:disabled):hover {
+  background: var(--blu2);
+}
