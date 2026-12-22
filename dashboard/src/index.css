@@ -1203,27 +1203,6 @@ a.carta {
   gap: var(--s-3);
 }
 
-/* Informativa privacy al primo accesso (RNF-18) */
-.informativa {
-  max-width: 760px;
-}
-.informativa-testo {
-  white-space: pre-wrap;
-  max-height: 50vh;
-  overflow-y: auto;
-  padding: var(--s-4);
-  border: 1px solid var(--p-line);
-  border-radius: var(--r-sm);
-  background: var(--p-bg);
-  max-width: none;
-}
-.azioni-informativa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
-
 /* Area amministratore: campi dentro le righe delle tabelle */
 .select-tabella,
 .input-tabella {
@@ -1896,32 +1875,6 @@ input.input-strumenti {
 }
 .stato-corso-neutro {
   color: var(--p-muted);
-}
-
-/* Profilo dello studente */
-.dati-profilo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--s-4);
-  margin: 0;
-}
-.dati-profilo dt {
-  font-size: var(--t-small);
-  color: var(--p-muted);
-}
-.dati-profilo dd {
-  margin: var(--s-1) 0 0;
-  font-size: var(--t-h3);
-}
-.informativa-dettagli {
-  padding: var(--s-4) var(--s-5);
-}
-.informativa-dettagli summary {
-  cursor: pointer;
-  font-weight: 500;
-}
-.informativa-dettagli .informativa-testo {
-  margin-top: var(--s-4);
 }
 
 /* ---------------------------------------------------------------------------
