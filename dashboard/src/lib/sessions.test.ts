@@ -12,6 +12,7 @@ const {
   situationText,
   situationsOf,
   statusLabel,
+  classeDellaSessione,
 } = await import('./sessions')
 
 describe('codice di abbinamento (RF-11, contratto "Avvio sul visore")', () => {
@@ -104,5 +105,25 @@ describe('icone delle situazioni in Nuova sessione VR', () => {
     expect(situationIcon('incendio-liquido-merci')).toBe('goccia')
     expect(situationIcon('incendio-rifiuti')).toBe('fiamma')
     expect(situationIcon('caduta-dall-alto')).toBe('visore')
+  })
+})
+
+describe('classe della sessione (RF-31)', () => {
+  const classi = [
+    { id: 'a', memberIds: ['uno', 'due'] },
+    { id: 'b', memberIds: ['due', 'tre'] },
+  ]
+  it('con una classe nel filtro è quella', () => {
+    expect(classeDellaSessione(classi, 'b', 'due')).toEqual({ cls: classi[1], scegli: false })
+  })
+  it('con tutte le classi è quella dello studente, se ne ha una sola', () => {
+    expect(classeDellaSessione(classi, '', 'uno')).toEqual({ cls: classi[0], scegli: false })
+  })
+  it('se lo studente è in più classi va scelta', () => {
+    expect(classeDellaSessione(classi, '', 'due')).toEqual({ cls: undefined, scegli: true })
+  })
+  it('senza classi, o per un ospite, resta senza classe', () => {
+    expect(classeDellaSessione(classi, '', 'quattro')).toEqual({ cls: undefined, scegli: false })
+    expect(classeDellaSessione(classi, '', '')).toEqual({ cls: undefined, scegli: false })
   })
 })

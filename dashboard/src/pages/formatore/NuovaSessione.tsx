@@ -7,15 +7,16 @@
 //    suo corso (RF-39). "Casuale" la estrae il database alla creazione.
 // In basso una barra fissa riassume la scelta e crea la sessione; il pulsante è spento finché non
 // è stato scelto chi entra. Dopo la creazione la pagina della sessione genera il codice di 6 cifre.
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { tutteLeRighe } from '../../lib/righe'
 import { useAuth } from '../../lib/auth-context'
 import { loadClasses } from '../../lib/classesData'
 import { loadCourses } from '../../lib/coursesData'
 import { courseSituationIds, type CourseModel } from '../../lib/courses'
 import type { ClassItem } from '../../lib/classes'
-import { allowedSituations, situationsOf, type SituationOption } from '../../lib/sessions'
+import { allowedSituations, classeDellaSessione, situationsOf, type SituationOption } from '../../lib/sessions'
 import { relDay } from '../../lib/quando'
 import { nomeCompleto } from '../../lib/nomi'
 import { matchesWords, plural } from '../../lib/cerca'
@@ -56,6 +57,7 @@ export function NuovaSessione() {
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [now] = useState(() => new Date())
+  const menuClasse = useRef<HTMLSelectElement>(null)
 
   // Solo i propri studenti e le classi di cui si è il formatore principale: nelle classi di un
   // collega le sessioni le avvia lui (RF-46, RF-22).
@@ -68,18 +70,21 @@ export function NuovaSessione() {
       supabase.from('scenarios_latest').select('scenario_id, name, catalog').order('name'),
       loadClasses(),
       loadCourses(),
-      supabase
-        .from('sessions')
-        .select('participant_id, created_at')
-        .not('participant_id', 'is', null)
-        .order('created_at', { ascending: false })
-        .limit(2000),
+      tutteLeRighe((da, fino) =>
+        supabase
+          .from('sessions')
+          .select('participant_id, created_at')
+          .not('participant_id', 'is', null)
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(da, fino),
+      ),
     ]).then(([st, sc, cl, co, se]) => {
       if (!current) return
       setClasses(cl.classes.filter((c) => !c.archived_at && c.trainer_id === me))
       setCourses(co.courses)
       const last = new Map<string, string>()
-      for (const r of se.data ?? []) if (r.participant_id && !last.has(r.participant_id)) last.set(r.participant_id, r.created_at)
+      for (const r of se.data) if (r.participant_id && !last.has(r.participant_id)) last.set(r.participant_id, r.created_at)
       setLastSession(last)
       setStudents((st.data ?? []).map((s) => ({ id: s.id, code: s.participant_code ?? s.id, name: nomeCompleto({ firstName: s.first_name, lastName: s.last_name }) })))
       const scen = (sc.data ?? []).map((s) => ({
@@ -98,7 +103,11 @@ export function NuovaSessione() {
 
   if (auth.status !== 'signed_in') return null
 
-  const cls = classes.find((c) => c.id === classId)
+  // Classe scelta nel filtro: decide chi si vede nella tabella.
+  const filtro = classes.find((c) => c.id === classId)
+  // Classe della sessione: anche con "Tutte le classi" la prova entra nei risultati della classe
+  // dello studente (RF-31). Se è in più classi la sceglie il formatore dal menu.
+  const { cls, scegli } = classeDellaSessione(classes, classId, guest ? '' : studentId)
   const course = cls?.course_id ? courses.find((c) => c.courseId === cls.course_id) : undefined
   const effectiveScenario = cls ? cls.scenario_id : scenarioId
   const scenario = scenarios?.find((s) => s.id === effectiveScenario)
@@ -107,7 +116,7 @@ export function NuovaSessione() {
   const chosenSituation = situations.length === 1 ? situations[0] : situations.find((s) => s.id === situationId)
 
   // Con una classe solo i suoi iscritti; la ricerca guarda codice e nome.
-  const pool = cls && students ? students.filter((s) => cls.memberIds.includes(s.id)) : (students ?? [])
+  const pool = filtro && students ? students.filter((s) => filtro.memberIds.includes(s.id)) : (students ?? [])
   // Prima chi non ha mai fatto una sessione, poi per nome (o codice).
   const sorted = [...pool].sort(
     (a, b) =>
@@ -125,7 +134,7 @@ export function NuovaSessione() {
   const student = students?.find((s) => s.id === studentId)
 
   // Cosa manca per creare la sessione (null = si può creare).
-  const missing = !guest && !student ? 'Scegli chi entra nel visore' : !effectiveScenario ? 'Scegli l\'ambiente' : null
+  const missing = !guest && !student ? 'Scegli chi entra nel visore' : scegli ? 'Scegli la classe' : !effectiveScenario ? 'Scegli l\'ambiente' : null
   const situationLabel = chosenSituation ? chosenSituation.label : situations.length > 0 ? 'Scenario casuale' : (scenario?.label ?? '')
 
   function chooseClass(id: string) {
@@ -197,7 +206,7 @@ export function NuovaSessione() {
               <div className="f-filtri" role="search">
                 <label>
                   Classe
-                  <select className="f-campo" value={classId} onChange={(e) => chooseClass(e.target.value)}>
+                  <select ref={menuClasse} className="f-campo" value={classId} onChange={(e) => chooseClass(e.target.value)}>
                     <option value="">Tutte le classi</option>
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -229,9 +238,9 @@ export function NuovaSessione() {
 
               {pool.length === 0 ? (
                 <p className="f-gr">
-                  {cls ? 'Nessuno studente in questa classe: ' : 'Nessuno studente registrato: '}
-                  <Link className="f-link" to={cls ? `/classi/${cls.id}/partecipanti` : '/studenti'}>
-                    {cls ? 'iscrivili dalla classe' : 'registra uno studente'}
+                  {filtro ? 'Nessuno studente in questa classe: ' : 'Nessuno studente registrato: '}
+                  <Link className="f-link" to={filtro ? `/classi/${filtro.id}/partecipanti` : '/studenti'}>
+                    {filtro ? 'iscrivili dalla classe' : 'registra uno studente'}
                   </Link>
                   .
                 </p>
@@ -363,11 +372,20 @@ export function NuovaSessione() {
               <p role="status">
                 {error ? (
                   <span className="f-errp">{error}</span>
+                ) : scegli && student ? (
+                  <>
+                    <strong>{student.name ?? student.code}</strong>
+                    <span className="f-gr"> è in più classi. </span>
+                    <button className="f-txt" type="button" onClick={() => menuClasse.current?.focus()}>
+                      Scegli quale nel menu Classe
+                    </button>
+                  </>
                 ) : missing ? (
                   <span className="f-gr">{missing}</span>
                 ) : (
                   <>
                     <strong>{guest ? 'Ospite' : (student?.name ?? student?.code)}</strong>
+                    {cls && !guest && <span className="f-gr">, {cls.name}</span>}
                     <span className="f-gr">, {situationLabel.charAt(0).toLowerCase() + situationLabel.slice(1)}</span>
                   </>
                 )}
