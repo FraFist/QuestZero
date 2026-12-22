@@ -13,6 +13,8 @@ import { controllaNome, NAME_MAX, type NomeProprio } from '../../lib/nomeProprio
 import { saveMyName } from '../../lib/nomeProprioData'
 import { checkPasswordChange, type PasswordField } from '../../lib/password'
 import { changePassword } from '../../lib/passwordData'
+import { BIO_MAX, controllaContatti, type Contatti } from '../../lib/contatti'
+import { loadMyContacts, saveMyContacts } from '../../lib/contattiData'
 import { FIcona } from './FIcona'
 import { Finestra } from './Finestra'
 import { useAvviso } from './avviso-context'
@@ -29,6 +31,7 @@ export function Impostazioni({
   editName,
   canEdit = true,
   conFoto = true,
+  conContatti = false,
   rows,
   userId,
   avatarPath,
@@ -54,24 +57,49 @@ export function Impostazioni({
   canEdit?: boolean
   /** Con l'immagine del profilo (formatore e amministratore); lo studente cambia solo il nome. */
   conFoto?: boolean
+  /** Descrizione ed email per i contatti, viste da chi è nelle sue classi (RF-45): solo formatore. */
+  conContatti?: boolean
   /** Righe in fondo al posto dell'ente (per lo studente: codice e informativa). */
   rows?: { title: string; text: string; link?: { to: string; label: string } }[]
   onSignOut: () => void
 }) {
   const [pw, setPw] = useState(false)
+  // Contatti (RF-45): undefined = in caricamento, null = non caricati.
+  const [contatti, setContatti] = useState<Contatti | null | undefined>(undefined)
+  const [editContatti, setEditContatti] = useState(false)
+  useEffect(() => {
+    if (!open || !conContatti || !userId) return
+    let current = true
+    void loadMyContacts(userId).then((c) => {
+      if (current) setContatti(c)
+    })
+    return () => {
+      current = false
+    }
+  }, [open, conContatti, userId])
   // Dalla matita del profilo il modulo è aperto finché la finestra resta aperta.
   const [editing, setEdit] = useState(false)
   const edit = editName || editing
   const close = () => {
     setPw(false)
     setEdit(false)
+    setEditContatti(false)
     onClose()
   }
   const endEdit = () => (editName ? close() : setEdit(false))
   return (
-    <Finestra open={open} onClose={close} labelledBy="f-imp-tit" closeOnBackdrop={!pw && !edit}>
+    <Finestra open={open} onClose={close} labelledBy="f-imp-tit" closeOnBackdrop={!pw && !edit && !editContatti}>
       {edit ? (
         <ModificaNome nome={nome} onDone={endEdit} sigla={sigla} userId={userId} avatarPath={avatarPath} avatarUrl={avatarUrl} conFoto={conFoto} />
+      ) : editContatti && contatti ? (
+        <ModificaContatti
+          contatti={contatti}
+          onSaved={(c) => {
+            setContatti(c)
+            setEditContatti(false)
+          }}
+          onCancel={() => setEditContatti(false)}
+        />
       ) : pw ? (
         <CambiaPassword email={email} onDone={() => setPw(false)} />
       ) : (
@@ -96,9 +124,23 @@ export function Impostazioni({
               </button>
             )}
           </div>
+          {conContatti && (
+            <div className="f-vo">
+              <div>
+                <strong>Contatti per i tuoi studenti</strong>
+                {contatti === null && <p>Non caricati. Riprova tra poco.</p>}
+                {contatti && !contatti.bio && !contatti.email && <p>Una descrizione e un’email, se vuoi farle vedere.</p>}
+                {contatti?.bio && <p>{contatti.bio}</p>}
+                {contatti?.email && <p>{contatti.email}</p>}
+              </div>
+              <button className="f-btn f-due" type="button" disabled={!contatti} aria-label="Modifica i contatti" onClick={() => setEditContatti(true)}>
+                Modifica
+              </button>
+            </div>
+          )}
           <div className="f-vo">
             <div>
-              <strong>Email</strong>
+              <strong>{conContatti ? 'Email per entrare' : 'Email'}</strong>
               <p>{email || 'Nessuna email'}</p>
             </div>
           </div>
@@ -294,6 +336,75 @@ function ModificaNome({
           {sending ? 'Salvataggio…' : 'Salva'}
         </button>
         <button className="f-btn f-due" type="button" onClick={onDone}>
+          Annulla
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function ModificaContatti({ contatti, onSaved, onCancel }: { contatti: Contatti; onSaved: (c: Contatti) => void; onCancel: () => void }) {
+  const avvisa = useAvviso()
+  const [values, setValues] = useState<Contatti>(contatti)
+  const [errors, setErrors] = useState<Partial<Record<keyof Contatti | 'form', string>>>({})
+  const [sending, setSending] = useState(false)
+  const bio = useRef<HTMLTextAreaElement>(null)
+  const email = useRef<HTMLInputElement>(null)
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (sending) return
+    const problems = controllaContatti(values)
+    setErrors(problems)
+    if (problems.bio) return bio.current?.focus()
+    if (problems.email) return email.current?.focus()
+    setSending(true)
+    const ok = await saveMyContacts(values)
+    setSending(false)
+    if (!ok) return setErrors({ form: 'Contatti non salvati. Riprova tra poco.' })
+    avvisa('Contatti salvati.')
+    onSaved({ bio: values.bio.trim(), email: values.email.trim() })
+  }
+
+  return (
+    <form className="f-form" onSubmit={(e) => void onSubmit(e)} noValidate>
+      <h2 id="f-imp-tit">Contatti per i tuoi studenti</h2>
+      <p className="f-gr">Li vede chi è nelle tue classi, nella scheda Partecipanti. Sono facoltativi.</p>
+      <label>
+        Descrizione
+        <textarea
+          ref={bio}
+          rows={4}
+          value={values.bio}
+          maxLength={BIO_MAX}
+          autoFocus
+          aria-invalid={errors.bio ? true : undefined}
+          onChange={(e) => setValues({ ...values, bio: e.target.value })}
+        />
+        <small>
+          {values.bio.length} caratteri su {BIO_MAX}
+        </small>
+      </label>
+      <label>
+        Email per i contatti
+        <input
+          ref={email}
+          type="email"
+          value={values.email}
+          autoComplete="off"
+          aria-invalid={errors.email ? true : undefined}
+          onChange={(e) => setValues({ ...values, email: e.target.value })}
+        />
+        <small>Può essere diversa da quella con cui entri, che resta privata.</small>
+      </label>
+      <p className="f-err" role="alert">
+        {errors.bio ?? errors.email ?? errors.form ?? ''}
+      </p>
+      <div className="f-pie">
+        <button className="f-btn" type="submit" disabled={sending}>
+          {sending ? 'Salvataggio…' : 'Salva'}
+        </button>
+        <button className="f-btn f-due" type="button" onClick={onCancel}>
           Annulla
         </button>
       </div>

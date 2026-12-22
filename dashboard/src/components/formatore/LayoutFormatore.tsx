@@ -223,6 +223,7 @@ function Cornice({ studente }: { studente: boolean }) {
         }}
         role={studente ? 'Studente' : 'Formatore'}
         conFoto={!studente}
+        conContatti={!studente}
         rows={
           studente
             ? [
