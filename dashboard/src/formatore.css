@@ -5413,7 +5413,8 @@ label.f-carica {
 }
 @media (max-width: 760px) {
   .f-rhc:has(img) {
-    min-height: 210px;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
   }
 }
 /* Descrizione della lezione nel riquadro "da dove riprendere" (dati del corso, facoltativa) */
