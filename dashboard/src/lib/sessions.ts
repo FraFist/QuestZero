@@ -103,6 +103,22 @@ export function allowedSituations(situations: SituationOption[], classSituationI
   return situations.filter((s) => classSituationIds.includes(s.id))
 }
 
+/**
+ * Classe a cui legare la sessione (RF-31). Con una classe nel filtro è quella; con "Tutte le
+ * classi" è quella dello studente, se ne ha una sola. In più classi non si indovina (`scegli`):
+ * la prova finirebbe nei Risultati di una classe a caso. Senza classi la sessione resta senza.
+ */
+export function classeDellaSessione<T extends { id: string; memberIds: string[] }>(
+  classes: T[],
+  filtro: string,
+  studentId: string,
+): { cls: T | undefined; scegli: boolean } {
+  const scelta = classes.find((c) => c.id === filtro)
+  if (scelta) return { cls: scelta, scegli: false }
+  const sue = studentId ? classes.filter((c) => c.memberIds.includes(studentId)) : []
+  return { cls: sue.length === 1 ? sue[0] : undefined, scegli: sue.length > 1 }
+}
+
 /** Icona di una situazione, dedotta dal suo id (il catalogo non ne ha una sua). */
 export function situationIcon(id: string): IconName {
   if (/ciabatta|presa|ricarica|batteri/.test(id)) return 'presa'
