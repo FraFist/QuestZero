@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { tutteLeRighe } from '../../lib/righe'
 import { useAuth } from '../../lib/auth-context'
 import { addMember, addTrainer, deleteClass, loadBrowserBuild, loadTrainerCandidates, removeMember, removeTrainer, saveClassLook, setArchived, setBrowserTraining } from '../../lib/classesData'
 import { loadScenarioNames } from '../../lib/sessions'
@@ -44,7 +45,7 @@ import { Menu } from '../../components/formatore/Menu'
 import { useAvviso } from '../../components/formatore/avviso-context'
 import { Annunci, DataTile } from '../../components/formatore/Annunci'
 import { loadPosts } from '../../lib/annunciData'
-import { loadClassPeople } from '../../lib/studentData'
+import { loadClassPeople, loadErrori } from '../../lib/studentData'
 import { persone, type Persona as PersonaClasse } from '../../lib/partecipanti'
 import { ProfiloPersona, RigaPersona } from '../../components/formatore/Persone'
 import type { Annuncio } from '../../lib/annunci'
@@ -93,6 +94,8 @@ interface Dati {
   entryQuiz: EntryQuizRow[]
   attempts: AttemptOverview[]
   errors: AttemptError[]
+  /** Prove o errori non arrivati tutti: i risultati non sono affidabili. */
+  incompleti: boolean
   sessions: { id: string; status: string; createdAt: string; startedAt: string | null; lastActivityAt: string; participantId: string | null; participantCode: string }[]
 }
 
@@ -119,17 +122,25 @@ export function Classe() {
       const memberIds = (cls.data.class_members ?? []).map((m) => m.participant_id)
       const addedAt = new Map((cls.data.class_members ?? []).map((m) => [m.participant_id, m.added_at]))
       const [students, names, materials, attempts, sessions, courses, meetings, quiz, posts, people, browserUrl] = await Promise.all([
-        supabase.from('profiles').select('id, participant_code, first_name, last_name, trainer_id').eq('role', 'participant'),
+        tutteLeRighe((da, fino) =>
+          supabase.from('profiles').select('id, participant_code, first_name, last_name, trainer_id').eq('role', 'participant').order('id').range(da, fino),
+        ),
         loadScenarioNames(),
         loadMaterials(),
-        supabase.from('attempt_overview').select('*').eq('class_id', id).order('started_at'),
-        supabase
-          .from('sessions')
-          .select(
-            'id, status, created_at, started_at, last_activity_at, participant_id, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name)',
-          )
-          .eq('class_id', id)
-          .order('created_at', { ascending: false }),
+        tutteLeRighe((da, fino) =>
+          supabase.from('attempt_overview').select('*').eq('class_id', id).order('started_at').order('attempt_id').range(da, fino),
+        ),
+        tutteLeRighe((da, fino) =>
+          supabase
+            .from('sessions')
+            .select(
+              'id, status, created_at, started_at, last_activity_at, participant_id, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name)',
+            )
+            .eq('class_id', id)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(da, fino),
+        ),
         loadCourses(),
         loadMeetings([id]),
         loadEntryQuiz(memberIds),
@@ -137,13 +148,12 @@ export function Classe() {
         loadClassPeople(id),
         loadBrowserBuild(cls.data.scenario_id),
       ])
-      const ids = (attempts.data ?? []).map((a) => a.attempt_id)
-      const errors = ids.length ? await supabase.from('attempt_errors').select('*').in('attempt_id', ids) : { data: [] }
+      const errors = await loadErrori(attempts.data.map((a) => a.attempt_id))
       if (!current) return
       const { class_members: _m, ...plain } = cls.data
       const course = courses.courses.find((c) => c.courseId === plain.course_id) ?? null
       const material = materials.materials.find((m) => m.scenarioId === plain.scenario_id) ?? null
-      const all = (students.data ?? [])
+      const all = students.data
         .map((s) => ({ id: s.id, ...personaDa(s), trainerId: s.trainer_id }))
         .sort(confrontaPersone)
       setDati({
@@ -163,9 +173,10 @@ export function Classe() {
         meetings,
         posts,
         entryQuiz: course ? quiz.filter((q) => q.course_id === course.courseId) : [],
-        attempts: attempts.data ?? [],
-        errors: errors.data ?? [],
-        sessions: (sessions.data ?? []).map((s) => ({
+        attempts: attempts.data,
+        errors: errors.data,
+        incompleti: attempts.error || errors.error,
+        sessions: sessions.data.map((s) => ({
           id: s.id,
           status: s.status,
           createdAt: s.created_at,
@@ -967,6 +978,8 @@ function Risultati({ dati }: { dati: Dati }) {
   const weak = course && course.entryQuiz.length > 0 ? weakTopics(course, dati.entryQuiz, dati.material).slice(0, 3) : []
 
   function inPeriodo(): AttemptOverview[] | null {
+    // Un file per l'azienda con dati a metà sembrerebbe giusto: meglio non farlo.
+    if (dati.incompleti) return setErrore('Risultati non caricati del tutto: ricarica la pagina e riprova.'), null
     if (!d1 || !d2) return setErrore('Scegli tutte e due le date.'), null
     if (d1 > d2) return setErrore('La data di inizio viene dopo quella di fine.'), null
     setErrore(null)
@@ -1038,7 +1051,11 @@ function Risultati({ dati }: { dati: Dati }) {
 
       <div className="f-sez">
         <h2>Errori più frequenti</h2>
-        {errori.length === 0 ? (
+        {dati.incompleti ? (
+          <p className="f-errp" role="alert" style={{ marginTop: 6 }}>
+            Risultati non caricati del tutto: controlla la connessione e ricarica la pagina.
+          </p>
+        ) : errori.length === 0 ? (
           <p className="f-gr" style={{ marginTop: 6 }}>
             Nessun errore nelle simulazioni della classe.
           </p>

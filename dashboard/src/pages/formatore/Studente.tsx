@@ -7,6 +7,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { righePerId, tutteLeRighe } from '../../lib/righe'
+import { loadErrori } from '../../lib/studentData'
 import { useAuth } from '../../lib/auth-context'
 import { loadClasses } from '../../lib/classesData'
 import { addMember } from '../../lib/classesData'
@@ -60,7 +62,9 @@ export function Studente() {
           .eq('id', id)
           .eq('role', 'participant')
           .maybeSingle(),
-        supabase.from('attempt_overview').select('*').eq('participant_id', id),
+        tutteLeRighe((da, fino) =>
+          supabase.from('attempt_overview').select('*').eq('participant_id', id).order('started_at').order('attempt_id').range(da, fino),
+        ),
         loadClasses(),
       ])
       if (!p.data) {
@@ -70,13 +74,14 @@ export function Studente() {
         }
         return
       }
-      const attempts = a.data ?? []
-      const attemptIds = attempts.map((x) => x.attempt_id).filter((x): x is string => Boolean(x))
-      const sessionIds = [...new Set(attempts.map((x) => x.session_id).filter((x): x is string => Boolean(x)))]
+      const attempts = a.data
       const scenarioIds = [...new Set(attempts.map((x) => x.scenario_id).filter((x): x is string => Boolean(x)))]
       const [e, s, sit] = await Promise.all([
-        attemptIds.length ? supabase.from('attempt_errors').select('*').in('attempt_id', attemptIds) : Promise.resolve({ data: [], error: null }),
-        sessionIds.length ? supabase.from('sessions').select('id, situation_id').in('id', sessionIds) : Promise.resolve({ data: [], error: null }),
+        loadErrori(attempts.map((x) => x.attempt_id)),
+        righePerId(
+          attempts.map((x) => x.session_id),
+          (ids, da, fino) => supabase.from('sessions').select('id, situation_id').in('id', ids).order('id').range(da, fino),
+        ),
         Promise.all(scenarioIds.map(async (x) => [x, await loadSituations(x)] as const)),
       ])
       if (!current) return
@@ -84,12 +89,12 @@ export function Studente() {
         ...personaDa(p.data),
         trainerId: p.data.trainer_id,
         attempts,
-        errors: (e.data ?? []) as AttemptError[],
-        situationOf: new Map((s.data ?? []).map((x) => [x.id, x.situation_id])),
+        errors: e.data,
+        situationOf: new Map(s.data.map((x) => [x.id, x.situation_id])),
         situations: new Map(sit),
         classes: [...c.classes].sort((x, y) => x.name.localeCompare(y.name, 'it')),
       })
-      setError(Boolean(a.error || c.error || e.error || s.error))
+      setError(a.error || c.error || e.error || s.error)
       setNow(new Date())
     })()
     return () => {

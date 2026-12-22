@@ -7,6 +7,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
+import { tutteLeRighe } from '../../lib/righe'
+import { loadErrori } from '../../lib/studentData'
 import { useAuth } from '../../lib/auth-context'
 import { loadClasses } from '../../lib/classesData'
 import type { ClassItem } from '../../lib/classes'
@@ -93,20 +95,21 @@ export function Report() {
     let current = true
     const { fromIso, toIso } = istantiDel(from, to)
     void (async () => {
-      const a = await supabase
-        .from('attempt_overview')
-        .select('*')
-        .eq('scenario_id', scenarioId)
-        .gte('started_at', fromIso)
-        .lt('started_at', toIso)
-        .not('ended_at', 'is', null)
-        .order('started_at')
-        .limit(5000)
-      const list = a.data ?? []
-      const ids = list.map((x) => x.attempt_id)
-      const e = ids.length ? await supabase.from('attempt_errors').select('*').in('attempt_id', ids) : { data: [], error: null }
+      const a = await tutteLeRighe((da, fino) =>
+        supabase
+          .from('attempt_overview')
+          .select('*')
+          .eq('scenario_id', scenarioId)
+          .gte('started_at', fromIso)
+          .lt('started_at', toIso)
+          .not('ended_at', 'is', null)
+          .order('started_at')
+          .order('attempt_id')
+          .range(da, fino),
+      )
+      const e = await loadErrori(a.data.map((x) => x.attempt_id))
       if (!current) return
-      setDati({ attempts: list, errors: e.data ?? [], error: Boolean(a.error || e.error) })
+      setDati({ attempts: a.data, errors: e.data, error: a.error || e.error })
     })()
     return () => {
       current = false
@@ -139,7 +142,8 @@ export function Report() {
   )
   const cls = classes?.find((c) => c.id === classId)
   const periodText = range ? frasePeriodo(range.from, range.to) : ''
-  const empty = !range || !report || report.attempts.length === 0
+  // Con dati a metà niente file: un riepilogo per l'azienda incompleto sembrerebbe giusto.
+  const empty = !range || !report || report.attempts.length === 0 || Boolean(dati?.error)
 
   function chooseClass(id: string) {
     setParams(id ? { classe: id } : {}, { replace: true })
