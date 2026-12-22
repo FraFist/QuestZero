@@ -554,6 +554,11 @@ isOneToOne: false
               "id": number,"statement": Json,"statement_id": string
             }[]
                            },
+"class_people":
+{ Args: { "p_class_id": string }; Returns: {
+              "first_name": string,"is_me": boolean,"kind": string,"last_name": string
+            }[]
+                           },
 "close_inactive_sessions":
 { Args: { "p_minutes"?: number }; Returns: number
                            },

@@ -5299,3 +5299,104 @@ label.f-carica {
   color: var(--g);
   font-size: 0.9375rem;
 }
+/* Partecipanti della classe dello studente (migrazione 24) */
+.f-gn {
+  max-width: 860px;
+}
+.f-gn-g + .f-gn-g {
+  margin-top: 44px;
+}
+.f-gn-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--t);
+}
+.f-gn-h h2 {
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
+.f-gn-h h2 span {
+  color: var(--g);
+  font-weight: 400;
+  font-size: 1rem;
+  margin-left: 8px;
+}
+.f-gn ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.f-gn li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-bottom: 1px solid var(--l);
+}
+.f-gn li strong {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.f-gn .f-gn-sn {
+  font-weight: 400;
+  color: var(--g);
+}
+.f-gn-a {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 650;
+  font-size: 0.9375rem;
+  background: #3d3d42;
+}
+.f-gn-k0 {
+  background: #1a35b5;
+}
+.f-gn-k1 {
+  background: #0b7894;
+}
+.f-gn-k2 {
+  background: #8a5220;
+}
+.f-gn-k3 {
+  background: #7b3fd0;
+}
+.f-gn-k4 {
+  background: #0b7a4b;
+}
+.f-gn-k5 {
+  background: #a11d55;
+}
+.f-gn-k6 {
+  background: #3d3d42;
+}
+.f-gn-tu {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--t);
+  color: #fff;
+  border-radius: 5px;
+  padding: 3px 8px;
+  vertical-align: 2px;
+}
+.f-gn li.f-gn-no {
+  color: var(--g);
+  padding: 20px 12px;
+}
+/* Quattro schede nella classe dello studente: sul telefono stanno tutte senza scorrere. */
+@media (max-width: 760px) {
+  .f-sclasse .f-schede a {
+    padding: 0 7px;
+  }
+}

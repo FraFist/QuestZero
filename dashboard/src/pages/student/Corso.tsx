@@ -1,6 +1,6 @@
 // Classe dello studente (docs/da-fare-studente.md, punto 3; anteprima definitive/studente/classe.html):
 // stessa testata della classe del formatore (copertina, nome, corso), senza pennello né azioni, e
-// le schede Bacheca, Lezioni (RF-24, ripasso RF-25) e Risultati (RF-21). Uno scenario fatto fuori
+// le schede Bacheca, Lezioni (RF-24, ripasso RF-25), Partecipanti (RF-31) e Risultati (RF-21). Uno scenario fatto fuori
 // dalle classi ha solo Lezioni e Risultati. I dati comuni si caricano qui e passano alle schede.
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, Outlet, useLocation, useParams } from 'react-router'
@@ -113,6 +113,7 @@ export function Corso() {
   const schede = [
     ...(data.course.classId ? [{ to: data.base, label: 'Bacheca' }] : []),
     { to: data.course.classId ? `${data.base}/lezioni` : data.base, label: 'Lezioni' },
+    ...(data.course.classId ? [{ to: `${data.base}/partecipanti`, label: 'Partecipanti' }] : []),
     { to: `${data.base}/risultati`, label: 'Risultati' },
   ]
   // Il quiz d'ingresso sta dentro la classe ma non è una scheda: si torna alle lezioni.
