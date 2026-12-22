@@ -56,6 +56,9 @@ d'ingresso, calendario). Le pagine dell'**amministratore** e dell'**accesso** e 
 studente non sono ancora ridisegnati: tengono lo stile vecchio (`index.css` e `tema.css`, Reddit
 Sans) finché non avranno le loro anteprime.
 
+La pagina di **accesso** resta com'era il 16/12, su scelta di Francesco (22/12): tutta blu anche
+sul telefono, con la Z grande al centro dietro il modulo.
+
 Nel codice lo stile nuovo sta in `dashboard/src/formatore.css`, tutto dentro la classe radice
 `.fo` con nomi che iniziano per `f-`: così non tocca le pagine con lo stile vecchio, e lo stile
 vecchio non entra nelle pagine nuove.
