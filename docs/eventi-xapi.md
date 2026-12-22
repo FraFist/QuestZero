@@ -156,7 +156,7 @@ Regole:
 - Il token vale **solo** per la sessione per cui è stato emesso: con quel token si possono inviare eventi solo con quel `sessionId`.
 - Il token resta valido fino a 24 ore dopo la chiusura della sessione, così una coda rimasta sul visore per una rete caduta si può ancora svuotare (RNF-9). In ogni caso scade 7 giorni dopo l'emissione, anche se la sessione non viene chiusa.
 - Codice sbagliato, scaduto o già usato: risposta `404`, il visore chiede di nuovo il codice.
-- Troppi tentativi: dopo 20 codici sbagliati in 10 minuti (da qualunque visore) l'abbinamento risponde `429` finché la finestra di 10 minuti non scende sotto la soglia. Il visore mostra "riprova tra qualche minuto". Con un milione di codici possibili e 10 minuti di validità, indovinarne uno è praticamente impossibile.
+- Troppi tentativi: dopo 20 codici sbagliati in 10 minuti dalla stessa rete (di solito i visori della stessa aula), oppure 200 in tutto, l'abbinamento risponde `429` finché la finestra di 10 minuti non scende sotto la soglia. Le altre reti continuano ad abbinarsi. Il visore mostra "riprova tra qualche minuto". Con un milione di codici possibili e 10 minuti di validità, indovinarne uno è praticamente impossibile.
 - Visore riavviato a sessione già iniziata: il formatore genera un nuovo codice per la stessa sessione e il visore si abbina di nuovo. Riceve un nuovo token; anche i token precedenti restano validi, così la coda salvata su disco si può ancora inviare. Numerazione di eventi e tentativi: vedi `lastSeq` e `lastAttemptNumber` sopra.
 - Nessun dato del partecipante nella risposta: né email né codice partecipante.
 
