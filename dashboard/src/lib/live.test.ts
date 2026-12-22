@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addEvent, buildCatalog, currentAttempt, describeEvent, elapsedMs, upsertById, type LiveEvent } from './live'
+import { addEvents, buildCatalog, currentAttempt, describeEvent, elapsedMs, upsertById, type LiveEvent } from './live'
 
 // Catalogo come quello di prova (backend/supabase/seed.sql).
 const catalog = buildCatalog({
@@ -103,11 +103,17 @@ describe('aggiornamenti in tempo reale', () => {
     expect(upsertById(list, { id: 'b', v: 1 })).toHaveLength(2)
   })
 
-  it('addEvent ignora i doppioni e tiene il più recente in testa', () => {
-    let list = addEvent([], ev('scenario.started', {}, 1))
-    list = addEvent(list, ev('choice.made', {}, 3))
-    list = addEvent(list, ev('objective.completed', {}, 2))
-    list = addEvent(list, ev('choice.made', {}, 3))
+  it('addEvents ignora i doppioni e tiene il più recente in testa', () => {
+    let list = addEvents([], [ev('scenario.started', {}, 1)])
+    list = addEvents(list, [ev('choice.made', {}, 3), ev('objective.completed', {}, 2)])
+    list = addEvents(list, [ev('choice.made', {}, 3)])
     expect(list.map((e) => e.seq)).toEqual([3, 2, 1])
+  })
+
+  it('RF-16: oltre 50 eventi il primo obiettivo raggiunto resta nell’elenco', () => {
+    let list = addEvents([], [ev('objective.completed', { objectiveId: 'dare-allarme' }, 1)])
+    for (let seq = 2; seq <= 80; seq++) list = addEvents(list, [ev('choice.made', {}, seq)])
+    expect(list).toHaveLength(80)
+    expect(list.at(-1)?.type).toBe('objective.completed')
   })
 })
