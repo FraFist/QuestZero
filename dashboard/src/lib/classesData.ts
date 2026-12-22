@@ -66,6 +66,28 @@ export async function removeMember(classId: string, participantId: string): Prom
   return !error
 }
 
+/** Colleghi dello stesso ente che il formatore principale può aggiungere (RF-46). */
+export async function loadTrainerCandidates(classId: string): Promise<{ id: string; name: string }[] | null> {
+  const { data, error } = await supabase.rpc('class_trainer_candidates', { p_class_id: classId })
+  return error ? null : (data ?? []).map((t) => ({ id: t.id, name: t.display_name?.trim() || 'Formatore senza nome' }))
+}
+
+export async function addTrainer(classId: string, trainerId: string): Promise<boolean> {
+  const { error } = await supabase.from('class_trainers').insert({ class_id: classId, trainer_id: trainerId })
+  return !error
+}
+
+/** Il principale toglie un collega, oppure il collega esce da solo (RF-46). */
+export async function removeTrainer(classId: string, trainerId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('class_trainers')
+    .delete()
+    .eq('class_id', classId)
+    .eq('trainer_id', trainerId)
+    .select('trainer_id')
+  return !error && (data ?? []).length === 1
+}
+
 /**
  * Elimina una classe archiviata (punto 2, RF-31): spariscono iscrizioni e incontri, le sessioni
  * restano senza classe. Il database elimina solo le classi archiviate del formatore (RF-22).

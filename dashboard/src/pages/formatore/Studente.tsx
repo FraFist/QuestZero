@@ -200,7 +200,7 @@ export function Studente() {
           ) : (
             <div className="f-nul">
               <strong>Ancora nessuna prova</strong>
-              <p>Avvia una sessione VR: esito, tempo ed errori compaiono qui appena la prova finisce.</p>
+              <p>{mine ? 'Avvia una sessione VR: esito' : 'Esito'}, tempo ed errori compaiono qui appena la prova finisce.</p>
             </div>
           )}
         </section>
@@ -225,7 +225,7 @@ export function Studente() {
               <ul>
                 {sue.map((c) => (
                   <li key={c.id}>
-                    <Link to={`/classi/${c.id}/studenti`}>
+                    <Link to={`/classi/${c.id}/partecipanti`}>
                       <Copertina aspetto={lookOf(c)} />
                       <strong>{c.name}</strong>
                       {c.archived_at && <small>Archiviata</small>}

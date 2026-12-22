@@ -147,6 +147,8 @@ function PaginaSessione({ id }: { id: string }) {
   const who = participantName(session)
   const code = participantLabel(session)
   const guest = session.participant_id === null
+  // In una classe condivisa il collega guarda e scarica il report; la sessione la guida chi l'ha avviata (RF-46).
+  const mine = auth.status === 'signed_in' && auth.session.user.id === session.trainer_id
   const stato: Stato = statoDi(session.status, live.attempt)
   const waiting = stato === 'codice' || stato === 'collegato'
   const closed = session.status === 'closed'
@@ -275,7 +277,7 @@ function PaginaSessione({ id }: { id: string }) {
                     errorClassName="f-err"
                   />
                 )}
-                {!closed && (
+                {!closed && mine && (
                   <button
                     className="f-btn f-due"
                     type="button"
@@ -307,9 +309,10 @@ function PaginaSessione({ id }: { id: string }) {
                 pairing={pairing}
                 pairingError={pairingError}
                 generating={generating}
+                canPair={mine}
                 onGenerate={() => void generate()}
               />
-              {(stato === 'ok' || stato === 'ko' || stato === 'in' || stato === 'annullata') && (
+              {mine && (stato === 'ok' || stato === 'ko' || stato === 'in' || stato === 'annullata') && (
                 <div className="f-poi">
                   <button className="f-btn" type="button" disabled={busy} onClick={() => void retry()}>
                     {busy ? 'Creazione…' : `Nuova prova per ${guest ? 'l’ospite' : who}`}
@@ -338,6 +341,7 @@ function Testa({
   pairing,
   pairingError,
   generating,
+  canPair,
   onGenerate,
 }: {
   stato: Stato
@@ -348,6 +352,8 @@ function Testa({
   pairing: Pairing
   pairingError: string | null
   generating: boolean
+  /** Il codice lo genera solo chi ha avviato la sessione. */
+  canPair: boolean
   onGenerate: () => void
 }) {
   const [now, setNow] = useState(() => Date.now())
@@ -357,6 +363,14 @@ function Testa({
     return () => clearInterval(t)
   }, [pairing])
 
+  if (stato === 'codice' && !canPair) {
+    return (
+      <>
+        <h2 className="f-stato">In attesa del visore</h2>
+        <p className="f-sotto f-gr">Il codice lo genera il formatore che ha avviato la sessione. Quando il visore si collega, questa pagina si aggiorna da sola.</p>
+      </>
+    )
+  }
   if (stato === 'codice') {
     const left = pairing ? msUntil(pairing.expiresAt, now) : 0
     const valid = pairing !== null && left > 0
