@@ -1,10 +1,11 @@
-// Dati dal vivo di una sessione (RF-16, RNF-4), condivisi dalla vista del formatore e dalla
-// vista per l'aula (RF-28): tentativi ed eventi letti una volta e poi aggiornati con Realtime.
+// Dati dal vivo di una sessione (RF-16, RNF-4), per le pagine della sessione di formatore e
+// amministratore: tentativi ed eventi letti una volta e poi aggiornati con Realtime.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { tutteLeRighe } from './righe'
 import {
   EMPTY_CATALOG,
-  addEvent,
+  addEvents,
   buildCatalog,
   currentAttempt,
   upsertById,
@@ -45,7 +46,7 @@ export function useDalVivo(sessionId: string, scenarioId: string, channelName = 
     let current = true
 
     // Prima l'iscrizione a Realtime, poi la lettura: un evento arrivato nel mezzo non si perde
-    // (addEvent e upsertById ignorano i doppioni).
+    // (addEvents e upsertById ignorano i doppioni).
     const channel = supabase
       .channel(`${channelName}-${sessionId}`)
       .on(
@@ -53,7 +54,7 @@ export function useDalVivo(sessionId: string, scenarioId: string, channelName = 
         { event: 'INSERT', schema: 'public', table: 'events', filter: `session_id=eq.${sessionId}` },
         (payload) => {
           const e = payload.new as LiveEvent
-          setEvents((list) => addEvent(list, e))
+          setEvents((list) => addEvents(list, [e]))
           setFresh((s) => new Set(s).add(e.event_id))
         },
       )
@@ -69,12 +70,14 @@ export function useDalVivo(sessionId: string, scenarioId: string, channelName = 
 
     void Promise.all([
       supabase.from('attempts').select(ATTEMPT_COLUMNS).eq('session_id', sessionId),
-      supabase.from('events').select(EVENT_COLUMNS).eq('session_id', sessionId).order('seq', { ascending: false }).limit(50),
+      tutteLeRighe((da, fino) =>
+        supabase.from('events').select(EVENT_COLUMNS).eq('session_id', sessionId).order('seq', { ascending: false }).range(da, fino),
+      ),
       supabase.from('scenarios_latest').select('catalog').eq('scenario_id', scenarioId).maybeSingle(),
     ]).then(([a, e, c]) => {
       if (!current) return
       setAttempts((list) => (a.data ?? []).reduce((acc, row) => upsertById(acc, row as Attempt), list))
-      setEvents((list) => (e.data ?? []).reduce((acc, row) => addEvent(acc, row as LiveEvent), list))
+      setEvents((list) => addEvents(list, e.data as LiveEvent[]))
       setCatalog(buildCatalog(c.data?.catalog))
       setLoaded(true)
     })

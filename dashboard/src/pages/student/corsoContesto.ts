@@ -1,9 +1,10 @@
-// Dati del corso condivisi tra la pagina del corso e le sue sotto-schede (RF-21, RF-24, RF-25).
+// Dati della classe dello studente condivisi tra la pagina e le sue schede (RF-21, RF-24, RF-25).
 import { useOutletContext } from 'react-router'
 import type { Course } from '../../lib/navigation'
-import type { ProgressRow, ReviewItem, StudyMaterial } from '../../lib/study'
-import type { AttemptOverview, ErrorItem } from '../../lib/results'
+import type { ProgressRow, StudyMaterial } from '../../lib/study'
+import type { AttemptError, AttemptOverview } from '../../lib/results'
 import type { CourseModel, EntryQuizRow, Meeting } from '../../lib/courses'
+import type { Annuncio } from '../../lib/annunci'
 
 export interface CourseContext {
   course: Course
@@ -12,8 +13,15 @@ export interface CourseContext {
   model: CourseModel | null
   /** Materiale dello scenario, già ristretto alle lezioni del corso se c'è. */
   material: StudyMaterial | null
+  /** Allenamento nel browser (RF-47): indirizzo, solo se è pubblicato e acceso in questa classe. */
+  browserUrl: string | null
   /** Incontri in aula della classe (RF-34). */
   meetings: Meeting[]
+  /** Incontri non arrivati: non è come non averne. */
+  meetingsError: boolean
+  /** Annunci del formatore nella bacheca della classe (RF-42). */
+  /** null = non caricati. */
+  posts: Annuncio[] | null
   /** Il quiz d'ingresso fatto dallo studente per questo corso (RF-33), se l'ha fatto. */
   quiz: EntryQuizRow | null
   /** Ricarica i dati (dopo il quiz d'ingresso). */
@@ -21,10 +29,10 @@ export interface CourseContext {
   progress: ProgressRow[]
   /** Tentativi del corso, dal più recente. */
   attempts: AttemptOverview[]
-  errors: Map<string, ErrorItem[]>
-  review: { at: string; items: ReviewItem[] } | null
-  /** Cosa deve fare adesso lo studente (stato del corso). */
-  status: { text: string; tone: 'azione' | 'ok' | 'neutro' }
+  /** Nome del formatore della classe (migrazione 23); null fuori dalle classi o se manca. */
+  trainerName: string | null
+  /** Errori di tutti i tentativi del corso. */
+  errors: AttemptError[]
 }
 
 export function useCorso(): CourseContext {

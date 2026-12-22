@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "attempts": {
                   Row: {
-                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string
+                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"started_at": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"started_at": string
+                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"situation_id"?: string | null,"started_at": string,"variant_id"?: string | null
                   }
                   Update: {
-                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"started_at"?: string
+                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"situation_id"?: string | null,"started_at"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -24,6 +24,20 @@ isOneToOne: false
       referencedRelation: "sessions"
       referencedColumns: ["id"]
     }
+                  ]
+                },"browser_builds": {
+                  Row: {
+                    "published_at": string,"scenario_id": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "published_at"?: string,"scenario_id": string,"url": string
+                  }
+                  Update: {
+                    "published_at"?: string,"scenario_id"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"class_meetings": {
                   Row: {
@@ -71,16 +85,74 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"classes": {
+                },"class_posts": {
                   Row: {
-                    "archived_at": string | null,"course_id": string | null,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                    "author_id": string | null,"body": string | null,"class_id": string,"created_at": string,"id": string,"kind": string,"lesson_id": string | null,"meeting_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                    "author_id"?: string | null,"body"?: string | null,"class_id": string,"created_at"?: string,"id"?: string,"kind": string,"lesson_id"?: string | null,"meeting_id"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"course_id"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
+                    "author_id"?: string | null,"body"?: string | null,"class_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string | null,"meeting_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_posts_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_posts_meeting_same_class"
+      columns: ["meeting_id","class_id"]
+isOneToOne: false
+      referencedRelation: "class_meetings"
+      referencedColumns: ["id","class_id"]
+    }
+                  ]
+                },"class_trainers": {
+                  Row: {
+                    "added_at": string,"class_id": string,"trainer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"class_id": string,"trainer_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"class_id"?: string,"trainer_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_trainers_class_id_fkey"
+      columns: ["class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "class_trainers_trainer_id_fkey"
+      columns: ["trainer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"classes": {
+                  Row: {
+                    "archived_at": string | null,"browser_training": boolean,"course_id": string | null,"cover_drawing": number,"cover_image": string | null,"cover_position": number,"cover_tint": number,"created_at": string,"id": string,"name": string,"scenario_id": string,"trainer_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"browser_training"?: boolean,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name": string,"scenario_id": string,"trainer_id": string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"browser_training"?: boolean,"course_id"?: string | null,"cover_drawing"?: number,"cover_image"?: string | null,"cover_position"?: number,"cover_tint"?: number,"created_at"?: string,"id"?: string,"name"?: string,"scenario_id"?: string,"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -193,14 +265,14 @@ isOneToOne: false
                   ]
                 },"pairing_failures": {
                   Row: {
-                    "failed_at": string,"id": number
+                    "failed_at": string,"id": number,"origin_hash": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "failed_at"?: string,"id"?: never
+                    "failed_at"?: string,"id"?: never,"origin_hash"?: string | null
                   }
                   Update: {
-                    "failed_at"?: string,"id"?: never
+                    "failed_at"?: string,"id"?: never,"origin_hash"?: string | null
                   }
                   Relationships: [
                     
@@ -247,14 +319,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
+                    "avatar_path": string | null,"bio": string | null,"contact_email": string | null,"created_at": string,"display_name": string | null,"first_name": string | null,"id": string,"last_name": string | null,"organization_id": string | null,"participant_code": string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id": string,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"contact_email"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id": string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role": Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"contact_email"?: string | null,"created_at"?: string,"display_name"?: string | null,"first_name"?: string | null,"id"?: string,"last_name"?: string | null,"organization_id"?: string | null,"participant_code"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"trainer_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -327,14 +399,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string,"scenario_id": string,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string | null,"scenario_id": string,"situation_id": string | null,"situation_random": boolean,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id": string,"scenario_id": string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string | null,"scenario_id": string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   Update: {
-                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string,"scenario_id"?: string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string | null,"scenario_id"?: string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -448,7 +520,7 @@ isOneToOne: false
                   ]
                 },"attempt_overview": {
                   Row: {
-                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string,"trainer_id": string
+                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string | null,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -511,16 +583,38 @@ isOneToOne: false
 "can_see_session":
 { Args: { "p_session_id": string }; Returns: boolean
                            },
+"can_train_in_browser":
+{ Args: { "p_scenario_id": string }; Returns: boolean
+                           },
 "catalog_label":
 { Args: { "p_code": string,"p_kind": string,"p_scenario_id": string,"p_version": string }; Returns: string
+                           },
+"catalog_situations_valid":
+{ Args: { "p_catalog": Json }; Returns: boolean
                            },
 "claim_xapi_batch":
 { Args: { "p_limit"?: number }; Returns: {
               "id": number,"statement": Json,"statement_id": string
             }[]
                            },
+"class_people":
+{ Args: { "p_class_id": string }; Returns: {
+              "bio": string,"contact_email": string,"first_name": string,"is_me": boolean,"is_owner": boolean,"kind": string,"last_name": string,"organization": string,"person_id": string
+            }[]
+                           },
+"class_trainer_candidates":
+{ Args: { "p_class_id": string }; Returns: {
+              "display_name": string,"id": string
+            }[]
+                           },
 "close_inactive_sessions":
 { Args: { "p_minutes"?: number }; Returns: number
+                           },
+"course_situations":
+{ Args: { "p_course_id": string,"p_scenario_id": string }; Returns: (string)[]
+                           },
+"create_meeting_post":
+{ Args: { "p_class_id": string,"p_kind": string,"p_note": string,"p_place": string,"p_starts_at": string }; Returns: string
                            },
 "create_pairing_code":
 { Args: { "p_session_id": string }; Returns: {
@@ -541,6 +635,9 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_class_owner":
+{ Args: { "p_class_id": string }; Returns: boolean
+                           },
 "is_class_trainer":
 { Args: { "p_class_id": string }; Returns: boolean
                            },
@@ -549,6 +646,15 @@ isOneToOne: false
                            },
 "is_my_student":
 { Args: { "student_id": string }; Returns: boolean
+                           },
+"is_shared_course_student":
+{ Args: { "p_course_id": string,"p_student_id": string }; Returns: boolean
+                           },
+"is_shared_student":
+{ Args: { "p_student_id": string }; Returns: boolean
+                           },
+"is_staff_of_my_classes":
+{ Args: { "p_profile": string }; Returns: boolean
                            },
 "is_trainer":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -563,13 +669,25 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "pair_device":
-{ Args: { "p_code": string }; Returns: Json
+{ Args: { "p_code": string,"p_origin"?: string }; Returns: Json
                            },
 "privacy_required":
 { Args: { "student_id": string }; Returns: boolean
                            },
 "session_for_token":
 { Args: { "p_token": string }; Returns: string
+                           },
+"set_my_avatar":
+{ Args: { "p_path": string }; Returns: boolean
+                           },
+"set_my_contacts":
+{ Args: { "p_bio": string,"p_contact_email": string }; Returns: boolean
+                           },
+"set_my_name":
+{ Args: { "p_first_name": string,"p_last_name": string }; Returns: boolean
+                           },
+"set_student_name":
+{ Args: { "p_first_name": string,"p_last_name": string,"p_student_id": string }; Returns: boolean
                            },
 "sha256_hex":
 { Args: { "value": string }; Returns: string

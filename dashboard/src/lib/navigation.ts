@@ -24,24 +24,29 @@ export function isActive(item: MenuItem, pathname: string): boolean {
 }
 
 // Le classi sono la pagina iniziale, a carte, come in un'aula virtuale: si entra in una classe
-// e lì dentro c'è tutto. Le altre voci servono per ciò che riguarda più classi.
+// e lì dentro c'è tutto. Le altre voci servono per ciò che riguarda più classi; Sessioni raccoglie
+// le sessioni VR di tutte le classi e la creazione di una nuova.
 export const TRAINER_MENU: MenuItem[] = [
-  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/sessioni'] },
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi'] },
+  { to: '/calendario', label: 'Calendario', icon: 'calendario' },
+  { to: '/sessioni', label: 'Sessioni', icon: 'visore' },
   { to: '/studenti', label: 'Studenti', icon: 'studenti' },
   { to: '/report', label: 'Report', icon: 'report' },
 ]
 
 export const ADMIN_MENU: MenuItem[] = [
-  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/sessioni'] },
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi'] },
+  { to: '/sessioni', label: 'Sessioni', icon: 'visore' },
   { to: '/studenti', label: 'Studenti', icon: 'studenti' },
   { to: '/formatori', label: 'Formatori', icon: 'formatori' },
   { to: '/enti', label: 'Enti', icon: 'enti' },
   { to: '/report', label: 'Report', icon: 'report' },
 ]
 
-export const PARTICIPANT_MENU: MenuItem[] = [
-  { to: '/', label: 'Le mie classi', icon: 'classi', also: ['/classi', '/percorso', '/studio'] },
-  { to: '/profilo', label: 'Profilo', icon: 'profilo' },
+/** Menu dello studente (docs/da-fare-studente.md, punto 2). */
+export const STUDENT_MENU: MenuItem[] = [
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/percorso', '/studio'] },
+  { to: '/calendario', label: 'Calendario', icon: 'calendario' },
 ]
 
 /** Schede della classe per il formatore e l'amministratore. */

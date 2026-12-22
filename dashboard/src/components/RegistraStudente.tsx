@@ -2,7 +2,7 @@
 // l'amministratore, che sceglie il formatore (RF-35). Con email e password iniziale l'account è
 // subito attivo; con la sola email parte l'invito; senza email si creano solo le sessioni.
 import { useRef, useState, type FormEvent } from 'react'
-import { registerStudent, validateStudentForm, type StudentFormErrors } from '../lib/students'
+import { NAME_MAX, registerStudent, validateStudentForm, type StudentFormErrors } from '../lib/students'
 import { suggestPassword } from '../lib/accounts'
 
 export function RegistraStudente({
@@ -13,6 +13,8 @@ export function RegistraStudente({
   /** Solo per l'amministratore: i formatori tra cui scegliere. */
   trainers?: { id: string; label: string }[]
 }) {
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [code, setCode] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -20,6 +22,8 @@ export function RegistraStudente({
   const [errors, setErrors] = useState<StudentFormErrors & { trainer?: string }>({})
   const [status, setStatus] = useState<{ kind: 'ok' | 'errore'; text: string } | null>(null)
   const [sending, setSending] = useState(false)
+  const firstRef = useRef<HTMLInputElement>(null)
+  const lastRef = useRef<HTMLInputElement>(null)
   const codeRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
@@ -28,16 +32,18 @@ export function RegistraStudente({
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setStatus(null)
-    const found: StudentFormErrors & { trainer?: string } = validateStudentForm(code, email, password)
+    const found: StudentFormErrors & { trainer?: string } = validateStudentForm(code, email, password, { firstName, lastName })
     if (trainers && !chosenTrainer) found.trainer = 'Prima crea un formatore.'
     setErrors(found)
+    if (found.firstName) return firstRef.current?.focus()
+    if (found.lastName) return lastRef.current?.focus()
     if (found.participantCode) return codeRef.current?.focus()
     if (found.email) return emailRef.current?.focus()
     if (found.password) return passwordRef.current?.focus()
     if (found.trainer) return
 
     setSending(true)
-    const result = await registerStudent(code, email, { password, trainerId: trainers ? chosenTrainer : undefined })
+    const result = await registerStudent(code, email, { password, trainerId: trainers ? chosenTrainer : undefined, firstName, lastName })
     setSending(false)
 
     if (!result.ok) {
@@ -59,6 +65,8 @@ export function RegistraStudente({
             ? `Studente ${result.participantCode} registrato. Riceverà un'email per scegliere la password.`
             : `Studente ${result.participantCode} registrato. Puoi creare subito la sua sessione.`,
     })
+    setFirstName('')
+    setLastName('')
     setCode('')
     setEmail('')
     setPassword('')
@@ -76,6 +84,44 @@ export function RegistraStudente({
         </p>
       </div>
       <form className="modulo-griglia" onSubmit={onSubmit} noValidate>
+        <div className="campo">
+          <label htmlFor="nome-studente">Nome</label>
+          <input
+            id="nome-studente"
+            ref={firstRef}
+            className="input"
+            autoComplete="off"
+            maxLength={NAME_MAX}
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
+            aria-invalid={errors.firstName ? true : undefined}
+            aria-describedby={errors.firstName ? 'nome-errore' : undefined}
+          />
+          {errors.firstName && (
+            <span id="nome-errore" className="errore-campo">
+              {errors.firstName}
+            </span>
+          )}
+        </div>
+        <div className="campo">
+          <label htmlFor="cognome-studente">Cognome</label>
+          <input
+            id="cognome-studente"
+            ref={lastRef}
+            className="input"
+            autoComplete="off"
+            maxLength={NAME_MAX}
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            aria-invalid={errors.lastName ? true : undefined}
+            aria-describedby={errors.lastName ? 'cognome-errore' : undefined}
+          />
+          {errors.lastName && (
+            <span id="cognome-errore" className="errore-campo">
+              {errors.lastName}
+            </span>
+          )}
+        </div>
         <div className="campo">
           <label htmlFor="codice">Codice studente</label>
           <input
@@ -139,7 +185,7 @@ export function RegistraStudente({
               spellCheck={false}
               value={password}
               disabled={!email.trim()}
-              placeholder={email.trim() ? 'Almeno 8 caratteri' : 'Prima scrivi l’email'}
+              placeholder={email.trim() ? 'Almeno 8 caratteri' : 'Serve l’email'}
               onChange={(e) => setPassword(e.target.value)}
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={errors.password ? 'password-errore' : undefined}

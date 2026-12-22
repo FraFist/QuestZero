@@ -68,7 +68,7 @@ function Riga({ m, onRemove }: { m: Meeting; onRemove?: () => void }) {
   const d = new Date(m.starts_at)
   return (
     <li className="incontro">
-      <span className="agenda-data tono-lavanda" aria-hidden="true">
+      <span className="agenda-data" aria-hidden="true">
         <span className="agenda-giorno">{d.getDate()}</span>
         <span className="agenda-mese">{d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '')}</span>
       </span>

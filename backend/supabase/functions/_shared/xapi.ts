@@ -40,6 +40,8 @@ const EXT = {
   errorCode: `${BASE}/xapi/ext/error-code`,
   sequenceRespected: `${BASE}/xapi/ext/sequence-respected`,
   level: `${BASE}/xapi/ext/level`,
+  situation: `${BASE}/xapi/ext/situation`,
+  variant: `${BASE}/xapi/ext/variant`,
 } as const;
 
 // deno-lint-ignore no-explicit-any
@@ -117,8 +119,15 @@ export function buildStatements(event: VrEvent, ctx: StatementContext): Statemen
       // Resta nel backend, non va all'LRS (contratto).
       return [];
 
-    case "scenario.started":
-      return [make(VERBS.initialized, scenario, undefined, false)];
+    case "scenario.started": {
+      const statement = make(VERBS.initialized, scenario, undefined, false);
+      // Situazione e variante giocate (RF-37), solo se il visore le manda.
+      const extensions: Statement = {};
+      if (typeof p.situationId === "string") extensions[EXT.situation] = p.situationId;
+      if (typeof p.variantId === "string") extensions[EXT.variant] = p.variantId;
+      if (Object.keys(extensions).length > 0) statement.context.extensions = extensions;
+      return [statement];
+    }
 
     case "objective.completed": {
       const total = p.objectivesTotal as number;

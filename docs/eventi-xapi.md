@@ -4,13 +4,14 @@ Questo è il contratto tra client VR (Unity) e backend. È la fonte di verità: 
 
 Requisiti coperti: RF-4, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RNF-5, RNF-9, RNF-11, RNF-12, RNF-13, RNF-14, RNF-18, RNF-19 (vedi `docs/requisiti.md`).
 
-Stato: **bozza 0.8**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
+Stato: **bozza 0.9**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
 - 0.2: il catalogo dello scenario sta nella tabella `scenarios` e la dashboard lo legge da lì (niente copie nella dashboard). Gli eventi non cambiano, `schemaVersion` resta 1.
 - 0.3: abbinamento visore ↔ sessione con codice di 6 cifre e token di sessione; `privacy.accepted` solo se il partecipante non ha già accettato (una volta per partecipante); tolto `aborted_by_trainer` (fuori MVP); le violazioni di zona contano negli errori più frequenti (RF-18); indirizzi reali delle Edge Functions. `schemaVersion` resta 1: nessun client è ancora stato scritto con la versione precedente.
 - 0.4: limite generale ai codici sbagliati (`429`) al posto di "5 tentativi di fila" (con il solo codice il backend non sa a quale sessione si riferisce un tentativo sbagliato); nuovo abbinamento per un visore riavviato; scadenza massima del token a 7 giorni.
 - 0.5: risposta di `events` con `accepted` e `rejected` (un evento sbagliato non blocca gli altri), codici di errore dell'intera richiesta (`400`, `401`, `403`, `413`), massimo 100 eventi per richiesta.
 - 0.6: IRI verificati sul profilo xAPI-SG ufficiale; `error.committed` diventa `failed` su un'attività per codice di errore (il profilo non prevede `interacted` per gli errori); scelta documentata per `initialized`.
 - 0.7: chiusura della sessione dal formatore o dopo 30 minuti di inattività (RF-23); partecipante registrabile con il solo codice, email facoltativa; LRS online scelto (LRS.io di Veracity). Gli eventi non cambiano.
+- 0.9 (18/12/2026): **situazione** scelta dal formatore e **variante** scelta dal visore (RF-37; studio degli scenari del 18/12). Il catalogo può elencare le `situations` dello scenario (es. ciabatta sovraccarica, quadro elettrico); il formatore, creando la sessione, ne sceglie una oppure "Casuale", che il backend estrae subito. `pair` restituisce in più `situationId`, `lastSeq` e `lastAttemptNumber`; `scenario.started` ha i campi facoltativi `situationId` e `variantId`. Tutti campi aggiunti: un client vecchio continua a funzionare, `schemaVersion` resta 1. Gli errori critici proposti nello stesso studio non sono ancora in questa versione. Sempre nella 0.9: il corso della classe può limitare le situazioni proponibili: un modulo VR del corso elenca le sue `situations` e "Casuale" estrae solo tra quelle (RF-39) e il formatore può creare una sessione per un **ospite** senza account (RF-38): per il visore non cambia nulla, ma gli eventi dell'ospite non diventano statement xAPI.
 - 0.8 (16/12/2026): solo la mappatura xAPI, **gli eventi del visore non cambiano** (`schemaVersion` resta 1, nessun impatto su Unity). A fine scenario completato si aggiunge uno statement `passed` o `failed` sullo scenario, il verbo che i gestionali (LMS) leggono per l'esito; `result.score.scaled` (obiettivi completati sul totale, da 0 a 1); `homePage` dell'attore configurabile, per far coincidere il codice partecipante con l'utente del gestionale dell'azienda. Motivo: ricerca del 16/12 sull'integrazione con i gestionali aziendali. xAPI resta uno dei formati di uscita, accanto a CSV e PDF (RF-29, RF-30).
 
 ## Principi
@@ -24,6 +25,9 @@ Stato: **bozza 0.8**, da confermare con lo sviluppatore Unity. I punti aperti so
 - **Partecipante**: registrato dal formatore (RF-20) con un codice partecipante (es. `P-0042`); l'email è facoltativa e serve solo per invitarlo a consultare i propri risultati nella dashboard. L'email resta nel sistema di autenticazione (RNF-19): visore, eventi e xAPI conoscono solo il codice, e il visore nemmeno quello.
 - **Sessione**: creata dal formatore dalla dashboard scegliendo un partecipante (RF-11). Una sessione = un partecipante davanti al visore. Il visore si collega alla sessione con un codice di abbinamento (vedi [Avvio sul visore](#avvio-sul-visore)).
 - **Chiusura della sessione** (RF-23): la chiude il formatore dalla dashboard, oppure il backend da solo dopo **30 minuti di inattività**, cioè senza eventi ricevuti dal visore e senza abbinamenti (conta l'ora di arrivo al server, non quella del visore). Una sessione chiusa non si riapre e non accetta nuovi abbinamenti; il token del visore resta valido ancora 24 ore per svuotare la coda.
+- **Situazione** (RF-37): quale emergenza succede nel magazzino, cioè cosa prende fuoco (es. `ciabatta-imballaggi`: una ciabatta sovraccarica sotto il banco imballaggi). Le situazioni sono elencate nel catalogo dello scenario (`situations`): il magazzino resta **uno scenario solo**, così classi, materiale di studio e riepiloghi non cambiano. Il formatore, quando crea la sessione, sceglie una situazione oppure "Casuale": in quel caso il backend ne estrae una subito, la salva nella sessione e il formatore vede quale è uscita. Tutti i tentativi della sessione usano la stessa situazione. Il backend non interpreta le situazioni: le conserva come stringhe opache (RNF-14).
+- **Ospite** (RF-38): persona senza account che prova il visore, per esempio in una demo. La sessione non ha uno studente: gli eventi si salvano e il formatore li vede, ma non producono statement xAPI (manca il codice partecipante, che è l'actor), non entrano in classi né riepiloghi e l'accettazione dell'informativa non si salva. Per il visore è una sessione come le altre; `privacyRequired` è sempre `true` se c'è un'informativa in vigore.
+- **Variante** (RF-37): dentro una situazione, i dettagli che cambiano a ogni tentativo (quale dei banchi ha la ciabatta difettosa, quali estintori ci sono, se c'è il collega). La sceglie il **visore** all'inizio di ogni tentativo e la comunica in `scenario.started` (`variantId`), così chi ripete non sa in anticipo dove sarà il fuoco.
 - **Tentativo**: una esecuzione dello scenario dall'inizio alla fine. Una sessione può avere più tentativi (RF-3); lo storico dei tentativi è RF-4.
 - **Catalogo dello scenario**: file di configurazione che elenca obiettivi, punti di decisione, codici di errore con le etichette leggibili e i criteri di superamento (RNF-15). Lo usano il client per lo scenario e la dashboard per le etichette. La dashboard lo legge dal backend, mai da una copia nel proprio codice (vedi [Catalogo dello scenario](#catalogo-dello-scenario-esempio)).
 
@@ -68,8 +72,12 @@ Il partecipante ha accettato l'informativa nel visore. L'accettazione vale una v
 ### `scenario.started` (RF-12)
 Inizia un tentativo, dopo la familiarizzazione con i comandi (RF-10).
 ```json
-{ "attemptNumber": 1, "clientVersion": "0.3.0" }
+{ "attemptNumber": 1, "clientVersion": "0.3.0", "situationId": "ciabatta-imballaggi", "variantId": "banco-2-senza-collega" }
 ```
+- `attemptNumber`: progressivo dei tentativi della sessione, parte da 1. Se il visore si abbina di nuovo alla stessa sessione continua da `lastAttemptNumber + 1` (vedi [Avvio sul visore](#avvio-sul-visore)).
+- `situationId` (facoltativo, dalla 0.9): la situazione giocata, cioè quella ricevuta con l'abbinamento. Si omette se lo scenario non ha situazioni.
+- `variantId` (facoltativo, dalla 0.9): la variante estratta dal visore per questo tentativo. Stesso formato degli ID (minuscole, cifre, trattini); conviene che si legga da sola (es. `banco-2-senza-collega`), perché la dashboard la mostra così com'è. Si omette se la situazione non ha varianti.
+- Il backend salva entrambi nel tentativo senza controllarli sul catalogo.
 
 ### `objective.completed` (RF-5, RF-6)
 Completato un obiettivo intermedio.
@@ -133,10 +141,15 @@ Il visore non ha un account e non conosce email o password (RNF-19). Si collega 
      "sessionId": "c2a1e7d4-5b6f-4e8a-9c0d-1f2e3a4b5c6d",
      "sessionToken": "<token opaco>",
      "scenarioId": "incendio-magazzino",
+     "situationId": "ciabatta-imballaggi",
      "privacyRequired": true,
-     "privacyNoticeVersion": "2026-12-01"
+     "privacyNoticeVersion": "2026-12-01",
+     "lastSeq": 0,
+     "lastAttemptNumber": 0
    }
    ```
+   - `situationId` (dalla 0.9, RF-37): la situazione da caricare, scelta dal formatore o estratta dal backend per "Casuale". È `null` solo se lo scenario non ha situazioni. Se il visore non la conosce (app più vecchia del catalogo), mostra "Questa situazione non è su questo visore" e chiede un nuovo codice, come per uno scenario sconosciuto.
+   - `lastSeq` e `lastAttemptNumber` (dalla 0.9): il `seq` più alto e il numero di tentativo più alto **già salvati dal backend** per questa sessione (0 se nessuno). Il visore riparte da `max(numero sul proprio disco, numero ricevuto) + 1`: così la numerazione non ricomincia da 1 quando la sessione continua su un altro visore o dopo aver cancellato i dati dell'app. Gli eventi ancora in coda sul visore il backend non li conosce: per questo vale il massimo dei due.
 4. Il visore conserva `sessionToken` su disco, insieme alla coda degli eventi, e lo manda in ogni chiamata nell'intestazione `Authorization: Bearer <sessionToken>`.
 
 Regole:
@@ -144,7 +157,7 @@ Regole:
 - Il token resta valido fino a 24 ore dopo la chiusura della sessione, così una coda rimasta sul visore per una rete caduta si può ancora svuotare (RNF-9). In ogni caso scade 7 giorni dopo l'emissione, anche se la sessione non viene chiusa.
 - Codice sbagliato, scaduto o già usato: risposta `404`, il visore chiede di nuovo il codice.
 - Troppi tentativi: dopo 20 codici sbagliati in 10 minuti (da qualunque visore) l'abbinamento risponde `429` finché la finestra di 10 minuti non scende sotto la soglia. Il visore mostra "riprova tra qualche minuto". Con un milione di codici possibili e 10 minuti di validità, indovinarne uno è praticamente impossibile.
-- Visore riavviato a sessione già iniziata: il formatore genera un nuovo codice per la stessa sessione e il visore si abbina di nuovo. Riceve un nuovo token; anche i token precedenti restano validi, così la coda salvata su disco si può ancora inviare.
+- Visore riavviato a sessione già iniziata: il formatore genera un nuovo codice per la stessa sessione e il visore si abbina di nuovo. Riceve un nuovo token; anche i token precedenti restano validi, così la coda salvata su disco si può ancora inviare. Numerazione di eventi e tentativi: vedi `lastSeq` e `lastAttemptNumber` sopra.
 - Nessun dato del partecipante nella risposta: né email né codice partecipante.
 
 ## Trasporto
@@ -202,7 +215,7 @@ Vocabolario: profilo xAPI for Serious Games (xAPI-SG), `https://w3id.org/xapi/se
 | Evento | Verbo | Oggetto (tipo) | Result / estensioni |
 |---|---|---|---|
 | `privacy.accepted` | — | — | Non inviato all'LRS: resta nel backend. |
-| `scenario.started` | initialized `http://adlnet.gov/expapi/verbs/initialized` | scenario (serious-game) | — |
+| `scenario.started` | initialized `http://adlnet.gov/expapi/verbs/initialized` | scenario (serious-game) | dalla 0.9, solo se presenti: `context.extensions` `https://questzero.it/xapi/ext/situation` = `situationId` e `https://questzero.it/xapi/ext/variant` = `variantId` |
 | `objective.completed` | completed `http://adlnet.gov/expapi/verbs/completed` | obiettivo (quest) | `score.raw` = `pointsAwarded` |
 | `objective.completed` | progressed `http://adlnet.gov/expapi/verbs/progressed` | scenario (serious-game) | ext. progress = `objectivesCompleted / objectivesTotal` |
 | `choice.made` | selected `https://w3id.org/xapi/adb/verbs/selected` | punto di decisione (question) | `response` = `optionId`, `success` = `correct` |
@@ -294,10 +307,16 @@ I contenuti reali li fornisce l'esperto di sicurezza (D2): gli ID qui sotto sono
     { "code": "estintore-acqua-su-quadro-elettrico", "label": "Acqua su incendio elettrico" }
   ],
   "zones": [ { "id": "zona-fumo-denso", "label": "Zona di fumo denso" } ],
+  "situations": [
+    { "id": "ciabatta-imballaggi", "label": "Ciabatta sovraccarica sotto il banco", "description": "Una ciabatta surriscaldata incendia uno scatolone nell'area imballaggi." },
+    { "id": "quadro-elettrico", "label": "Quadro elettrico in fiamme" }
+  ],
   "passCriteria": { "maxErrors": 2, "maxCompletionTimeMs": 600000, "sequenceRequired": true }
 }
 ```
 `passCriteria` è l'unico posto in cui stanno le soglie di superamento (RNF-15).
+
+`situations` (facoltativo, dalla 0.9, RF-37) elenca le situazioni dello scenario: `id` (minuscole, cifre e trattini, tutti diversi), `label` mostrata al formatore nel menu "Situazione", `description` facoltativa. Se manca o è vuoto, il formatore non sceglie nulla e `situationId` è `null`. "Casuale" estrae dall'elenco della versione più recente del catalogo, limitato alle situazioni previste dal corso della classe, se un suo modulo VR le elenca (RF-39). Gli `id` devono restare stabili tra versioni, come gli `errorCode`. Una situazione nuova si aggiunge pubblicando una nuova versione del catalogo, senza toccare backend e dashboard (RNF-14).
 
 ## Punti aperti
 - Nessuno al momento. Decisi in 0.7: chiusura della sessione (vedi Concetti) e LRS di prova (in locale SQL LRS di Yet Analytics in Docker, online LRS.io di Veracity, piano gratuito).

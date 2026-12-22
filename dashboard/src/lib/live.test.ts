@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addEvent, buildCatalog, currentAttempt, describeEvent, elapsedMs, upsertById, type LiveEvent } from './live'
+import { addEvents, buildCatalog, currentAttempt, describeEvent, elapsedMs, upsertById, type LiveEvent } from './live'
 
 // Catalogo come quello di prova (backend/supabase/seed.sql).
 const catalog = buildCatalog({
@@ -7,6 +7,7 @@ const catalog = buildCatalog({
   choices: [{ id: 'tipo-estintore', label: "Scelta dell'estintore" }],
   errors: [{ code: 'estintore-acqua-su-quadro-elettrico', label: 'Acqua su incendio elettrico' }],
   zones: [{ id: 'zona-fumo-denso', label: 'Zona di fumo denso' }],
+  situations: [{ id: 'quadro-elettrico', label: 'Quadro elettrico in fiamme' }],
 })
 
 const ev = (type: string, payload: object, seq = 1): LiveEvent => ({
@@ -19,6 +20,14 @@ const ev = (type: string, payload: object, seq = 1): LiveEvent => ({
 })
 
 describe('describeEvent (RF-16, etichette dal catalogo RNF-14)', () => {
+  it('RF-37: inizio tentativo con situazione (etichetta del catalogo) e variante', () => {
+    expect(
+      describeEvent(ev('scenario.started', { attemptNumber: 2, situationId: 'quadro-elettrico', variantId: 'quadro-2' }), catalog)
+        .text,
+    ).toBe('Tentativo 2 iniziato: Quadro elettrico in fiamme, variante quadro-2')
+    expect(describeEvent(ev('scenario.started', { attemptNumber: 1 }), catalog).text).toBe('Tentativo 1 iniziato')
+  })
+
   it('obiettivo con etichetta, avanzamento e punti', () => {
     const d = describeEvent(
       ev('objective.completed', { objectiveId: 'dare-allarme', objectivesCompleted: 1, objectivesTotal: 2, pointsAwarded: 10 }),
@@ -94,11 +103,17 @@ describe('aggiornamenti in tempo reale', () => {
     expect(upsertById(list, { id: 'b', v: 1 })).toHaveLength(2)
   })
 
-  it('addEvent ignora i doppioni e tiene il più recente in testa', () => {
-    let list = addEvent([], ev('scenario.started', {}, 1))
-    list = addEvent(list, ev('choice.made', {}, 3))
-    list = addEvent(list, ev('objective.completed', {}, 2))
-    list = addEvent(list, ev('choice.made', {}, 3))
+  it('addEvents ignora i doppioni e tiene il più recente in testa', () => {
+    let list = addEvents([], [ev('scenario.started', {}, 1)])
+    list = addEvents(list, [ev('choice.made', {}, 3), ev('objective.completed', {}, 2)])
+    list = addEvents(list, [ev('choice.made', {}, 3)])
     expect(list.map((e) => e.seq)).toEqual([3, 2, 1])
+  })
+
+  it('RF-16: oltre 50 eventi il primo obiettivo raggiunto resta nell’elenco', () => {
+    let list = addEvents([], [ev('objective.completed', { objectiveId: 'dare-allarme' }, 1)])
+    for (let seq = 2; seq <= 80; seq++) list = addEvents(list, [ev('choice.made', {}, seq)])
+    expect(list).toHaveLength(80)
+    expect(list.at(-1)?.type).toBe('objective.completed')
   })
 })

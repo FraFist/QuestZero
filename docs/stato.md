@@ -4,7 +4,7 @@ Aggiornato al **16/12/2026**. Serve a chi riprende il lavoro (anche in una nuova
 Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.8), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
 
 ## In una riga
-Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, vista per l'aula, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali) e le **classi** del formatore; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11, la 12 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
+Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali) e le **classi** del formatore; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11, la 12 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
 
 ## Fatto
 
@@ -25,9 +25,15 @@ Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pa
 | Migrazione 12 — classi | `classes` (nome, scenario, formatore, archiviabile) e `class_members` (solo studenti del formatore, anche in più classi); `sessions.class_id` facoltativo e controllato; `attempt_overview` con la classe | RF-31, RF-22, RNF-11 |
 | Migrazione 13 — corsi | `courses`: corsi per livello (lezioni prima/dopo, quiz d'ingresso, moduli VR; JSON versionato e immutabile); `classes.course_id` facoltativo; `entry_quiz_results` (risposte giuste contate dal database); `class_meetings` (data, luogo, tipo). Seed: corsi antincendio livello 1, 2 e 3 e 7 lezioni nuove dalla dispensa, segnate `draft` | RF-32, RF-33, RF-34 |
 | Migrazione 14 — enti | `organizations` e `organization_courses`: enti clienti e corsi offerti; ente del formatore (`profiles.organization_id`), studenti e classi seguono il formatore; il formatore crea classi solo con i corsi del suo ente | RF-36, RNF-11 |
+| Migrazione 17 — nomi degli studenti | `profiles.first_name` e `last_name` (tutti e due o nessuno, solo per gli studenti); `set_student_name` li cambia solo per il formatore dello studente o l'amministratore; `attempt_overview` e xAPI non li hanno | RF-17, RF-20, RF-22, RNF-19 |
+| Migrazione 18 — eliminare le classi | Si elimina solo una classe archiviata, dal suo formatore; `sessions.class_id` passa a "nessuna classe" quando la classe sparisce, iscrizioni e incontri si cancellano | RF-31, RF-22 |
+| Migrazione 19 — aspetto delle classi | `classes.cover_tint` e `cover_drawing` (0-5): colore e disegno della copertina, a caso per le classi nuove, quelli di prima per le classi già create; li cambia solo il formatore della classe | RF-31, RF-22 |
+| Migrazione 20 — proprio nome | Nome e cognome anche per formatori e amministratori; `set_my_name` cambia solo il proprio, e il nome mostrato (`display_name`) si tiene allineato da solo | RF-22, RNF-11 |
+| Migrazione 21 — annunci | Tabella `class_posts` (avviso, incontro, lezione): scrive ed elimina il formatore della classe attiva, leggono gli iscritti; `create_meeting_post` crea incontro e annuncio insieme; eliminare l'annuncio elimina l'incontro e viceversa | RF-42, RF-34, RF-22 |
+| Migrazione 22 — immagini | Spazi file privati `copertine` (10 MB) e `profili` (5 MB), solo JPG, PNG e WebP; `classes.cover_image` e `cover_position`, `profiles.avatar_path`; carica il formatore della classe o la persona stessa, vedono chi vede la classe o la persona e l'amministratore; `set_my_avatar` | RF-31, RF-22, RNF-11 |
 | Edge Function `pair` | Abbinamento del visore con il codice | contratto "Avvio sul visore" |
 | Edge Function `events` | Controllo degli eventi, traduzione xAPI (dalla 0.8 anche `passed`/`failed` e `score.scaled`, `homePage` configurabile con `XAPI_ACTOR_HOMEPAGE`), salvataggio | RF-12, RF-15, RNF-13 |
-| Edge Function `invite-participant` | Il formatore registra uno studente: con email (invito) o con il solo codice | RF-20, RF-22 |
+| Edge Function `invite-participant` | Il formatore registra uno studente con nome e cognome: con email (invito) o con il solo codice | RF-20, RF-22 |
 | Edge Function `xapi-sender` | Invio della coda all'LRS (xAPI 1.0.3), statement sbagliati isolati | RF-15, RNF-5 |
 
 Regole di accesso nel database (RLS): lo studente vede solo i propri dati, il formatore solo i propri studenti e sessioni, l'amministratore tutto, chi non ha fatto il login niente. Codici e token salvati solo come impronta SHA-256. L'email dello studente non esce mai dal sistema di login (RNF-19).
@@ -54,7 +60,6 @@ Schede (16/12, classi come un'aula virtuale):
 | Studia (studente) | Lezioni da fare prima del visore e di approfondimento, con domande di autoverifica e spiegazioni; ripasso delle lezioni collegate agli errori dell'ultima simulazione | RF-24, RF-25 |
 | Studio (formatore) | Colonna "Studio" nell'elenco studenti e tabella lezione per lezione nella pagina dello studente | RF-26 |
 | Debriefing | Aprendo un tentativo: linea del tempo degli eventi, errori in rosso, primo errore | RF-27 |
-| Vista per l'aula | Dalla sessione, in una nuova scheda: numeri grandi e ultimi eventi, senza dati personali | RF-28 |
 | Riepilogo per l'azienda | Scenario e periodo; cifre del gruppo, tabella per studente, errori più frequenti del gruppo; download CSV (Excel) e PDF per il fascicolo | RF-29, RF-30 |
 | Corsi | Nuova classe sceglie il corso (livello 1, 2, 3) o solo lo scenario; nella bacheca della classe incontri in aula e argomenti deboli dal quiz d'ingresso; lezioni filtrate per corso. Studente: percorso a tappe Prima / In aula / Dopo e quiz d'ingresso | RF-32, RF-33, RF-34 |
 | Classe | Bacheca con attività e cosa fare adesso, lezioni con avanzamento del gruppo, persone e iscrizioni, risultati con CSV/PDF; filtro per classe in Studenti, Nuova sessione e Report | RF-31 |
@@ -133,7 +138,7 @@ Da segnalare al docente e nella relazione (elenco completo in testa a `requisiti
 - Studente registrabile con il solo codice, email facoltativa (RF-20, A8).
 - Interruzione dalla dashboard esplicitamente fuori dall'MVP.
 - LRS di prova scelto (D1).
-- Formazione ibrida: area di studio, debriefing, vista per l'aula, export CSV e PDF di gruppo (RU-9, RF-24–RF-30).
+- Formazione ibrida: area di studio, debriefing, export CSV e PDF di gruppo (RU-9, RF-24–RF-27, RF-29, RF-30). La vista per l'aula (RF-28) è stata eliminata il 21/12/2026.
 - Classi del formatore (RF-31): i gruppi erano fuori perimetro.
 
 ## Cose da sapere sull'ambiente locale (Windows)

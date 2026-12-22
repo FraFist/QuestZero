@@ -6,12 +6,20 @@ import { AuthProvider } from './lib/AuthProvider'
 import { useAuth } from './lib/auth-context'
 import { mustSetPassword, supabase } from './lib/supabase'
 import { Layout } from './components/Layout'
-import { ADMIN_MENU, PARTICIPANT_MENU, TRAINER_MENU } from './lib/navigation'
+import { Classi as FClassi } from './pages/formatore/Classi'
+import { Sessioni as FSessioni } from './pages/formatore/Sessioni'
+import { Sessione as FSessione } from './pages/formatore/Sessione'
+import { NuovaSessione as FNuovaSessione } from './pages/formatore/NuovaSessione'
+import { Calendario as FCalendario } from './pages/formatore/Calendario'
+import { Studente as FStudente } from './pages/formatore/Studente'
+import { Studenti as FStudenti } from './pages/formatore/Studenti'
+import { Report as FReport } from './pages/formatore/Report'
+import { Classe as FClasse } from './pages/formatore/Classe'
+import { LayoutFormatore, LayoutStudente } from './components/formatore/LayoutFormatore'
+import { ADMIN_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
-import { Aula } from './pages/Aula'
-import { Studenti } from './pages/trainer/Studenti'
 import { Studente } from './pages/trainer/Studente'
 import { ErroriFrequenti } from './pages/trainer/ErroriFrequenti'
 import { Riepilogo } from './pages/trainer/Riepilogo'
@@ -22,13 +30,14 @@ import { Lezioni } from './pages/trainer/classe/Lezioni'
 import { Persone } from './pages/trainer/classe/Persone'
 import { Risultati } from './pages/trainer/classe/Risultati'
 import { Report } from './pages/trainer/Report'
-import { NuovaSessione } from './pages/trainer/NuovaSessione'
 import { Sessione } from './pages/trainer/Sessione'
+import { Sessioni } from './pages/trainer/Sessioni'
 import { ImpostaPassword } from './pages/ImpostaPassword'
 import { LeMieClassi } from './pages/student/LeMieClassi'
 import { Corso } from './pages/student/Corso'
 import { CorsoBacheca } from './pages/student/CorsoBacheca'
 import { CorsoLezioni } from './pages/student/CorsoLezioni'
+import { CorsoPartecipanti } from './pages/student/CorsoPartecipanti'
 import { CorsoRisultati } from './pages/student/CorsoRisultati'
 import { QuizIngresso } from './pages/student/QuizIngresso'
 import { Profilo } from './pages/student/Profilo'
@@ -91,6 +100,25 @@ function Pages() {
     )
   }
 
+  if (auth.status === 'error') {
+    return (
+      <main className="pagina">
+        <h1>Profilo non caricato</h1>
+        <div className="avviso avviso-errore" role="alert">
+          Il server non risponde: controlla la connessione e riprova.
+        </div>
+        <div>
+          <button className="btn btn-primario" type="button" onClick={() => window.location.reload()}>
+            Riprova
+          </button>{' '}
+          <button className="btn btn-secondario" type="button" onClick={() => void supabase.auth.signOut()}>
+            Esci
+          </button>
+        </div>
+      </main>
+    )
+  }
+
   if (auth.status === 'no_profile') {
     return (
       <main className="pagina">
@@ -114,20 +142,26 @@ function Pages() {
   return (
     <Routes>
       <Route path="/login" element={inUscita() ? <Login /> : <Navigate to="/" replace />} />
-      {/* Vista per l'aula (RF-28): senza menu, da proiettare. */}
-      {(role === 'trainer' || role === 'admin') && <Route path="aula/:id" element={<Aula />} />}
       {role === 'trainer' && (
-        <Route element={<Layout menu={TRAINER_MENU} />}>
-          {classRoutes}
-          <Route path="studenti" element={<Studenti />} />
-          <Route path="studenti/:id" element={<Studente />} />
-          {reportRoutes}
-          <Route path="sessioni/nuova" element={<NuovaSessione />} />
-          <Route path="sessioni/:id" element={<Sessione />} />
+        <Route element={<LayoutFormatore />}>
+          <Route index element={<FClassi />} />
+          <Route path="sessioni" element={<FSessioni />} />
+          <Route path="calendario" element={<FCalendario />} />
+          <Route path="studenti" element={<FStudenti />} />
+          <Route path="sessioni/nuova" element={<FNuovaSessione />} />
+          <Route path="sessioni/:id" element={<FSessione />} />
+          <Route path="classi" element={<Navigate to="/" replace />} />
+          <Route path="classi/:id" element={<FClasse />} />
+          <Route path="classi/:id/:scheda" element={<FClasse />} />
+          <Route path="studenti/:id" element={<FStudente />} />
+          <Route path="report" element={<FReport />} />
+          <Route path="report/errori" element={<Navigate to="/report" replace />} />
+          <Route path="riepilogo" element={<RedirectWithSearch to="/report" />} />
+          <Route path="errori" element={<Navigate to="/report" replace />} />
         </Route>
       )}
       {role === 'participant' && (
-        <Route element={<Layout menu={PARTICIPANT_MENU} />}>
+        <Route element={<LayoutStudente />}>
           <Route
             element={
               <InformativaPrivacy userId={auth.session.user.id}>
@@ -136,11 +170,13 @@ function Pages() {
             }
           >
             <Route index element={<LeMieClassi />} />
+            <Route path="calendario" element={<FCalendario soloLettura />} />
             {/* Il corso: una classe (RF-31) o uno scenario fatto fuori dalle classi. */}
             {['classi/:id', 'percorso/:scenarioId'].map((path) => (
               <Route key={path} path={path} element={<Corso />}>
                 <Route index element={<CorsoBacheca />} />
                 <Route path="lezioni" element={<CorsoLezioni />} />
+                <Route path="partecipanti" element={<CorsoPartecipanti />} />
                 <Route path="risultati" element={<CorsoRisultati />} />
                 <Route path="quiz" element={<QuizIngresso />} />
               </Route>
@@ -164,6 +200,7 @@ function Pages() {
           <Route path="formatori" element={<AdminFormatori />} />
           <Route path="enti" element={<Enti />} />
           {reportRoutes}
+          <Route path="sessioni" element={<Sessioni />} />
           <Route path="sessioni/:id" element={<Sessione />} />
         </Route>
       )}

@@ -1,13 +1,15 @@
-// Riepilogo di gruppo per l'azienda (RF-30): esiti, errori più frequenti del gruppo e studio,
+// Riepilogo di gruppo per l'azienda (RF-30): esiti ed errori più frequenti del gruppo,
 // da allegare al fascicolo del corso. Funzioni pure, testate in riepilogo.test.ts.
-// Solo codici studente (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
+// Codice e, se c'è, nome dello studente (punto 1); mai l'email (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
 import { formatDuration } from './format'
 import { OUTCOME_LABELS, outcomeOf, type AttemptOverview, type AttemptError } from './results'
-import { studyLine, summarizeStudy, type ProgressRow, type StudyMaterial } from './study'
+import { confrontaPersone, nomeCompleto, type Persona } from './nomi'
 
 export interface StudentRow {
   participantId: string
   code: string
+  /** Nome e cognome, null se lo studente non li ha. */
+  name: string | null
   attempts: number
   /** Ha superato lo scenario almeno una volta. */
   passed: boolean
@@ -16,7 +18,6 @@ export interface StudentRow {
   /** Tempo migliore tra i tentativi superati. */
   bestTime: string
   errors: number
-  study: string
 }
 
 export interface GroupSummary {
@@ -32,8 +33,7 @@ export interface GroupSummary {
 export function buildGroupSummary(
   attempts: AttemptOverview[],
   errors: AttemptError[],
-  material: StudyMaterial | null,
-  progress: ProgressRow[],
+  people: Map<string, Persona> = new Map(),
 ): GroupSummary {
   const byStudent = new Map<string, AttemptOverview[]>()
   for (const a of attempts) {
@@ -50,16 +50,17 @@ export function buildGroupSummary(
     return {
       participantId: id,
       code: last.participant_code ?? '—',
+      name: nomeCompleto(people.get(id)),
       attempts: list.length,
       passed: sorted.some((a) => outcomeOf(a) === 'superato'),
       lastOutcome: OUTCOME_LABELS[outcomeOf(last)],
       lastDate: last.started_at,
       bestTime: passedTimes.length ? formatDuration(Math.min(...passedTimes)) : '—',
       errors: list.reduce((n, a) => n + a.errors_total, 0),
-      study: material ? studyLine(summarizeStudy(material, progress.filter((p) => p.participant_id === id))) : '—',
     }
   })
-  rows.sort((a, b) => a.code.localeCompare(b.code))
+  const persona = (r: StudentRow) => people.get(r.participantId) ?? { code: r.code, firstName: null, lastName: null }
+  rows.sort((a, b) => confrontaPersone(persona(a), persona(b)))
 
   const ids = new Set(attempts.map((a) => a.attempt_id))
   const studentOf = new Map(attempts.map((a) => [a.attempt_id, a.participant_id]))

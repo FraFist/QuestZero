@@ -1,7 +1,6 @@
 // Test dell'export CSV (RF-29, RNF-19).
 import { describe, expect, it } from 'vitest'
 import { CSV_HEADER, attemptsCsv, csvCell } from './csv'
-import { parseMaterial } from './study'
 import type { AttemptOverview } from './results'
 
 function attempt(over: Partial<AttemptOverview>): AttemptOverview {
@@ -15,11 +14,6 @@ function attempt(over: Partial<AttemptOverview>): AttemptOverview {
   } as AttemptOverview
 }
 
-const material = parseMaterial({ scenarioId: 'incendio', version: '1.0.0', title: 'x', lessons: [
-  { id: 'l1', title: 'L1', phase: 'prima', sections: [] },
-  { id: 'l2', title: 'L2', phase: 'prima', sections: [] },
-] })!
-
 describe('csvCell', () => {
   it('mette tra virgolette i valori con ; o virgolette', () => {
     expect(csvCell('a;b')).toBe('"a;b"')
@@ -32,8 +26,7 @@ describe('csvCell', () => {
 describe('attemptsCsv (RF-29)', () => {
   const csv = attemptsCsv(
     [attempt({ attempt_id: 'a2', attempt_number: 2, started_at: '2026-12-11T09:00:00Z', end_reason: 'aborted_by_participant', outcome: null, completion_time_ms: null, sequence_respected: null }), attempt({})],
-    [material],
-    [{ participant_id: 'p1', scenario_id: 'incendio', lesson_id: 'l1', correct_answers: 0, total_questions: 0, completed_at: '' }],
+    new Map([['p1', { code: 'P-001', firstName: 'Anna', lastName: 'Neri' }]]),
   )
   const lines = csv.replace('﻿', '').trim().split('\r\n')
 
@@ -41,8 +34,12 @@ describe('attemptsCsv (RF-29)', () => {
     expect(csv.startsWith('﻿')).toBe(true)
     expect(lines[0]).toBe(CSV_HEADER.join(';'))
     expect(lines).toHaveLength(3)
-    expect(lines[1]).toBe('P-001;"Incendio; magazzino";1.0.0;1;2026-12-10T09:00:00Z;2026-12-10T09:05:00Z;superato;1;125;si;2;2;30;2;1;2')
+    expect(lines[1]).toBe('P-001;Anna;Neri;"Incendio; magazzino";1.0.0;1;2026-12-10T09:00:00Z;2026-12-10T09:05:00Z;superato;1;125;si;2;2;30;2')
     expect(lines[2]).toContain(';interrotto;')
+  })
+
+  it('niente avanzamento nelle lezioni (punto 8)', () => {
+    expect(lines[0]).not.toContain('lezioni')
   })
 
   it('non contiene email (RNF-19)', () => {

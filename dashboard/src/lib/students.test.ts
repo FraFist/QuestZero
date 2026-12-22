@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 // students.ts importa il client Supabase, che senza .env.local si ferma: qui non serve.
 vi.mock('./supabase', () => ({ supabase: {} }))
 
-const { validateStudentForm, registerErrorFromResponse } = await import('./students')
+const { searchByCode, validateStudentForm, registerErrorFromResponse } = await import('./students')
 
 describe('validateStudentForm (RF-20: codice obbligatorio, email facoltativa)', () => {
   it('codice valido senza email: nessun errore', () => {
@@ -54,10 +54,29 @@ describe('registerErrorFromResponse (risposte di invite-participant)', () => {
   })
 })
 
+describe('validateStudentForm con nome e cognome (RF-20, punto 1)', () => {
+  it('chiede nome e cognome quando il modulo li ha', () => {
+    expect(validateStudentForm('P-1', '', '', { firstName: ' ', lastName: '' })).toEqual({
+      firstName: 'Scrivi il nome.',
+      lastName: 'Scrivi il cognome.',
+    })
+    expect(validateStudentForm('P-1', '', '', { firstName: 'Anna', lastName: 'Neri' })).toEqual({})
+  })
+})
+
 describe('validateStudentForm con password iniziale (RF-35)', () => {
   it('password solo insieme all’email, almeno 8 caratteri', () => {
     expect(validateStudentForm('P-1', 'a@b.it', 'abcdefgh')).toEqual({})
     expect(validateStudentForm('P-1', '', 'abcdefgh').password).toMatch(/email/)
     expect(validateStudentForm('P-1', 'a@b.it', 'abc').password).toMatch(/8/)
+  })
+})
+
+describe('ricerca studenti per codice (RF-20)', () => {
+  const list = [{ participant_code: 'OP-004' }, { participant_code: 'MR-014' }, { participant_code: null }]
+  it('vuota mostra tutti, altrimenti cerca nel codice senza badare alle maiuscole', () => {
+    expect(searchByCode(list, ' ')).toHaveLength(3)
+    expect(searchByCode(list, 'op')).toEqual([{ participant_code: 'OP-004' }])
+    expect(searchByCode(list, '4')).toHaveLength(2)
   })
 })

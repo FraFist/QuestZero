@@ -7,6 +7,8 @@ export interface Catalog {
   choices: Map<string, string>
   errors: Map<string, string>
   zones: Map<string, string>
+  /** Situazioni dello scenario (RF-37), da "situations" del catalogo. */
+  situations: Map<string, string>
 }
 
 type Json = unknown
@@ -32,6 +34,7 @@ export function buildCatalog(catalog: Json): Catalog {
     choices: labelMap(c.choices, 'id'),
     errors: labelMap(c.errors, 'code'),
     zones: labelMap(c.zones, 'id'),
+    situations: labelMap(c.situations, 'id'),
   }
 }
 
@@ -71,8 +74,16 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
   switch (e.type) {
     case 'privacy.accepted':
       return { text: 'Informativa privacy accettata nel visore', tone: 'info' }
-    case 'scenario.started':
-      return { text: `Tentativo ${num(p, 'attemptNumber') ?? ''} iniziato`.replace('  ', ' '), tone: 'info' }
+    case 'scenario.started': {
+      // Situazione e variante giocate (RF-37): la variante non ha etichetta, si mostra il codice.
+      const situation = str(p, 'situationId')
+      const variant = str(p, 'variantId')
+      const details = [situation && label(catalog.situations, situation), variant && `variante ${variant}`]
+        .filter(Boolean)
+        .join(', ')
+      const text = `Tentativo ${num(p, 'attemptNumber') ?? ''} iniziato`.replace('  ', ' ')
+      return { text: details ? `${text}: ${details}` : text, tone: 'info' }
+    }
     case 'objective.completed': {
       const done = num(p, 'objectivesCompleted')
       const total = num(p, 'objectivesTotal')
@@ -143,8 +154,12 @@ export function upsertById<T extends { id: string }>(list: T[], row: T): T[] {
   return copy
 }
 
-/** Aggiunge un evento in testa (più recente prima), senza doppioni, al massimo `max`. */
-export function addEvent(list: LiveEvent[], e: LiveEvent, max = 50): LiveEvent[] {
-  if (list.some((x) => x.event_id === e.event_id)) return list
-  return [e, ...list].sort((a, b) => b.seq - a.seq).slice(0, max)
+/**
+ * Aggiunge eventi all'elenco (più recente prima), senza doppioni. Nessun limite: gli obiettivi
+ * raggiunti si leggono da qui, e tagliando i più vecchi tornerebbero "non ancora raggiunti" (RF-16).
+ */
+export function addEvents(list: LiveEvent[], nuovi: LiveEvent[]): LiveEvent[] {
+  const visti = new Set(list.map((x) => x.event_id))
+  const mancanti = nuovi.filter((e) => !visti.has(e.event_id))
+  return mancanti.length === 0 ? list : [...mancanti, ...list].sort((a, b) => b.seq - a.seq)
 }

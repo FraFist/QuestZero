@@ -392,18 +392,6 @@ a {
   width: 1%;
   white-space: nowrap;
 }
-/* Pulsante "Esci" nella barra */
-.btn-barra {
-  height: 32px;
-  padding: 0 var(--s-3);
-  font-size: var(--t-small);
-  background: transparent;
-  color: var(--p-ink);
-  border-color: var(--p-line);
-}
-.btn-barra:hover:not(:disabled) {
-  border-color: var(--p-ink);
-}
 
 /* ---------------------------------------------------------------------------
    Moduli: etichetta visibile sopra, campo 48px con testo 16px.
@@ -496,11 +484,13 @@ a {
   background: var(--p-surface);
 }
 .avviso-errore {
-  background: var(--err-bg);
+  background: var(--p-card);
+  border: 1px solid currentColor;
   color: var(--err-ink);
 }
 .avviso-ok {
-  background: var(--ok-bg);
+  background: var(--p-card);
+  border: 1px solid currentColor;
   color: var(--ok-ink);
 }
 
@@ -570,39 +560,40 @@ a.carta {
   text-align: right;
 }
 
+/* Esito: parola e punto colorato, senza fondo. Il punto è pieno per gli esiti, vuoto se è neutro. */
 .esito {
   display: inline-flex;
   align-items: center;
-  height: 24px;
-  padding: 0 var(--s-2);
-  border-radius: 6px;
-  font-size: var(--t-label);
+  gap: var(--s-2);
+  min-height: 24px;
+  font-size: var(--t-small);
   font-weight: 500;
+  white-space: nowrap;
+}
+.esito::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background: currentColor;
 }
 .esito-superato {
   color: var(--ok-ink);
-  background: var(--ok-bg);
 }
 .esito-non-superato {
   color: var(--err-ink);
-  background: var(--err-bg);
 }
 .esito-neutro {
   color: var(--p-muted);
-  background: var(--p-surface);
+}
+.esito-neutro::before {
+  background: none;
 }
 .esito-attivo {
   color: var(--p-action);
-  background: rgb(43 80 255 / 0.1);
-  gap: 6px;
-}
-/* "In corso": un pallino fermo, la scritta dice già lo stato */
-.esito-attivo::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
 }
 .sopratitolo {
   margin-bottom: var(--s-3);
@@ -1003,14 +994,6 @@ a.carta {
 }
 .esito-dal-vivo {
   color: #fff;
-  background: rgb(255 255 255 / 0.12);
-  gap: var(--s-2);
-}
-.punto-vivo {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
 }
 
 .eventi > h2 {
@@ -1033,19 +1016,12 @@ a.carta {
   align-items: baseline;
   padding: var(--s-3) var(--s-5) var(--s-3) var(--s-4);
   border-bottom: 1px solid var(--p-line);
-  border-left: 3px solid transparent;
 }
 .evento:last-child {
   border-bottom: 0;
 }
 .evento time {
   font-size: var(--t-small);
-}
-.evento-ok {
-  border-left-color: var(--ok-ink);
-}
-.evento-errore {
-  border-left-color: var(--err-ink);
 }
 .evento-errore .evento-testo {
   color: var(--err-ink);
@@ -1227,27 +1203,6 @@ a.carta {
   gap: var(--s-3);
 }
 
-/* Informativa privacy al primo accesso (RNF-18) */
-.informativa {
-  max-width: 760px;
-}
-.informativa-testo {
-  white-space: pre-wrap;
-  max-height: 50vh;
-  overflow-y: auto;
-  padding: var(--s-4);
-  border: 1px solid var(--p-line);
-  border-radius: var(--r-sm);
-  background: var(--p-bg);
-  max-width: none;
-}
-.azioni-informativa {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
-
 /* Area amministratore: campi dentro le righe delle tabelle */
 .select-tabella,
 .input-tabella {
@@ -1324,7 +1279,7 @@ input.input-strumenti {
   transition: background-color var(--m-out) var(--ease);
 }
 .tabella-cliccabile tbody tr:hover {
-  background: rgb(43 80 255 / 0.04);
+  background: var(--p-bg);
 }
 .tabella-cliccabile tbody tr:hover .freccia {
   color: var(--p-action);
@@ -1563,8 +1518,6 @@ input.input-strumenti {
   font-size: var(--t-label);
   font-weight: 500;
   color: var(--p-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .elenco-lezioni {
   list-style: none;
@@ -1758,111 +1711,6 @@ input.input-strumenti {
 }
 
 /* ---------------------------------------------------------------------------
-   Vista per l'aula (RF-28): da proiettare. Fondo Notte come il pannello dal vivo, numeri
-   enormi, nessun dato personale. Leggibile dal fondo dell'aula.
-   --------------------------------------------------------------------------- */
-.aula {
-  min-height: 100vh;
-  background: var(--p-ink);
-  color: #fff;
-  padding: clamp(24px, 4vw, 64px);
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: clamp(32px, 5vh, 72px);
-}
-.aula-attesa {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
-  color: #c9ccd6;
-  display: grid;
-  gap: var(--s-5);
-  align-content: center;
-  justify-items: start;
-}
-.aula-testa {
-  display: flex;
-  align-items: center;
-  gap: var(--s-5);
-}
-.aula-simbolo {
-  width: 56px;
-  height: 56px;
-}
-.aula-testa > div:not(.aula-comandi) {
-  flex: 1;
-}
-.aula-scenario {
-  color: #9297a4;
-  font-size: clamp(1rem, 1.6vw, 1.5rem);
-}
-.aula-testa h1 {
-  font-size: clamp(1.75rem, 3.4vw, 3rem);
-}
-.aula-comandi {
-  display: flex;
-  gap: var(--s-3);
-}
-.aula-misure {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(16px, 3vw, 48px);
-  margin: 0;
-}
-.aula-misure > div {
-  border-top: 2px solid rgb(255 255 255 / 0.16);
-  padding-top: var(--s-5);
-  display: grid;
-  gap: var(--s-3);
-}
-.aula-misure dt {
-  color: #9297a4;
-  font-size: clamp(1rem, 1.6vw, 1.5rem);
-  font-weight: 500;
-}
-.aula-misure dd {
-  margin: 0;
-  font-size: clamp(3.5rem, 9vw, 9rem);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-.aula-misure .misura-errori {
-  color: #ff8a80;
-}
-.aula-eventi {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--s-3);
-  align-content: start;
-  font-size: clamp(1.25rem, 2.2vw, 2rem);
-}
-.aula-eventi li:not(:first-child) {
-  color: #9297a4;
-}
-.aula-eventi li.evento-errore:first-child {
-  color: #ff8a80;
-}
-.aula-punti {
-  color: #7ee2a8;
-}
-@media (max-width: 767px) {
-  .aula-misure {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.aula .btn-barra {
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.24);
-}
-.aula .btn-barra:hover:not(:disabled) {
-  border-color: #fff;
-}
-.aula :focus-visible {
-  outline-color: #fff;
-}
-
-/* ---------------------------------------------------------------------------
    Riepilogo per l'azienda (RF-29, RF-30)
    --------------------------------------------------------------------------- */
 .filtri-riepilogo {
@@ -2029,140 +1877,15 @@ input.input-strumenti {
   color: var(--p-muted);
 }
 
-/* Profilo dello studente */
-.dati-profilo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--s-4);
-  margin: 0;
-}
-.dati-profilo dt {
-  font-size: var(--t-small);
-  color: var(--p-muted);
-}
-.dati-profilo dd {
-  margin: var(--s-1) 0 0;
-  font-size: var(--t-h3);
-}
-.informativa-dettagli {
-  padding: var(--s-4) var(--s-5);
-}
-.informativa-dettagli summary {
-  cursor: pointer;
-  font-weight: 500;
-}
-.informativa-dettagli .informativa-testo {
-  margin-top: var(--s-4);
-}
-
 /* ---------------------------------------------------------------------------
    Classi come aula virtuale: carte con testata colorata, testata grande,
    bacheca con le attività
    --------------------------------------------------------------------------- */
-.classe-carta {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: var(--p-card);
-  border: 1px solid var(--p-line);
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    transform 120ms var(--ease),
-    box-shadow 120ms var(--ease);
-}
-@media (hover: hover) and (pointer: fine) {
-  .classe-carta:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgb(11 16 38 / 0.1);
-  }
-}
-/* Il cerchio chiaro in alto a destra distingue la testata senza immagini */
-.classe-testata-piccola,
-.classe-testata {
-  color: #fff;
-  background-image: radial-gradient(circle at 100% 0, rgb(255 255 255 / 0.14) 0 88px, transparent 89px),
-    radial-gradient(circle at 86% 120%, rgb(255 255 255 / 0.08) 0 60px, transparent 61px);
-}
-.classe-testata-piccola {
-  display: grid;
-  gap: var(--s-1);
-  align-content: end;
-  min-height: 104px;
-  padding: var(--s-4) var(--s-5);
-}
-.classe-nome {
-  font-size: var(--t-h3);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-}
-.classe-sotto {
-  font-size: var(--t-small);
-  opacity: 0.85;
-}
-.classe-corpo {
-  display: grid;
-  gap: var(--s-1);
-  justify-items: start;
-  padding: var(--s-4) var(--s-5) var(--s-5);
-  font-size: var(--t-small);
-}
-.classe-corpo .esito {
-  margin-top: var(--s-1);
-}
-.classe-archiviata .classe-testata-piccola {
-  filter: grayscale(0.7);
-  opacity: 0.75;
-}
 .archiviate summary {
   cursor: pointer;
   font-weight: 500;
   color: var(--p-muted);
   margin-bottom: var(--s-4);
-}
-
-.classe-testata {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--s-5);
-  flex-wrap: wrap;
-  min-height: 168px;
-  padding: var(--s-6);
-  border-radius: var(--r-lg);
-}
-.classe-testata h1 {
-  color: #fff;
-  font-size: 2rem;
-}
-.classe-testata .classe-sotto {
-  font-size: var(--t-lead);
-  margin-top: var(--s-1);
-}
-.classe-meta {
-  font-size: var(--t-small);
-  opacity: 0.85;
-  margin-top: var(--s-2);
-}
-.btn.btn-testata {
-  background: #fff;
-  color: var(--p-ink);
-  border-color: #fff;
-}
-.btn.btn-testata:hover {
-  background: rgb(255 255 255 / 0.9);
-}
-@media (max-width: 639px) {
-  .classe-testata {
-    padding: var(--s-5);
-    min-height: 140px;
-  }
-  .classe-testata h1 {
-    font-size: 1.5rem;
-  }
 }
 
 .bacheca {
@@ -2353,8 +2076,6 @@ a.attivita-riga:hover {
   display: flex;
   justify-content: space-between;
   gap: var(--s-3);
-  padding-left: var(--s-3);
-  border-left: 3px solid var(--err-ink);
 }
 .percorso {
   list-style: none;
@@ -2377,15 +2098,13 @@ a.attivita-riga:hover {
   padding: var(--s-5);
   background: var(--p-card);
   border: 1px solid var(--p-line);
-  border-top: 4px solid var(--p-line);
   border-radius: var(--r-lg);
 }
 .tappa-adesso {
-  border-top-color: var(--p-action);
-  box-shadow: 0 6px 20px rgb(43 80 255 / 0.1);
+  border-color: var(--p-action);
 }
 .tappa-fatta {
-  border-top-color: var(--ok-ink);
+  border-color: var(--p-line);
 }
 .tappa-poi {
   color: var(--p-muted);
@@ -2510,4 +2229,57 @@ a.attivita-riga:hover {
   .select-ente {
     max-width: 140px;
   }
+}
+
+/* Annunci del formatore nella bacheca dello studente (RF-42) */
+.annunci {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.annuncio {
+  padding: var(--s-4);
+  border: 1px solid var(--p-line);
+  border-radius: var(--r-md);
+  background: var(--p-card);
+  display: grid;
+  gap: var(--s-2);
+}
+.annuncio-avviso {
+  --k: #7b3fd0;
+}
+.annuncio-incontro {
+  --k: #0b7894;
+}
+.annuncio-lezione {
+  --k: #8a5220;
+}
+.annuncio-testa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  align-items: baseline;
+  margin: 0;
+}
+.annuncio-testa > strong {
+  color: var(--k, var(--p-action));
+}
+.annuncio-testa .muted {
+  font-size: var(--t-small);
+}
+.annuncio-corpo {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-width: 66ch;
+}
+.annuncio-alleg {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--p-bg);
+  font-size: var(--t-small);
+  justify-self: start;
 }

@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-00000000000a', 'admin@test.local',     'authenticated', 'authenticated'),
@@ -150,6 +150,21 @@ select throws_ok(
   'RF-22: un altro formatore non aggiunge incontri alla classe'
 );
 select is((select count(*)::int from public.class_meetings), 0, 'RF-22: né li vede');
+-- Calendario del formatore: un altro formatore non modifica né elimina gli incontri (RF-22).
+update public.class_meetings set place = 'Altrove';
+delete from public.class_meetings;
+
+select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
+select is(
+  (select place from public.class_meetings),
+  'Aula 2, sede ente',
+  'RF-22: un altro formatore non modifica né elimina gli incontri della classe'
+);
+select lives_ok(
+  $$ update public.class_meetings set place = 'Aula 3, sede ente', starts_at = '2027-01-16 10:00+01', note = 'Scarpe chiuse' $$,
+  'RF-34: il formatore della classe modifica l''incontro dal calendario'
+);
+select is((select place from public.class_meetings), 'Aula 3, sede ente', 'RF-34: la modifica è salvata');
 
 select pg_temp.login('00000000-0000-0000-0000-00000000a001');
 select is((select count(*)::int from public.class_meetings), 1, 'RF-34: lo studente iscritto vede l''incontro');

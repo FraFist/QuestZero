@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ADMIN_MENU,
-  PARTICIPANT_MENU,
+  STUDENT_MENU,
   TRAINER_MENU,
   classTabs,
   courseBase,
@@ -17,30 +17,32 @@ import {
 
 describe('menu per ruolo', () => {
   it('formatore: le classi sono la pagina iniziale', () => {
-    expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Report'])
+    expect(TRAINER_MENU.map((m) => m.label)).toEqual(['Classi', 'Calendario', 'Sessioni', 'Studenti', 'Report'])
     expect(TRAINER_MENU[0].to).toBe('/')
   })
   it("RF-36: l'amministratore ha in più Formatori ed Enti", () => {
-    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Studenti', 'Formatori', 'Enti', 'Report'])
+    expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Sessioni', 'Studenti', 'Formatori', 'Enti', 'Report'])
   })
   it('studente: Le mie classi e Profilo', () => {
-    expect(PARTICIPANT_MENU.map((m) => m.to)).toEqual(['/', '/profilo'])
+    expect(STUDENT_MENU.map((m) => m.to)).toEqual(['/', '/calendario'])
   })
 })
 
 describe('isActive', () => {
-  it('Classi resta accesa dentro la classe e la sessione; le altre voci sulle sotto-pagine', () => {
+  it('Classi resta accesa dentro la classe, Sessioni nelle sessioni; le altre voci sulle sotto-pagine', () => {
     expect(isActive(TRAINER_MENU[0], '/')).toBe(true)
     expect(isActive(TRAINER_MENU[0], '/classi/abc/persone')).toBe(true)
-    expect(isActive(TRAINER_MENU[0], '/sessioni/s1')).toBe(true)
+    expect(isActive(TRAINER_MENU[0], '/sessioni/s1')).toBe(false)
+    expect(isActive(TRAINER_MENU[2], '/sessioni/nuova')).toBe(true)
+    expect(isActive(TRAINER_MENU[2], '/sessioni/s1')).toBe(true)
     expect(isActive(TRAINER_MENU[0], '/studenti')).toBe(false)
-    expect(isActive(TRAINER_MENU[1], '/studenti/p1')).toBe(true)
+    expect(isActive(TRAINER_MENU[3], '/studenti/p1')).toBe(true)
     expect(isActive(TRAINER_MENU[0], '/classiche')).toBe(false)
   })
   it('per lo studente "Le mie classi" resta acceso dentro la classe e nella lezione', () => {
-    expect(isActive(PARTICIPANT_MENU[0], '/classi/c1/ripasso')).toBe(true)
-    expect(isActive(PARTICIPANT_MENU[0], '/studio/incendio/a')).toBe(true)
-    expect(isActive(PARTICIPANT_MENU[0], '/profilo')).toBe(false)
+    expect(isActive(STUDENT_MENU[0], '/classi/c1/ripasso')).toBe(true)
+    expect(isActive(STUDENT_MENU[0], '/studio/incendio/a')).toBe(true)
+    expect(isActive(STUDENT_MENU[0], '/profilo')).toBe(false)
   })
 })
 

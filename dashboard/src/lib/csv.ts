@@ -1,8 +1,9 @@
 // Export CSV dei tentativi (RF-29), da aprire con Excel o caricare in un gestionale.
-// Funzioni pure, testate in csv.test.ts. Solo il codice dello studente, mai l'email (RNF-19).
+// Funzioni pure, testate in csv.test.ts. Codice, nome e cognome dello studente (punto 1), mai
+// l'email (RNF-19).
 // Formato pensato per Excel in italiano: separatore ";" e BOM UTF-8 (lettere accentate corrette).
 import { outcomeOf, type AttemptOverview } from './results'
-import { summarizeStudy, type ProgressRow, type StudyMaterial } from './study'
+import type { Persona } from './nomi'
 
 const OUTCOME_CSV = {
   superato: 'superato',
@@ -13,6 +14,8 @@ const OUTCOME_CSV = {
 
 export const CSV_HEADER = [
   'codice_studente',
+  'nome',
+  'cognome',
   'scenario',
   'versione_scenario',
   'tentativo',
@@ -26,8 +29,6 @@ export const CSV_HEADER = [
   'obiettivi_totali',
   'punti',
   'livello',
-  'lezioni_completate',
-  'lezioni_totali',
 ] as const
 
 /** Un valore in una cella: tra virgolette se contiene ; " o a capo. */
@@ -42,16 +43,17 @@ export function toCsv(rows: (string | number | boolean | null | undefined)[][]):
 }
 
 /**
- * Tentativi → righe CSV, dal più vecchio al più recente. Lo studio (RF-24) è quello di oggi
- * sul materiale dello scenario del tentativo, se esiste.
+ * Tentativi → righe CSV, dal più vecchio al più recente. Niente avanzamento nelle lezioni: il
+ * formatore non lo vede (punto 8, deciso il 21/12/2026).
  */
-export function attemptsCsv(attempts: AttemptOverview[], materials: StudyMaterial[], progress: ProgressRow[]): string {
+export function attemptsCsv(attempts: AttemptOverview[], people: Map<string, Persona> = new Map()): string {
   const sorted = [...attempts].sort((a, b) => a.started_at.localeCompare(b.started_at))
   const rows = sorted.map((a) => {
-    const material = materials.find((m) => m.scenarioId === a.scenario_id)
-    const study = material ? summarizeStudy(material, progress.filter((p) => p.participant_id === a.participant_id)) : null
+    const p = a.participant_id ? people.get(a.participant_id) : undefined
     return [
       a.participant_code,
+      p?.firstName ?? null,
+      p?.lastName ?? null,
       a.scenario_name ?? a.scenario_id,
       a.scenario_version,
       a.attempt_number,
@@ -65,8 +67,6 @@ export function attemptsCsv(attempts: AttemptOverview[], materials: StudyMateria
       a.objectives_total,
       a.points_total,
       a.level,
-      study?.completed ?? null,
-      study?.lessons ?? null,
     ]
   })
   return toCsv([[...CSV_HEADER], ...rows])

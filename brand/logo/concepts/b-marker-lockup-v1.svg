@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 256" width="860" height="256">
+  <!-- ESPLORAZIONE: <text> live, da convertire in tracciati nel kit -->
+  <g transform="translate(14 32) scale(0.75)">
+  <!-- B: rombo (cartello di pericolo / marker obiettivo nei giochi) + punto zero al centro -->
+  <path d="M128 39 L217 128 L128 217 L39 128 Z" fill="none" stroke="#000" stroke-width="30" stroke-linejoin="round"/>
+  <circle cx="128" cy="128" r="26" fill="#000"/>
+</g>
+  <text x="228" y="166" font-family="Segoe UI, Arial, sans-serif" font-weight="600" font-size="112" letter-spacing="-2" fill="#000">QuestZero</text>
+</svg>

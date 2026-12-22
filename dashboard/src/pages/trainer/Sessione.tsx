@@ -14,7 +14,10 @@ import {
   createPairingCode,
   formatPairingCode,
   loadScenarioNames,
+  loadSituations,
   msUntil,
+  participantLabel,
+  situationText,
   statusLabel,
   type SessionRow,
   type SessionStatus,
@@ -31,6 +34,7 @@ export function Sessione() {
   const navigate = useNavigate()
   const [session, setSession] = useState<SessionRow | null | undefined>(undefined)
   const [scenarioName, setScenarioName] = useState<string>('')
+  const [situation, setSituation] = useState<string | null>(null)
   const [pairing, setPairing] = useState<Pairing>(null)
   const [pairingError, setPairingError] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -47,6 +51,12 @@ export function Sessione() {
       const row = res.data as SessionRow | null
       setSession(row)
       if (row) setScenarioName(names.get(row.scenario_id) ?? row.scenario_id)
+      // Situazione scelta o estratta per "Casuale" (RF-37).
+      if (row?.situation_id) {
+        void loadSituations(row.scenario_id).then((list) => {
+          if (current) setSituation(situationText(row.situation_id, row.situation_random, list))
+        })
+      }
     })
 
     const channel = supabase
@@ -102,7 +112,7 @@ export function Sessione() {
     )
   }
 
-  const code = session.participant?.participant_code ?? 'studente spostato'
+  const code = participantLabel(session)
 
   return (
     <>
@@ -116,26 +126,30 @@ export function Sessione() {
                 </Link>{' '}
               </>
             ) : (
-              <span className="muted">Sessione di prova </span>
+              <span className="muted">Senza classe </span>
             )}
             <span className={`esito ${statusClass(session.status)}`}>{statusLabel(session.status)}</span>
           </p>
           <h1>
             Sessione di{" "}
-            <Link className="codice link-codice" to={`/studenti/${session.participant_id}`}>
-              {code}
-            </Link>
+            {session.participant_id ? (
+              <Link className="codice link-codice" to={`/studenti/${session.participant_id}`}>
+                {code}
+              </Link>
+            ) : (
+              <span title="Persona senza account: la sessione non entra nei risultati né nell'xAPI">un ospite</span>
+            )}
           </h1>
           <p>
             {scenarioName}. Creata il {formatDateTime(session.created_at)}.
           </p>
+          {situation && (
+            <p>
+              Scenario: <strong>{situation}</strong>
+            </p>
+          )}
         </div>
         <div className="azioni-pagina">
-          {session.status !== 'waiting' && (
-            <Link className="btn btn-secondario" to={`/aula/${session.id}`} target="_blank" rel="noopener">
-              Vista per l'aula
-            </Link>
-          )}
           {session.status !== 'waiting' && (
             <ScaricaReport
               sessionId={session.id}

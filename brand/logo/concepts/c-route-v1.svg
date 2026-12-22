@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- C: Z disegnata come percorso di fuga: punto di partenza (zero), barra, diagonale a 45°, freccia d'uscita -->
+  <circle cx="50" cy="57" r="18" fill="#000"/>
+  <path d="M88 57 H192 L64 185 H196" fill="none" stroke="#000" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M188 153 L224 185 L188 217 Z" fill="#000" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+</svg>

@@ -12,7 +12,7 @@ import logoBianco from '../assets/questzero-orizzontale-bianco.svg'
 import { SimboloAnimato } from '../components/SimboloAnimato'
 
 const PUNTI = [
-  { titolo: 'Si impara facendo', testo: 'Situazioni di rischio vissute nel visore, senza rischi veri.' },
+  { titolo: 'Si impara facendo', testo: 'Le procedure si provano nel visore, senza rischi veri.' },
   { titolo: 'Ogni scelta è un dato', testo: 'Errori, tempi e obiettivi arrivano qui, sessione per sessione.' },
   {
     titolo: 'Per ogni ruolo',

@@ -24,6 +24,10 @@ export interface Lesson {
   title: string
   phase: LessonPhase
   minutes: number | null
+  /** Una frase su cosa insegna la lezione; facoltativa, se manca non si scrive niente. */
+  description?: string | null
+  /** Copertina della lezione: file del sito ("/lezioni/x.svg") o indirizzo https; facoltativa. */
+  image?: string | null
   sections: LessonSection[]
   errorCodes: string[]
   zoneIds: string[]
@@ -72,6 +76,8 @@ function parseLesson(v: unknown): Lesson | null {
     title: text(v.title),
     phase: v.phase === 'approfondimento' ? 'approfondimento' : 'prima',
     minutes: typeof v.minutes === 'number' ? v.minutes : null,
+    description: typeof v.description === 'string' && v.description.trim() ? v.description.trim() : null,
+    image: typeof v.image === 'string' && /^(\/(?!\/)|https:\/\/)/.test(v.image) ? v.image : null,
     sections,
     errorCodes: strings(v.errorCodes),
     zoneIds: strings(v.zoneIds),

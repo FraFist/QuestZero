@@ -10,6 +10,16 @@ export interface ClassItem {
   trainer_id: string
   created_at: string
   archived_at: string | null
+  /** Allenamento nel browser acceso per la classe (RF-47). */
+  browser_training: boolean
+  /** Tinta della copertina, 0-5 (punto 4, migrazione 19). */
+  cover_tint: number
+  /** Disegno della copertina, 0-5 (punto 4, migrazione 19). */
+  cover_drawing: number
+  /** Immagine propria del banner (punto 5, migrazione 22): percorso nello spazio copertine. */
+  cover_image: string | null
+  /** Posizione verticale dell'immagine, 0-100. */
+  cover_position: number
   /** Studenti iscritti. */
   memberIds: string[]
 }
@@ -70,14 +80,21 @@ export function classOverview(
   }
 }
 
-/**
- * Colore della testata di una classe, sempre lo stesso per la stessa classe: aiuta a
- * riconoscerla a colpo d'occhio nella griglia. Toni scuri, con il testo bianco leggibile.
- */
-export const CLASS_COLORS = ['#2b50ff', '#0b1026', '#0a6b3b', '#1f3a93', '#5b2bb5', '#8a3b12'] as const
+/** Una riga dell'elenco delle classi, con i testi già pronti. */
+export interface ClassRow {
+  id: string
+  name: string
+  course: string
+  trainer: string
+  students: number
+  next: string | null
+}
 
-export function classColor(id: string): string {
-  let h = 0
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return CLASS_COLORS[h % CLASS_COLORS.length]
+/** Ricerca nell'elenco: tutte le parole scritte devono comparire in nome, corso o formatore. */
+export function filterClassRows(rows: ClassRow[], query: string): ClassRow[] {
+  const words = query.trim().toLocaleLowerCase('it').split(/\s+/).filter(Boolean)
+  return rows.filter((r) => {
+    const text = `${r.name} ${r.course} ${r.trainer}`.toLocaleLowerCase('it')
+    return words.every((w) => text.includes(w))
+  })
 }

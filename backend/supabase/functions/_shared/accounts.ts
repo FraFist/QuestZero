@@ -47,3 +47,23 @@ export function passwordProblem(password: string | null): string | null {
   if (password.length > 72) return "La password è troppo lunga: massimo 72 caratteri";
   return null;
 }
+
+export const NAME_MAX = 60;
+
+/**
+ * Nome e cognome facoltativi di uno studente (RF-20): tutti e due o nessuno, senza spazi ai
+ * lati, al massimo 60 caratteri. Restano nella dashboard: mai nel visore né in xAPI (RNF-19).
+ */
+export function parseStudentName(
+  body: unknown,
+): { ok: true; value: { firstName: string; lastName: string } | null } | { ok: false; message: string } {
+  const b = typeof body === "object" && body !== null ? body as Record<string, unknown> : {};
+  const firstName = typeof b.firstName === "string" ? b.firstName.trim() : "";
+  const lastName = typeof b.lastName === "string" ? b.lastName.trim() : "";
+  if (!firstName && !lastName) return { ok: true, value: null };
+  if (!firstName || !lastName) return { ok: false, message: "Scrivi sia il nome sia il cognome" };
+  if (firstName.length > NAME_MAX || lastName.length > NAME_MAX) {
+    return { ok: false, message: `Nome e cognome: al massimo ${NAME_MAX} caratteri ciascuno` };
+  }
+  return { ok: true, value: { firstName, lastName } };
+}

@@ -1,22 +1,20 @@
-// Profilo dello studente: codice, email dell'account e informativa accettata (RNF-18),
-// da rileggere quando si vuole. Il nome non c'è: lo studente è identificato dal codice (RNF-19).
+// Informativa sulla privacy accettata dallo studente (RNF-18), da rileggere quando vuole.
+// Si apre da Impostazioni, dove stanno anche codice, email e uscita.
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth-context'
-import { formatDateTime } from '../../lib/format'
+import { longDate } from '../../lib/quando'
+import { FIcona } from '../../components/formatore/FIcona'
 
-interface Accepted {
-  version: string
-  acceptedAt: string
-  content: string | null
-}
+type Accettata = { version: string; acceptedAt: string; content: string }
 
 export function Profilo() {
   const auth = useAuth()
   const userId = auth.status === 'signed_in' ? auth.session.user.id : ''
-  const email = auth.status === 'signed_in' ? auth.session.user.email : undefined
-  const code = auth.status === 'signed_in' ? auth.profile.participant_code : null
-  const [accepted, setAccepted] = useState<Accepted | null | undefined>(undefined)
+  // undefined = in caricamento; null = nessuna informativa accettata.
+  const [accettata, setAccettata] = useState<Accettata | null | undefined>(undefined)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     let current = true
@@ -28,14 +26,13 @@ export function Profilo() {
         .order('accepted_at', { ascending: false })
         .limit(1)
         .maybeSingle()
-      if (!acc.data) {
-        if (current) setAccepted(null)
-        return
-      }
-      const notice = await supabase.from('privacy_notices').select('content').eq('version', acc.data.notice_version).maybeSingle()
-      if (current) {
-        setAccepted({ version: acc.data.notice_version, acceptedAt: acc.data.accepted_at, content: notice.data?.content ?? null })
-      }
+      const notice = acc.data
+        ? await supabase.from('privacy_notices').select('content').eq('version', acc.data.notice_version).maybeSingle()
+        : null
+      if (!current) return
+      if (acc.error || notice?.error) setError(true)
+      else if (!acc.data || !notice?.data) setAccettata(null)
+      else setAccettata({ version: acc.data.notice_version, acceptedAt: acc.data.accepted_at, content: notice.data.content })
     })()
     return () => {
       current = false
@@ -43,52 +40,48 @@ export function Profilo() {
   }, [userId])
 
   return (
-    <>
-      <div className="pagina-testa">
-        <div>
-          <h1>Profilo</h1>
-          <p>I dati del tuo account. Nei risultati e nei riepiloghi compari solo con il codice.</p>
-        </div>
-      </div>
-
-      <section className="carta sezione">
-        <dl className="dati-profilo">
-          <div>
-            <dt>Codice studente</dt>
-            <dd className="codice">{code ?? '—'}</dd>
-          </div>
-          <div>
-            <dt>Email per accedere</dt>
-            <dd>{email ?? '—'}</dd>
-          </div>
-        </dl>
-        <div>
-          <button className="btn btn-secondario" type="button" onClick={() => void supabase.auth.signOut()}>
-            Esci
-          </button>
-        </div>
-      </section>
-
-      <section className="sezione">
-        <h2>Informativa sul trattamento dei dati</h2>
-        {accepted === undefined ? (
-          <p className="muted">Caricamento…</p>
-        ) : accepted === null ? (
-          <p className="muted">Nessuna informativa accettata.</p>
+    <div className="f-dentro">
+      <div className="f-box">
+        <Link className="f-torna" to="/">
+          <FIcona name="indietro" size={18} />
+          Classi
+        </Link>
+        <h1 className="f-h1">Informativa privacy</h1>
+        {error ? (
+          <p className="f-errp f-inf-sotto" role="alert">
+            Informativa non caricata: controlla la connessione e ricarica la pagina.
+          </p>
+        ) : accettata === undefined ? (
+          <p className="f-gr f-inf-sotto">Caricamento…</p>
+        ) : accettata === null ? (
+          <p className="f-gr f-inf-sotto">Non hai accettato nessuna informativa.</p>
         ) : (
           <>
-            <p className="muted">
-              Versione {accepted.version}, accettata il {formatDateTime(accepted.acceptedAt)}.
+            <p className="f-gr f-inf-sotto">
+              L’hai accettata il {longDate(accettata.acceptedAt)}. Versione {accettata.version}.
             </p>
-            {accepted.content && (
-              <details className="carta informativa-dettagli">
-                <summary>Rileggi l'informativa</summary>
-                <div className="informativa-testo">{accepted.content}</div>
-              </details>
-            )}
+            <div className="f-inf-testo">{accettata.content}</div>
           </>
         )}
-      </section>
-    </>
+
+        <div className="f-sez">
+          <h2>Chi vede i tuoi dati</h2>
+          <dl className="f-inf-chi">
+            <div>
+              <dt>Formatori delle tue classi e amministratore</dt>
+              <dd>Nome, cognome, codice, risultati delle prove e del quiz d’ingresso.</dd>
+            </div>
+            <div>
+              <dt>Compagni di classe</dt>
+              <dd>Solo nome e cognome. Non vedono il tuo codice né i tuoi risultati.</dd>
+            </div>
+            <div>
+              <dt>Visore</dt>
+              <dd>Solo il codice, mai il nome.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
   )
 }
