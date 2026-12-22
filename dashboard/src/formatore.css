@@ -5283,3 +5283,19 @@ label.f-carica {
 .f-pp .f-btn:not(.f-due):not(.f-per):not(:disabled):hover {
   background: var(--blu2);
 }
+/* Il formatore nella bacheca dello studente (migrazione 23) */
+.f-mio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--l);
+}
+.f-mio strong {
+  font-weight: 600;
+}
+.f-mio p {
+  color: var(--g);
+  font-size: 0.9375rem;
+}

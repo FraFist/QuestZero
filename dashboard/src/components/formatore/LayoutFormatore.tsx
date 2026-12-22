@@ -54,6 +54,8 @@ function Cornice({ studente }: { studente: boolean }) {
   const [editName, setEditName] = useState(false)
   const [ente, setEnte] = useState<string | null | undefined>(undefined)
   const [open, setOpen] = useState(0)
+  // Lo studente vede il nome del suo formatore (migrazione 23).
+  const [formatore, setFormatore] = useState<string | null>(null)
 
   const profile = auth.status === 'signed_in' ? auth.profile : null
   const email = auth.status === 'signed_in' ? (auth.session.user.email ?? '') : ''
@@ -77,6 +79,23 @@ function Cornice({ studente }: { studente: boolean }) {
       current = false
     }
   }, [studente])
+
+  const trainerId = studente ? (profile?.trainer_id ?? null) : null
+  useEffect(() => {
+    if (!trainerId) return
+    let current = true
+    void supabase
+      .from('profiles')
+      .select('display_name')
+      .eq('id', trainerId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (current) setFormatore(data?.display_name?.trim() || null)
+      })
+    return () => {
+      current = false
+    }
+  }, [trainerId])
 
   // Sessioni aperte nel tondino blu del menu: si ricontano a ogni cambio di pagina e quando
   // una sessione cambia (Realtime).
@@ -161,7 +180,6 @@ function Cornice({ studente }: { studente: boolean }) {
       </main>
 
       <Finestra open={pop} onClose={() => setPop(false)} className="f-pop" labelledBy="f-pop-nome">
-        {!studente && (
         <button
           className="f-kpen"
           type="button"
@@ -175,7 +193,6 @@ function Cornice({ studente }: { studente: boolean }) {
         >
           <FIcona name="matita" />
         </button>
-        )}
         <Avatar sigla={sigla} url={avatarUrl} big />
         <h2 id="f-pop-nome">{name}</h2>
         {email && <p>{email}</p>}
@@ -205,10 +222,11 @@ function Cornice({ studente }: { studente: boolean }) {
           setEditName(false)
         }}
         role={studente ? 'Studente' : 'Formatore'}
-        canEdit={!studente}
+        conFoto={!studente}
         rows={
           studente
             ? [
+                ...(formatore ? [{ title: 'Formatore', text: formatore }] : []),
                 { title: 'Codice', text: code ? `${code}, usato nel visore e nei risultati` : 'Nessun codice' },
                 { title: 'Informativa privacy', text: 'Quella che hai accettato, da rileggere quando vuoi', link: { to: '/profilo', label: 'Leggi' } },
               ]

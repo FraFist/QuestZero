@@ -10,7 +10,7 @@ async function loadState(session: Session | null): Promise<AuthState> {
   if (!session) return { status: 'signed_out' }
   const { data } = await supabase
     .from('profiles')
-    .select('id, role, participant_code, display_name, first_name, last_name, avatar_path')
+    .select('id, role, participant_code, display_name, first_name, last_name, avatar_path, trainer_id')
     .eq('id', session.user.id)
     .maybeSingle()
   return data

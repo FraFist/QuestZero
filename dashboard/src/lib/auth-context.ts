@@ -12,6 +12,8 @@ export interface Profile {
   last_name: string | null
   /** Immagine del profilo nello spazio file profili (punto 7); null = iniziali. */
   avatar_path?: string | null
+  /** Studente: il formatore che segue (RF-36); il nome si legge dalla migrazione 23. */
+  trainer_id?: string | null
 }
 
 export type AuthState =

@@ -62,13 +62,13 @@ select pg_temp.logout();
 select is(pg_temp.names('00000000-0000-0000-0000-00000000000a'), 'Anna|Neri|Anna Neri',
   'Il nome dell''amministratore è allineato');
 
--- Lo studente non usa questa funzione: il suo nome lo cambia il formatore (migrazione 17).
+-- Dalla migrazione 23 anche lo studente cambia il proprio nome; il nome mostrato non si tocca.
 select pg_temp.login('00000000-0000-0000-0000-00000000a001');
-select ok(not public.set_my_name('Mario', 'Rossi'), 'Lo studente non cambia il proprio nome');
+select ok(public.set_my_name('Mario', 'Rossi'), 'RF-20: lo studente cambia il proprio nome (migrazione 23)');
 select pg_temp.logout();
 select ok(
-  (select first_name is null and display_name is null from public.profiles where id = '00000000-0000-0000-0000-00000000a001'),
-  'e il suo profilo resta com''era'
+  (select first_name = 'Mario' and display_name is null from public.profiles where id = '00000000-0000-0000-0000-00000000a001'),
+  'e il suo nome mostrato resta vuoto'
 );
 
 -- Se l'amministratore cambia solo il nome mostrato, nome e cognome si svuotano.
