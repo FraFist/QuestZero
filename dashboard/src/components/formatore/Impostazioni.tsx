@@ -4,6 +4,7 @@
 // dalla matita del pop-up del profilo, insieme all'immagine del profilo (punto 7): si sceglie,
 // si vede subito nel cerchio e si salva con Salva.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { AVATAR_MAX_MB, checkImageFile, IMAGE_TYPES } from '../../lib/immagini'
 import { removeImage, resizeImage, setMyAvatar, uploadImage } from '../../lib/immaginiData'
 import { Avatar } from './Avatar'
@@ -26,6 +27,8 @@ export function Impostazioni({
   role,
   nome,
   editName,
+  canEdit = true,
+  rows,
   userId,
   avatarPath,
   avatarUrl,
@@ -46,6 +49,10 @@ export function Impostazioni({
   nome: NomeProprio
   /** Aperta dalla matita del profilo: si parte dal modulo e "Annulla" chiude tutto. */
   editName?: boolean
+  /** Nome e immagine modificabili qui (formatore e amministratore; per lo studente da decidere). */
+  canEdit?: boolean
+  /** Righe in fondo al posto dell'ente (per lo studente: codice e informativa). */
+  rows?: { title: string; text: string; link?: { to: string; label: string } }[]
   onSignOut: () => void
 }) {
   const [pw, setPw] = useState(false)
@@ -80,9 +87,11 @@ export function Impostazioni({
                 <p>{role}</p>
               </div>
             </div>
-            <button className="f-btn f-due" type="button" onClick={() => setEdit(true)}>
-              Modifica
-            </button>
+            {canEdit && (
+              <button className="f-btn f-due" type="button" onClick={() => setEdit(true)}>
+                Modifica
+              </button>
+            )}
           </div>
           <div className="f-vo">
             <div>
@@ -99,12 +108,19 @@ export function Impostazioni({
               Cambia
             </button>
           </div>
-          <div className="f-vo">
-            <div>
-              <strong>Ente</strong>
-              <p>{ente ? `${ente}, assegnato dall'amministratore` : 'Assegnato dall’amministratore'}</p>
+          {(rows ?? [{ title: 'Ente', text: ente ? `${ente}, assegnato dall'amministratore` : 'Assegnato dall’amministratore' }]).map((r) => (
+            <div className="f-vo" key={r.title}>
+              <div>
+                <strong>{r.title}</strong>
+                <p>{r.text}</p>
+              </div>
+              {r.link && (
+                <Link className="f-btn f-due" to={r.link.to} onClick={close}>
+                  {r.link.label}
+                </Link>
+              )}
             </div>
-          </div>
+          ))}
           <button className="f-esci" type="button" onClick={onSignOut}>
             <FIcona name="esci" />
             Esci

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ADMIN_MENU,
-  PARTICIPANT_MENU,
+  STUDENT_MENU,
   TRAINER_MENU,
   classTabs,
   courseBase,
@@ -24,7 +24,7 @@ describe('menu per ruolo', () => {
     expect(ADMIN_MENU.map((m) => m.label)).toEqual(['Classi', 'Sessioni', 'Studenti', 'Formatori', 'Enti', 'Report'])
   })
   it('studente: Le mie classi e Profilo', () => {
-    expect(PARTICIPANT_MENU.map((m) => m.to)).toEqual(['/', '/profilo'])
+    expect(STUDENT_MENU.map((m) => m.to)).toEqual(['/', '/calendario'])
   })
 })
 
@@ -40,9 +40,9 @@ describe('isActive', () => {
     expect(isActive(TRAINER_MENU[0], '/classiche')).toBe(false)
   })
   it('per lo studente "Le mie classi" resta acceso dentro la classe e nella lezione', () => {
-    expect(isActive(PARTICIPANT_MENU[0], '/classi/c1/ripasso')).toBe(true)
-    expect(isActive(PARTICIPANT_MENU[0], '/studio/incendio/a')).toBe(true)
-    expect(isActive(PARTICIPANT_MENU[0], '/profilo')).toBe(false)
+    expect(isActive(STUDENT_MENU[0], '/classi/c1/ripasso')).toBe(true)
+    expect(isActive(STUDENT_MENU[0], '/studio/incendio/a')).toBe(true)
+    expect(isActive(STUDENT_MENU[0], '/profilo')).toBe(false)
   })
 })
 

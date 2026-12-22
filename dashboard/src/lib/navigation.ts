@@ -43,9 +43,10 @@ export const ADMIN_MENU: MenuItem[] = [
   { to: '/report', label: 'Report', icon: 'report' },
 ]
 
-export const PARTICIPANT_MENU: MenuItem[] = [
-  { to: '/', label: 'Le mie classi', icon: 'classi', also: ['/classi', '/percorso', '/studio'] },
-  { to: '/profilo', label: 'Profilo', icon: 'profilo' },
+/** Menu dello studente (docs/da-fare-studente.md, punto 2). */
+export const STUDENT_MENU: MenuItem[] = [
+  { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/percorso', '/studio'] },
+  { to: '/calendario', label: 'Calendario', icon: 'calendario' },
 ]
 
 /** Schede della classe per il formatore e l'amministratore. */

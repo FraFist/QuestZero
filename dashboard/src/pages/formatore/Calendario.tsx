@@ -2,6 +2,8 @@
 // gli incontri di tutte le classi non archiviate, in una griglia del mese (schermi larghi) o in
 // un elenco per giorno (telefono e tablet). Da qui si aggiunge, si modifica e si elimina un
 // incontro; la RLS lascia toccare solo gli incontri delle proprie classi (RF-22).
+// Lo stesso calendario serve allo studente in sola lettura (docs/da-fare-studente.md, punto 6):
+// gli incontri delle sue classi, senza "Nuovo incontro", "+", "Modifica" ed "Elimina".
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { loadClasses } from '../../lib/classesData'
@@ -21,7 +23,7 @@ import {
   type CampoIncontro,
   type Mese,
 } from '../../lib/calendario'
-import { clock, dayKey, weekdayDate } from '../../lib/quando'
+import { clock, dayKey, ora, weekdayDate } from '../../lib/quando'
 import { lookOf, tintVars } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
 import { FIcona } from '../../components/formatore/FIcona'
@@ -45,7 +47,7 @@ function useWide(): boolean {
 type Aperta = { kind: 'incontro'; id: string; anchor: HTMLElement } | { kind: 'giorno'; day: string; anchor: HTMLElement }
 type Modulo = { meeting: Meeting | null; day: string } | null
 
-export function Calendario() {
+export function Calendario({ soloLettura = false }: { soloLettura?: boolean }) {
   const avviso = useAvviso()
   const wide = useWide()
   const [today] = useState(() => dayKey(new Date()))
@@ -122,7 +124,7 @@ export function Calendario() {
     <div className="f-dentro f-cal">
       <div className="f-capo">
         <h1 className="f-h1">Calendario</h1>
-        {!noClasses && (
+        {!noClasses && !soloLettura && (
           <button className="f-btn" type="button" onClick={() => setModulo({ meeting: null, day: '' })} disabled={!classes}>
             <FIcona name="piu" />
             Nuovo incontro
@@ -175,17 +177,21 @@ export function Calendario() {
         <p className="f-gr">Caricamento…</p>
       ) : noClasses ? (
         <div className="f-cvuo">
-          <strong>Per gli incontri serve una classe</strong>
-          Crea una classe, poi aggiungi giorno, ora e luogo dei suoi incontri.
-          <div>
-            <Link className="f-btn" to="/">
-              Vai alle classi
-            </Link>
-          </div>
+          <strong>{soloLettura ? 'Non sei ancora in una classe' : 'Per gli incontri serve una classe'}</strong>
+          {soloLettura
+            ? 'Quando il formatore ti iscrive a una classe, qui trovi i suoi incontri.'
+            : 'Crea una classe, poi aggiungi giorno, ora e luogo dei suoi incontri.'}
+          {!soloLettura && (
+            <div>
+              <Link className="f-btn" to="/">
+                Vai alle classi
+              </Link>
+            </div>
+          )}
         </div>
       ) : grid ? (
         <>
-          {meetings.length === 0 && <Vuoto any={false} filtered={false} />}
+          {meetings.length === 0 && <Vuoto any={false} filtered={false} soloLettura={soloLettura} />}
           <table className="f-mese">
             <thead>
               <tr>
@@ -208,7 +214,7 @@ export function Calendario() {
                         <span className="f-gio" aria-label={d === today ? `Oggi, ${dayNum}` : undefined}>
                           {dayNum}
                         </span>
-                        {d >= today && (
+                        {d >= today && !soloLettura && (
                           <button
                             className="f-piu1"
                             type="button"
@@ -247,7 +253,7 @@ export function Calendario() {
           </table>
         </>
       ) : inMonth.length === 0 ? (
-        <Vuoto any={meetings.length > 0} filtered={filtro !== ''} />
+        <Vuoto any={meetings.length > 0} filtered={filtro !== ''} soloLettura={soloLettura} />
       ) : (
         <Elenco
           list={inMonth}
@@ -288,6 +294,7 @@ export function Calendario() {
               setModulo({ meeting: selected, day: '' })
             }}
             onDelete={() => onDelete(selected.id)}
+            soloLettura={soloLettura}
           />
         )}
       </Popover>
@@ -309,16 +316,22 @@ export function Calendario() {
   )
 }
 
-function Vuoto({ any, filtered }: { any: boolean; filtered: boolean }) {
+function Vuoto({ any, filtered, soloLettura }: { any: boolean; filtered: boolean; soloLettura: boolean }) {
   return any ? (
     <div className="f-cvuo">
       <strong>Nessun incontro in questo mese</strong>
-      {filtered ? 'La classe scelta non ha incontri: prova un altro mese.' : 'Scegli un altro mese o aggiungine uno.'}
+      {filtered
+        ? 'La classe scelta non ha incontri: prova un altro mese.'
+        : soloLettura
+          ? 'Scegli un altro mese.'
+          : 'Scegli un altro mese o aggiungine uno.'}
     </div>
   ) : (
     <div className="f-cvuo">
       <strong>Ancora nessun incontro</strong>
-      Aggiungi giorno, ora e luogo: gli studenti della classe li vedono subito.
+      {soloLettura
+        ? 'Quando il formatore fissa un incontro, lo trovi qui.'
+        : 'Aggiungi giorno, ora e luogo: gli studenti della classe li vedono subito.'}
     </div>
   )
 }
@@ -468,6 +481,7 @@ function Scheda({
   onClose,
   onEdit,
   onDelete,
+  soloLettura,
 }: {
   m: Meeting
   cls: ClassItem
@@ -475,6 +489,7 @@ function Scheda({
   onClose: () => void
   onEdit: () => void
   onDelete: () => Promise<boolean>
+  soloLettura: boolean
 }) {
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -492,7 +507,7 @@ function Scheda({
         <div className="f-dd">
           <FIcona name="giorno" />
           <p>
-            {weekdayDate(`${day}T12:00:00Z`)}, ore {clock(m.starts_at)}
+            {weekdayDate(`${day}T12:00:00Z`)} alle {ora(m.starts_at)}
           </p>
           <FIcona name="luogo" />
           <p>{m.place}</p>
@@ -532,14 +547,16 @@ function Scheda({
             <Link className="f-btn f-due" to={`/classi/${cls.id}`}>
               Apri la classe
             </Link>
-            {!past && (
+            {!past && !soloLettura && (
               <button className="f-btn f-due" type="button" onClick={onEdit}>
                 Modifica
               </button>
             )}
-            <button className="f-ros" type="button" onClick={() => setConfirm(true)}>
-              Elimina
-            </button>
+            {!soloLettura && (
+              <button className="f-ros" type="button" onClick={() => setConfirm(true)}>
+                Elimina
+              </button>
+            )}
           </div>
         )}
       </div>

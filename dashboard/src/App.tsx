@@ -15,8 +15,8 @@ import { Studente as FStudente } from './pages/formatore/Studente'
 import { Studenti as FStudenti } from './pages/formatore/Studenti'
 import { Report as FReport } from './pages/formatore/Report'
 import { Classe as FClasse } from './pages/formatore/Classe'
-import { LayoutFormatore } from './components/formatore/LayoutFormatore'
-import { ADMIN_MENU, PARTICIPANT_MENU } from './lib/navigation'
+import { LayoutFormatore, LayoutStudente } from './components/formatore/LayoutFormatore'
+import { ADMIN_MENU } from './lib/navigation'
 import { Login } from './pages/Login'
 import { inUscita } from './lib/uscita'
 import { Stile } from './pages/Stile'
@@ -141,7 +141,7 @@ function Pages() {
         </Route>
       )}
       {role === 'participant' && (
-        <Route element={<Layout menu={PARTICIPANT_MENU} />}>
+        <Route element={<LayoutStudente />}>
           <Route
             element={
               <InformativaPrivacy userId={auth.session.user.id}>
@@ -150,6 +150,7 @@ function Pages() {
             }
           >
             <Route index element={<LeMieClassi />} />
+            <Route path="calendario" element={<FCalendario soloLettura />} />
             {/* Il corso: una classe (RF-31) o uno scenario fatto fuori dalle classi. */}
             {['classi/:id', 'percorso/:scenarioId'].map((path) => (
               <Route key={path} path={path} element={<Corso />}>
