@@ -45,7 +45,8 @@ L'esito e gli indicatori (errori, tempo, sequenza rispettata) li calcola il viso
 - Un solo ambiente nell'MVP (il magazzino); altri si aggiungono senza toccare dashboard e backend: etichette di errori, obiettivi e zone arrivano dal catalogo, mai scritte nella dashboard (RNF-14).
 - Uscite: PDF, CSV e xAPI verso un sistema esterno (RF-15).
 - Fuori dall'MVP: certificati, presenze e ore di frequenza, modifica dei corsi dalla dashboard, esito della prova pratica reale, ripassi programmati, SCORM/cmi5, avvio da LMS, più visori insieme, interruzione dalla dashboard. Elenco completo in `docs/requisiti.md`.
-- Allenamento da casa nel browser: deciso per l'MVP il 21/12/2026, ancora da fare. Lo accende il formatore per classe; non è una prova e non cambia l'esito.
+- Allenamento da casa nel browser (RF-47): lo accende il formatore principale per classe; non è una prova e non cambia l'esito. Interruttore e collegamento ci sono, manca la versione browser dello scenario (Unity).
+- Una classe può avere più formatori (RF-46): il principale e i colleghi che aggiunge, con meno poteri.
 - **Fase attuale (21/12/2026):** le pagine esistenti sono quelle dell'MVP e si rifiniscono una per una prima della consegna. Superata la decisione di novembre di lavorare solo sulle fondamenta.
 - Stack esistente: React + Vite + TypeScript (dashboard), Supabase (backend), Unity/OpenXR (visore, sviluppato a parte).
 
