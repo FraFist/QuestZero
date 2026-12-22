@@ -61,7 +61,7 @@ export function CorsoLezioni() {
         {hero ? (
           <div className="f-rh">
             <div className="f-rhc" aria-hidden="true">
-              <FIcona name="lezione" />
+              {hero.image ? <img src={hero.image} alt="" /> : <FIcona name="lezione" />}
             </div>
             <div className="f-rht">
               <h2>{hero.title}</h2>
@@ -69,6 +69,7 @@ export function CorsoLezioni() {
                 Lezione {number.get(hero.id)} di {total}
                 {hero.minutes ? `, circa ${hero.minutes} minuti` : ''}
               </p>
+              {hero.description && <p className="f-rhd">{hero.description}</p>}
               {consIds.has(hero.id) && <span className="f-tag">Consigliata per gli errori della simulazione</span>}
               <div className="f-rhb">
                 <Link className="f-btn" to={href(hero)}>
