@@ -3,7 +3,7 @@
 // gli annunci dal più recente. L'annuncio di un incontro crea un vero incontro (RF-34), che si
 // vede anche nel Calendario; eliminandolo, dopo una conferma, si elimina anche l'incontro.
 import { useRef, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { annunciDaMostrare, BODY_MAX, checkBody, TIPI_ANNUNCIO, titoloAnnuncio, type Annuncio, type TipoAnnuncio } from '../../lib/annunci'
 import { deletePost, publishMeeting, publishPost } from '../../lib/annunciData'
 import { checkMeeting, romeInstant, type CampoIncontro } from '../../lib/calendario'
@@ -42,6 +42,7 @@ export function Annunci({
   canDelete,
   consiglia,
   onChanged,
+  lessonHref,
 }: {
   classId: string
   posts: Annuncio[]
@@ -54,6 +55,8 @@ export function Annunci({
   /** Lezione da consigliare, scelta dalla scheda Lezioni: il modulo si apre già pronto. */
   consiglia: string | null
   onChanged: () => void
+  /** Per lo studente: dove porta "Apri la lezione" (la lezione stessa). Senza, la scheda Lezioni. */
+  lessonHref?: (lessonId: string) => string
 }) {
   const avviso = useAvviso()
   const navigate = useNavigate()
@@ -144,19 +147,37 @@ export function Annunci({
                   </div>
                 </>
               )}
-              {p.lessonId && (
-                <button
-                  className="f-alleg"
-                  type="button"
-                  onClick={() => navigate(`/classi/${classId}/lezioni`, { state: { apri: p.lessonId } })}
-                >
-                  <FIcona name="lezione" />
-                  <div>
-                    <strong>{lesson ?? 'Lezione non più disponibile'}</strong>
-                    <span>Apri la lezione</span>
-                  </div>
-                </button>
-              )}
+              {p.lessonId &&
+                (lessonHref ? (
+                  lesson ? (
+                    <Link className="f-alleg" to={lessonHref(p.lessonId)}>
+                      <FIcona name="lezione" />
+                      <div>
+                        <strong>{lesson}</strong>
+                        <span>Apri la lezione</span>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div className="f-alleg">
+                      <FIcona name="lezione" />
+                      <div>
+                        <strong>Lezione non più disponibile</strong>
+                      </div>
+                    </div>
+                  )
+                ) : (
+                  <button
+                    className="f-alleg"
+                    type="button"
+                    onClick={() => navigate(`/classi/${classId}/lezioni`, { state: { apri: p.lessonId } })}
+                  >
+                    <FIcona name="lezione" />
+                    <div>
+                      <strong>{lesson ?? 'Lezione non più disponibile'}</strong>
+                      <span>Apri la lezione</span>
+                    </div>
+                  </button>
+                ))}
             </article>
           )
         })
