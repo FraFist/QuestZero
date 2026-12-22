@@ -323,7 +323,7 @@ export function Report() {
                 </>
               ) : report.classi.length === 0 ? (
                 <p className="f-gr" style={{ marginTop: 12 }}>
-                  Le prove del periodo sono di studenti senza classe.
+                  Le prove del periodo sono state fatte fuori dalle classi.
                 </p>
               ) : (
                 <div className="f-cl">
