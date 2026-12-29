@@ -12,7 +12,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2 | `togliere-tensione` (solo ciabatta, QZ1); innesco del quadro elettrico | 1 |
-| Radio portatile | Tasto di chiamata | In mano o alla cintura | `chiamare-soccorsi` | 1 |
+| Telefono aziendale | Nessuno | In mano o alla cintura | `chiamare-soccorsi` | 1 |
 | Porta tagliafuoco | Anta, maniglione, cuneo che la blocca | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
 | Naspo in cassetta rossa | Sportello, valvola, bobina che gira, tubo, lancia | N1, N2 | `preparare-mezzo`, opzione `naspo` | 2 |

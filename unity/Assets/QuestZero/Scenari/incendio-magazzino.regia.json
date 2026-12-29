@@ -42,7 +42,7 @@
       "conseguenza": "Giusto: un estintore deve essere visibile e subito raggiungibile."
     },
     "dare-allarme": {"fase": "incendio", "punti": 8, "dopo": [], "seSaltato": "allarme-non-dato", "sequenza": true, "istruzione": "C'è un incendio. Premi il pulsante rosso di allarme più vicino."},
-    "chiamare-soccorsi": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": "soccorsi-non-chiamati", "sequenza": false, "istruzione": "Chiama i soccorsi con la radio e scegli cosa dire."},
+    "chiamare-soccorsi": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": "soccorsi-non-chiamati", "sequenza": false, "istruzione": "Prendi il telefono, chiama il 115 o il 112 e scegli cosa dire."},
     "valutare-incendio": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": null, "sequenza": false, "istruzione": "Guarda il fuoco da lontano: puoi affrontarlo o devi evacuare?"},
     "togliere-tensione": {
       "fase": "incendio",
@@ -88,7 +88,7 @@
       "sequenza": false,
       "istruzione": "Tieni l'uscita alle spalle. Mira alla base, dalle fiamme più vicine alle più lontane, muovendoti a ventaglio.",
       "casi": [
-        {"se": ["situazione:solvente-versato"], "istruzione": "Tieniti ad almeno 2 metri e mira alla base: se il getto è troppo vicino, il liquido schizza."},
+        {"se": ["situazione:solvente-versato"], "istruzione": "Tieniti ad almeno 3 metri e mira alla base: se il getto è troppo vicino, il liquido schizza. Con la CO2 devi avvicinarti."},
         {"se": ["situazione:quadro-elettrico"], "istruzione": "Mira alla base. Con la CO2 devi arrivare a circa 2 metri: il getto è corto."}
       ]
     },
@@ -137,7 +137,8 @@
         "materiali-coinvolti": {"etichetta": "Che materiale sta bruciando", "corretta": true, "punti": 2, "conseguenza": "Così scelgono come spegnerlo e a che distanza fermarsi."},
         "valore-merce": {"etichetta": "Quanto vale la merce", "corretta": false, "errore": "chiamata-incompleta", "conseguenza": "Ai soccorsi non serve: fai perdere tempo."},
         "colpevole": {"etichetta": "Di chi è la colpa", "corretta": false, "errore": "chiamata-incompleta", "conseguenza": "Non è il momento: adesso contano le persone e il luogo."}
-      }
+      },
+      "erroreUnaVolta": true
     },
     "intervenire-o-evacuare": {
       "se": ["!percorso:controllo"],
@@ -460,10 +461,10 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
           "co2": {"alSecondo": 0.06, "caricaS": 10, "minimo": 0.1, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
-          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
-          "naspo": {"alSecondo": 0.07, "caricaS": null, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
+          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0.07, "caricaS": null, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -568,9 +569,9 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "naspo": {"alSecondo": 0.09, "caricaS": null, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}},
-          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
-          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0.09, "caricaS": null, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}},
+          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
           "co2": {"alSecondo": 0.06, "caricaS": 10, "minimo": 0.1, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
@@ -676,10 +677,10 @@
         "sogliaEsteso": 0.5,
         "completa": null,
         "agenti": {
-          "polvere": {"alSecondo": 0, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "polvere": {"alSecondo": 0, "caricaS": 12, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
           "co2": {"alSecondo": 0, "caricaS": 10, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
-          "schiuma": {"alSecondo": 0, "caricaS": 20, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
-          "naspo": {"alSecondo": 0, "caricaS": null, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
+          "schiuma": {"alSecondo": 0, "caricaS": 20, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0, "caricaS": null, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         }
       },
       "regole": [
@@ -724,7 +725,7 @@
         {
           "id": "corsia-ovest",
           "stati": [],
-          "punti": {"innesco": "SA2", "uscitaInvasa": "U3", "collega": "C3", "porta": "PT1", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE1"}
+          "punti": {"innesco": "SA2", "uscitaInvasa": "U3", "collega": "C1", "porta": "PT1", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE1"}
         }
       ]
     },
@@ -774,10 +775,10 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "schiuma": {"alSecondo": 0.08, "caricaS": 20, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
-          "polvere": {"alSecondo": 0.07, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "schiuma": {"alSecondo": 0.08, "caricaS": 20, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "polvere": {"alSecondo": 0.07, "caricaS": 12, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
           "co2": {"alSecondo": 0.05, "caricaS": 10, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
-          "naspo": {"alSecondo": -0.05, "caricaS": null, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
+          "naspo": {"alSecondo": -0.05, "caricaS": null, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -830,7 +831,7 @@
         {
           "id": "merci-est",
           "stati": [],
-          "punti": {"innesco": "MT2", "collega": "C3", "porta": "PT2", "estintori": "PE4", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT1", "estintoreCoperto": "PE1"}
+          "punti": {"innesco": "MT2", "collega": "C1", "porta": "PT1", "estintori": "PE4", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE1"}
         }
       ]
     },
@@ -881,9 +882,9 @@
         "completa": "spegnere-incendio",
         "agenti": {
           "co2": {"alSecondo": 0.08, "caricaS": 10, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
-          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
-          "schiuma": {"alSecondo": 0, "caricaS": 20, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
-          "naspo": {"alSecondo": 0, "caricaS": null, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
+          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "schiuma": {"alSecondo": 0, "caricaS": 20, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0, "caricaS": null, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [3, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -993,7 +994,7 @@
       "id": "uso-estintore",
       "titolo": "Usare l'estintore",
       "dove": "Su ogni postazione estintori",
-      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. La CO2 arriva a circa 2 metri. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona."
+      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
     },
     {
       "id": "naspo",

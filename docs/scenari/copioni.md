@@ -35,7 +35,7 @@ I pericoli del giro non sono nel punto in cui poi scoppia l'incendio.
 | Passo | Cosa fa chi gioca | Se sbaglia o lo salta | Fonte |
 |---|---|---|---|
 | Allarme | Preme il pulsante rosso più vicino | Errore, e il tentativo **non è superato**: l'allarme viene prima di tutto | D3 |
-| Soccorsi | Con la radio sceglie cosa dire: indirizzo e telefono, tipo di emergenza, persone, reparto, estensione, materiali | Chiamata incompleta o mai fatta: errore | D3 |
+| Soccorsi | Con il telefono chiama il 115 o il 112 e sceglie cosa dire: indirizzo e telefono, tipo di emergenza, persone, reparto, estensione, materiali | Chiamata incompleta o imprecisa: un errore solo per tutta la telefonata. Mai fatta: errore | D3; un errore solo: N |
 | Decisione | Guarda il fuoco e sceglie se intervenire o evacuare | Voler intervenire su un fuoco troppo esteso: errore | D3 |
 | Spegnimento | Prende il mezzo, toglie la spina o apre la valvola, tiene l'uscita alle spalle, mira alla base muovendosi a ventaglio | Getto sulle fiamme o sul fumo: errore. Fiamme tra sé e l'uscita: **errore critico** | D3, D4 |
 | Verifica | Resta a guardare 3 secondi (A) che non ci siano braci | Errore se va via subito | D4 |
@@ -86,7 +86,7 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 
 4. Controlla le braci, raggiunge il collega ed **esce da un'altra parte**. Entrare nell'uscita piena di fumo conta come errore (N).
 
-Qui non c'è una porta tagliafuoco da chiudere lungo il percorso. Il naspo non è l'idrante della scheda dell'ente: l'idrante ha una manichetta da stendere e si prova in presenza.
+Qui il passo «chiudere la porta tagliafuoco» non c'è: le porte sono lontane e chiuderle obbligherebbe a tornare indietro invece di uscire (N). Il naspo non è l'idrante della scheda dell'ente: l'idrante ha una manichetta da stendere e si prova in presenza.
 
 ## 3. Scaffalatura già in fiamme
 **Dove parte:** scaffale SA5 o SA2, già in fiamme fino in alto. Il fumo scende e blocca un'uscita.
@@ -94,7 +94,7 @@ Qui non c'è una porta tagliafuoco da chiudere lungo il percorso. Il naspo non �
 1. Allarme e soccorsi.
 2. **Decide di evacuare**: è la risposta giusta e dà il punteggio pieno (D2: l'estintore serve solo ai principi d'incendio; D3).
 3. Cammina basso, calma il collega, lo porta via e chiude la porta PT1.
-4. Esce da un'uscita libera e va al punto di raccolta.
+4. Il collega è nell'area imballaggi: si chiudono la porta alle spalle ed escono da lì, lontano dal fuoco.
 
 Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa davvero un estintore o il naspo è un **errore critico** (A).
 
@@ -102,7 +102,7 @@ Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa d
 **Dove parte:** una tanica perde nella zona merci MT1 o MT2 e la pozza prende fuoco. **Cosa brucia:** un liquido infiammabile, classe B.
 
 1. Allarme, soccorsi, decisione di intervenire. Non c'è tensione da togliere.
-2. Sceglie il mezzo e resta ad almeno 2 metri (N; con la CO2 deve avvicinarsi, perché arriva a circa 2 metri, D2).
+2. Sceglie il mezzo e resta ad almeno 3 metri (D4; con la CO2 deve avvicinarsi, perché arriva a circa 2 metri, D2).
 
 | Mezzo | Cosa succede | Fonte |
 |---|---|---|
@@ -112,7 +112,7 @@ Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa d
 | Naspo a getto pieno | **Errore critico**: sparge il liquido in fiamme | D1; critico: N |
 
 3. Se il getto è troppo vicino, il liquido schizza e la pozza si allarga: errore (D4).
-4. Controlla che non riparta, porta via il collega, chiude la porta vicina (PT1 o PT2) ed esce.
+4. Controlla che non riparta, porta via il collega, chiude la porta PT1 ed esce.
 
 Il corso ammette sui liquidi l'acqua frazionata o nebulizzata: nel gioco il naspo ha solo il getto pieno. Questo fuoco cresce più in fretta: diventa troppo esteso dopo circa tre minuti (N).
 
@@ -132,7 +132,10 @@ Il corso ammette sui liquidi l'acqua frazionata o nebulizzata: nel gioco il nasp
 
 4. Controlla che non riparta, porta via il collega ed esce.
 
-Qui non c'è una porta tagliafuoco da chiudere lungo il percorso.
+Come per il cartone, non si torna indietro a chiudere una porta tagliafuoco lontana (N).
+
+## A che distanza si spegne
+Polvere, schiuma e naspo: da 3 a 6 metri. CO2: fino a 2 metri. Il corso indica 3–10 metri secondo il getto (D4) e circa 2 per la CO2 (D2); il limite di 6 è nostro. Più lontano il getto non arriva.
 
 ## Quando la prova è superata
 Servono tutte queste condizioni (RF-8, RF-14):
