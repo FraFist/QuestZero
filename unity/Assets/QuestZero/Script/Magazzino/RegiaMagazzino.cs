@@ -7,7 +7,7 @@ namespace QuestZero.Vr
 {
     /// <summary>
     /// Mette la scena come dice la variante e riferisce al motore ciò che dipende dal luogo: porta tagliafuoco chiusa
-    /// con tutti al riparo, collega portato in salvo, uscita, rientro, montacarichi. Le posizioni restano qui (RNF-13).
+    /// quando si esce, con tutti al riparo, collega portato in salvo, uscita, rientro, montacarichi. Le posizioni restano qui (RNF-13).
     /// </summary>
     public sealed class RegiaMagazzino : ParteIncendio
     {
@@ -19,6 +19,8 @@ namespace QuestZero.Vr
             public int indice;
             [Tooltip("Locale chiuso dalla porta: centro e misure in metri")]
             public Bounds locale;
+            [Tooltip("Centro del passaggio, a terra")]
+            public Vector3 soglia;
         }
 
         [SerializeField] AmbienteMagazzino ambiente;
@@ -145,11 +147,44 @@ namespace QuestZero.Vr
                 var fuoco = Dentro(porta, _fuoco);
                 if (!_salvo && collega.Calmo && Dentro(porta, collega.Partenza) == fuoco &&
                     Dentro(porta, collega.transform.position) != fuoco && Dentro(porta, testa) != fuoco) Salvo();
-                var o = ambiente.oggetti[p.indice];
-                if (!o.Aperto && o.Progresso < 0.05f && !_g.Motore.Completato("chiudere-porte") && Dentro(porta, testa) != fuoco)
-                    _g.Completa("chiudere-porte");
             }
+            Fumo();
+            PorteDelCollega(testa);
             Uscite(testa);
+        }
+
+        /// <summary>Il fumo passa finché le porte dei due locali sono aperte.</summary>
+        void Fumo()
+        {
+            var imballaggi = Aperta("PT1");
+            var ricarica = Aperta("PT2");
+            fumoImballaggi.PassaggioAperto = imballaggi;
+            fumoRicarica.PassaggioAperto = ricarica;
+            fumoMagazzino.PassaggioAperto = Dentro("PT1", _fuoco) ? imballaggi : ricarica;
+        }
+
+        bool Aperta(string porta) => ambiente.oggetti[porte.First(p => p.sigla == porta).indice].Progresso > 0.05f;
+
+        /// <summary>Se sulla sua strada c'è una porta chiusa, il collega la apre invece di attraversarla.</summary>
+        void PorteDelCollega(Vector3 testa)
+        {
+            if (!collega.Calmo) return;
+            foreach (var p in porte)
+            {
+                var o = ambiente.oggetti[p.indice];
+                if (o.Aperto || Dentro(p.sigla, testa) == Dentro(p.sigla, collega.transform.position)) continue;
+                var soglia = new Vector3(p.soglia.x, 0, p.soglia.z);
+                if (Vector3.Distance(new Vector3(collega.transform.position.x, 0, collega.transform.position.z), soglia) < 1.6f) ambiente.Usa(o);
+            }
+        }
+
+        /// <summary>Vale com'è la porta quando si esce: chiusa, e nessuno rimasto dalla parte del fuoco.</summary>
+        void ControllaPorta()
+        {
+            var porta = Punto("porta");
+            if (porta == null || Aperta(porta)) return;
+            if (!_salvo && Dentro(porta, collega.transform.position) == Dentro(porta, _fuoco)) return;
+            _g.Completa("chiudere-porte");
         }
 
         void Salvo()
@@ -187,6 +222,7 @@ namespace QuestZero.Vr
                 else if (_aspetta < 8 && Vector3.Distance(collega.transform.position, testa) < 18) return;
             }
             _uscito = true;
+            ControllaPorta();
             _g.Completa("raggiungere-uscita");
             if (_g.HaCommesso("collega-abbandonato"))
                 collega.AllaPorta(_uscita.position - _uscita.forward * 1.3f, _uscita.position);

@@ -132,6 +132,12 @@ namespace QuestZero.Vr.Tests
             {
                 var q = Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None).First(x => x.Sigla == (quadro ?? Punto("quadro")));
                 Davanti(new Vector3(q.transform.position.x, 0, q.transform.position.z), 1.6f, 1.4f);
+                var prima = G.Stato("tensione");
+                Usa(q.GetComponentInChildren<Azionabile>());
+                yield return new WaitForSeconds(0.7f);
+                Assert.IsTrue(q.Aperto);
+                Assert.AreEqual(prima, G.Stato("tensione"), "Il primo tocco apre solo lo sportello");
+                Scatta("quadro-aperto");
                 Usa(q.GetComponentInChildren<Azionabile>());
                 yield return null;
                 Scatta("quadro");
@@ -161,7 +167,14 @@ namespace QuestZero.Vr.Tests
                 presa.activated.Invoke(new ActivateEventArgs());
                 yield return new WaitForSeconds(1);
                 Scatta("getto-" + tipo);
-                if (finoInFondo) yield return Attendi(() => !G.FuocoAcceso, 14);
+                if (finoInFondo)
+                {
+                    var limite = Time.realtimeSinceStartup + 14;
+                    while (G.FuocoAcceso && Time.realtimeSinceStartup < limite) yield return null;
+                    var e = Erogatore.Attivo;
+                    Assert.IsFalse(G.FuocoAcceso, $"{_variante}: fuoco {M.Fuoco:0.00}, getto {(e == null ? "fermo" : $"su {e.Bersaglio ?? "niente"} a {e.Distanza:0.0} m da {e.transform.position}, colpisce {e.PuntoColpito}")}, " +
+                                                  $"mano {mano.transform.position}, fuoco in {Fuoco}, testa {Testa}");
+                }
                 else yield return new WaitForSeconds(2);
                 presa.deactivated.Invoke(new DeactivateEventArgs());
                 regista.SelectExit((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
@@ -207,7 +220,8 @@ namespace QuestZero.Vr.Tests
                                                Vector3.Distance(Collega.transform.position, Testa) < 2.6f, 30);
                     var porta = ambiente.oggetti.Where(o => o.nome.Contains("porta")).OrderBy(o => Vector3.Distance(o.sensori[0].bounds.center, new Vector3(10, 1, -9.86f))).First();
                     ambiente.Usa(porta);
-                    yield return Attendi(() => M.Completato("chiudere-porte"));
+                    yield return Attendi(() => porta.Progresso < 0.01f);
+                    Assert.IsFalse(M.Completato("chiudere-porte"), "Conta lo stato all'uscita");
                     Scatta("porta-chiusa");
                 }
                 else if (Imballaggi(Collega.transform.position)) dentro = false;
