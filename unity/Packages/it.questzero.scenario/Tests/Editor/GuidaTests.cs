@@ -530,7 +530,7 @@ namespace QuestZero.Scenario.Tests
             Assert.IsTrue(_m.Completato("chiamare-soccorsi"));
         }
 
-        // --- Scheda finale e pratica ---
+        // --- Scheda finale ---
 
         [Test]
         public void RF8_LaSchedaDiceGliAiutiENessunEsito()
@@ -550,16 +550,10 @@ namespace QuestZero.Scenario.Tests
         }
 
         [Test]
-        public void LaPraticaVaInOrdineESiPuoSaltare()
+        public void NessunaPraticaDeiComandi()
         {
-            var p = new Pratica(Testi);
-            Assert.IsFalse(p.Fatto("telefono"));
-            Assert.AreEqual("cammina", p.Cartello.Id);
-            Assert.IsTrue(p.Fatto("cammina") && p.Fatto("afferra") && p.Fatto("telefono"));
-            Assert.IsTrue(p.Finita);
-            p = new Pratica(Testi);
-            p.Salta();
-            Assert.IsTrue(p.Finita);
+            Assert.IsTrue(new Pratica(Testi).Finita, "Si comincia subito dal giro di controllo");
+            Assert.IsTrue(Testi.Passi.Values.SelectMany(c => c).All(c => c.Comando == null));
         }
 
         [Test]

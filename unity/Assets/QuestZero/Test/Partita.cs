@@ -129,14 +129,14 @@ namespace QuestZero.Vr.Tests
                 yield return null;
             }
 
-            /// <summary>Con la guida: dall'ingresso alla pratica.</summary>
+            /// <summary>Con la guida: dall'ingresso al giro di controllo.</summary>
             public IEnumerator Apri()
             {
                 Premi("Prova senza codice (sviluppo)");
                 yield return Attendi(() => Testi().Contains("Con la guida"));
                 _p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                 Premi("Con la guida");
-                yield return Attendi(() => G.Pratica != null);
+                yield return Attendi(() => G.InCorso);
                 yield return Attendi(() => !GameObject.Find("Sipario").GetComponent<MeshRenderer>().enabled);
             }
 

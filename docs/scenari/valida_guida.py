@@ -14,6 +14,7 @@ def testi(x,dove):
         v=x.get(k)
         if v is None: continue
         assert v.strip()==v and v and len(v)<=m,(dove,k,len(v))
+        assert not re.search(r'frecce verdi|pulsante laterale|grilletto|levetta',v.lower()),(dove,'la guida non spiega i comandi e non usa le frecce verdi',v)
         assert not re.search(r'\b(giusto|sbagliat|bravo|punti|superat)',v.lower()),(dove,'niente esito in partita',v)
 def varianti(x):
     """Il cartello come si vede in ogni incendio: vince il primo caso valido."""
@@ -25,7 +26,7 @@ def varianti(x):
         yield s,y
 visti=set()
 for p,cartelli in [('pratica',g['pratica']),*g['passi'].items()]:
-    assert cartelli,p
+    assert cartelli or p=='pratica',p
     for x in cartelli:
         assert ID.match(x['id']) and x['id'] not in visti,x['id'];visti.add(x['id'])
         for s,y in varianti(x):
