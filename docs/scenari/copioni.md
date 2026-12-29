@@ -223,6 +223,16 @@ Come per il cartone, non si torna indietro a chiudere una porta tagliafuoco lont
 ## A che distanza si spegne
 Polvere, schiuma e naspo: da 3 a 6 metri. CO2: fino a 2 metri. Il corso indica 3–10 metri secondo il getto (D4) e circa 2 per la CO2 (D2); il limite di 6 è nostro. Più lontano il getto non arriva.
 
+## Quali estintori ci sono
+In ogni postazione ci sono al massimo due estintori, come in un magazzino vero: la polvere c'è ovunque, la CO2 è vicino ai quadri elettrici, la schiuma vicino alle taniche. Le postazioni sono dieci, otto al piano terra e due al soppalco. L'elenco è in [oggetti.md](oggetti.md#gli-estintori).
+
+Per ogni incendio il mezzo migliore è in una postazione non coperta e lontana dalle fiamme. Quella più vicina in assoluto può non averlo, ma ha sempre almeno un estintore adatto: chi legge l'etichetta può scegliere bene. Il controllo in pianta lo prova per tutte le varianti in cui si spegne.
+
+## Da chiedere al docente
+- **Polvere al chiuso:** i Vigili del Fuoco la sconsigliano perché toglie visibilità e preferiscono estintori a base d'acqua. Qui resta, perché il corso la indica per gli impianti elettrici.
+- **Disposizione degli estintori:** è nostra. In un magazzino vero la decide il datore di lavoro con la valutazione dei rischi.
+- Tutte le altre voci segnate con **N** in questo file.
+
 ## Quando la prova è superata
 Servono tutte queste condizioni (RF-8, RF-14):
 - nessun errore critico;

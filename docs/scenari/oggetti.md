@@ -6,9 +6,9 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 
 | Oggetto | Pezzi separati che si muovono | Dove | Passo o scelta | Priorità |
 |---|---|---|---|---|
-| Estintore a polvere, 6 kg, rosso, con manometro | Spina, leva, tubo con ugello | PE1–PE7 | `raggiungere-estintore`, `preparare-mezzo`, opzione `polvere` | 1 |
-| Estintore a CO2, rosso, ogiva grigia, cono diffusore con impugnatura, **senza manometro** | Spina, leva, cono | PE1–PE7 | come sopra, opzione `co2` | 1 |
-| Estintore a schiuma, rosso, con manometro ed etichetta «non utilizzare su apparecchiature elettriche sotto tensione» | Spina, leva, tubo con ugello | PE2–PE5 | come sopra, opzione `schiuma` | 1 |
+| Estintore a polvere, 6 kg, rosso, con manometro | Spina, leva, tubo con ugello | PE1–PE10 | `raggiungere-estintore`, `preparare-mezzo`, opzione `polvere` | 1 |
+| Estintore a CO2, rosso, ogiva grigia, cono diffusore con impugnatura, **senza manometro** | Spina, leva, cono | PE1, PE3, PE5, PE6, PE9, PE10 | come sopra, opzione `co2` | 1 |
+| Estintore a schiuma, rosso, con manometro ed etichetta «non utilizzare su apparecchiature elettriche sotto tensione» | Spina, leva, tubo con ugello | PE2, PE4, PE8 | come sopra, opzione `schiuma` | 1 |
 | Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
@@ -112,12 +112,30 @@ Coordinate in metri dalla pianta Rev07: x verso est, d verso sud, piano terra. I
 | C5 | Nella ricarica carrelli (**nuovo**) | 24,2 | 5,4 |
 | C6 | Nella corsia fra SA3 e SA4 (**nuovo**) | 17,2 | 20 |
 
-**Da aggiungere alla scena:** banchi BE e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
+**Da aggiungere alla scena:** postazioni PE8, PE9 e PE10, banchi BE e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
+
+### Gli estintori
+Al massimo due tipi per postazione, scelti per ciò che c'è vicino, come chiede il corso (D2: estintori adatti vicino ai rischi speciali). Studio e fonti: `rush-vr/estintori/proposta-estintori.md` nella cartella condivisa. Disposizione nostra (N).
+
+| Postazione | Estintori | Perché | x | d |
+|---|---|---|---|---|
+| PE1 | Polvere, CO2 | Quadro generale | 1,2 | 12,2 |
+| PE2 | Polvere, schiuma | Taniche MT1; la più vicina agli imballaggi | 14 | 12,2 |
+| PE3 | Polvere, CO2 | Quadro QZ1 | 1,3 | 33,6 |
+| PE4 | Polvere, schiuma | Taniche MT2, cartone RF2 | 28 | 16 |
+| PE5 | Polvere, CO2 | Quadro QZ2 | 33,6 | 33,6 |
+| PE6, soppalco | Polvere, CO2 | Computer dell'ufficio | 7,9 | 6,6 |
+| PE7, soppalco | Polvere | Nessun quadro vicino | 28,1 | 9 |
+| PE8 (**nuova**), muro sud | Polvere, schiuma | Taniche MT3, cartone RF1 | 16 | 34,3 |
+| PE9 (**nuova**), muro est vicino a U2 | Polvere, CO2 | Quadro del montacarichi, banco ricevimento | 34,3 | 11,57 |
+| PE10 (**nuova**), muro ovest della ricarica | Polvere, CO2 | Ricarica carrelli | 18 | 2,2 |
+
+PE8 e PE9 sono spostate di poco rispetto alla mappa dello studio: lì stavano a 3 metri dalle taniche e a meno di 2 dal banco ricevimento, e in quegli incendi si sarebbe dovuto prendere l'estintore accanto alle fiamme. Al piano terra c'è sempre una postazione entro 16 metri a piedi (il corso dice circa 15). Il punto più lontano è il fondo del passaggio dietro la scala est.
 
 ### Le varianti
-Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette il fuoco in `innesco`, il collega in `collega`, il fumo in `uscitaInvasa`. I quattro pericoli del giro sono `multipresa` (la sola ciabatta sovraccarica), `rifiuti` (il cumulo che ostacola il passaggio), `portaBloccata` (la porta con il cuneo) ed `estintoreCoperto` (la postazione con scatole davanti). Gli altri cumuli restano al loro posto, fuori dal passaggio. Il contenuto delle postazioni è in `postazioni`.
+Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette il fuoco in `innesco`, il collega in `collega`, il fumo in `uscitaInvasa`. I quattro pericoli del giro sono `multipresa` (la sola ciabatta sovraccarica), `rifiuti` (il cumulo che ostacola il passaggio), `portaBloccata` (la porta con il cuneo) ed `estintoreCoperto` (la postazione con scatole davanti). Gli altri cumuli restano al loro posto, fuori dal passaggio. Il contenuto delle postazioni è in `postazioni`. `estintori` è la postazione più vicina che ha il mezzo migliore per quell'incendio: per il solvente, per esempio, quella con la schiuma. Vanno bene anche le altre: la polvere c'è ovunque.
 
-| Variante | Fuoco | Collega | Porta da chiudere | Uscita piena di fumo | Estintori vicini | Naspo |
+| Variante | Fuoco | Collega | Porta da chiudere | Uscita piena di fumo | Estintori adatti più vicini | Naspo |
 |---|---|---|---|---|---|---|
 | `banco-1` | BI1 | C1 | PT1 | nessuna | PE2 | - |
 | `banco-1-ricarica` | BI1 | C5 | PT1 | U5 | PE2 | - |
@@ -129,13 +147,13 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `banco-operativo-ricarica` | OP | C5 | nessuna | nessuna | PE1 | - |
 | `etichette-corsia` | BE | C2 | nessuna | nessuna | PE2 | - |
 | `etichette-imballaggi` | BE | C1 | PT1 | nessuna | PE2 | - |
-| `ricevimento-uscita` | BR | C3 | nessuna | U2 | PE4 | - |
-| `ricevimento-corsia` | BR | C6 | nessuna | U2 | PE4 | - |
-| `uscita-sud` | RF1 | C2 | nessuna | U3 | PE3 | N1 |
-| `uscita-sud-corsia` | RF1 | C6 | nessuna | U3 | PE3 | N1 |
+| `ricevimento-uscita` | BR | C3 | nessuna | U2 | PE9 | - |
+| `ricevimento-corsia` | BR | C6 | nessuna | U2 | PE9 | - |
+| `uscita-sud` | RF1 | C2 | nessuna | U3 | PE8 | N1 |
+| `uscita-sud-corsia` | RF1 | C6 | nessuna | U3 | PE8 | N1 |
 | `uscita-est` | RF2 | C3 | nessuna | U2 | PE4 | N2 |
 | `uscita-est-corsia` | RF2 | C6 | nessuna | U2 | PE4 | N2 |
-| `uscita-sud-imballaggi` | RF1 | C1 | nessuna | U3 | PE3 | N1 |
+| `uscita-sud-imballaggi` | RF1 | C1 | nessuna | U3 | PE8 | N1 |
 | `uscita-est-ricarica` | RF2 | C5 | nessuna | U2 | PE4 | N2 |
 | `uscita-sud-est-ovest` | RF4 | C2 | nessuna | U4 | PE5 | N2 |
 | `uscita-sud-est-corsia` | RF4 | C6 | nessuna | U4 | PE5 | N2 |
@@ -158,18 +176,18 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `merci-est` | MT2 | C1 | PT1 | nessuna | PE4 | - |
 | `merci-est-corsia` | MT2 | C6 | nessuna | U2 | PE4 | - |
 | `merci-est-uscita` | MT2 | C3 | nessuna | U2 | PE4 | - |
-| `portone` | MT3 | C1 | PT1 | nessuna | PE5 | - |
-| `portone-ricarica` | MT3 | C5 | PT2 | nessuna | PE5 | - |
-| `portone-corsia` | MT3 | C6 | nessuna | nessuna | PE5 | - |
+| `portone` | MT3 | C1 | PT1 | nessuna | PE8 | - |
+| `portone-ricarica` | MT3 | C5 | PT2 | nessuna | PE8 | - |
+| `portone-corsia` | MT3 | C6 | nessuna | nessuna | PE8 | - |
 | `quadro-ovest` | QZ1 | C2 | nessuna | nessuna | PE3 | - |
 | `quadro-ovest-corsia` | QZ1 | C6 | nessuna | nessuna | PE3 | - |
 | `quadro-est` | QZ2 | C3 | nessuna | nessuna | PE5 | - |
 | `quadro-est-corsia` | QZ2 | C6 | nessuna | U4 | PE5 | - |
 | `quadro-ovest-imballaggi` | QZ1 | C1 | nessuna | nessuna | PE3 | - |
 | `quadro-est-ricarica` | QZ2 | C5 | nessuna | nessuna | PE5 | - |
-| `quadro-montacarichi-corsia` | QM | C6 | nessuna | nessuna | PE4 | - |
-| `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE4 | - |
-| `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE4 | - |
+| `quadro-montacarichi-corsia` | QM | C6 | nessuna | nessuna | PE9 | - |
+| `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE9 | - |
+| `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE9 | - |
 
 ## Come la scena riconosce le azioni
 Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo durante la partita. Prima di cominciare si può mostrare solo `avvioControllo`, con l'uso dei controller. Distanze e tempi sono scelte nostre (N).
