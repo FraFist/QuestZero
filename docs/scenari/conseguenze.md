@@ -59,6 +59,14 @@ Ogni azione cambia qualcosa **nella scena**, entro un secondo (RF-2, RNF-3). Son
 | Quadro, con tensione | Spegne, il quadro resta coperto di polvere | Spegne, quadro pulito | Arco e scintille, il fuoco cresce | Arco e scintille, il fuoco cresce |
 | Quadro, senza tensione | Spegne, il quadro resta coperto di polvere | Spegne, quadro pulito | Cola, il fuoco resta uguale | Cola, il fuoco resta uguale |
 
+**La nuvola di polvere.** Con l'estintore a polvere, al chiuso, si alza una nuvola chiara intorno al punto colpito. Vale per tutti gli incendi e non è un errore: è l'effetto vero di quel mezzo.
+- Compare entro 1 secondo dall'inizio del getto e copre circa 4 metri intorno al punto colpito.
+- Dentro la nuvola si vede a 2–3 metri, mai di meno. Le fiamme restano riconoscibili come un bagliore, così si può continuare a mirare.
+- Comincia a diradarsi quando il getto si ferma e sparisce in circa 6 secondi. Più raffiche non la fanno durare di più né diventare più fitta.
+- Non copre cartelli delle uscite, collega e porta tagliafuoco oltre quei 4 metri. Non attiva `zona-fumo-denso`, non fa tossire come il fumo e non cambia crescita del fuoco, punti o errori.
+- Per la verifica delle braci si aspetta che si diradi: il conto dei 3 secondi non cambia.
+- Tempi e misure sono una scelta di gioco. Niente lampi e niente movimenti della vista (RNF-17).
+
 Troppo lontano, il getto cade prima del fuoco. A estintore scarico escono solo sbuffi.
 
 ## Anche le azioni giuste si vedono

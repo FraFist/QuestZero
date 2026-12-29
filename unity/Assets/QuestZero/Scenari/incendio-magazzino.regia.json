@@ -188,7 +188,7 @@
           "etichetta": "Estintore a polvere",
           "corretta": true,
           "punti": 15,
-          "conseguenza": "Hai usato la polvere: spegne il cartone e si può usare vicino agli impianti elettrici. Era la scelta migliore.",
+          "conseguenza": "Hai usato la polvere: spegne il cartone e si può usare vicino agli impianti elettrici. Era la scelta migliore, ma al chiuso la nuvola toglie visibilità per qualche secondo.",
           "casi": [
             {
               "se": ["situazione:scaffalatura-estesa"],
@@ -218,7 +218,7 @@
               "errore": null,
               "conseguenza": "Hai usato la polvere sul solvente: spegne, ma la schiuma impedisce meglio che il fuoco riparta."
             },
-            {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 10, "errore": null, "conseguenza": "Hai usato la polvere sul quadro: si può, ma può danneggiarlo."}
+            {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 10, "errore": null, "conseguenza": "Hai usato la polvere sul quadro: si può, ma può danneggiarlo e al chiuso toglie visibilità."}
           ]
         },
         "co2": {
@@ -1402,7 +1402,7 @@
       "id": "uso-estintore",
       "titolo": "Usare l'estintore",
       "dove": "Su ogni postazione estintori",
-      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. Non sprecare la carica: se l'estintore lo permette, dai getti brevi. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
+      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. Non sprecare la carica: se l'estintore lo permette, dai getti brevi. Al chiuso la polvere toglie visibilità per qualche secondo. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
     },
     {
       "id": "dopo-lo-spegnimento",
