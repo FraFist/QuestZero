@@ -13,7 +13,8 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
 | Telefono aziendale con tastiera a numeri, tasto verde e tasto rosso | Tasti; dopo la risposta lo schermo mostra le sei frasi del corso | Alla cintura; si tiene in una mano o si mette in vivavoce e si riaggancia alla cintura | `chiamare-soccorsi` | 1 |
-| Porta tagliafuoco | Anta, maniglione, fermo a parete che la tiene aperta, cuneo che la blocca (solo in `portaBloccata`) | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
+| Porta tagliafuoco a un'anta | Anta, maniglione, elettromagnete a parete, pulsante a muro, cuneo (solo se è `portaBloccata`). Adesivo: «Porta tagliafuoco a chiusura automatica. Non bloccare» | PT1 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
+| Serranda tagliafuoco | Telo avvolgibile che scende, pulsante a muro, scatoloni sotto (solo se è `portaBloccata`). Stesso adesivo, sul montante | PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 2 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
 | Naspo in cassetta rossa | Sportello, valvola, bobina che gira, tubo, lancia | N1, N2 | `preparare-mezzo`, opzione `naspo` | 2 |
 | Montacarichi | Porte, pulsante | MC | errore `montacarichi-usato` | 2 |
@@ -177,7 +178,7 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 |---|---|---|
 | Staccare la ciabatta | La spina presa con la mano è a più di 10 cm dalla presa | passo `segnalare-multipresa` |
 | Spostare i rifiuti | Tutti i pezzi del cumulo in `rifiuti` sono fuori dal passaggio segnato a terra | passo `segnalare-rifiuti` |
-| Togliere il cuneo | Il cuneo è a più di 30 cm dalla porta in `portaBloccata` | passo `segnalare-porta-tagliafuoco` |
+| Sbloccare la porta tagliafuoco | PT1: il cuneo è a più di 30 cm dall'anta. PT2: nessuno scatolone sotto la serranda | passo `segnalare-porta-tagliafuoco` |
 | Liberare l'estintore | Nessuna scatola a meno di 1 m davanti alla postazione in `estintoreCoperto` | passo `segnalare-estintore-coperto` |
 | Dare l'allarme | Il vetrino è premuto a fondo | passo `dare-allarme` |
 | Telefonare | Composto 115 o 112 e tasto verde. Con un altro numero si sente «numero inesistente» e si ricompone: non è un errore | nessuna |
@@ -189,9 +190,9 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 | Spruzzare | Leva premuta con il mezzo pronto. Da qui il motore capisce che si è deciso di intervenire e con quale mezzo | `Eroga`, che registra `tipo-estintore` e `direzione-getto` |
 | Controllare le braci | 3 secondi entro 4 m dal punto spento, guardandolo | passo `verificare-spegnimento` |
 | Aiutare il collega | Mano a meno di 15 cm da spalla o braccio per mezzo secondo: si calma e segue. Se chi gioca si allontana più di 8 m, lo aspetta | passo `assistere-collega` solo quando è in salvo, vedi sotto |
-| Chiudere la porta | Anta in `punti.porta` chiusa, con chi gioca e il collega già passati | passo `chiudere-porte`, vedi sotto |
+| Chiudere la porta | Porta in `punti.porta` chiusa del tutto (anta accostata, serranda a terra), con chi gioca e il collega già passati | passo `chiudere-porte`, vedi sotto |
 | Uscire | Chi gioca è fuori da un'uscita libera. Da qui il motore capisce che si è deciso di evacuare | passo `raggiungere-uscita` |
-| Fare l'appello | Si tocca il nome di ogni persona presente. Un secondo tocco toglie il segno. Completo quando tutti i presenti sono segnati | passo `fare-appello` |
+| Fare l'appello | Si tocca il nome di ogni collega presente. La riga «Tu» è già segnata e non si tocca. Un secondo tocco toglie il segno. Completo quando tutti i colleghi presenti sono segnati | passo `fare-appello` |
 | Segnare un assente | Il nome del collega rimasto dentro resta segnato per 2 secondi | errore `appello-sbagliato` |
 | Dare la planimetria | Il foglio è a meno di 30 cm dalla mano tesa del caposquadra | passo `informare-vigili-del-fuoco`, che chiude la partita |
 
@@ -208,8 +209,11 @@ I Vigili del Fuoco arrivano quando l'appello è completo, o comunque entro 30 se
   - In tutte le altre varianti: quando, calmato, arriva con chi gioca a un'uscita sicura.
 
   In ogni caso il passo va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
-- **Le porte tagliafuoco** PT1 e PT2 funzionano allo stesso modo. All'inizio sono aperte tutte e due, tenute da un fermo a parete, perché ci passano carrelli e merci. Basta una spinta: l'anta si sgancia e finisce di chiudersi da sola. Si riaprono con il maniglione e, spinte fino in fondo, restano sul fermo. Il fermo non si sgancia con l'allarme (N: in molti edifici succede).
-  - **Il cuneo** del giro sta sotto quella in `punti.portaBloccata`: finché c'è, l'anta non si muove nemmeno spingendola. Tolto il cuneo il passo del giro è fatto e la porta resta aperta sul fermo, come l'altra. Non è mai la porta da chiudere durante l'incendio.
+- **Le porte tagliafuoco** all'inizio sono aperte tutte e due, perché ci passano carrelli e merci, tenute da un sistema a chiusura automatica (D2). Accanto a ognuna c'è un pulsante a muro.
+  - **PT1** è un'anta: la tiene un elettromagnete a parete. Si chiude spingendola o con il pulsante, poi finisce di chiudersi da sola. Si riapre con il maniglione e, spinta fino in fondo, resta di nuovo sul magnete.
+  - **PT2** è una serranda avvolgibile, sospesa sopra il vano. Si chiude con il pulsante e scende in circa 3 secondi; un secondo tocco la rialza. Se sotto c'è una persona si ferma e risale. È chiusa quando tocca terra.
+  - **Chiusura automatica:** nella realtà scatta con il fumo. Qui, se chi gioca esce senza averla chiusa, scatta dopo l'uscita, quando il fumo è già passato: è arrivata tardi e l'errore resta. Durante la partita non scatta mai da sola e nemmeno con l'allarme, così chiuderla in tempo resta compito di chi gioca, come chiede il corso (D3). È una semplificazione nostra (N).
+  - **Che cosa la blocca** nel giro (`punti.portaBloccata`): un cuneo sotto l'anta di PT1, scatoloni sotto la serranda di PT2. Finché ci sono, la porta non si chiude. Tolti, il passo del giro è fatto e la porta resta aperta come l'altra. Non è mai la porta da chiudere durante l'incendio.
   - **Da chiudere** è solo quella in `punti.porta`. Se manca, il passo non c'è (la variante ha `"senza": ["chiudere-porte"]`).
   - **Si può chiudere in qualsiasi momento**, anche con il collega ancora dalla parte del fuoco: il collega la riapre per passare e la lascia aperta. Il passo vale quando la porta è chiusa e chi gioca e il collega sono tutti e due fuori dalla parte del fuoco: si controlla ogni volta che la porta si chiude o uno dei due passa, e ancora una volta all'uscita, dopo `assistere-collega` e **prima** di `raggiungere-uscita`.
   - **Chiusa durante il giro**, resta chiusa quando scoppia l'incendio. Chi deve passare la riapre e poi la richiude; se non serve passarci, vale già chiusa con la regola qui sopra.
