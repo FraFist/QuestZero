@@ -28,6 +28,8 @@ namespace QuestZero.Tracciamento
         public string ScenarioId;
         /// <summary>Situazione da caricare (contratto 0.9, RF-37); null se lo scenario non ne ha.</summary>
         public string SituationId;
+        /// <summary>Si comincia con la guida (contratto 0.12, RF-49); null se il backend non la conosce.</summary>
+        public bool? Guidata;
         public bool PrivacyRichiesta;
         public string VersioneInformativa;
         /// <summary>Ultimo seq e ultimo tentativo già salvati dal backend (0 se nessuno).</summary>
@@ -75,6 +77,7 @@ namespace QuestZero.Tracciamento
                 SessionToken = Json.Testo(dati, "sessionToken"),
                 ScenarioId = Json.Testo(dati, "scenarioId"),
                 SituationId = Json.Testo(dati, "situationId"),
+                Guidata = Json.VeroOFalso(dati, "guided"),
                 PrivacyRichiesta = dati != null && Json.Vero(dati, "privacyRequired"),
                 VersioneInformativa = Json.Testo(dati, "privacyNoticeVersion"),
                 // Un backend precedente alla 0.9 non li manda: valgono 0 e conta solo il disco.

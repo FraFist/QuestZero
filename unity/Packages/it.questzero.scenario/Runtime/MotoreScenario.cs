@@ -21,6 +21,8 @@ namespace QuestZero.Scenario
         public IReadOnlyList<string> Motivi;
         /// <summary>Etichetta dell'incendio giocato.</summary>
         public string Situazione;
+        /// <summary>Partita con la guida: niente esito, punti ed errori.</summary>
+        public bool Guidata;
     }
 
     public sealed class PassoRiepilogo
@@ -75,9 +77,12 @@ namespace QuestZero.Scenario
         /// <summary>L'unica mira che spegne: il getto va alla base delle fiamme.</summary>
         public const string MiraBase = "base";
 
+        /// <summary>Nella guidata le regole che aspettano almeno così tanto non valgono: puniscono chi sta fermo.</summary>
+        const double AttesaLunga = 60;
         const double Passo = 0.1; // secondi: più corto di così il fuoco non cambia in modo visibile
 
         readonly DefinizioneScenario _scenario;
+        readonly DefinizioneGuida _guida;
         readonly IRegistroEventi _registro;
         readonly Func<long> _millisecondi;
         readonly HashSet<string> _stati = new HashSet<string>();
@@ -94,8 +99,10 @@ namespace QuestZero.Scenario
         readonly double[] _attesaRegole; // secondi da cui vale la condizione; NaN = già scattata
         readonly Queue<Action> _avvisi = new Queue<Action>();
         long _inizio;
+        int _aiuti;
         bool _iniziato, _avvisando, _sottoGetto, _gettoVisto;
         string _mira, _agente;
+        string _gettoFermato; // codice dello sbaglio che lo ha fermato, finché non si rilascia la leva
         double _secondiMira;
 
         public Situazione Situazione { get; }
@@ -113,7 +120,7 @@ namespace QuestZero.Scenario
         public double Fuoco { get; private set; }
 
         /// <summary>Livello in base ai punti (RF-7). Non entra mai nell'esito (RF-8).</summary>
-        public int Livello => Situazione.SoglieLivelli.Count(soglia => Punti >= soglia);
+        public int Livello => Guidata ? 0 : Situazione.SoglieLivelli.Count(soglia => Punti >= soglia);
         public int ObiettiviCompletati => _completati.Count;
         /// <summary>Obiettivi del percorso attivo più quelli già fatti in un altro percorso.</summary>
         public int ObiettiviTotali => _completati.Count + PercorsoAttivo.Count(o => !_completati.Contains(o.Id));
@@ -137,14 +144,23 @@ namespace QuestZero.Scenario
         /// <summary>Testo di una regola da mostrare al partecipante.</summary>
         public event Action<string> Messaggio;
         public event Action<Risultato> Finito;
+        /// <summary>Solo nella guidata: gesto impedito (codice dell'errore o DefinizioneGuida.UscitaAnticipata).</summary>
+        public event Action<string> SbaglioFermato;
+        /// <summary>Solo nella guidata: sbaglio successo, da spiegare. Arriva anche ErroreCommesso, per gli effetti in scena.</summary>
+        public event Action<string> SbaglioSpiegato;
+
+        public bool Guidata => _guida != null;
 
         /// <param name="millisecondi">Orologio che va solo avanti, per misurare il tempo di completamento.</param>
         /// <param name="situazione">Null = la prima dello scenario.</param>
         /// <param name="variante">Quella estratta per il tentativo, con Situazione.Estrai.</param>
+        /// <param name="guida">Null = partita normale. Con la guida nessuno sbaglio conta: al loro posto si
+        /// registrano gli aiuti (RF-48, RF-50).</param>
         public MotoreScenario(DefinizioneScenario scenario, IRegistroEventi registro, Func<long> millisecondi,
-            Situazione situazione = null, Variante variante = null)
+            Situazione situazione = null, Variante variante = null, DefinizioneGuida guida = null)
         {
             _scenario = scenario;
+            _guida = guida;
             _registro = registro;
             _millisecondi = millisecondi;
             Situazione = situazione ?? scenario.Situazioni[0];
@@ -168,7 +184,7 @@ namespace QuestZero.Scenario
         public void Inizia()
         {
             if (_iniziato) throw new InvalidOperationException("Tentativo già iniziato");
-            _registro.ScenarioIniziato(Variante?.Id);
+            _registro.ScenarioIniziato(Variante?.Id, Guidata);
             _inizio = _millisecondi();
             _iniziato = true;
             Azione(() => { });
@@ -180,6 +196,11 @@ namespace QuestZero.Scenario
         {
             if (_scenario.Obiettivi.All(o => o.Id != id)) throw new ArgumentException("Obiettivo sconosciuto: " + id);
             if (!Completabile(id)) return false;
+            if (Impedimento(id) is string codice)
+            {
+                Azione(() => Ferma(codice));
+                return false;
+            }
             Azione(() => Completa(id));
             return true;
         }
@@ -221,6 +242,12 @@ namespace QuestZero.Scenario
             var scelta = TrovaScelta(sceltaId);
             if (!scelta.Multipla) throw new ArgumentException("Non è una scelta multipla: " + sceltaId);
             if (!Disponibile(sceltaId)) return false;
+            if (Guidata && OpzioniDisponibili(sceltaId).Any(o => o.Corretta))
+            {
+                // La linea non cade: si continua la stessa telefonata, quindi niente effetti in scena.
+                if (_guida.Spiegati.ContainsKey(scelta.SeIncompleta ?? "")) Azione(() => Annuncia(() => SbaglioSpiegato?.Invoke(scelta.SeIncompleta)));
+                return false;
+            }
             Azione(() => Chiudi(scelta));
             return true;
         }
@@ -232,6 +259,12 @@ namespace QuestZero.Scenario
         /// <returns>False se non è stato contato.</returns>
         public bool SegnalaErrore(string codice)
         {
+            if (Guidata && _guida.Fermati.ContainsKey(codice))
+            {
+                if (!InCorso) return false;
+                Azione(() => Ferma(codice));
+                return true;
+            }
             var errore = _scenario.Errori.FirstOrDefault(e => e.Codice == codice)
                          ?? throw new ArgumentException("Errore sconosciuto: " + codice);
             if (!InCorso || GiaContato(errore)) return false;
@@ -247,7 +280,7 @@ namespace QuestZero.Scenario
             Azione(() =>
             {
                 Conta(zona.Id, zona.Etichetta, zona.Conseguenza, zona.Critica, null);
-                _registro.DistanzaViolata(zonaId, Errori, zona.Critica);
+                if (!Guidata) _registro.DistanzaViolata(zonaId, Errori, zona.Critica);
             });
             return zona;
         }
@@ -270,7 +303,7 @@ namespace QuestZero.Scenario
                 for (; secondi > 1e-9 && InCorso; secondi -= Passo)
                 {
                     var dt = Math.Min(secondi, Passo);
-                    if (Stato(FuocoAcceso) && !_sottoGetto) CambiaFuoco(Situazione.Fuoco.CrescitaAlSecondo * dt);
+                    if (Stato(FuocoAcceso) && !_sottoGetto) Cresci(dt);
                     ApplicaRegole(dt);
                 }
                 _sottoGetto = _gettoVisto = false;
@@ -288,6 +321,14 @@ namespace QuestZero.Scenario
             if (!fuoco.Agenti.TryGetValue(agenteId, out var agente))
                 throw new ArgumentException("Estinguente sconosciuto: " + agenteId);
             agente = agente.Casi.Scegli(agente, _stati);
+            if (GettoFermato(agenteId) is string codice)
+            {
+                _gettoVisto = true;
+                if (_gettoFermato != null) return false; // un aiuto solo per ogni pressione
+                _gettoFermato = codice;
+                Azione(() => Ferma(codice));
+                return false;
+            }
             if (Carica(agenteId) <= 0) return false;
             Azione(() =>
             {
@@ -311,7 +352,9 @@ namespace QuestZero.Scenario
                 if (!corto) Mira(mira, secondi);
                 // Generalizzato: nessun estintore basta più.
                 if (!corto && InCorso && Stato(FuocoAcceso) && !Stato(FuocoGeneralizzato)) Bagna(agente, mira, secondi);
-                if (InCorso && Carica(agenteId) <= 0) Cambia(EstintoreScarico, true);
+                if (!InCorso || Carica(agenteId) > 0) return;
+                if (Guidata) _usati.Remove(agenteId); // si riempie da solo
+                else Cambia(EstintoreScarico, true);
             });
             return true;
         }
@@ -347,9 +390,90 @@ namespace QuestZero.Scenario
             {
                 Esito = Riepilogo(Misura());
                 Esito.Interrotto = true;
-                _registro.ScenarioInterrotto(Esito.Indicatori, Punti, Livello, ObiettiviCompletati, ObiettiviTotali);
+                _registro.ScenarioInterrotto(Esito.Indicatori, Punti, Livello, ObiettiviCompletati, ObiettiviTotali,
+                    Guidata ? _aiuti : (int?)null);
                 Annuncia(() => Finito?.Invoke(Esito));
             });
+        }
+
+        // --- Solo per la modalità guidata ---
+
+        /// <summary>
+        /// Perché questo estinguente non può uscire adesso; null se può. Vale prima di premere la leva e, dopo un getto
+        /// fermato, finché non la si rilascia (FermaGetto).
+        /// </summary>
+        public string GettoFermato(string agenteId)
+        {
+            if (!Guidata || !InCorso || !Stato(FuocoAcceso)) return null;
+            if (_gettoFermato != null) return _gettoFermato;
+            if (!Situazione.Fuoco.Agenti.TryGetValue(agenteId, out var a) || a.Scelta == null) return null;
+            var errore = Opzioni(a.Scelta).FirstOrDefault(o => o.Id == a.Opzione)?.Errore;
+            return errore != null && _guida.Fermati.ContainsKey(errore) ? errore : null;
+        }
+
+        /// <summary>
+        /// Perché un passo non si può ancora fare; null se si può. Ferma solo l'uscita: prima vanno finiti tutti i passi
+        /// che la precedono. La scena lo chiede per tenere chiusa la porta.
+        /// </summary>
+        /// <param name="staPerFare">Passi che si completano insieme a questo, es. il collega già accanto alla porta.</param>
+        public string Impedimento(string id, params string[] staPerFare)
+        {
+            if (!Guidata || !InCorso || id != PassoUscita) return null;
+            var manca = DaFare.TakeWhile(o => o.Id != id).FirstOrDefault(o => !staPerFare.Contains(o.Id));
+            if (manca == null) return null;
+            return manca.SeSaltato != null && _guida.Fermati.ContainsKey(manca.SeSaltato) ? manca.SeSaltato : DefinizioneGuida.UscitaAnticipata;
+        }
+
+        /// <summary>Completa un passo al posto di chi gioca, telefonata e fuoco compresi.</summary>
+        internal void CompletaPerMe(string id)
+        {
+            if (!Guidata || !Completabile(id)) return;
+            Azione(() =>
+            {
+                var scelta = Situazione.Scelte.FirstOrDefault(s => s.Multipla && s.Completa == id);
+                if (scelta != null)
+                {
+                    foreach (var o in OpzioniDisponibili(scelta.Id).Where(o => o.Corretta).ToList()) Registra(scelta, o);
+                    Chiudi(scelta);
+                }
+                else if (id == Situazione.Fuoco?.Completa && Stato(FuocoAcceso)) CambiaFuoco(-Fuoco);
+                else Completa(id);
+            });
+        }
+
+        /// <summary>I passi che si possono fare adesso, in ordine: durante il giro solo quelli del giro.</summary>
+        internal IEnumerable<Obiettivo> DaFare => PercorsoAttivo.Where(o => Completabile(o.Id));
+
+        /// <summary>Il passo che non si può fare lasciando indietro qualcuno: saltare il suo passo prima è uno sbaglio da fermare.</summary>
+        internal string PassoUscita => PercorsoAttivo.FirstOrDefault(o => Compagno(o.Id) != null)?.Id;
+        internal string PassoCompagno => PassoUscita is string u ? Compagno(u) : null;
+        string Compagno(string id) => Precedenti(id).FirstOrDefault(o => _guida.Fermati.ContainsKey(o.SeSaltato))?.Id;
+
+        internal bool TelefonataCominciata(string passo) =>
+            Situazione.Scelte.Any(s => s.Multipla && s.Completa == passo && s.Opzioni.Any(o => Presa(s.Id, o.Id)));
+
+        internal bool SenzaLimite(string agenteId) =>
+            Situazione.Fuoco != null && Situazione.Fuoco.Agenti.TryGetValue(agenteId, out var a) && a.CaricaS <= 0;
+
+        internal Cartello Adatta(Cartello c) => c.Casi.Scegli(c, _stati);
+        internal int TempoMs => Trascorsi();
+
+        /// <summary>Conta e registra un aiuto della guida. False se il tentativo è già finito.</summary>
+        internal bool RegistraAiuto(string passo, string tipo, string codice)
+        {
+            if (!InCorso) return false;
+            _registro.AiutoDato(passo ?? Prossimo.Id, tipo, ++_aiuti, codice);
+            return true;
+        }
+
+        void Ferma(string codice)
+        {
+            if (Stato(GettoAttivo))
+            {
+                _gettoFermato = codice;
+                Cambia(GettoAttivo, false);
+            }
+            Annuncia(() => SbaglioFermato?.Invoke(codice));
         }
 
         // --- Regole interne: qui dentro nessun avviso parte subito, si accodano tutti ---
@@ -408,12 +532,13 @@ namespace QuestZero.Scenario
 
             // Chi esce con la telefonata ancora aperta ha chiamato: vale ciò che ha già detto, non «mai chiamati».
             var prima = Precedenti(id).Select(o => o.Id).ToList();
-            foreach (var s in Situazione.Scelte.Where(s => s.Multipla && prima.Contains(s.Completa) &&
+            foreach (var s in Situazione.Scelte.Where(s => !Guidata && s.Multipla && prima.Contains(s.Completa) &&
                          !_scelteFatte.Contains(s.Id) && s.Opzioni.Any(o => Presa(s.Id, o.Id))).ToList()) Chiudi(s);
 
             // Passi precedenti non ancora fatti: la sequenza è saltata (RF-13). Ognuno conta una volta sola,
             // e più passi saltati insieme con lo stesso codice sono un errore solo.
-            var nuoviSaltati = Precedenti(id).Where(o => !_completati.Contains(o.Id) && _saltati.Add(o.Id)).ToList();
+            // Nella guidata basta il cartello, che torna al passo che manca.
+            var nuoviSaltati = Precedenti(id).Where(o => !Guidata && !_completati.Contains(o.Id) && _saltati.Add(o.Id)).ToList();
             if (nuoviSaltati.Any(o => o.Sequenza)) SequenzaRispettata = false;
             foreach (var codice in nuoviSaltati.Select(o => o.SeSaltato).Distinct()) Sbaglia(_scenario.TrovaErrore(codice));
 
@@ -423,7 +548,7 @@ namespace QuestZero.Scenario
                 Id = id, Etichetta = obiettivo.Etichetta, Fatto = true, FuoriSequenza = nuoviSaltati.Count > 0, Ms = Trascorsi(),
             };
             // Un'azione fuori sequenza non è corretta: niente punti (RF-6).
-            var punti = nuoviSaltati.Count > 0 ? 0 : obiettivo.Punti;
+            var punti = nuoviSaltati.Count > 0 || Guidata ? 0 : obiettivo.Punti;
             Punti += punti;
             _registro.ObiettivoCompletato(id, ObiettiviCompletati, ObiettiviTotali, punti, Punti);
             Annuncia(() => ObiettivoCompletato?.Invoke(obiettivo));
@@ -453,9 +578,9 @@ namespace QuestZero.Scenario
             // Due frasi inutili nella stessa telefonata sono una telefonata sbagliata, non due errori.
             var giaDetto = scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == scelta.Id && x.Codice == opzione.Errore);
             // Cambiare una risposta giusta con un'altra giusta non raddoppia i punti.
-            var punti = opzione.Corretta && !scelta.Multipla && !_scelteConPunti.Add(scelta.Id) ? 0 : opzione.Punti;
+            var punti = Guidata || opzione.Corretta && !scelta.Multipla && !_scelteConPunti.Add(scelta.Id) ? 0 : opzione.Punti;
             Punti += punti;
-            _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
+            if (opzione.Corretta || !Guidata) _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
             Annuncia(() => SceltaFatta?.Invoke(scelta, opzione));
             if (scelta.Multipla) _opzioniPrese.Add((scelta.Id, opzione.Id));
             else if (opzione.Corretta && !scelta.Riapribile || scelta.Definitiva) _scelteFatte.Add(scelta.Id);
@@ -463,7 +588,7 @@ namespace QuestZero.Scenario
             {
                 var e = _scenario.TrovaErrore(opzione.Errore);
                 Conta(e.Codice, e.Etichetta, opzione.Conseguenza, e.Critico, scelta.Id);
-                _registro.ErroreCommesso(e.Codice, Errori, scelta.Id, e.Critico);
+                if (!Guidata) _registro.ErroreCommesso(e.Codice, Errori, scelta.Id, e.Critico);
                 Applica(e.Effetti);
             }
             Applica(opzione.Effetti);
@@ -477,21 +602,26 @@ namespace QuestZero.Scenario
         {
             if (GiaContato(errore)) return;
             Conta(errore.Codice, errore.Etichetta, errore.Conseguenza, errore.Critico, null);
-            _registro.ErroreCommesso(errore.Codice, Errori, null, errore.Critico);
+            if (!Guidata) _registro.ErroreCommesso(errore.Codice, Errori, null, errore.Critico);
             Applica(errore.Effetti);
         }
 
         void Conta(string codice, string etichetta, string conseguenza, bool critico, string scelta)
         {
-            Errori++;
-            if (critico) ErroriCritici++;
+            if (Guidata && !_guida.Spiegati.ContainsKey(codice)) return; // con la guida non può capitare
+            if (!Guidata)
+            {
+                Errori++;
+                if (critico) ErroriCritici++;
+            }
             var errore = new ErroreAvvenuto
             {
                 Codice = codice, Etichetta = etichetta, Conseguenza = conseguenza, Critico = critico, Scelta = scelta,
                 Ms = Trascorsi(), Agente = Stato(GettoAttivo) ? _agente : null,
             };
-            _errori.Add(errore);
+            if (!Guidata) _errori.Add(errore);
             Annuncia(() => ErroreCommesso?.Invoke(errore));
+            if (Guidata) Annuncia(() => SbaglioSpiegato?.Invoke(codice));
         }
 
         void Applica(Effetti effetti)
@@ -541,7 +671,9 @@ namespace QuestZero.Scenario
                 {
                     var r = Situazione.Regole[i];
                     if (double.IsNaN(_attesaRegole[i]) || !r.Se.Vale(_stati) || _attesaRegole[i] < r.DopoS - 1e-9) continue;
-                    _attesaRegole[i] = double.NaN;
+                    if (Guidata && r.DopoS >= AttesaLunga) continue;
+                    // Nella guidata uno sbaglio si rispiega ogni volta che ricapita: la regola riparte quando la condizione cade.
+                    _attesaRegole[i] = Guidata && r.Errore != null ? double.NegativeInfinity : double.NaN;
                     cambiato = true;
                     if (r.Messaggio != null) Annuncia(() => Messaggio?.Invoke(r.Messaggio));
                     if (r.Errore != null) Sbaglia(_scenario.TrovaErrore(r.Errore));
@@ -562,7 +694,7 @@ namespace QuestZero.Scenario
 
         void SmettiGetto()
         {
-            _mira = _agente = null;
+            _mira = _agente = _gettoFermato = null;
             Cambia(GettoAttivo, false);
             Cambia(GettoCorto, false);
             Cambia(GettoVicino, false);
@@ -609,6 +741,13 @@ namespace QuestZero.Scenario
             CambiaFuoco(nuovo - Fuoco);
         }
 
+        void Cresci(double dt)
+        {
+            var f = Situazione.Fuoco;
+            // Con la guida il fuoco aspetta: se lo si lascia a metà riprende, ma non supera mai com'era all'inizio.
+            CambiaFuoco(Guidata ? Math.Min(f.CrescitaAlSecondo * dt, Math.Max(0, f.Iniziale - Fuoco)) : f.CrescitaAlSecondo * dt);
+        }
+
         void CambiaFuoco(double differenza)
         {
             var f = Situazione.Fuoco;
@@ -632,8 +771,15 @@ namespace QuestZero.Scenario
         void ConcludiSeFinito()
         {
             if (!InCorso || !_completati.Contains(PercorsoAttivo[PercorsoAttivo.Count - 1].Id)) return;
+            if (Guidata && PercorsoAttivo.Any(o => !_completati.Contains(o.Id))) return;
             var i = Misura();
             Esito = Riepilogo(i);
+            if (Guidata)
+            {
+                _registro.ScenarioCompletato(i, false, Punti, Livello, ObiettiviCompletati, ObiettiviTotali, _aiuti);
+                Annuncia(() => Finito?.Invoke(Esito));
+                return;
+            }
             Esito.Superato = Superato(_scenario, i);
             Esito.Motivi = Motivi(i);
             _registro.ScenarioCompletato(i, Esito.Superato, Punti, Livello, ObiettiviCompletati, ObiettiviTotali);
@@ -644,7 +790,7 @@ namespace QuestZero.Scenario
             new Risultato
             {
                 Indicatori = i, Punti = Punti, Livello = Livello, Errori = _errori.ToList(),
-                Situazione = Situazione.Etichetta, Motivi = Array.Empty<string>(),
+                Situazione = Situazione.Etichetta, Motivi = Array.Empty<string>(), Guidata = Guidata,
                 Passi = _scenario.Obiettivi.Where(o => _completati.Contains(o.Id) || PercorsoAttivo.Any(x => x.Id == o.Id))
                     .Select(o => _passi.TryGetValue(o.Id, out var p) ? p : new PassoRiepilogo { Id = o.Id, Etichetta = o.Etichetta })
                     .ToList(),
