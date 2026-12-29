@@ -152,7 +152,7 @@ namespace QuestZero.Vr
         }
 
         void ScenarioTrovato() => ingresso.MostraMessaggio("Sessione trovata",
-            $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{_gestore.Scenario.Apprendimento}\n\n" +
+            $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{_gestore.Scenario.AvvioControllo ?? _gestore.Scenario.Apprendimento}\n\n" +
             "<b>Comandi</b>\nLevetta sinistra: cammini\nLevetta destra: ti giri\n" +
             "Pulsante laterale: usi l'oggetto che punti\nPulsante menu a sinistra: interrompi",
             ("Inizia", Inizia));

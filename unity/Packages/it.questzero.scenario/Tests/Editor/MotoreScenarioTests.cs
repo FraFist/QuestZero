@@ -112,7 +112,7 @@ namespace QuestZero.Scenario.Tests
                     case "frase": _motore.Scegli("informazioni-chiamata", parti[1]); break;
                     case "riaggancia": _motore.Conferma("informazioni-chiamata"); break;
                     case "intervenire":
-                    case "evacuare": _motore.Scegli("intervenire-o-evacuare", p); break;
+                    case "evacuare": break;
                     case "tensione": _motore.CompletaObiettivo("togliere-tensione"); break;
                     case "mezzo":
                         _motore.CompletaObiettivo("raggiungere-estintore");
@@ -121,18 +121,15 @@ namespace QuestZero.Scenario.Tests
                     case "getto": Getto(parti[1], parti[2], double.Parse(parti[3], CultureInfo.InvariantCulture), parti.Length > 4 ? double.Parse(parti[4], CultureInfo.InvariantCulture) : -1); break;
                     case "verifica": _motore.CompletaObiettivo("verificare-spegnimento"); break;
                     case "collega":
-                        _motore.Scegli("dialogo-collega", "rassicurare");
                         _motore.CompletaObiettivo("assistere-collega");
                         break;
-                    case "panico": _motore.Scegli("dialogo-collega", "allarmare"); break;
                     case "porte": _motore.CompletaObiettivo("chiudere-porte"); break;
                     case "uscita": _motore.CompletaObiettivo("raggiungere-uscita"); break;
                     case "appello":
-                        _motore.Scegli("esito-appello",
-                            _motore.Completato("assistere-collega") ? "tutti-presenti" : "manca-qualcuno");
+                        _motore.CompletaObiettivo("fare-appello");
                         break;
                     case "scegli": _motore.Scegli(parti[1], parti[2]); break;
-                    case "vigili": _motore.Scegli("aiuto-vigili-del-fuoco", "descrivere-luoghi"); break;
+                    case "vigili": _motore.CompletaObiettivo("informare-vigili-del-fuoco"); break;
                     case "errore": _motore.SegnalaErrore(parti[1]); break;
                     case "zona": Assert.IsNotNull(_motore.EntraInZona(parti[1])); break;
                     case "attesa": Tempo(double.Parse(parti[1])); break;
@@ -197,13 +194,13 @@ namespace QuestZero.Scenario.Tests
             {
                 "inizio banco-1", "obiettivo segnalare-multipresa", "obiettivo segnalare-rifiuti",
                 "obiettivo segnalare-porta-tagliafuoco", "obiettivo segnalare-estintore-coperto",
-                "obiettivo dare-allarme", "obiettivo chiamare-soccorsi", "scelta intervenire-o-evacuare intervenire",
-                "obiettivo valutare-incendio", "obiettivo togliere-tensione", "obiettivo raggiungere-estintore",
+                "obiettivo dare-allarme", "obiettivo chiamare-soccorsi",
+                "obiettivo togliere-tensione", "obiettivo raggiungere-estintore",
                 "obiettivo preparare-mezzo", "scelta tipo-estintore polvere", "scelta direzione-getto base",
-                "obiettivo spegnere-incendio", "obiettivo verificare-spegnimento", "scelta dialogo-collega rassicurare",
+                "obiettivo spegnere-incendio", "obiettivo verificare-spegnimento",
                 "obiettivo assistere-collega", "obiettivo chiudere-porte", "obiettivo raggiungere-uscita",
-                "scelta esito-appello tutti-presenti", "obiettivo fare-appello",
-                "scelta aiuto-vigili-del-fuoco descrivere-luoghi", "obiettivo informare-vigili-del-fuoco", "fine superato",
+                "obiettivo fare-appello",
+                "obiettivo informare-vigili-del-fuoco", "fine superato",
             }, tipi);
         }
 
@@ -220,7 +217,7 @@ namespace QuestZero.Scenario.Tests
             new object[] { "solvente-versato", Prima + "getto:schiuma:base:1 getto:naspo:base:1 getto:schiuma:base:9 verifica" + Fine, "acqua-su-liquido-infiammabile", true },
             new object[] { "solvente-versato", Prima + "getto:schiuma:base:8:1 verifica" + Fine, "liquido-proiettato", false },
             new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare getto:polvere:base:1" + Fine, "fuoco-generalizzato-affrontato", true },
-            new object[] { "scaffalatura-estesa", "giro allarme chiamata intervenire evacuare" + Fine, "valutazione-sbagliata", false },
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:polvere:base:3" + Fine, "valutazione-sbagliata", false },
             new object[] { "cartone-uscita", Prima + "getto:co2:base:4 getto:naspo:base:8 verifica" + Fine, "estinguente-non-adatto", false },
             new object[] { "ciabatta-imballaggi", Prima + "getto:polvere:fiamme:4 getto:polvere:base:8 verifica" + Fine, "getto-non-alla-base", false },
             new object[] { "ciabatta-imballaggi", "giro chiamata intervenire tensione mezzo getto:polvere:base:8 allarme verifica" + Fine, "allarme-non-dato", true },
@@ -229,17 +226,72 @@ namespace QuestZero.Scenario.Tests
             new object[] { "ciabatta-imballaggi", Prima + "getto:polvere:base:8" + Fine, "spegnimento-non-verificato", false },
             new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare porte uscita appello vigili", "collega-abbandonato", true },
             new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare collega uscita appello vigili", "porte-non-chiuse", false },
-            new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare panico" + Fine, "panico-trasmesso", false },
-            new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare collega porte uscita scegli:esito-appello:manca-qualcuno appello vigili", "appello-sbagliato", false },
-            new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare collega porte uscita appello scegli:aiuto-vigili-del-fuoco:non-dire-nulla vigili", "vigili-non-informati", false },
+            new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare collega porte uscita errore:appello-sbagliato appello vigili", "appello-sbagliato", false },
+            new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare collega porte uscita appello attesa:181", "vigili-non-informati", false },
             new object[] { "scaffalatura-estesa", "attesa:121 allarme chiamata evacuare" + Fine, "pericoli-non-segnalati", false },
             new object[] { "scaffalatura-estesa", "giro allarme riaggancia evacuare" + Fine, "chiamata-incompleta", false },
-            new object[] { "scaffalatura-estesa", "giro allarme frase:colpevole frase:valore-merce riaggancia evacuare" + Fine, "chiamata-incompleta", false },
             new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare errore:montacarichi-usato" + Fine, "montacarichi-usato", true },
             new object[] { "scaffalatura-estesa", "giro allarme chiamata evacuare collega porte uscita errore:rientro-prima-cessato-allarme appello vigili", "rientro-prima-cessato-allarme", true },
             new object[] { "ciabatta-imballaggi", Prima + "errore:via-di-fuga-non-garantita getto:polvere:base:8 verifica" + Fine, "via-di-fuga-non-garantita", true },
             new object[] { "ciabatta-imballaggi", Prima + "errore:getto-su-persona getto:polvere:base:8 verifica" + Fine, "getto-su-persona", false },
         };
+
+        [Test]
+        public void ChiFuoriNonFaNullaChiudeConDueErrori([ValueSource(nameof(Incendi))] string incendio)
+        {
+            Nuovo(incendio);
+            Esegui("giro allarme chiamata collega porte uscita attesa:170");
+            Assert.IsNull(_motore.Esito); Assert.AreEqual(0,_motore.Errori);
+            Esegui("attesa:11");
+            Assert.IsNotNull(_motore.Esito);
+            CollectionAssert.AreEquivalent(new[]{"appello-sbagliato","vigili-non-informati"}, _avvisi.Select(a=>a.Codice).ToArray());
+            Assert.IsTrue(_motore.Esito.Superato);
+            Assert.Less(_motore.ObiettiviCompletati,_motore.ObiettiviTotali);
+        }
+        [Test]
+        public void SaltareLAppello()
+        {
+            Nuovo("scaffalatura-estesa");
+            Esegui("giro allarme chiamata collega porte uscita vigili");
+            CollectionAssert.AreEqual(new[]{"appello-sbagliato"}, _avvisi.Select(a=>a.Codice).ToArray());
+        }
+        [Test]
+        public void LaTelefonataInQualsiasiOrdine()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("giro allarme frase:materiali-coinvolti frase:indirizzo-e-telefono riaggancia");
+            CollectionAssert.AreEqual(new[]{"chiamata-incompleta"}, _avvisi.Select(a=>a.Codice).ToArray());
+            Assert.IsTrue(_motore.Completato("chiamare-soccorsi"));
+        }
+
+        [TestCase(6, null)]
+        [TestCase(5, "chiamata-incompleta")]
+        [TestCase(1, "chiamata-incompleta")]
+        [TestCase(0, "soccorsi-non-chiamati")]
+        public void RF13_UscireConLaTelefonataApertaValeQuantoDetto(int frasi, string errore)
+        {
+            Nuovo("scaffalatura-estesa");
+            Esegui("giro allarme");
+            foreach (var o in _motore.OpzioniDisponibili("informazioni-chiamata").Take(frasi).ToList())
+                _motore.Scegli("informazioni-chiamata", o.Id);
+            Esegui("collega porte uscita");
+            CollectionAssert.AreEqual(errore == null ? new string[0] : new[] { errore }, _avvisi.Select(a => a.Codice).ToArray());
+            Assert.AreEqual(frasi > 0, _motore.Completato("chiamare-soccorsi"));
+            Assert.IsTrue(_motore.Completato("raggiungere-uscita"));
+            Assert.IsFalse(_motore.Conferma("informazioni-chiamata") && frasi > 0, "Già chiusa");
+        }
+
+        [Test]
+        public void RF2_LeFrasiDetteRestanoVisibiliENonSiRipetono()
+        {
+            Nuovo("scaffalatura-estesa");
+            Esegui("giro allarme");
+            var prima = _motore.Opzioni("informazioni-chiamata").Select(o => o.Id).ToArray();
+            Assert.IsNotNull(_motore.Scegli("informazioni-chiamata", prima[2]));
+            Assert.IsTrue(_motore.Presa("informazioni-chiamata", prima[2]));
+            CollectionAssert.AreEqual(prima, _motore.Opzioni("informazioni-chiamata").Select(o => o.Id).ToArray());
+            Assert.IsNull(_motore.Scegli("informazioni-chiamata", prima[2]));
+        }
 
         [Test]
         public void RF13_OgniErroreContaUnaVoltaEVieneAvvisato()

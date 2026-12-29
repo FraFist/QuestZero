@@ -193,9 +193,15 @@ namespace QuestZero.Scenario
         }
 
         /// <summary>Le opzioni da mostrare adesso, con i testi adatti al momento.</summary>
-        public IEnumerable<Opzione> OpzioniDisponibili(string sceltaId) => TrovaScelta(sceltaId).Opzioni
-            .Where(o => !_opzioniPrese.Contains((sceltaId, o.Id)))
+        public IEnumerable<Opzione> OpzioniDisponibili(string sceltaId) =>
+            Opzioni(sceltaId).Where(o => !Presa(sceltaId, o.Id));
+
+        /// <summary>Come OpzioniDisponibili, ma con anche quelle già prese di una scelta multipla: vedi Presa.</summary>
+        public IEnumerable<Opzione> Opzioni(string sceltaId) => TrovaScelta(sceltaId).Opzioni
             .Select(o => o.Casi.Scegli(o, _stati)).Where(o => o.Se.Vale(_stati));
+
+        /// <summary>Opzione già presa in una scelta multipla, per esempio una frase già detta. Non dice se va bene.</summary>
+        public bool Presa(string sceltaId, string opzioneId) => _opzioniPrese.Contains((sceltaId, opzioneId));
 
         /// <summary>Registra una scelta. Se è sbagliata conta come errore e, di norma, si può riprovare.</summary>
         /// <returns>L'opzione scelta, con la conseguenza da mostrare (RF-2); null se non è disponibile.</returns>
@@ -215,18 +221,7 @@ namespace QuestZero.Scenario
             var scelta = TrovaScelta(sceltaId);
             if (!scelta.Multipla) throw new ArgumentException("Non è una scelta multipla: " + sceltaId);
             if (!Disponibile(sceltaId)) return false;
-            Azione(() =>
-            {
-                _scelteFatte.Add(sceltaId);
-                if (scelta.SeIncompleta != null && !(scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == sceltaId && x.Codice == scelta.SeIncompleta)) &&
-                    OpzioniDisponibili(sceltaId).Any(o => o.Corretta))
-                {
-                    var e = _scenario.TrovaErrore(scelta.SeIncompleta);
-                    Conta(e.Codice, e.Etichetta, scelta.ConseguenzaIncompleta, e.Critico, sceltaId);
-                    _registro.ErroreCommesso(e.Codice, Errori, sceltaId, e.Critico);
-                }
-                if (scelta.Completa != null) Completa(scelta.Completa);
-            });
+            Azione(() => Chiudi(scelta));
             return true;
         }
 
@@ -390,6 +385,19 @@ namespace QuestZero.Scenario
             InCorso && !_completati.Contains(id) &&
             PercorsoAttivo.Any(o => o.Id == id && (Percorso != Controllo || o.Fase == Controllo));
 
+        void Chiudi(Scelta scelta)
+        {
+            _scelteFatte.Add(scelta.Id);
+            if (scelta.SeIncompleta != null && !(scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == scelta.Id && x.Codice == scelta.SeIncompleta)) &&
+                OpzioniDisponibili(scelta.Id).Any(o => o.Corretta))
+            {
+                var e = _scenario.TrovaErrore(scelta.SeIncompleta);
+                Conta(e.Codice, e.Etichetta, scelta.ConseguenzaIncompleta, e.Critico, scelta.Id);
+                _registro.ErroreCommesso(e.Codice, Errori, scelta.Id, e.Critico);
+            }
+            if (scelta.Completa != null) Completa(scelta.Completa);
+        }
+
         void Completa(string id)
         {
             if (!Completabile(id)) return;
@@ -397,6 +405,11 @@ namespace QuestZero.Scenario
             obiettivo = obiettivo.Casi.Scegli(obiettivo, _stati);
             // Prima il percorso: chi esce senza aver spento sta evacuando e non ha saltato lo spegnimento.
             CambiaPercorso(obiettivo.Effetti.Percorso);
+
+            // Chi esce con la telefonata ancora aperta ha chiamato: vale ciò che ha già detto, non «mai chiamati».
+            var prima = Precedenti(id).Select(o => o.Id).ToList();
+            foreach (var s in Situazione.Scelte.Where(s => s.Multipla && prima.Contains(s.Completa) &&
+                         !_scelteFatte.Contains(s.Id) && s.Opzioni.Any(o => Presa(s.Id, o.Id))).ToList()) Chiudi(s);
 
             // Passi precedenti non ancora fatti: la sequenza è saltata (RF-13). Ognuno conta una volta sola,
             // e più passi saltati insieme con lo stesso codice sono un errore solo.
