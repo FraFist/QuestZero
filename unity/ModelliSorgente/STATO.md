@@ -17,3 +17,9 @@ Modelli e texture fatti da noi con gli script. Carattere Inter: SIL OFL.
 |---|---|---|
 | E001, E002, E007, F001, F002, F005, W012, W021 | `File:ISO 7010 <codice>.svg`, autore MaxxL, preso dal pacchetto npm `@iso-safety-signs/assets` 2.0.0 (MIT) | Pubblico dominio |
 | P003, P011, P020 | Ridisegnati da noi in `grafica/altre_grafiche.js` | Nostri |
+
+## 29/12, seconda consegna
+- Finiti tutti i modelli dei cinque incendi e 18 modelli di mezzi, merce, arredi e impianti (`magazzino.py`), più le texture di pavimento, muri, soffitto e strisce (`superfici.py`, cartella `Modelli/Superfici`).
+- Valori di luci e materiali per Unity: `LUCI-E-MATERIALI.md`. Immagine di prova: `prova_ambiente.py`.
+- Nuovo materiale condiviso `QZ_Specchio`. Porta_Tagliafuoco e Tabellone_Appello non hanno la versione lontana.
+- Verificati: misure e facce dei file FBX. Non provati in Unity da chi li ha fatti.

@@ -1,6 +1,6 @@
 # Come montare i modelli 3D
 
-Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nome>_lontano.fbx` (un pezzo solo, per il livello di dettaglio lontano), e tre texture. Misure, perni e punti di aggancio sono nella scheda `.json` in `/mnt/project-files/rush-vr/modelli/finiti/<Nome>/`, con le foto. I `.meta` li crea solo chi lavora in Unity.
+Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nome>_lontano.fbx` (un pezzo solo, per il livello di dettaglio lontano; Porta_Tagliafuoco e Tabellone_Appello non ce l'hanno, perché cambiano stato: se nel progetto c'è ancora il vecchio file, va cancellato), e tre texture. Misure, perni e punti di aggancio sono nella scheda `.json` in `/mnt/project-files/rush-vr/modelli/finiti/<Nome>/`, con le foto. I `.meta` li crea solo chi lavora in Unity.
 
 ## Valido per tutti
 - Metri, Y in alto, **fronte verso -Z**, parti con rotazione zero e scala uno.
@@ -65,3 +65,26 @@ Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nom
 | Pallet_Taniche, _Rovesciate, _Bruciate | MT1–MT3 | `Tanica_Caduta` è un pezzo a parte |
 | Pozza_Piccola, _Grande | Sotto la tanica caduta | Alta 3 mm |
 | Quadro_Zona_Bruciato | QZ1, QZ2, QM | Stessi pezzi del quadro intero, `Spia` spenta |
+
+## Mezzi, arredi e impianti per rendere vero il magazzino
+
+Solo arredo: non entrano nella valutazione. Non devono coprire estintori, uscite, quadri, vie di esodo e punti d'innesco. "Lontano" = versione leggera da usare oltre 8 m circa.
+
+| Modello | Dove | Pezzi che si muovono |
+|---|---|---|
+| Carrello_Elevatore | Stalli RC della ricarica, stessa posizione e ingombro di `Carrello_compatto` (0,84 x 1,75 m), forche verso +Z | `Forche` e `Montante_Interno` salgono su Y, `Timone` si inclina su X. Fermo va bene |
+| Colonnina_Ricarica | Al posto di `Colonnina_ricarica` di ogni stallo, fronte verso il corridoio | `Spia` verde accesa |
+| Transpallet | Uno vicino al portone, uno nelle spedizioni, fuori dalle strisce gialle | `Sterzo` gira su Y, `Timone` si inclina su X |
+| Protezione_Testata | Una per ogni testa di scaffale verso la corsia dei carrelli, a 15 cm dal montante | |
+| Pallet_Vuoti_Pila | Uno o due vicino al portone, contro il muro | |
+| Pallet_Film_Nero, Pallet_Film_Chiaro, Pallet_Cassette | Sui ripiani (punti `Pallet_00`…`Pallet_21` di Scaffale_Campata) mescolati a Colli_Grandi, Colli_Misti e Sacchi; lasciare vuoto un posto su sei | |
+| Contenitore_Rete | Zona imballaggi, contro il muro | |
+| Lampada_LED | Origine sotto la trave, due file per corsia, una ogni 5 m circa | `Luce` usa QZ_Luce_Bianca |
+| Tubo_Antincendio, Canalina_Cavi | Sotto il tetto, tratti da 3 m che si ripetono lungo X; il tubo scende ai naspi | |
+| Rilevatore_Fumo | Soffitto, uno ogni 6 m circa | `Spia` rossa: accesa con l'allarme |
+| Specchio_Convesso | Incrocio fra corsia carrelli e percorso pedonale, base a 2,6 m | Il vetro usa il nuovo materiale `QZ_Specchio` |
+| Cartello_Corsia | Appeso in testa a ogni corsia | Accendere una sola `Lettera_A`…`Lettera_F` |
+| Scala_Palchetto, Cestino_Pedale | Contro uno scaffale; vicino ai banchi | `Coperchio` |
+| Portone_Merci | Al posto delle parti di `Portone()` (vano 4,50 x 3,80 m), fronte verso l'interno | `Lamella` ripetuta 25 volte ogni 152 mm (la prima a Y 0,152, sopra `Barra_Finale`), sale insieme a `Barra_Finale` di 3,84 m |
+
+`QZ_Specchio`: metallo 1, lucidità 0,97, colore #E3E8EA, senza texture; funziona solo con una sonda di riflessione vicina.

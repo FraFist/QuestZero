@@ -16,7 +16,7 @@ def adesivo(a, nodo, file, w, h, pos, giro=0, inclina=0, peso=2.0, ruvido=.4):
 
 
 def ruota(a, nodo, x, y, z, r, larg, gomma, mozzo, peso=.7):
-    a.add(nodo, tornio([(r * .55, 0), (r - .010, 0), (r - .003, .003), (r, .010), (r, larg - .010), (r - .003, larg - .003), (r - .010, larg), (r * .55, larg)], (x - larg / 2, y, z), "x", 24), gomma, peso)
+    a.add(nodo, tornio([(r * .55, .012), (r * .55, 0), (r - .010, 0), (r - .003, .003), (r, .010), (r, larg - .010), (r - .003, larg - .003), (r - .010, larg), (r * .55, larg), (r * .55, larg - .012)], (x - larg / 2, y, z), "x", 24), gomma, peso)
     a.add(nodo, tornio([(0, 0), (r * .22, 0), (r * .25, .004), (r * .55, .007), (r * .55, larg - .007), (r * .25, larg - .004), (r * .22, larg), (0, larg)], (x - larg / 2 - .002, y, z), "x", 18), mozzo, peso)
 
 
@@ -213,6 +213,7 @@ def avvolto(k=0):
     for j in range(nz):
         for i in range(n):
             q = (i + 1) % n; s0, s1 = L[-1] * i / n, L[-1] * (i + 1) / n; z0, z1 = H * j / nz, H * (j + 1) / nz; faccia((G[j][i], G[j][q], G[j + 1][q], G[j + 1][i]), ((s0, z0), (s1, z0), (s1, z1), (s0, z1)))
+    faccia(G[0][::-1], [(v.co.x + 12, v.co.y) for v in G[0][::-1]])   # fondo chiuso: dagli scaffali alti si vede fra le assi
     pr = G[-1]   # sopra: il film copre il bordo e lascia vedere il cartone al centro
     for q, dz in ((.93, .006), (.62, .001), (.58, -.004)):
         nu = [bm.verts.new((v.co.x * q / 1 if q > .9 else per_[0] * q, v.co.y * q if q > .9 else per_[1] * q, .120 + H + dz + R.uniform(-.004, .004))) for v, per_ in zip(G[-1], [su(L[-1] * i / n) for i in range(n)])]
@@ -370,6 +371,30 @@ def cestino():
     a.tutto(ao_dist=.10, viste=[dict(az=-28, el=16)])
 
 
-TUTTI = dict(stoccatore=stoccatore, caricatore=caricatore, transpallet=transpallet, pila=pila, testata=testata, avvolto_n=lambda: avvolto(0), avvolto_c=lambda: avvolto(1), cassette=cassette, gabbia=gabbia, lampada=lampada, rilevatore=rilevatore, specchio=specchio, antincendio=antincendio, canalina=canalina, corsia=corsia, scala=scala, cestino=cestino)
+def portone():
+    """Portone merci avvolgibile, stesse misure della scena: vano 4,50 x 3,80 m. Lamella 4,36 x 0,152 m da ripetere 25 volte. Il fronte (-Y) e' il lato interno."""
+    pulisci(); a = Asset("Portone_Merci", 2048); m = mat_comuni(); zinc = Mat("zincato", "#a7adaf", .85, .42, var=.10, scala_var=4, usura=(.1, "#7d8284", .9, .5), sporco=.5); gri = ral("cassonetto", "#6b7376", usura=(.12, "#8d9294", .8, .4)); gial = ral("giallo", "#d9a212", usura=(.4, "#5d5a50", .5, .5), sporco=.6); gom = Mat("gomma", "#17181a", 0, .75, sporco=.6)
+    a.nodo("Cassonetto", (0, 0, 3.98)); a.add("Cassonetto", spazza([(-.160, -.17), (.160, -.17), (.160, .17), (-.090, .17), (-.160, .10)], [(-2.26, 0, 3.98), (2.26, 0, 3.98)], su=(0, 0, 1)), gri, .45)
+    for x in (-1.5, -.5, .5, 1.5): a.add("Cassonetto", box((.010, .004, .26), (x, -.161, 3.945), .001, 1), gri, .5)
+    a.add("Cassonetto", box((.30, .20, .26), (-2.40, 0, 3.96), .012, 3), m["nero"], .6); a.add("Cassonetto", cil(.085, .16, (-2.55, 0, 3.96), "-x", 24, .01), gri, .6)   # motore
+    for s, n in ((-1, "Guida_Sinistra"), (1, "Guida_Destra")):
+        a.nodo(n, (s * 2.22, 0, 0))
+        for y in (-.075, .075): a.add(n, box((.070, .008, 3.80), (s * 2.215, y, 1.90), .002, 1), zinc, .45); a.add(n, box((.012, .014, 3.78), (s * 2.180, y * .72, 1.90), 0), gom, .3)
+        a.add(n, box((.008, .158, 3.80), (s * 2.246, 0, 1.90), .002, 1), zinc, .45)
+        for z in (.25, 1.1, 1.95, 2.8, 3.6): a.add(n, cil(.008, .005, (s * 2.215, -.078, z), "-y", 8, .001), m["acc"], .7)
+        for y in (-.36, .36):   # paletti salva-guida
+            a.add(n, cil(.057, 1.05, (s * 2.36, y, 0), "z", 24, .012), gial, .7); a.add(n, cil(.095, .010, (s * 2.36, y, 0), "z", 20, .002), gial, .5)
+            for z in (.35, .75): a.add(n, tornio([(.0572, 0), (.0578, .001), (.0578, .119), (.0572, .12)], (s * 2.36, y, z), "z", 24), m["nero"], .6)
+    a.nodo("Lamella", (0, 0, .152)); pr = [(.000, -.0755), (-.014, -.066), (-.024, -.045), (-.027, 0), (-.024, .045), (-.014, .066), (0, .0755), (.007, .0755), (-.005, .062), (-.015, .043), (-.018, 0), (-.015, -.043), (-.005, -.062), (.007, -.0755)]
+    a.add("Lamella", spazza(pr, [(-2.18, 0, .152), (2.18, 0, .152)], su=(0, 0, 1)), zinc, .45)
+    a.nodo("Barra_Finale", (0, 0, .076)); a.add("Barra_Finale", box((4.36, .060, .110), (0, 0, .060), .005, 2), gial, .5); adesivo(a, "Barra_Finale", "strisce_lunghe", 4.30, .085, (0, -.0309, .062), peso=.6); a.add("Barra_Finale", box((4.34, .040, .016), (0, 0, .008), .005, 2), gom, .35)
+    a.nodo("Comando", (2.62, -.10, 1.30)); a.add("Comando", box((.12, .070, .27), (2.62, -.10, 1.30), .010, 3), ral("scatola", "#c9ccca", sporco=.4))
+    for n, z, c in (("Tasto_Su", 1.385, "#d5d8d6"), ("Tasto_Fermo", 1.30, "#a3170f"), ("Tasto_Giu", 1.215, "#d5d8d6")):
+        a.add("Comando", tornio([(.025, 0), (.025, .004), (.022, .006), (0, .006)], (2.62, -.135, z), "-y", 24), m["nero"], .8); a.nodo(n, (2.62, -.148, z), "Comando"); a.add(n, tornio([(0, 0), (.018, 0), (.018, .010), (.015, .013), (0, .0135)], (2.62, -.140, z), "-y", 24), ral(n, c, ruvido=.35))
+        if "Fermo" not in n: v = 1 if "Su" in n else -1; a.add(n, lastra([(2.62 - .008, z - .004 * v), (2.62 + .008, z - .004 * v), (2.62, z + .008 * v)][::v], .001, (0, -.1530, 0)), m["nero"], 1.2)
+    a.tutto(ao_dist=.08, viste=[dict(az=-22, el=6), dict(az=-24, el=8, su=(2.35, -.1, .9), r=.75)])
+
+
+TUTTI = dict(stoccatore=stoccatore, caricatore=caricatore, transpallet=transpallet, pila=pila, testata=testata, avvolto_n=lambda: avvolto(0), avvolto_c=lambda: avvolto(1), cassette=cassette, gabbia=gabbia, lampada=lampada, rilevatore=rilevatore, specchio=specchio, antincendio=antincendio, canalina=canalina, corsia=corsia, portone=portone, scala=scala, cestino=cestino)
 if __name__ == "__main__":
     for q in sys.argv[1:] or TUTTI: TUTTI[q]()
