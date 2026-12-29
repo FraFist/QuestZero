@@ -4,7 +4,8 @@ using UnityEngine;
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Sul controller sinistro: spento per tutta la partita, salvo l'aiuto sui comandi. Cosa brucia si capisce
+    /// Sul controller sinistro: spento per tutta la partita, salvo l'aiuto sui comandi. Nella partita
+    /// guidata ripete il testo del cartello (RF-48). Cosa brucia si capisce
     /// guardando; punti, errori e passi stanno solo nella scheda finale (RF-2, RF-5, RF-6, RF-7).
     /// </summary>
     public sealed class PannelloProgressi : MonoBehaviour
@@ -22,6 +23,7 @@ namespace QuestZero.Vr
         {
             _gestore = gestore;
             gestore.Cambiato += Aggiorna;
+            gestore.GuidaCambiata += Aggiorna;
         }
 
         /// <summary>Aiuto sui comandi, per pochi secondi. Non è un giudizio su ciò che si fa.</summary>
@@ -41,9 +43,9 @@ namespace QuestZero.Vr
 
         void Aggiorna()
         {
-            var acceso = _avviso != null && _gestore.InCorso;
-            gameObject.SetActive(acceso);
-            if (acceso) testo.text = _avviso;
+            var scritta = (_gestore.InCorso ? _avviso : null) ?? _gestore.Cartello?.Testo;
+            gameObject.SetActive(scritta != null);
+            if (scritta != null) testo.text = scritta;
         }
     }
 }
