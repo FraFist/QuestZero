@@ -407,7 +407,7 @@ class Asset:
         b = s._unisci(cop, "cottura")
         imgs = {}
         w = bpy.data.worlds.new("w"); sc.world = w; w.light_settings.distance = ao_dist
-        for q, tipo, samp in (("col", "EMIT", 6), ("mr", "EMIT", 6), ("nor", "NORMAL", 8), ("ao", "AO", 16 if BOZZA else 40)):
+        for q, tipo, samp in (("col", "EMIT", 6), ("mr", "EMIT", 6), ("nor", "NORMAL", 8), ("ao", "AO", 16 if BOZZA else 30)):
             im = imgs[q] = bpy.data.images.new(q, T, T, float_buffer=True); im.colorspace_settings.name = "Non-Color"
             for m in s.mats.values():
                 if m: m.canale(q, im)
@@ -523,8 +523,8 @@ def foto(a, viste=None, dim=(1100, 1100), campioni=None, nome="foto"):
     pm = bpy.data.materials.new("pav"); pm.use_nodes = True; pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.42, .44, .46, 1); pm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .7; pav.data.materials.append(pm)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = .005; aggiunti.append(cam)
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
-    sc.cycles.samples = campioni or (16 if BOZZA else 40); sc.cycles.use_denoising = True
-    sc.render.resolution_x, sc.render.resolution_y = [int(x * (.7 if BOZZA else 1)) for x in dim]
+    sc.cycles.samples = campioni or 16; sc.cycles.use_denoising = True
+    sc.render.resolution_x, sc.render.resolution_y = [int(x * .75) for x in dim]
     out = []
     for i, v in enumerate(viste or [dict(az=-25, el=12)]):
         az, el = math.radians(v["az"]), math.radians(v["el"]); f = v.get("mm", 60); cam.data.lens = f
