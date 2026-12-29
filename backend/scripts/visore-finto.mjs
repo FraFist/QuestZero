@@ -60,7 +60,14 @@ if (!situazione) {
 }
 const aCaso = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const errori = option("--errori", "").split(",").filter(Boolean);
-if (flag("--non-superato") && errori.length === 0) errori.push(critici(catalogo)[0]);
+if (flag("--non-superato") && errori.length === 0) {
+  // Un errore critico sensato per questo incendio: quello di una risposta sbagliata, se c'è.
+  const variante = option("--variante", undefined);
+  const daScelta = critici(catalogo).find((c) =>
+    partita(catalogo, regia, pair.situationId, { variante, errori: [c] }).eventi
+      .some((e) => e.payload.errorCode === c && e.payload.relatedChoiceId));
+  errori.push(daScelta ?? critici(catalogo)[0]);
+}
 const { eventi, outcome, errori: nErrori, critici: nCritici } = partita(catalogo, regia, pair.situationId, {
   variante: option("--variante", aCaso(situazione.varianti).id),
   errori,
