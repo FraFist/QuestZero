@@ -140,7 +140,7 @@ def telefono():
 
 
 # ---------------------------------------------------------------- pallet, merce, rifiuti
-def m_legno(fu={}, k=0): return Mat(f"legno{k}", ["#b0895a", "#9c7a50"][k], 0, .8, var=.2, scala_var=2.5, usura=(.4, "#caa67a", 0, .9), sporco=.6, venature=((2.5, 45, 45), "#6e4f2c", .55), grana=.35, scala_grana=200, spigolo=.004, **fu)
+def m_legno(fu={}, k=0): return Mat(f"legno{k}", ["#b39d7c", "#9b8767"][k], 0, .8, var=.26, scala_var=2.5, usura=(.4, "#c9b594", 0, .9), sporco=.6, venature=((2.5, 45, 45), "#6b573d", .55), grana=.35, scala_grana=200, spigolo=.004, **fu)
 
 
 def pallet_pezzi(a, nodo, ox, oy, fu={}, peso=.6):
