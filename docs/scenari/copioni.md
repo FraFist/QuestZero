@@ -16,21 +16,40 @@ Cosa si vede dopo ogni scelta, giusta o sbagliata, è in [conseguenze.md](conseg
 | [Solvente](#4-solvente-versato) | Pozza nella zona merci | Schiuma; va bene la polvere, la CO2 è più debole | No: il getto pieno sparge il liquido | Dopo aver spento, o subito se la pozza si allarga |
 | [Quadro elettrico](#5-quadro-elettrico) | Quadro di zona | CO2 o polvere | No | Dopo aver spento, o subito se il fuoco cresce |
 
-L'incendio lo sceglie il formatore, oppure esce a caso. Il punto esatto cambia a ogni tentativo.
+L'incendio lo sceglie il formatore, oppure esce a caso.
+
+## Perché ogni partita è diversa
+Ciabatte, cumuli di cartone, scaffali, taniche e quadri sono **sempre tutti nel magazzino** e prima dell'incendio sembrano uguali. A ogni tentativo il visore ne sceglie uno e brucia quello. Il punto della partita precedente è escluso, anche se cambia chi gioca.
+
+| Incendio | Punti diversi in cui può partire | Partite diverse |
+|---|---|---|
+| Ciabatta | 6: tre banchi imballaggi, banco operativo, etichette, ricevimento | 12 |
+| Cartone | 3: vicino a U2, U3 e U4 | 9 |
+| Scaffalatura | 6: tutti gli scaffali | 12 |
+| Solvente | 3: due nella zona merci, uno vicino al portone | 9 |
+| Quadro elettrico | 3: zona ovest, zona est, montacarichi | 9 |
+
+Cambiano anche: dove si trova il collega (5 posti), quale estintore è più vicino, quale uscita si riempie di fumo, se c'è una porta tagliafuoco da chiudere e quale, e i quattro pericoli del giro. Gli stessi pericoli escono in incendi diversi, quindi il giro non fa capire cosa brucerà. Un pericolo segnalato non è mai il punto dell'incendio.
+
+Alcuni oggetti possono essere solo pericoli del giro e non bruciano mai: il cumulo negli imballaggi, perché il naspo finirebbe accanto alle ciabatte in tensione, e la ciabatta della ricarica, perché è vicina alle batterie. Per lo stesso motivo non brucia il quadro della ricarica. Il cartone che può bruciare sta sempre lontano da ciabatte e quadri, più della portata del getto.
+
+I punti sono in [mappa-inneschi.png](mappa-inneschi.png). Posti e combinazioni sono una scelta nostra (N).
+
+![Punti in cui può partire l'incendio](mappa-inneschi.png)
 
 ## Prima parte: il giro di controllo
 Uguale per tutti gli incendi. Chi gioca è l'addetto antincendio di turno e cerca quattro pericoli.
 
 | Cosa trova | Perché è un pericolo | Fonte |
 |---|---|---|
-| Una multipresa sovraccarica sotto un banco | Si surriscalda | D1 |
+| Una ciabatta sovraccarica: una sola tra tutte quelle del magazzino | Si surriscalda | D1 |
 | Rifiuti sulla via di esodo | Bruciano e bloccano l'uscita | D1 |
 | Una porta tagliafuoco bloccata aperta con un cuneo | Non ferma più fumo e fuoco | D2 (la porta deve chiudersi da sola); cuneo: N |
 | Un estintore nascosto dalla merce | Deve essere visibile e raggiungibile | D2 |
 
 L'incendio parte 5 secondi dopo il quarto pericolo trovato, oppure dopo 2 minuti (N). Con meno di due pericoli segnalati si prende un errore non grave (N). Durante il giro si possono leggere le schede del corso.
 
-I pericoli del giro non sono nel punto in cui poi scoppia l'incendio.
+I quattro pericoli cambiano posto a ogni partita e non sono mai nel punto in cui poi scoppia l'incendio.
 
 ## Passi comuni a tutti gli incendi
 
@@ -42,22 +61,24 @@ I pericoli del giro non sono nel punto in cui poi scoppia l'incendio.
 | Spegnimento | Prende il mezzo, toglie la spina o apre la valvola, tiene l'uscita alle spalle, mira alla base muovendosi a ventaglio | Getto sulle fiamme o sul fumo: errore. Fiamme tra sé e l'uscita: **errore critico** | D3, D4; critico: A |
 | Verifica | Resta a guardare 3 secondi (A) che non ci siano braci | Errore se va via subito | D4 |
 | Collega | Lo calma e lo porta con sé | Metterlo nel panico: errore. Uscire senza di lui: **errore critico** | D3; critico: N |
-| Porta tagliafuoco | La chiude quando sono passati tutti e due | Errore se la lascia aperta | D3 |
+| Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | La chiude quando sono passati tutti e due | Errore se la lascia aperta | D3 |
 | Uscita | Cammina basso fino a un'uscita libera | Montacarichi: **errore critico** | D4 + N per camminare basso (il corso lo dice per chi si avvicina al fuoco); critico: A |
 | Punto di raccolta | Fa l'appello | Appello sbagliato: errore. Rientrare: **errore critico** | D3; appello e critico: A |
 | Vigili del Fuoco | Descrive i luoghi | Non dire nulla o voler rientrare con loro: errore | D3 |
 
-L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono fare in ordine diverso, se non è pericoloso.
+Prima l'allarme e poi i soccorsi è l'ordine del corso, ma il gioco lo consiglia soltanto: chiamare il 115 prima dell'allarme non è un errore (N). Dare l'allarme, o togliere la tensione, quando il getto è già cominciato invece è un errore (A).
 
-**Quando il fuoco diventa troppo esteso** estintori e naspo non lo spengono più e l'obiettivo diventa uscire. Non è un fallimento: chi evacua bene supera la prova (D3, A). Se il fuoco diventa troppo esteso durante la partita, cominciare un nuovo getto è un errore non critico (N); tenere aperto il getto per più di 15 secondi di fila è un **errore critico** (A). Nella scaffalatura, già tutta in fiamme dall'inizio, l'errore critico scatta subito (N: l'Appendice A dice 15 secondi).
+Muoversi a ventaglio, partire dalle fiamme più vicine e stare bassi sono istruzioni che il gioco dà ma non valuta (N: l'Appendice A dava dei punti). Nella telefonata il corso cita anche le indicazioni per arrivare nei luoghi difficili da trovare: qui non ci sono (N). Gli altri passi si possono fare in ordine diverso, se non è pericoloso.
+
+**Quando il fuoco diventa troppo esteso** estintori e naspo non lo spengono più e l'obiettivo diventa uscire. Per il corso un estintore può comunque rallentare un incendio più grave in attesa di mezzi più potenti (D4): nel gioco conta mettersi in salvo (D3). Non è un fallimento: chi evacua bene supera la prova (D3, A). Se il fuoco diventa troppo esteso durante la partita, cominciare un nuovo getto è un errore non critico (N); dal primo getto si hanno 15 secondi per smettere: usare ancora un estintore o il naspo dopo quei 15 secondi, anche a raffiche brevi, è un **errore critico** (A). Nella scaffalatura, già tutta in fiamme dall'inizio, l'errore critico scatta subito (N: l'Appendice A dice 15 secondi).
 
 ## 1. Ciabatta sovraccarica
-**Dove parte:** sotto uno dei tre banchi imballaggi. **Cosa brucia:** cartone, vicino a una ciabatta sotto tensione.
+**Dove parte:** sotto uno dei sei banchi con una ciabatta: tre negli imballaggi, banco operativo, banco etichette o ricevimento. **Cosa brucia:** cartone, vicino a una ciabatta sotto tensione.
 
 1. Esce fumo dal banco: uno scatolone ha preso fuoco. Il collega è disorientato.
 2. Allarme e chiamata ai soccorsi.
 3. Decide di intervenire, perché il fuoco è piccolo.
-4. **Toglie tensione** dal quadro generale o dal quadro di zona QZ1 (D3; farlo prima di spegnere: A).
+4. **Toglie tensione** dal quadro generale o dal quadro di zona (D3; farlo prima di spegnere: A).
 5. Sceglie il mezzo:
 
 | Mezzo | Cosa succede | Fonte |
@@ -68,12 +89,12 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 | CO2 | Errore: le fiamme calano, le braci restano e il fuoco riparte. L'Appendice A la accettava con 5 punti: abbiamo seguito la dispensa | D2 |
 | Schiuma o naspo **con la tensione** | **Errore critico**: rischio di scossa | D1, D2; critico: A |
 
-6. Spegne e controlla le braci. Porta in salvo il collega, chiude la porta tagliafuoco PT1 ed esce. Nella variante `banco-3` il collega è già oltre PT1: si chiude la porta e lo si accompagna all'uscita.
+6. Spegne e controlla le braci. Porta in salvo il collega, chiude la porta tagliafuoco se ce n'è una da chiudere, ed esce.
 
 **Se perde tempo:** dopo circa un minuto e mezzo il fuoco passa agli scatoloni vicini, dopo circa quattro minuti è troppo esteso (N, più lento dell'Appendice A per lasciare il tempo di leggere). Usare la polvere senza aver tolto tensione è un errore, non critico: il corso la ammette.
 
 ## 2. Cartone vicino a un'uscita
-**Dove parte:** da un cumulo di cartone e rifiuti accanto all'uscita U3 o U2. **Cosa brucia:** solo cartone, nessun impianto elettrico vicino.
+**Dove parte:** da un cumulo di cartone e rifiuti accanto a un'uscita: U2, U3 o U4. **Cosa brucia:** solo cartone, nessun impianto elettrico vicino.
 
 1. Il cumulo brucia e il fumo riempie l'uscita accanto.
 2. Allarme, soccorsi, decisione di intervenire. Non c'è tensione da togliere.
@@ -91,17 +112,17 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 Qui il passo «chiudere la porta tagliafuoco» non c'è: le porte sono lontane e chiuderle obbligherebbe a tornare indietro invece di uscire (N). Il naspo non è l'idrante della scheda dell'ente: l'idrante ha una manichetta da stendere e si prova in presenza.
 
 ## 3. Scaffalatura già in fiamme
-**Dove parte:** scaffale SA5 o SA2, già in fiamme fino in alto. Il fumo scende e blocca un'uscita.
+**Dove parte:** uno qualsiasi dei sei scaffali, già in fiamme fino in alto. Il fumo scende e blocca un'uscita.
 
 1. Allarme e soccorsi.
 2. **Decide di evacuare**: è la risposta giusta e dà il punteggio pieno (D2: l'estintore serve solo ai principi d'incendio; D3).
-3. Cammina basso, calma il collega, lo porta via e chiude la porta PT1.
-4. Il collega è nell'area imballaggi: si chiudono la porta alle spalle ed escono da lì, lontano dal fuoco.
+3. Cammina basso, calma il collega, e lo porta via.
+4. Se il collega è negli imballaggi o nella ricarica, si chiudono la porta tagliafuoco alle spalle ed escono da lì. Altrimenti escono dal magazzino dalla parte opposta al fuoco.
 
 Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa davvero un estintore o il naspo è subito un **errore critico** (critico: A; subito: N).
 
 ## 4. Solvente versato
-**Dove parte:** una tanica perde nella zona merci MT1 o MT2 e la pozza prende fuoco. **Cosa brucia:** un liquido infiammabile, classe B.
+**Dove parte:** una tanica perde in uno dei tre punti di sosta delle merci e la pozza prende fuoco. **Cosa brucia:** un liquido infiammabile, classe B.
 
 1. Allarme, soccorsi, decisione di intervenire. Non c'è tensione da togliere.
 2. Sceglie il mezzo e resta ad almeno 3 metri (D4; con la CO2 deve avvicinarsi, perché arriva a circa 2 metri, D2).
@@ -114,12 +135,12 @@ Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa d
 | Naspo a getto pieno | **Errore critico**: sparge il liquido in fiamme | D1; critico: N |
 
 3. Se il getto è troppo vicino, il liquido schizza e la pozza si allarga: errore (D4).
-4. Controlla che non riparta, porta via il collega, chiude la porta PT1 ed esce.
+4. Controlla che non riparta, porta via il collega, chiude la porta tagliafuoco se ce n'è una da chiudere, ed esce.
 
 Il corso ammette sui liquidi l'acqua frazionata o nebulizzata: nel gioco il naspo ha solo il getto pieno. Questo fuoco cresce più in fretta: diventa troppo esteso dopo circa tre minuti (N).
 
 ## 5. Quadro elettrico
-**Dove parte:** dal quadro di zona QZ1 o QZ2.
+**Dove parte:** da un quadro di zona, ovest o est, o da quello del montacarichi.
 
 1. Allarme, soccorsi, decisione di intervenire.
 2. **Toglie tensione dal quadro generale**, nel locale servizi. Il quadro che brucia non si tocca (N).

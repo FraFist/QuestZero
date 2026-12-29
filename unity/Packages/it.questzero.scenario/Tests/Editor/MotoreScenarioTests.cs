@@ -308,13 +308,38 @@ namespace QuestZero.Scenario.Tests
             for (var i = 0; i < 140; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
             Assert.IsTrue(_motore.Stato(MotoreScenario.FuocoGeneralizzato));
             Assert.AreEqual(prima, _motore.Errori);
-            // Chi si ferma e riprova riparte da zero.
+            // Il tempo corre anche nelle pause: a raffiche brevi non si aggira.
             _motore.FermaGetto();
-            Tempo(1);
-            for (var i = 0; i < 140; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
-            Assert.AreEqual(prima, _motore.Errori);
-            for (var i = 0; i < 100; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
+            Tempo(10);
+            Assert.AreEqual(prima, _motore.Errori, "chi ha smesso in tempo non sbaglia");
+            _motore.Getto("naspo", null, 0.02);
             Assert.AreEqual(prima + 1, _motore.Errori);
+            Assert.AreEqual(1, _motore.ErroriCritici);
+        }
+
+        // Incendio, azioni, errori attesi, di cui critici. Casi trovati dal controllo qualità.
+        static readonly object[][] CasiLimite =
+        {
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:naspo:base:3 attesa:2 getto:naspo:base:3 attesa:2 getto:naspo:base:3 attesa:2 getto:naspo:base:3", 2, 1 },
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:polvere:base:10 attesa:60", 1, 0 },
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:naspo:base:3", 1, 0 },
+            new object[] { "ciabatta-imballaggi", "giro allarme chiamata intervenire mezzo getto:polvere:base:2 tensione", 1, 0 },
+            new object[] { "ciabatta-imballaggi", "giro allarme chiamata intervenire mezzo getto:schiuma:base:3", 1, 1 },
+            new object[] { "cartone-uscita", "giro chiamata intervenire mezzo getto:naspo:base:2 allarme", 1, 0 },
+            new object[] { "quadro-elettrico", "giro allarme chiamata intervenire mezzo getto:co2:base:2 tensione", 1, 0 },
+        };
+
+        [Test]
+        public void S10_S19_AllarmeTensioneERafficheContanoAnchePrimaCheIlFuocoSiaSpento()
+        {
+            foreach (var c in CasiLimite)
+            {
+                Nuovo((string)c[0]);
+                Esegui((string)c[1]);
+                var traccia = c[1] + "\n" + string.Join("\n", _registro.Eventi);
+                Assert.AreEqual(c[2], _motore.Errori, traccia);
+                Assert.AreEqual(c[3], _motore.ErroriCritici, traccia);
+            }
         }
 
         // --- Fuoco ed estintori ---
