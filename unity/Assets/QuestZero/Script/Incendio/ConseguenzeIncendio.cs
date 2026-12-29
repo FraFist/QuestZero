@@ -20,6 +20,9 @@ namespace QuestZero.Vr
         [Tooltip("Metri dal fuoco entro cui la via di fuga conta")]
         [SerializeField] float vicinoAlFuoco = 6;
 
+        /// <summary>Fumo della zona dove brucia in questa partita.</summary>
+        public FumoAmbiente Fumo { set => fumo = value; }
+
         const float SecondiSenzaFuga = 2;
         const float SecondiVerifica = 3;
 

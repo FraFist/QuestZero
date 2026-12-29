@@ -49,10 +49,12 @@ namespace QuestZero.Vr
         /// Mette il pannello davanti agli occhi, dritto, senza seguirli poi (meno fastidio in VR). Davanti a un
         /// muro si avvicina e rimpicciolisce: si vede grande uguale e non finisce dietro.
         /// </summary>
-        public void PortaDavanti(Transform testa)
+        /// <param name="gradi">Di quanto spostarlo di lato, per non coprire gli avvisi.</param>
+        public void PortaDavanti(Transform testa, float gradi = 0)
         {
             var avanti = Vector3.ProjectOnPlane(testa.forward, Vector3.up).normalized;
             if (avanti == Vector3.zero) avanti = Vector3.forward;
+            avanti = Quaternion.Euler(0, gradi, 0) * avanti;
             var verso = Quaternion.LookRotation(avanti);
             if (_scala == Vector3.zero) _scala = transform.localScale;
             var meta = Vector2.Scale(((RectTransform)transform).rect.size, _scala) / 2;

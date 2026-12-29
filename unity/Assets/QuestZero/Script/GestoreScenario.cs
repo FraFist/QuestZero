@@ -49,6 +49,17 @@ namespace QuestZero.Vr
 
         public Transform Partenza => partenza;
 
+        /// <summary>Solo per prove e foto: gioca questa variante invece di estrarla.</summary>
+        public static string VarianteDiProva;
+
+        readonly System.Collections.Generic.HashSet<string> _commessi = new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>L'errore è già successo in questo tentativo.</summary>
+        public bool HaCommesso(string codice) => _commessi.Contains(codice);
+
+        /// <summary>Un avviso della scena: non è né un errore né una scelta.</summary>
+        public void Avvisa(string testo) => Messaggio?.Invoke(testo);
+
         void Awake()
         {
             Scenario = DefinizioneScenario.Leggi(catalogo.text, regia.text);
@@ -77,6 +88,9 @@ namespace QuestZero.Vr
             // Ricordata sul visore: anche dopo un riavvio non brucia due volte di fila lo stesso oggetto (RF-37).
             var ricordo = $"variante/{Scenario.Id}/{Situazione.Id}";
             var variante = Situazione.Estrai(_caso, PlayerPrefs.GetString(ricordo, null));
+            foreach (var v in Situazione.Varianti)
+                if (v.Id == VarianteDiProva) variante = v;
+            _commessi.Clear();
             if (variante != null)
             {
                 PlayerPrefs.SetString(ricordo, variante.Id);
@@ -87,7 +101,7 @@ namespace QuestZero.Vr
             Motore = m;
             m.ObiettivoCompletato += o => { ObiettivoCompletato?.Invoke(o.Id); PassoFatto?.Invoke(o); Cambiato?.Invoke(); };
             m.SceltaFatta += (s, o) => { SceltaFatta?.Invoke(s.Id, o); Cambiato?.Invoke(); };
-            m.ErroreCommesso += e => { ErroreCommesso?.Invoke(e); Cambiato?.Invoke(); };
+            m.ErroreCommesso += e => { _commessi.Add(e.Codice); ErroreCommesso?.Invoke(e); Cambiato?.Invoke(); };
             m.StatoCambiato += (s, acceso) => { StatoCambiato?.Invoke(s, acceso); Cambiato?.Invoke(); };
             m.PercorsoCambiato += p => { PercorsoCambiato?.Invoke(p); Cambiato?.Invoke(); };
             m.FaseCambiata += f => { FaseCambiata?.Invoke(f); Cambiato?.Invoke(); };

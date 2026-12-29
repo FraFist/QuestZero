@@ -65,10 +65,11 @@ namespace QuestZero.Vr.EditorTools
 
             _scritte = new Material(Shader.Find("QuestZero/Scritta 3D")) { mainTexture = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture };
             AssetDatabase.CreateAsset(_scritte, Cartella + "/Scritte.mat");
+            MontaggioQuest.Arreda(magazzino.transform);
             Pulisci(magazzino.transform);
             Unisci(magazzino.transform, vivo);
             Luci(magazzino.transform);
-            if (ambiente.Find("Magazzino/Muro nord") != null) SpostaGiocoProvvisorio(scena, ambiente);
+            MontaggioQuest.Monta(scena, ambiente, magazzino.transform, vivo, gestore);
 
             EditorSceneManager.MarkSceneDirty(scena);
             EditorSceneManager.SaveScene(scena);
@@ -104,7 +105,9 @@ namespace QuestZero.Vr.EditorTools
             s.directSampleCount = 32;
             s.indirectSampleCount = 1024;
             s.environmentSampleCount = 256;
-            s.maxBounces = 4;
+            s.maxBounces = 5;
+            s.indirectScale = 2.2f; // pareti e scaffali lontani dalle lampade restavano quasi neri
+            s.albedoBoost = 1.6f;
             s.filteringMode = LightingSettings.FilterMode.Advanced;
             s.denoiserTypeDirect = s.denoiserTypeIndirect = s.denoiserTypeAO = LightingSettings.DenoiserType.OpenImage;
             s.ao = true;
@@ -233,6 +236,7 @@ namespace QuestZero.Vr.EditorTools
                 mesh.SetUVs(0, g.Value.Uv);
                 mesh.SetTriangles(g.Value.Indici, 0);
                 mesh.RecalculateBounds();
+                if (materiale.HasTexture("_BumpMap") && materiale.GetTexture("_BumpMap") != null) mesh.RecalculateTangents();
                 if (padre == null)
                 {
                     UnwrapParam.SetDefaults(out var p);
@@ -455,39 +459,6 @@ namespace QuestZero.Vr.EditorTools
             r.size = new Vector3(36, 18, 45);
             r.center = new Vector3(0, 0, -3);
             r.resolution = 128;
-        }
-
-        // --- Gioco provvisorio ---
-
-        /// <summary>
-        /// Finché non arrivano gli scenari nuovi, il percorso del quadro elettrico si gioca nel magazzino vero:
-        /// quadro in QZ1, estintori in PE1, pulsante vicino a N1, uscita U3.
-        /// </summary>
-        static void SpostaGiocoProvvisorio(Scene scena, Transform ambiente)
-        {
-            var stanza = ambiente.Find("Magazzino");
-            stanza.name = "Gioco";
-            foreach (Transform t in stanza.Cast<Transform>().ToArray())
-                if (t.name.StartsWith("Muro") || t.name == "Pavimento" || t.name == "Soffitto" || t.name == "Scaffale") Object.DestroyImmediate(t.gameObject);
-            Object.DestroyImmediate(ambiente.Find("Luce").gameObject);
-            foreach (var t in stanza.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
-
-            void Porta(Transform t, Vector3 vecchio, Vector3 nuovo, float gradi)
-            {
-                var giro = Quaternion.Euler(0, gradi, 0);
-                t.SetPositionAndRotation(nuovo + giro * (t.position - vecchio), giro * t.rotation);
-            }
-            foreach (Transform t in stanza)
-                if (t.name == "Quadro elettrico" || t.name == "Zona fumo denso" || t.name == "Linea gialla")
-                    Porta(t, new Vector3(0, 0, 8), new Vector3(0.12f, 0, -28), -90);
-                else if (t.name.StartsWith("Estintore") || t.name.StartsWith("Cartello"))
-                    Porta(t, new Vector3(-6, 0, 1.6f), new Vector3(0.12f, 0, -10), 0);
-                else if (t.name == "Allarme") Porta(t, new Vector3(6, 0, 0.5f), new Vector3(0.12f, 0, -16.5f), 180);
-                else if (t.name == "Uscita") Porta(t, new Vector3(6, 0, -5), new Vector3(3.85f, 0, -34.6f), 90);
-            Porta(ambiente.Find("Scelta getto"), new Vector3(0, 0, 8), new Vector3(0.12f, 0, -28), -90);
-            stanza.GetComponentInChildren<ZonaPericolo>(true).gameObject.layer = 2; // non deve fermare i raggi delle mani
-            var partenza = scena.GetRootGameObjects().First(o => o.name == "Partenza").transform;
-            partenza.SetPositionAndRotation(new Vector3(3.85f, 0.03f, -21), Quaternion.Euler(0, 180, 0));
         }
     }
 }

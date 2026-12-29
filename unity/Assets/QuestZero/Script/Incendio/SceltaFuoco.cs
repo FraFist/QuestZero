@@ -21,6 +21,13 @@ namespace QuestZero.Vr
         [Tooltip("Padre degli oggetti vuoti con le sigle")]
         [SerializeField] Transform punti;
 
+        /// <summary>Dove sta una sigla della pianta.</summary>
+        public Vector3 Posto(string sigla)
+        {
+            var p = string.IsNullOrEmpty(sigla) || punti == null ? null : punti.Find(sigla);
+            return p != null ? p.position : Vector3.zero;
+        }
+
         void Awake()
         {
             foreach (var v in fuochi) v.fuoco.gameObject.SetActive(false);

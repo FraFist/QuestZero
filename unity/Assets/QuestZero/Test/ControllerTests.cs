@@ -135,11 +135,11 @@ namespace QuestZero.Vr.Tests
         [UnityTest]
         public IEnumerator RNF7_RaggioEPulsanteLateraleAzionanoLAllarme()
         {
-            yield return Comincia();
+            yield return new Partita(this, "banco-1").Giro();
             Collega(CommonUsages.RightHand);
-            var pulsante = GameObject.Find("Pulsante allarme").transform.position;
-            Vai(pulsante.x + 1.65f, pulsante.z, Vector3.forward);
-            var mano = new Vector3(pulsante.x + 1.25f, 1.2f, pulsante.z);
+            var pulsante = GameObject.Find("Pulsante allarme AL1").transform.position;
+            Vai(pulsante.x, pulsante.z - 1.65f, Vector3.right);
+            var mano = new Vector3(pulsante.x, 1.2f, pulsante.z - 1.25f);
             yield return Punta(mano, pulsante, 0, 0);
             Assert.IsFalse(Gestore.Motore.Completato("dare-allarme"), "Puntare non basta");
             yield return Punta(mano, pulsante, 1, 0);
