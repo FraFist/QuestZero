@@ -4,7 +4,8 @@ Questo è il contratto tra client VR (Unity) e backend. È la fonte di verità: 
 
 Requisiti coperti: RF-4, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RNF-5, RNF-9, RNF-11, RNF-12, RNF-13, RNF-14, RNF-18, RNF-19 (vedi `docs/requisiti.md`).
 
-Stato: **bozza 0.10**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
+Stato: **bozza 0.11**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
+- 0.11 (29/12/2026): **una scelta è un'azione osservata, non una domanda** (richiesta di Francesco: niente quiz durante la partita). `choice.made` resta uguale; cambia solo quando arriva, vedi [`choice.made`](#choicemade-rf-2-rf-6-rf-12). La versione 1.3.0 dello scenario toglie quattro scelte, un passo e un errore, vedi [Codici tolti](#codici-tolti-nella-130). Nessun campo cambia, `schemaVersion` resta 1, backend e dashboard non vanno modificati.
 - 0.10 (29/12/2026): **errori critici** e passi di ogni situazione. Un errore critico (es. schiuma su un impianto sotto tensione, montacarichi) rende il tentativo non superato da solo. Nel catalogo: `errors[].critical`, `zones[].critical`, `passCriteria.maxCriticalErrors`, `situations[].objectives`, `situations[].choices` e opzioni con etichetta. Negli eventi: `critical` in `error.committed` e `safety_distance.violated`, `criticalErrors` negli indicatori di fine. Tutti campi facoltativi: un client vecchio continua a funzionare, `schemaVersion` resta 1. I codici del catalogo segnaposto cambiano, vedi [Codici sostituiti](#codici-sostituiti-nella-120).
 - 0.2: il catalogo dello scenario sta nella tabella `scenarios` e la dashboard lo legge da lì (niente copie nella dashboard). Gli eventi non cambiano, `schemaVersion` resta 1.
 - 0.3: abbinamento visore ↔ sessione con codice di 6 cifre e token di sessione; `privacy.accepted` solo se il partecipante non ha già accettato (una volta per partecipante); tolto `aborted_by_trainer` (fuori MVP); le violazioni di zona contano negli errori più frequenti (RF-18); indirizzi reali delle Edge Functions. `schemaVersion` resta 1: nessun client è ancora stato scritto con la versione precedente.
@@ -87,11 +88,11 @@ Completato un obiettivo intermedio.
 ```
 
 ### `choice.made` (RF-2, RF-6, RF-12)
-Il partecipante ha fatto una scelta in un punto di decisione.
+Il partecipante ha deciso qualcosa, e il visore lo ricava da ciò che fa. Dalla 0.11 non corrisponde a una domanda a video: `tipo-estintore` e `direzione-getto` partono quando si spruzza, con il mezzo e la mira usati davvero. L'unica scelta fra frasi è `informazioni-chiamata`: un evento per ogni dato detto ai soccorsi al telefono, preso dallo schema di chiamata del corso. `correct` e i punti si vedono solo nella scheda finale e nella dashboard, mai durante la partita.
 ```json
 { "choiceId": "tipo-estintore", "optionId": "co2", "correct": true, "pointsAwarded": 15, "pointsTotal": 45 }
 ```
-Se la scelta è sbagliata (`correct: false`, `pointsAwarded: 0`) il client invia **anche** un `error.committed` con `relatedChoiceId`. Eccezione (dalla 0.10): se la stessa scelta ha già prodotto quel codice di errore, il client può non ripeterlo, così due risposte inutili nella stessa telefonata contano come un errore solo.
+Se la scelta è sbagliata (`correct: false`, `pointsAwarded: 0`) il client invia **anche** un `error.committed` con `relatedChoiceId`. Eccezione (dalla 0.10): se la stessa scelta ha già prodotto quel codice di errore, il client può non ripeterlo. Una telefonata chiusa senza tutti i dati produce un solo `error.committed` (`chiamata-incompleta`), senza un `choice.made` sbagliato.
 
 ### `error.committed` (RF-12, RF-13, RF-18)
 Un errore di sicurezza. `errorCode` deve essere stabile tra versioni dello scenario, perché la dashboard ci calcola gli errori più frequenti (RF-18).
@@ -132,7 +133,7 @@ Fine del tentativo, in qualunque modo sia finito.
 
 Il tentativo è `passed` solo se valgono tutte: `errors` ≤ `maxErrors`, `criticalErrors` ≤ `maxCriticalErrors`, `completionTimeMs` ≤ `maxCompletionTimeMs` e, se `sequenceRequired` è `true`, `sequenceRespected` è `true`.
 
-`objectivesTotal` può cambiare durante il tentativo (dalla 0.10): se si passa da "intervenire" a "evacuare" i passi per spegnere non servono più. Conta i passi del percorso in corso più quelli già completati. Anche una **variante** può avere meno passi di quelli elencati in `situations[].objectives`: per esempio, se il fuoco è lontano da ogni porta tagliafuoco, `chiudere-porte` non c'è. Chi mostra i passi non deve segnare come mancato un passo non ricevuto se `objectivesCompleted` è uguale a `objectivesTotal`. Vale l'ultimo ricevuto.
+`objectivesTotal` può cambiare durante il tentativo (dalla 0.10): se si esce senza spegnere, o il fuoco diventa troppo esteso, i passi per spegnere non servono più. Conta i passi del percorso in corso più quelli già completati. Anche una **variante** può avere meno passi di quelli elencati in `situations[].objectives`: per esempio, se il fuoco è lontano da ogni porta tagliafuoco, `chiudere-porte` non c'è. Chi mostra i passi non deve segnare come mancato un passo non ricevuto se `objectivesCompleted` è uguale a `objectivesTotal`. Vale l'ultimo ricevuto.
 
 ### Eventi per la dashboard in tempo reale (RF-16)
 Non serve un evento di "battito": la dashboard ricava scenario in corso, tempo trascorso, errori e punti dagli eventi sopra (`pointsTotal` ed `errorsTotal` sono cumulativi apposta, così un evento perso a video non falsa i totali).
@@ -303,7 +304,7 @@ I contenuti reali li fornisce l'esperto di sicurezza (D2): gli ID qui sotto sono
 ```json
 {
   "scenarioId": "incendio-magazzino",
-  "scenarioVersion": "1.2.0",
+  "scenarioVersion": "1.3.0",
   "name": "Emergenza incendio in magazzino",
   "objectives": [
     { "id": "dare-allarme", "label": "Dare l'allarme" },
@@ -341,6 +342,17 @@ I codici segnaposto delle versioni 1.0.x e 1.1.0 lasciano il posto a quelli defi
 |---|---|
 | errore `estintore-acqua-su-quadro-elettrico` | `estinguente-conduttivo-su-tensione` |
 | opzione `acqua` di `tipo-estintore` | `naspo` |
+
+### Codici tolti nella 1.3.0
+Non arrivano più dal visore. I tentativi fatti con la 1.2.0 restano leggibili con il loro catalogo, e nel materiale di studio i vecchi `errorCodes` possono restare.
+
+| Tolto | Che cosa lo sostituisce |
+|---|---|
+| passo `valutare-incendio`, scelta `intervenire-o-evacuare` | Si capisce dalle azioni: chi spruzza interviene, chi esce evacua |
+| scelta `dialogo-collega`, errore `panico-trasmesso` | Il gesto di aiutare il collega (`assistere-collega`) |
+| scelta `esito-appello` | I nomi segnati sul tabellone (`fare-appello`, errore `appello-sbagliato`) |
+| scelta `aiuto-vigili-del-fuoco` | La planimetria consegnata (`informare-vigili-del-fuoco`, errore `vigili-non-informati`) |
+| opzioni `valore-merce` e `colpevole` di `informazioni-chiamata` | Niente: non sono nel corso |
 
 `situations` (facoltativo, dalla 0.9, RF-37) elenca le situazioni dello scenario: `id` (minuscole, cifre e trattini, tutti diversi), `label` mostrata al formatore nel menu "Situazione", `description` facoltativa. Se manca o è vuoto, il formatore non sceglie nulla e `situationId` è `null`. "Casuale" estrae dall'elenco della versione più recente del catalogo, limitato alle situazioni previste dal corso della classe, se un suo modulo VR le elenca (RF-39). Gli `id` devono restare stabili tra versioni, come gli `errorCode`. Una situazione nuova si aggiunge pubblicando una nuova versione del catalogo, senza toccare backend e dashboard (RNF-14).
 
