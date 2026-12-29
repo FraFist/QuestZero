@@ -200,6 +200,10 @@ namespace QuestZero.Vr
                 if (e.Scelta == null && _gestore.Scenario.Zone.All(z => z.Id != e.Codice))
                     Avviso(e.Etichetta, e.Conseguenza);
             };
+            _gestore.PassoFatto += o =>
+            {
+                if (o.Conseguenza != null) Avviso(o.Etichetta, o.Conseguenza);
+            };
             _gestore.Messaggio += testo => Avviso("Attenzione", testo);
             _gestore.ZonaViolata += zona => Avviso(zona.Etichetta, zona.Conseguenza);
             _gestore.TroppoLontano += () => Avviso("Troppo lontano", "Avvicinati all'oggetto per usarlo.");

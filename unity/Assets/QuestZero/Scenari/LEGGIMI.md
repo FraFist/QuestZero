@@ -3,7 +3,7 @@
 Ogni scenario ha due file:
 
 - `<id>.catalogo.json`: ID, etichette e criteri di superamento, come da `docs/eventi-xapi.md`. Va pubblicato uguale nella tabella `scenarios`. Se cambia dopo la pubblicazione, alzare `scenarioVersion`.
-- `<id>.regia.json`: situazioni (gli incendi), percorsi, punti, conseguenze, fuoco, regole e varianti. Serve solo al visore. Un campo scritto male o un ID che non è nel catalogo viene rifiutato all'avvio.
+- `<id>.regia.json`: punti, risposte corrette, conseguenze e livelli. Serve solo al visore.
 
 Per aggiungere uno scenario sul visore, oltre ai due file:
 
@@ -11,4 +11,6 @@ Per aggiungere uno scenario sul visore, oltre ai due file:
 2. Mettere fra gli oggetti principali un `GestoreScenario` con i due file, la partenza e l'oggetto `Ambiente`, che contiene tutto ciò che si vede.
 3. Aggiungere la scena all'elenco della build, dopo `Attesa`.
 
-**I contenuti di sicurezza di `incendio-magazzino`** seguono il corso antincendio e vanno confermati dall'esperto (D2). `informativa.txt` è ancora un segnaposto.
+I cinque incendi di `incendio-magazzino` sono raccontati passo per passo in `docs/scenari/copioni.md`, con le fonti; gli oggetti che servono sono in `docs/scenari/oggetti.md`. Dopo ogni modifica ai due JSON: `python docs/scenari/valida_scenari.py unity/Assets/QuestZero/Scenari`.
+
+**I contenuti vengono dalla dispensa dell'ente, ma il docente non li ha ancora rivisti** (D2). `informativa.txt` è ancora segnaposto.
