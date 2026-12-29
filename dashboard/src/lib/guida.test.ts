@@ -70,9 +70,14 @@ describe('RF-50: aiuti', () => {
   })
   it('dal vivo: testo dell’aiuto, mai come errore', () => {
     expect(describeEvent(eventi[0], catalog)).toEqual({
-      text: 'Sbaglio spiegato, Naspo aperto con la corrente: Stacca la corrente',
+      text: 'Stacca la corrente. Sbaglio spiegato: Naspo aperto con la corrente',
       tone: 'info',
     })
+  })
+  it('uscita prima di un passo: testo suo, perché non è un errore del catalogo', () => {
+    const uscita = aiuto(8, { kind: 'stopped', objectiveId: 'uscita', errorCode: 'uscita-anticipata' })
+    expect(passiConAiuto(aiutiDaEventi([uscita], catalog))[0].aiuti).toEqual(['Uscita fermata: mancava un passo'])
+    expect(describeEvent(uscita, catalog).text).toBe('Raggiungi l’uscita. Uscita fermata: mancava un passo')
   })
   it('cosa ripassare: lezione dello sbaglio, se c’è', () => {
     const material = { lessons: [{ id: 'l', title: 'Elettricità', errorCodes: ['naspo-corrente'], zoneIds: [] }] } as unknown as StudyMaterial

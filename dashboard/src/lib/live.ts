@@ -1,7 +1,7 @@
 // Vista dal vivo (RF-16): dagli eventi e dai tentativi al testo che vede il formatore.
 // Funzioni pure, testate in live.test.ts. Le etichette arrivano SEMPRE dal catalogo dello scenario
 // nel database (RNF-14): la dashboard non ne contiene; un codice sconosciuto si mostra così com'è.
-import { nomeAiuto } from './guida'
+import { testoAiuto } from './guida'
 
 export interface Catalog {
   objectives: Map<string, string>
@@ -169,7 +169,7 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
       const code = str(p, 'errorCode')
       const error = code && (catalog.errors.get(code) ?? catalog.zones.get(code))
       return {
-        text: `${nomeAiuto(str(p, 'kind'))}${error ? `, ${error}` : ''}: ${label(catalog.objectives, str(p, 'objectiveId'))}`,
+        text: `${label(catalog.objectives, str(p, 'objectiveId'))}. ${testoAiuto(str(p, 'kind'), code, error)}`,
         tone: 'info',
       }
     }

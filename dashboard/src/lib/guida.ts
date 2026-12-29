@@ -16,6 +16,15 @@ const NOMI: Record<string, string> = {
 }
 export const nomeAiuto = (kind: string | null | undefined): string => NOMI[kind ?? ''] ?? 'Aiuto della guida'
 
+/** Codice del contratto 0.12 che non è un errore del catalogo: si voleva uscire prima di un passo. */
+const USCITA_ANTICIPATA = 'uscita-anticipata'
+
+/** Il testo di un aiuto, con lo sbaglio se c'è: "Sbaglio spiegato: Naspo aperto con la corrente". */
+export function testoAiuto(kind: string | null | undefined, code: string | null | undefined, label: string | null | undefined): string {
+  if (code === USCITA_ANTICIPATA) return 'Uscita fermata: mancava un passo'
+  return label ? `${nomeAiuto(kind)}: ${label}` : nomeAiuto(kind)
+}
+
 /** Solo le prove fatte senza guida: le uniche che contano in numeri, report e traguardi. */
 export function daSolo<T extends { guided: boolean | null }>(attempts: T[]): T[] {
   return attempts.filter((a) => !a.guided)
@@ -46,7 +55,7 @@ export function passiConAiuto(helps: Pick<Aiuto, 'attempt_id' | 'seq' | 'occurre
   for (const h of sorted) {
     const key = h.objective_id ?? ''
     const passo = map.get(key) ?? { key, label: h.objective_label ?? h.objective_id ?? 'Passo senza nome', aiuti: [], codes: [] }
-    const text = h.error_label ? `${nomeAiuto(h.kind)}: ${h.error_label}` : nomeAiuto(h.kind)
+    const text = testoAiuto(h.kind, h.error_code, h.error_label)
     if (!passo.aiuti.includes(text)) passo.aiuti.push(text)
     if (h.error_code && !passo.codes.includes(h.error_code)) passo.codes.push(h.error_code)
     map.set(key, passo)
