@@ -5,6 +5,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -58,6 +59,10 @@ namespace QuestZero.Vr.Tests
         public void Prepara()
         {
             LogAssert.ignoreFailingMessages = true; // OpenXR senza visore
+            // Le prove della partita lasciano aperte le loro scene, con un altro fuoco e altre mani.
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+                foreach (var radice in SceneManager.GetSceneAt(i).GetRootGameObjects())
+                    if (radice.GetComponent("PlaymodeTestsController") == null) Object.DestroyImmediate(radice);
             _mondo = new GameObject("Mondo");
             _logica = _mondo.AddComponent<LogicaFinta>();
             _regista = _mondo.AddComponent<XRInteractionManager>();
@@ -198,6 +203,7 @@ namespace QuestZero.Vr.Tests
             var presa = o.GetComponent<PresaVicina>();
             yield return null;
             Prendi(destra, presa);
+            yield return new WaitForSeconds(0.3f); // arriva in mano: solo allora la spina è vicina
             foreach (var p in o.GetComponentsInChildren<PresaFissa>())
                 if (p.name == "Spina") Prendi(Mano(destra.transform.position), p);
             yield return null;

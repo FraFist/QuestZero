@@ -273,6 +273,11 @@ namespace QuestZero.Vr.EditorTools
             Porta(porte.GetArrayElementAtIndex(1), "PT2", new[] { Indice(vivo, new Vector3(23.75f, 1, -7.06f)) }, new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f),
                 PulsantePorta(gioco, "PT2", 21.1f, -7.06f));
             vivo.oggetti[Indice(vivo, new Vector3(23.75f, 1, -7.06f))].secondi = 3; // la serranda scende piano
+            var spie = porte.GetArrayElementAtIndex(0).FindPropertyRelative("spie");
+            spie.arraySize = 2;
+            for (var i = 0; i < 2; i++)
+                spie.GetArrayElementAtIndex(i).objectReferenceValue = IncendioEditor.Trova(gioco.Find(NomePT1).Find(i == 0 ? "Magnete destro" : "Magnete sinistro"), "Spia").GetComponent<Renderer>();
+            dati.FindProperty("spiaSpenta").objectReferenceValue = Materiale("Spia verde spenta", new Color(0.02f, 0.12f, 0.05f));
             dati.ApplyModifiedPropertiesWithoutUndo();
 
             var chiamata = vivo.piani[0].chiamata.bounds.center;
@@ -330,6 +335,11 @@ namespace QuestZero.Vr.EditorTools
             // Il maniglione guarda gli imballaggi: si spinge e le ante si aprono verso il magazzino, nel verso della fuga.
             o.SetPositionAndRotation(new Vector3(10.8f, 0, -9.06f), Quaternion.Euler(0, 180, 0));
             foreach (var n in nuove) n.movimenti[0].parte.localRotation = Quaternion.Euler(n.movimenti[0].rotAperta);
+            foreach (var (nome, x) in new[] { ("Magnete destro", 0.81f), ("Magnete sinistro", -0.81f) })
+            {
+                var m = Pezzo(o, "Elettromagnete_Porta", new Vector3(x, 0, 0.69f), x > 0 ? 90 : 270, 1);
+                m.name = nome;
+            }
             a.oggetti[prima] = nuove[0];
             a.oggetti = a.oggetti.Append(nuove[1]).ToArray();
             EditorUtility.SetDirty(a);
