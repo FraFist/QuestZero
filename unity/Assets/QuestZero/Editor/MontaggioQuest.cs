@@ -394,7 +394,7 @@ namespace QuestZero.Vr.EditorTools
                 if (piano == null) throw new System.InvalidOperationException("Banco non trovato: " + sigla);
                 var b = piano.bounds;
                 var m = Pezzo(o, "Banco_Imballaggi", new Vector3(b.center.x, 0, b.center.z), 0, 1);
-                Schermo(vivo, m, "Banco_Imballaggi", pezzi.FirstOrDefault(r => r.name == "Schermo"));
+                Schermo(vivo, m, "Banco_Imballaggi", b.center);
                 foreach (var r in pezzi) Object.DestroyImmediate(r);
                 m.localScale = new Vector3(b.size.x / 2.1f, 1, b.size.z);
                 Debug.Log($"Banco {sigla}: {b.center}, {b.size}, {pezzi.Length} pezzi tolti");
@@ -442,7 +442,7 @@ namespace QuestZero.Vr.EditorTools
         }
 
         /// <summary>Lo schermo del modello prende il posto di quello vecchio: acceso è luminoso, senza corrente è nero.</summary>
-        static void Schermo(AmbienteMagazzino vivo, Transform modello, string nome, MeshRenderer vecchio)
+        static void Schermo(AmbienteMagazzino vivo, Transform modello, string nome, Vector3 banco)
         {
             var nuovo = IncendioEditor.Trova(modello, "Schermo").GetComponent<MeshRenderer>();
             Material Tinta(string quale, System.Action<Material> cambia)
@@ -465,14 +465,20 @@ namespace QuestZero.Vr.EditorTools
             });
             var spento = Tinta("schermo spento", m => m.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.025f)));
             nuovo.sharedMaterial = acceso;
-            if (vivo == null || vecchio == null) return;
-            foreach (var s in vivo.oggetti.Where(s => s.schermo == vecchio))
-            {
-                s.schermo = nuovo;
-                s.acceso = acceso;
-                s.spento = spento;
-                nuovo.sharedMaterial = s.iniziale ? acceso : spento;
-            }
+            if (vivo == null) return;
+            // Il comando per accenderlo sta con le porte, lontano dal banco: si cerca il più vicino.
+            var s = vivo.oggetti.Where(x => x.schermo != null).OrderBy(x => Vector3.Distance(x.schermo.bounds.center, banco)).First();
+            var lontano = Vector3.Distance(s.schermo.bounds.center, banco);
+            Debug.Log($"Schermo di {nome}: il vecchio «{s.schermo.name}» in {s.schermo.transform.parent.name} era a {lontano:0.0} m");
+            if (lontano > 1.4f) throw new System.InvalidOperationException("Schermo non trovato per " + nome);
+            var intorno = s.schermo.transform.parent.GetComponentsInChildren<MeshRenderer>(true).Where(r => r != nuovo && r != s.schermo && r.GetComponent<TextMesh>() == null
+                && (r.name.StartsWith("Schermo") || r.name.StartsWith("Barra") || r.name.StartsWith("Tasti"))).ToArray();
+            Object.DestroyImmediate(s.schermo);
+            foreach (var r in intorno) Object.DestroyImmediate(r);
+            s.schermo = nuovo;
+            s.acceso = acceso;
+            s.spento = spento;
+            nuovo.sharedMaterial = s.iniziale ? acceso : spento;
             EditorUtility.SetDirty(vivo);
         }
 
@@ -495,6 +501,7 @@ namespace QuestZero.Vr.EditorTools
         {
             var o = Figlio(fermi, "Uffici veri");
             MeshRenderer[] Pezzi(Transform t) => t.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.GetComponent<TextMesh>() == null).ToArray();
+            foreach (var r in magazzino.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Tasti_in_rilievo").ToArray()) Object.DestroyImmediate(r); // le tastiere nuove li hanno
             var sedie = 0;
             foreach (var t in magazzino.GetComponentsInChildren<Transform>(true))
             {
@@ -510,7 +517,7 @@ namespace QuestZero.Vr.EditorTools
                 {
                     var m = Pezzo(o, "Postazione_Computer", Vector3.zero, 0, 1);
                     m.SetPositionAndRotation(t.TransformPoint(new Vector3(0, 0, 0.06f)), t.rotation);
-                    Schermo(vivo, m, "Postazione_Computer", pezzi.FirstOrDefault(r => r.name == "Schermo"));
+                    Schermo(vivo, m, "Postazione_Computer", b.center);
                 }
                 else if (sedia)
                 {
@@ -746,8 +753,9 @@ namespace QuestZero.Vr.EditorTools
             PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             // Unity gira di mezzo giro i modelli importati: il piazzale deve stare attorno all'edificio (x e -z positivi).
             m.transform.localRotation = Quaternion.identity;
-            if (Misure(m.GetComponentsInChildren<MeshRenderer>(true)).center.x < 0) m.transform.localRotation = Quaternion.Euler(0, 180, 0);
-            var centro = Misure(m.GetComponentsInChildren<MeshRenderer>(true)).center;
+            var recinto = m.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterials.Any(x => x.name.StartsWith("Rete_Recinzione"))).ToArray();
+            if (Misure(recinto).center.x < 0) m.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            var centro = Misure(recinto).center;
             if (centro.x < 5 || centro.z > -5) throw new System.InvalidOperationException("Esterno fuori posto: " + centro);
             Bounds rete = default;
             foreach (var r in m.GetComponentsInChildren<MeshRenderer>(true))
@@ -836,7 +844,7 @@ namespace QuestZero.Vr.EditorTools
             var o = Figlio(padre, "Banco " + sigla);
             o.position = new Vector3(7.75f, 0, -4.5f);
             var modello = Pezzo(o, sigla == "BR" ? "Banco_Ricevimento" : "Banco_Etichette", Vector3.zero, 0, 1);
-            if (sigla == "BR") Schermo(null, modello, "Banco_Ricevimento", null);
+            if (sigla == "BR") Schermo(null, modello, "Banco_Ricevimento", Vector3.zero);
             var c = o.gameObject.AddComponent<BoxCollider>();
             c.center = new Vector3(0, 0.42f, 0);
             c.size = new Vector3(1.6f, 0.86f, 0.8f);
