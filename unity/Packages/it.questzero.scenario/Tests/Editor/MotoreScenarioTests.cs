@@ -612,6 +612,47 @@ namespace QuestZero.Scenario.Tests
             CollectionAssert.AreEqual(new[] { "dare-allarme", "chiamare-soccorsi" }, ordine);
         }
 
+        // --- Scheda finale ---
+
+        [Test]
+        public void RF5_RF13_LaSchedaFinaleRiportaPassiErroriConseguenzeETempi()
+        {
+            foreach (var caso in Sbagli)
+            {
+                Nuovo((string)caso[0]);
+                Esegui((string)caso[1]);
+                var r = _motore.Esito;
+                var testo = string.Join("\n", SchedaFinale.Pagine(r).Select(p => p.Titolo + "\n" + p.Testo));
+                foreach (var e in _avvisi)
+                {
+                    StringAssert.Contains(e.Etichetta, testo);
+                    StringAssert.Contains(e.Conseguenza, testo);
+                }
+                Assert.AreEqual(_motore.ObiettiviTotali, r.Passi.Count);
+                Assert.AreEqual(_motore.ObiettiviCompletati, r.Passi.Count(p => p.Fatto));
+                foreach (var p in r.Passi) StringAssert.Contains(p.Etichetta, testo);
+                Assert.IsTrue(r.Passi.Where(p => p.Fatto).All(p => p.Ms <= r.Indicatori.TempoMs));
+                Assert.AreEqual(r.Superato, r.Motivi.Count == 0, (string)caso[2]);
+                StringAssert.DoesNotContain((string)caso[2], testo, "etichette, non codici");
+            }
+        }
+
+        [Test]
+        public void RF5_LaSchedaDiUnaPartitaPerfettaNonHaLaPaginaDegliErrori()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("attesa:65 " + Perfetta("ciabatta-imballaggi"));
+            var pagine = SchedaFinale.Pagine(_motore.Esito);
+            Assert.AreEqual("Superato", pagine[0].Titolo);
+            CollectionAssert.AreEqual(new[] { "Superato", "Cosa hai fatto", "Cosa hai fatto" }, pagine.Select(p => p.Titolo).ToArray());
+            StringAssert.StartsWith("1:05  ", pagine[1].Testo);
+            Nuovo("ciabatta-imballaggi");
+            _motore.Interrompi();
+            pagine = SchedaFinale.Pagine(_motore.Esito);
+            Assert.AreEqual("Partita interrotta", pagine[0].Titolo);
+            StringAssert.Contains("non fatto", pagine[1].Testo);
+        }
+
         // --- File ---
 
         [Test]
