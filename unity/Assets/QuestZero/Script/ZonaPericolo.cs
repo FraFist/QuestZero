@@ -16,6 +16,8 @@ namespace QuestZero.Vr
         bool _dentro;
 
         public bool Attiva { get; set; } = true;
+        /// <summary>Metri da togliere su ogni lato: il fumo può essere più largo del punto in cui si sbaglia.</summary>
+        public float Stringi { get; set; }
 
         void Awake() => _area = GetComponent<BoxCollider>();
 
@@ -29,7 +31,7 @@ namespace QuestZero.Vr
         bool Contiene(Vector3 punto)
         {
             var p = transform.InverseTransformPoint(punto) - _area.center;
-            return Mathf.Abs(p.x) <= _area.size.x / 2 && Mathf.Abs(p.z) <= _area.size.z / 2;
+            return Mathf.Abs(p.x) <= _area.size.x / 2 - Stringi && Mathf.Abs(p.z) <= _area.size.z / 2 - Stringi;
         }
     }
 }
