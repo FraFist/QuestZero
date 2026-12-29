@@ -2,7 +2,7 @@
 
 Come va ogni partita, dal giro di controllo ai Vigili del Fuoco. I testi e i numeri usati dal visore stanno in `unity/Assets/QuestZero/Scenari/`; se cambiano lì, va aggiornato anche questo file.
 
-**Da dove viene ogni passo:** **D1–D4** = capitolo della dispensa (le slide dicono le stesse cose). **A** = Appendice A del documento di contesto. **N** = scelta nostra per il gioco, da far rivedere al docente.
+**Da dove viene ogni passo:** **D1–D4** = capitolo della dispensa (le slide dicono le stesse cose). **A** = Appendice A del documento di contesto. **V** = [dispensa dei Vigili del Fuoco per il corso di livello 3](https://www.vigilfuoco.it/sites/default/files/2023-07/Dispensa%20FOR3_3_4.pdf). **N** = scelta di gioco, non una regola. Le scelte e i motivi sono in [fondo](#scelte-fatte-e-perché).
 
 Cosa si vede dopo ogni azione, giusta o sbagliata, è in [conseguenze.md](conseguenze.md). Come la scena riconosce ogni gesto, con distanze e tempi, è in [oggetti.md](oggetti.md#come-la-scena-riconosce-le-azioni).
 
@@ -76,11 +76,11 @@ Non tutti gli incendi hanno tutti i passi: nella scaffalatura non si spegne null
 | Prendere e preparare il mezzo | Lo stacca dal supporto e toglie la spina, oppure apre la valvola e srotola il tubo | Mezzo in mano; spina tolta o valvola aperta | Senza prepararlo non esce nulla. Non è un errore | D4 |
 | Spegnere | Tiene l'uscita alle spalle e mira alla base | Mezzo usato, punto colpito, distanza, fiamme sul percorso verso l'uscita | Getto sulle fiamme o sul fumo: il fuoco non cala, errore. Fiamme tra sé e l'uscita libera più vicina per 2 secondi mentre spruzza: **errore critico**. Getto addosso a una persona: errore (N) | D3, D4; critico: A; 2 secondi: N |
 | Verifica | Resta a guardare il punto spento | 3 secondi lì vicino (A) | Se va via subito, il fuoco si riaccende alle sue spalle: errore | D4 |
-| Collega | Lo raggiunge, gli tocca una spalla e lo accompagna fuori | Mano sulla spalla, poi arrivo in salvo insieme | Resta dentro e chiede aiuto da dietro il vetro: **errore critico** | D3 («Prestare assistenza a chi è in difficoltà»); gesto e critico: N |
+| Collega | Lo raggiunge, gli tocca una spalla e lo accompagna fuori | Mano sulla spalla, poi arrivo in salvo insieme | Resta dentro e chiede aiuto da dietro il vetro: **errore critico** | D3 («Prestare assistenza a chi è in difficoltà»); accompagnarlo, gesto e critico: N |
 | Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | Quando sono passati tutti e due, spinge le due ante (PT1) o preme il pulsante della serranda (PT2), senza aspettare che si chiuda da sola | Porta chiusa del tutto con tutti e due già passati | Il fumo riempie la zona accanto prima che scatti la chiusura automatica: errore | D2, D3; chiusura automatica solo dopo l'uscita: N |
 | Uscita | Cammina fino a un'uscita libera, basso sotto il fumo | Arrivo all'aperto | Montacarichi: resta bloccato nel fumo per qualche secondo, **errore critico**. Uscita piena di fumo: errore | D4 + N per camminare basso; critico: A |
-| Punto di raccolta | Segna sul tabellone i nomi dei colleghi presenti; il suo è già segnato | Tutti i colleghi presenti segnati | Segna chi non c'è, o non fa l'appello: errore. Rientrare: **errore critico** | D3; appello e critico: A; tabellone: N |
-| Vigili del Fuoco | Stacca la planimetria e la dà al caposquadra | Planimetria nella mano del caposquadra | I Vigili del Fuoco non sanno da dove entrare: errore | D3 («mettere a disposizione la conoscenza dei luoghi»); planimetria: N |
+| Punto di raccolta | Segna sul tabellone i nomi dei colleghi presenti; il suo è già segnato | Tutti i colleghi presenti segnati | Segna chi non c'è, o non fa l'appello: errore. Rientrare: **errore critico** | D3, V (appello); critico: A; tabellone: N |
+| Vigili del Fuoco | Stacca la planimetria e la dà al caposquadra | Planimetria nella mano del caposquadra | I Vigili del Fuoco non sanno da dove entrare: errore | D3 («mettere a disposizione la conoscenza dei luoghi»); planimetria: V; consegna: N |
 
 Se fuori non si fa nulla per 3 minuti, la partita si chiude da sola con i due errori dell'appello e dei Vigili del Fuoco (N).
 
@@ -103,7 +103,7 @@ Prima l'allarme e poi i soccorsi è l'ordine del corso, ma chiamare il 115 prima
 
 | Mezzo | Cosa succede | Fonte |
 |---|---|---|
-| Polvere | Giusto: spegne il cartone e si può usare sugli impianti elettrici | D1, D2 |
+| Polvere | Giusto: spegne il cartone e si può usare sugli impianti elettrici. La nuvola toglie visibilità per qualche secondo | D1, D2; nuvola: V |
 | Schiuma, a tensione tolta | Funziona, ma dà meno punti | A |
 | Naspo, a tensione tolta | Funziona, ma dà meno punti | D1; punti: N |
 | CO2 | Errore: le fiamme calano, le braci restano e il fuoco riparte. L'Appendice A la accettava con 5 punti: abbiamo seguito la dispensa | D2 |
@@ -127,7 +127,7 @@ Gli altri passi (allarme, soccorsi, prendere e preparare il mezzo, verifica, col
 
 1. Il cumulo brucia e il fumo riempie l'uscita accanto.
 2. Allarme e soccorsi. Il fuoco è piccolo: si può intervenire. Non c'è tensione da togliere.
-3. **Prova con il naspo:** apre la valvola, srotola il tubo, apre la lancia e mira alla base (D2 per i componenti; i gesti in quest'ordine: N; mira: D4).
+3. **Prova con il naspo:** apre la valvola, srotola il tubo, apre la lancia e mira alla base (D2 per i componenti; gesti: V; mira: D4).
 
 | Mezzo | Cosa succede | Fonte |
 |---|---|---|
@@ -228,10 +228,35 @@ In ogni postazione ci sono al massimo due estintori, come in un magazzino vero: 
 
 Per ogni incendio il mezzo migliore è in una postazione non coperta e lontana dalle fiamme. Quella più vicina in assoluto può non averlo, ma ha sempre almeno un estintore adatto: chi legge l'etichetta può scegliere bene. Il controllo in pianta lo prova per tutte le varianti in cui si spegne.
 
-## Da chiedere al docente
-- **Polvere al chiuso:** i Vigili del Fuoco la sconsigliano perché toglie visibilità e preferiscono estintori a base d'acqua. Qui resta, perché il corso la indica per gli impianti elettrici.
-- **Disposizione degli estintori:** è nostra. In un magazzino vero la decide il datore di lavoro con la valutazione dei rischi.
-- Tutte le altre voci segnate con **N** in questo file.
+## Scelte fatte e perché
+Nessun punto resta in attesa di un docente: qui c'è ogni decisione con il suo motivo. I contenuti vengono dalla dispensa e da fonti pubbliche, ma nessun docente li ha rivisti. Dove è scritto **scelta di gioco** non c'è una regola dietro: serve a far funzionare la partita e non va insegnata come norma.
+
+| Punto | Scelta | Motivo |
+|---|---|---|
+| Polvere al chiuso | Resta, con una nuvola che toglie visibilità per qualche secondo | La dispensa la indica per cartone, liquidi e impianti elettrici (D1, D2). I Vigili del Fuoco al chiuso la sconsigliano perché riduce all'improvviso la visibilità (V, p. 84): lo si vede nella scena e si legge nella scheda finale. Non è un errore |
+| Quali estintori e dove | Al massimo due tipi per postazione | Tipi adatti vicino ai rischi speciali e percorso di circa 15 m (D2). I posti esatti sono una scelta di gioco: in un magazzino vero li decide il datore di lavoro con la valutazione dei rischi |
+| Distanza del getto | 3–6 m; CO2 fino a 2 m | 3–10 m e circa 2 m per la CO2 (D4, D2); con il naspo ci si ferma a 5–6 m (V, p. 105). Il limite di 6 m è una scelta di gioco |
+| Gesti del naspo | Valvola, tubo, avvicinarsi, lancia | È la sequenza dei Vigili del Fuoco (V) |
+| 112 oltre al 115 | Vanno bene tutti e due | La dispensa cita il 115; il 112 è il numero unico europeo di emergenza |
+| Allarme non dato: prova non superata | Resta | Per la dispensa è la prima azione (D3). Il peso sull'esito è una scelta di gioco |
+| Soccorsi chiamati prima dell'allarme | Non è un errore | Scelta di gioco: conta che siano fatte tutte e due le cose |
+| Collega abbandonato: errore critico | Resta | Assistere chi è in difficoltà (D3). Accompagnare fino al punto di raccolta è scritto per chi ha esigenze specifiche (V, p. 101): qui lo estendiamo al collega disorientato, per scelta di gioco. Il gesto della mano sulla spalla è una scelta di gioco |
+| Appello sul tabellone | Resta | Gli addetti verificano con l'appello che tutti siano arrivati (V, p. 101). Il tabellone è una scelta di gioco |
+| Planimetria ai Vigili del Fuoco | Resta | Mettere a disposizione la conoscenza dei luoghi (D3); il piano di emergenza comprende le planimetrie (V, p. 100). Consegnarla a mano è una scelta di gioco |
+| Rientro: errore critico | Resta | Non rientrare finché non tornano le condizioni di normalità (D3) |
+| Montacarichi: errore critico | Resta | Non impiegare ascensori o altri mezzi meccanici (D4, V) |
+| Acqua a getto pieno sul solvente: errore critico | Resta | Il getto non deve proiettare fuori il liquido che brucia (V); la dispensa ammette solo acqua frazionata (D1). Il peso è una scelta di gioco |
+| Fuoco troppo esteso | Nuovo getto: errore; dopo 15 secondi, o subito nella scaffalatura, critico | L'estintore serve sui principi d'incendio (D2) e, se non si controlla il fuoco, si esce (D3). I secondi sono una scelta di gioco |
+| Fiamme verso l'uscita per 2 secondi | Errore critico | Si spegne solo con la garanzia di una via di fuga (D3). I 2 secondi sono una scelta di gioco, per non punire un passaggio veloce |
+| Quadro che brucia | Si toglie corrente solo dal quadro generale | Intercettare l'energia elettrica (D3). Non avvicinare le mani al quadro in fiamme è una scelta di gioco prudente |
+| Porte tagliafuoco | Si chiudono a mano; l'automatismo arriva tardi. Se la porta è lontana il passo non c'è | Chiudere le porte (D3) e quelle tra i compartimenti (V). Il ritardo e i casi senza porta sono una scelta di gioco |
+| Uscita piena di fumo: errore | Resta | Scelta di gioco, coerente con l'uso di vie di esodo sicure (D2) |
+| Stare bassi nel fumo | Si consiglia, non si valuta | La dispensa lo dice per chi si avvicina al fuoco (D4). Il visore non lo riconosce con certezza |
+| Ventaglio, fiamme più vicine, non trasmettere il panico | Si insegnano nelle schede, non si valutano | Il visore non li riconosce con certezza |
+| Pericoli del giro | Cuneo, scatoloni, almeno due su quattro | Le porte devono potersi chiudere e gli estintori essere raggiungibili (D2). Oggetti e soglia sono una scelta di gioco |
+| Crescita del fuoco | Circa 90 secondi e 4 minuti; 3 minuti il solvente | Scelta di gioco. Un fuoco vero può essere molto più veloce: non sono tempi da ricordare |
+| Tempi della partita | Giro di 2 minuti, 15 minuti in tutto, chiusura dopo 3 minuti fermi fuori | Scelta di gioco |
+| Prova superata | Al massimo 2 errori non critici, nessun critico | Scelta di gioco. Non vale come esame né sostituisce la prova pratica |
 
 ## Quando la prova è superata
 Servono tutte queste condizioni (RF-8, RF-14):
