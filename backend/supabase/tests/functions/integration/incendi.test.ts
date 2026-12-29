@@ -115,7 +115,8 @@ Deno.test({
       });
 
       await t.step("un errore non critico resta tale e la prova si supera", async () => {
-        const { a, errori } = await gioca("ciabatta-imballaggi", { errori: ["panico-trasmesso"] });
+        const nonCritico = catalogo.errors.find((e) => !e.critical)!.code;
+        const { a, errori } = await gioca("ciabatta-imballaggi", { errori: [nonCritico] });
         assertEquals([a.outcome, a.errors_total, a.critical_errors], ["passed", 1, 0]);
         assertEquals(errori[0].critical, false);
       });
