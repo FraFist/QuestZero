@@ -460,10 +460,10 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "polvere": {"alSecondo": 0.08, "caricaS": 12, "distanzaMinima": 2, "distanzaMassima": 4},
-          "co2": {"alSecondo": 0.06, "caricaS": 10, "distanzaMinima": 0.5, "distanzaMassima": 2, "minimo": 0.1},
-          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "distanzaMinima": 2, "distanzaMassima": 4, "casi": [{"se": ["tensione"], "alSecondo": -0.05}]},
-          "naspo": {"alSecondo": 0.07, "caricaS": null, "distanzaMinima": 2, "distanzaMassima": 5, "casi": [{"se": ["tensione"], "alSecondo": -0.05}]}
+          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "co2": {"alSecondo": 0.06, "caricaS": 10, "minimo": 0.1, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
+          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0.07, "caricaS": null, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -498,7 +498,12 @@
           "errore": "pericoli-non-segnalati",
           "imposta": ["giro-valutato"]
         },
-        {"se": ["fuoco-generalizzato", "percorso:intervento"], "dopoS": 0, "percorso": "evacuazione"},
+        {
+          "se": ["fuoco-generalizzato", "percorso:intervento"],
+          "dopoS": 0,
+          "percorso": "evacuazione",
+          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+        },
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 15, "errore": "fuoco-generalizzato-affrontato"}
       ],
       "varianti": [
@@ -563,10 +568,10 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "naspo": {"alSecondo": 0.09, "caricaS": null, "distanzaMinima": 2, "distanzaMassima": 5},
-          "polvere": {"alSecondo": 0.08, "caricaS": 12, "distanzaMinima": 2, "distanzaMassima": 4},
-          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "distanzaMinima": 2, "distanzaMassima": 4},
-          "co2": {"alSecondo": 0.06, "caricaS": 10, "distanzaMinima": 0.5, "distanzaMassima": 2, "minimo": 0.1}
+          "naspo": {"alSecondo": 0.09, "caricaS": null, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}},
+          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "schiuma": {"alSecondo": 0.07, "caricaS": 20, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "co2": {"alSecondo": 0.06, "caricaS": 10, "minimo": 0.1, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -601,7 +606,12 @@
           "errore": "pericoli-non-segnalati",
           "imposta": ["giro-valutato"]
         },
-        {"se": ["fuoco-generalizzato", "percorso:intervento"], "dopoS": 0, "percorso": "evacuazione"},
+        {
+          "se": ["fuoco-generalizzato", "percorso:intervento"],
+          "dopoS": 0,
+          "percorso": "evacuazione",
+          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+        },
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 15, "errore": "fuoco-generalizzato-affrontato"}
       ],
       "varianti": [
@@ -666,10 +676,10 @@
         "sogliaEsteso": 0.5,
         "completa": null,
         "agenti": {
-          "polvere": {"alSecondo": 0, "caricaS": 12, "distanzaMinima": 2, "distanzaMassima": 4},
-          "co2": {"alSecondo": 0, "caricaS": 10, "distanzaMinima": 0.5, "distanzaMassima": 2},
-          "schiuma": {"alSecondo": 0, "caricaS": 20, "distanzaMinima": 2, "distanzaMassima": 4},
-          "naspo": {"alSecondo": 0, "caricaS": null, "distanzaMinima": 2, "distanzaMassima": 5}
+          "polvere": {"alSecondo": 0, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "co2": {"alSecondo": 0, "caricaS": 10, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
+          "schiuma": {"alSecondo": 0, "caricaS": 20, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0, "caricaS": null, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         }
       },
       "regole": [
@@ -764,10 +774,10 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "schiuma": {"alSecondo": 0.08, "caricaS": 20, "distanzaMinima": 2, "distanzaMassima": 4},
-          "polvere": {"alSecondo": 0.07, "caricaS": 12, "distanzaMinima": 2, "distanzaMassima": 4},
-          "co2": {"alSecondo": 0.05, "caricaS": 10, "distanzaMinima": 0.5, "distanzaMassima": 2},
-          "naspo": {"alSecondo": -0.05, "caricaS": null, "distanzaMinima": 2, "distanzaMassima": 5}
+          "schiuma": {"alSecondo": 0.08, "caricaS": 20, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "polvere": {"alSecondo": 0.07, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "co2": {"alSecondo": 0.05, "caricaS": 10, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
+          "naspo": {"alSecondo": -0.05, "caricaS": null, "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -802,8 +812,14 @@
           "errore": "pericoli-non-segnalati",
           "imposta": ["giro-valutato"]
         },
-        {"se": ["fuoco-generalizzato", "percorso:intervento"], "dopoS": 0, "percorso": "evacuazione"},
-        {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 15, "errore": "fuoco-generalizzato-affrontato"}
+        {
+          "se": ["fuoco-generalizzato", "percorso:intervento"],
+          "dopoS": 0,
+          "percorso": "evacuazione",
+          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+        },
+        {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 15, "errore": "fuoco-generalizzato-affrontato"},
+        {"se": ["getto-attivo", "getto-vicino"], "dopoS": 1, "errore": "liquido-proiettato"}
       ],
       "varianti": [
         {
@@ -864,10 +880,10 @@
         "sogliaEsteso": 0.5,
         "completa": "spegnere-incendio",
         "agenti": {
-          "co2": {"alSecondo": 0.08, "caricaS": 10, "distanzaMinima": 0.5, "distanzaMassima": 2},
-          "polvere": {"alSecondo": 0.08, "caricaS": 12, "distanzaMinima": 2, "distanzaMassima": 4},
-          "schiuma": {"alSecondo": 0, "caricaS": 20, "distanzaMinima": 2, "distanzaMassima": 4, "casi": [{"se": ["tensione"], "alSecondo": -0.05}]},
-          "naspo": {"alSecondo": 0, "caricaS": null, "distanzaMinima": 2, "distanzaMassima": 5, "casi": [{"se": ["tensione"], "alSecondo": -0.05}]}
+          "co2": {"alSecondo": 0.08, "caricaS": 10, "portata": [0.5, 2], "eroga": {"scelta": "tipo-estintore", "opzione": "co2"}},
+          "polvere": {"alSecondo": 0.08, "caricaS": 12, "portata": [2, 6], "eroga": {"scelta": "tipo-estintore", "opzione": "polvere"}},
+          "schiuma": {"alSecondo": 0, "caricaS": 20, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "schiuma"}},
+          "naspo": {"alSecondo": 0, "caricaS": null, "casi": [{"se": ["tensione"], "alSecondo": -0.05}], "portata": [2, 5], "eroga": {"scelta": "tipo-estintore", "opzione": "naspo"}}
         },
         "getto": {"scelta": "direzione-getto", "dopoS": 3}
       },
@@ -902,7 +918,12 @@
           "errore": "pericoli-non-segnalati",
           "imposta": ["giro-valutato"]
         },
-        {"se": ["fuoco-generalizzato", "percorso:intervento"], "dopoS": 0, "percorso": "evacuazione"},
+        {
+          "se": ["fuoco-generalizzato", "percorso:intervento"],
+          "dopoS": 0,
+          "percorso": "evacuazione",
+          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+        },
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 15, "errore": "fuoco-generalizzato-affrontato"}
       ],
       "varianti": [
