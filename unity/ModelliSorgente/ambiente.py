@@ -60,8 +60,11 @@ def porta(tipo="tagliafuoco", stato=""):
     if tf:
         a.nodo("Cuneo", (W / 2 - .13, .66, 0), scosta=(0, 1.0, 0))  # il cuneo che la blocca aperta: da spegnere se non serve
         c = lastra([(-.075, 0), (.075, 0), (.075, .042), (-.075, .004)], .045, (0, .0225, 0), r=.002); c.data.transform(Matrix.Translation((W / 2 - .13, .66, 0)) @ Matrix.Rotation(0, 4, "Z")); a.add("Cuneo", c, Mat("legno", "#b08a56", 0, .7, venature=((40, 6, 40), "#7a572e", .5), sporco=.4))
+        for s, n in ((-1, "Sinistra"), (1, "Destra")):   # ancora dell'elettromagnete, in basso sul lato che si apre
+            xm = s * .124; a.add("Anta_" + n, tornio([(0, 0), (.030, 0), (.030, .008), (.027, .010), (0, .010)], (xm, .030, .35), "y", 24), m["acc"], .9)
+            a.punto("Ancora_" + n, (xm, .040, .35), (0, 1, 0), "Anta_" + n)
     a.punto("Soglia", (0, 0, 0), (0, 1, 0), "Telaio")
-    a.tutto(lontano=.35, ao_dist=.12, viste=[dict(az=-24, el=6), dict(az=24, el=8, posa={"Anta_Destra": ("z", -80), "Anta_Sinistra": ("z", 65)}), dict(az=-18, el=8, su=(.35, 0, 1.25), r=.55), dict(az=160, el=8)])
+    a.tutto(ao_dist=.12, viste=[dict(az=-24, el=6), dict(az=24, el=8, posa={"Anta_Destra": ("z", -80), "Anta_Sinistra": ("z", 65)}), dict(az=-18, el=8, su=(.35, 0, 1.25), r=.55), dict(az=160, el=8)])
 
 
 # ---------------------------------------------------------------- postazioni e cartelli
@@ -122,7 +125,12 @@ def telefono():
                 c = [(s * x, t * z) for x, z in con]
                 if s * t < 0: c.reverse()
                 a.add("Telefono", lastra(c, sp, (0, y, 0), r=.0006, seg=2), giallo)
-    q = box((.066, .0006, .130), (0, -.0046, .0), 0); a.add("Schermo", q, sch, 2.0); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
+    q = box((.066, .0006, .130), (0, -.0046, .0), 0); a.add("Schermo", q, sch, 1.6); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
+    a.punto("Numero", (0, -.0052, .046), (0, -1, 0), "Schermo")   # qui la scena scrive le cifre composte
+    tasti = [("Tasto_%s" % t, i, i % 3 - 1, i // 3) for i, t in enumerate(["1", "2", "3", "4", "5", "6", "7", "8", "9", "Asterisco", "0", "Cancelletto"])] + [("Tasto_Chiama", "chiama", -.5, 4), ("Tasto_Chiudi", "chiudi", .5, 4)]
+    for n, f, cx, r in tasti:
+        x, z = cx * .0200, .0265 - r * .0186; a.nodo(n, (x, -.0050, z), "Schermo"); t = Mat(n, "#ffffff", 0, .1, var=0, sporco=0)
+        q = box((.0190, .0004, .0160), (x, -.0050, z), 0); a.add(n, q, t, 2.4); etichetta_uv(a.nodi[n]["pezzi"][-1], t, "cell_%s" % f, .0190, .0160)
     a.add("Telefono", cil(.0055, .0012, (-.0068, .0050, .058), "y", 14), m["acc"]); a.add("Telefono", cil(.0055, .0012, (.0068, .0050, .058), "y", 14), m["acc"])
     a.punto("Presa", (0, 0, -.03), (0, -1, 0), "Telefono"); a.tutto(ao_dist=.02, viste=[dict(az=-22, el=10), dict(az=160, el=12)])
 
