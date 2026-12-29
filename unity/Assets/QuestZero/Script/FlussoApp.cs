@@ -154,7 +154,10 @@ namespace QuestZero.Vr
         void ScenarioTrovato() => ingresso.MostraMessaggio("Sessione trovata",
             $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{_gestore.Scenario.AvvioControllo ?? _gestore.Scenario.Apprendimento}\n\n" +
             "<b>Comandi</b>\nLevetta sinistra: cammini\nLevetta destra: ti giri\n" +
-            "Pulsante laterale: usi l'oggetto che punti\nPulsante menu a sinistra: interrompi",
+            "Pulsante laterale: afferri o usi l'oggetto, tenendolo premuto lo porti con te\n" +
+            "Grilletto: spruzzi con l'estintore o il naspo che hai in mano\n" +
+            "Telefono: alla cintura, a sinistra. I tasti si toccano con il raggio e il grilletto\n" +
+            "Pulsante menu a sinistra: interrompi",
             ("Inizia", Inizia));
 
         // --- Scenario ---

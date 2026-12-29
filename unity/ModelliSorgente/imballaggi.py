@@ -73,15 +73,20 @@ def ciabatta(tipo="A", stato=""):
     lista = list(spine)
     if sovra: lista = [(i, ["#1b1c1e", "#d5d5cf", "#1b1c1e", "#b8431c"][i % 4], i in (1, 4)) for i in range(n)]
     mm = {}
+    if not bruc: a.nodo("Spina", (x0 + lista[0][0] * passo, 0, H), "Corpo", scosta=(0, 0, .5))  # la prima spina si stacca verso l'alto, con il suo cavo
+    if sovra: a.nodo("Adattatore", (x0 + 2 * passo, .004, H), "Corpo", scosta=(0, 0, 1.0))
     for k, (i, c, t) in enumerate(lista):
+        if sovra and i in (1, 2, 3): continue  # qui c'e' l'adattatore, largo tre posti
         m = mm.setdefault(c, Mat("sp" + c, c, 0, .45, var=.05, sporco=.3, grana=.1, scala_grana=900, **fu))
-        spina(a, "Corpo", x0 + i * passo, 0, H - .009, m, m, 1 if k % 2 else -1, R.uniform(.24, .36), t, R.uniform(-35, 35))
+        spina(a, "Spina" if k == 0 and not bruc else "Corpo", x0 + i * passo, 0, H - .009, m, m, 1 if k % 2 else -1, R.uniform(.24, .36), t, R.uniform(-35, 35))
     if sovra:  # seconda multipresa in cascata e triplo adattatore
         m = mm["#d5d5cf"]; x = x0 + 2 * passo
-        a.add("Corpo", box((.052, .052, .046), (x, .004, H + .032), .006, 2), m)
+        a.add("Adattatore", cil(.0165, .022, (x, 0, H - .009), "z", 20, .001), m, .7)
+        a.add("Adattatore", box((.052, .052, .046), (x, .004, H + .032), .006, 2), m)
         for s, c in ((-1, "#1b1c1e"), (1, "#1b1c1e")):
             g = tornio([(0, 0), (.0135, 0), (.0150, .003), (.0150, .020), (.0120, .026), (.0060, .034), (.0045, .046), (0, .046)], (x + s * .026, .004, H + .032), "x" if s > 0 else "-x", 14)
-            a.add("Corpo", g, mm[c]); a.add("Corpo", tubo([(x + s * .070, .004, H + .032), (x + s * .11, .01, H + .02), (x + s * .15, .06, .02), (x + s * .17, .14, .0036), (x + s * .12, .26, .0036)], .0034, 7, 16), mm[c], .8)
+            a.add("Adattatore", g, mm[c]); a.add("Adattatore", tubo([(x + s * .070, .004, H + .032), (x + s * .11, .01, H + .02), (x + s * .15, .06, .02), (x + s * .17, .14, .0036), (x + s * .12, .26, .0036)], .0034, 7, 16), mm[c], .8)
+        spina(a, "Adattatore", x, .004, H + .055, mm["#b8431c"] if "#b8431c" in mm else m, m, -1, .30, False, 20)
     if bruc:  # plastica colata
         colata = [(.03 + (.052 + .014 * math.sin(3 * g) + .008 * math.sin(7 * g)) * math.cos(g), (.046 + .010 * math.sin(4 * g + 1)) * math.sin(g)) for g in np.linspace(0, 2 * math.pi, 26, endpoint=False)]
         a.add("Corpo", lastra(colata, .0035, (0, 0, 0), "z", r=.0015), Mat("colata", "#0d0c0b", 0, .35, var=.2, grana=.5, scala_grana=120))
@@ -260,6 +265,14 @@ for t_ in CIAB:
     TUTTI["ciabatta" + t_] = lambda t=t_: ciabatta(t); TUTTI["ciabatta" + t_ + "b"] = lambda t=t_: ciabatta(t, "Bruciata")
     TUTTI["scatoloni" + t_] = lambda t=t_: scatoloni(t); TUTTI["scatoloni" + t_ + "b"] = lambda t=t_: scatoloni(t, True)
 TUTTI["ciabattaAs"] = lambda: ciabatta("A", "Sovraccarica")
+def scatola_sola(k=0):
+    """Una scatola chiusa, da prendere e spostare. Origine a terra, al centro."""
+    pulisci(); a = Asset("Scatola_" + "AB"[k], 512); dim = ((.45, .35, .30), (.38, .30, .24))[k]; a.nodo("Scatola"); scatola(a, "Scatola", dim, (0, 0, 0), 0, k * 2, {}, False, "cartone_et%d" % (k + 1))
+    for s, n in ((-1, "Presa_Sinistra"), (1, "Presa_Destra")): a.punto(n, (s * dim[0] / 2, 0, dim[2] / 2), None, "Scatola")
+    a.tutto(ao_dist=.1, viste=[dict(az=-28, el=22)])
+
+
+TUTTI["scatola"] = lambda: scatola_sola(0); TUTTI["scatola2"] = lambda: scatola_sola(1)
 TUTTI["banco"] = banco
 TUTTI["banco_etichette"] = lambda: banco("Banco_Etichette", 1.6, .8, "spedizioni")
 TUTTI["banco_ricevimento"] = lambda: banco("Banco_Ricevimento", 1.6, .8, "ricevimento")

@@ -1,60 +1,73 @@
-using System.Linq;
 using UnityEngine;
 
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Fuori: appello e arrivo dei Vigili del Fuoco. Quando e dove arrivano dipende dalla telefonata: presto se era
-    /// completa, tardi e nel posto sbagliato se mancava qualcosa, molto tardi se nessuno li ha chiamati (RF-2).
+    /// Fuori: colleghi già usciti, arrivo dei Vigili del Fuoco e consegna della planimetria. Quando e dove arrivano
+    /// dipende dalla telefonata: presto se era completa, tardi e nel posto sbagliato se mancava qualcosa, molto tardi
+    /// se nessuno li ha chiamati (RF-2).
     /// </summary>
     public sealed class PuntoRaccolta : ParteIncendio
     {
-        const float Raggio = 5, Velocita = 11;
+        const float Velocita = 11, Passo = 1.6f, SenzaAppello = 30, Consegna = 0.3f;
 
-        [SerializeField] PannelloScelta appello, aiuto;
         [SerializeField] Transform mezzo;
-        [SerializeField] GameObject squadra;
+        [SerializeField] GameObject squadra, colleghi;
         [SerializeField] Transform inizioCorsa, arrivoGiusto, arrivoSbagliato;
+        [Tooltip("Viene incontro a chi gioca e tende la mano")]
+        [SerializeField] Transform caposquadra, braccio, mano;
+        [SerializeField] PezzoMobile planimetria;
 
-        float _attesa;
-        bool _chiamati;
+        float _fuoriDa, _attesa;
+        bool _partiti, _consegnata;
         Transform _arrivo;
+        Vector3 _posto;
+        Quaternion _giro;
 
         public bool Arrivati { get; private set; }
+        public Transform Mano => mano;
+        public PezzoMobile Planimetria => planimetria;
 
         void Awake()
         {
-            appello.Condizione = () => Lontananza < Raggio;
-            aiuto.Condizione = () => Arrivati && Lontananza < Raggio * 2;
-        }
-
-        float Lontananza
-        {
-            get
-            {
-                var d = Giocatore.Attuale.Testa.position - transform.position;
-                return new Vector2(d.x, d.z).magnitude;
-            }
+            _posto = caposquadra.localPosition;
+            _giro = caposquadra.localRotation;
         }
 
         protected override void Ripristina()
         {
-            Arrivati = _chiamati = false;
+            Arrivati = _partiti = _consegnata = false;
+            _fuoriDa = _attesa = 0;
             mezzo.gameObject.SetActive(false);
             squadra.SetActive(false);
+            colleghi.SetActive(false);
+            caposquadra.localPosition = _posto;
+            caposquadra.localRotation = _giro;
+            braccio.localRotation = Quaternion.identity;
+            planimetria.Rimetti();
         }
+
+        /// <summary>Davanti a chi gioca compare la scheda finale: la squadra non deve coprirla.</summary>
+        protected override void Fine() => squadra.SetActive(false);
 
         void Update()
         {
             var g = Incendio.Gestore;
-            if (Arrivati || !g.InCorso || !g.Motore.Completato("fare-appello")) return;
-            if (!_chiamati)
+            if (!g.InCorso) return;
+            if (g.Motore.Completato("dare-allarme") || g.Motore.Completato("raggiungere-uscita")) colleghi.SetActive(true);
+            if (Arrivati) VieniIncontro();
+            else if (g.Motore.Completato("raggiungere-uscita")) Arriva(g);
+        }
+
+        void Arriva(GestoreScenario g)
+        {
+            _fuoriDa += Time.deltaTime;
+            if (!_partiti)
             {
-                _chiamati = true;
-                var errori = g.Scenario.Errori.Select(e => e.Codice).Where(g.HaCommesso).ToArray();
-                var mai = errori.Contains("soccorsi-non-chiamati");
-                var male = errori.Contains("chiamata-incompleta");
-                _attesa = mai ? 10 : male ? 5 : 1.5f;
+                if (!g.Motore.Completato("fare-appello") && _fuoriDa < SenzaAppello) return;
+                _partiti = true;
+                var male = g.HaCommesso("chiamata-incompleta");
+                _attesa = g.HaCommesso("soccorsi-non-chiamati") ? 10 : male ? 5 : 1.5f;
                 _arrivo = male ? arrivoSbagliato : arrivoGiusto;
             }
             _attesa -= Time.deltaTime;
@@ -69,6 +82,23 @@ namespace QuestZero.Vr
             if (manca > 0.05f) return;
             squadra.SetActive(true);
             Arrivati = true;
+        }
+
+        void VieniIncontro()
+        {
+            var verso = Vector3.ProjectOnPlane(Giocatore.Attuale.Testa.position - caposquadra.position, Vector3.up);
+            var vicino = verso.magnitude < 1.4f;
+            if (!_consegnata && verso.magnitude > 0.1f)
+            {
+                caposquadra.rotation = Quaternion.RotateTowards(caposquadra.rotation, Quaternion.LookRotation(verso), 200 * Time.deltaTime);
+                if (!vicino) caposquadra.position += verso.normalized * Mathf.Min(Passo * Time.deltaTime, verso.magnitude - 1.3f);
+            }
+            var teso = Quaternion.Euler(_consegnata ? -45 : vicino ? -78 : 0, 0, 0);
+            braccio.localRotation = Quaternion.RotateTowards(braccio.localRotation, teso, 150 * Time.deltaTime);
+            if (_consegnata || planimetria.Spostato < 0.1f || Vector3.Distance(planimetria.GetComponent<Collider>().ClosestPoint(mano.position), mano.position) > Consegna) return;
+            _consegnata = true;
+            planimetria.Consegna(mano, Quaternion.Euler(20, 0, 0)); // la tiene davanti a sé e la legge
+            Incendio.Completa("informare-vigili-del-fuoco");
         }
     }
 }

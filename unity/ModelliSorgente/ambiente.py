@@ -241,11 +241,18 @@ def scaffale(bruc=False):
     pulisci(); a = Asset("Scaffale_Campata" + ("_Bruciata" if bruc else ""), 2048); fu = FU((.3, -.5, 1.0), 1.5, .95) if bruc else {}
     blu = ral("montante", "#24487c", usura=(.35, "#8a9096", 1, .4), **fu); ara = ral("corrente", "#c9571a", usura=(.35, "#8a9096", 1, .4), **fu); m = mat_comuni(fu)
     zinc = Mat("zincato", "#a4a9ab", 1, .45, var=.2, scala_var=20, sporco=.4, **fu); gial = ral("paracolpi", "#d6a410", usura=(.5, "#8a6a10", 0, .6), **fu)
+    foro = Mat("asole", "#0c0d10", 0, .8, var=0, sporco=0)
     H, D, L = 4.5, 1.10, 2.60; C = [(-.045, -.035), (.045, -.035), (.045, .010), (.032, .010), (.032, .035), (.018, .035), (.018, .031), (.028, .031), (.028, .006), (.041, .006), (.041, -.031), (-.041, -.031), (-.041, .006), (-.028, .006), (-.028, .031), (-.018, .031), (-.018, .035), (-.032, .035), (-.032, .010), (-.045, .010)]
     a.nodo("Campata"); a.nodo("Montante_Extra", (L / 2 + .05, 0, 0), scosta=(2, 0, 0))
     for nodo, x in (("Campata", -L / 2 - .05), ("Montante_Extra", L / 2 + .05)):
         for s in (-1, 1):
-            a.add(nodo, spazza([(p, q * s) for p, q in C][::s], [(x, s * D / 2, .008), (x, s * D / 2, H)], su=(0, 1, 0)), blu, .55)
+            a.add(nodo, spazza([(p, -q * s) for p, q in C][::-s], [(x, s * D / 2, .008), (x, s * D / 2, H)], su=(0, 1, 0)), blu, .55)
+            bm = bmesh.new()   # asole del montante, sul lato della corsia
+            for i in range(44):
+                for dx in (-.022, .022):
+                    zc, yf = .12 + i * .10, s * (D / 2 + .0354); v = [bm.verts.new((x + dx + p, yf, zc + q)) for p, q in ((-.005, -.014), (.005, -.014), (.007, .010), (.004, .015), (-.004, .015), (-.007, .010))]
+                    bm.faces.new(v if s < 0 else v[::-1])
+            import qz; o = qz._obj(bm); a.add(nodo, o, foro, .4)
             a.add(nodo, box((.13, .11, .008), (x, s * D / 2, .004), .001, 1), zinc, .7)
             for d in (-.045, .045): a.add(nodo, cil(.008, .012, (x + d, s * (D / 2 + .02), .007), "z", 6), zinc, .6)
         n = 6; zz = np.linspace(.20, H - .20, n + 1)
@@ -257,7 +264,7 @@ def scaffale(bruc=False):
             a.add("Campata", spazza([(-.022, -.06), (.022, -.06), (.022, .06), (-.022, .06)], [(-L / 2, s * D / 2, z), (L / 2, s * D / 2, z)], su=(0, 0, 1)), ara, .6)
             for e in (-1, 1): a.add("Campata", box((.006, .066, .19), (e * (L / 2 - .001), s * D / 2, z), .001, 1), ara, .6); a.add("Campata", cil(.006, .008, (e * (L / 2 - .02), s * (D / 2 + .022), z + .03), "-y" if s < 0 else "y", 8), zinc, .6)
         for x in (-.9, -.3, .3, .9): a.add("Campata", box((.05, D - .04, .028), (x, 0, z + .040), .001, 1), zinc, .35)
-    port = Mat("portata", "#e6e6e0", 0, .45, sporco=.2, **fu); q = box((.40, .002, .25), (-L / 2 + .32, -D / 2 - .024, 1.70), 0)
+    port = Mat("portata", "#e6e6e0", 0, .45, sporco=.2, **fu)
     a.add("Campata", box((.26, .0016, .10), (-L / 2 + .30, -D / 2 - .0232, 1.70), 0), port, 1.6); etichetta_uv(a.nodi["Campata"]["pezzi"][-1], port, "portata", .26, .10)
     for i, z in enumerate((.225, 1.765, 3.215)):
         for j, x in enumerate((-.65, .65)): a.punto(f"Pallet_{i}{j}", (x, 0, z), None, "Campata")

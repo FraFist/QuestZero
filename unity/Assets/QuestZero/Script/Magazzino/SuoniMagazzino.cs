@@ -1,28 +1,30 @@
-using QuestZero.Scenario;
 using UnityEngine;
 
 namespace QuestZero.Vr
 {
-    /// <summary>Sirena dopo l'allarme e due suoni brevi per giusto e sbagliato. Generati qui: nessun file di terzi.</summary>
+    /// <summary>Sirena dopo l'allarme, generata qui, e voce degli altoparlanti quando si deve uscire. Nessun suono dice se si fa bene o male.</summary>
     public sealed class SuoniMagazzino : ParteIncendio
     {
-        [SerializeField] AudioSource suoni, sirena;
+        const float Volume = 0.25f; // si deve ancora sentire il collega
 
-        AudioClip _giusto, _sbagliato;
+        [SerializeField] AudioSource sirena, altoparlanti;
+        [SerializeField] AudioClip evacuazione, allarmeRicevuto;
 
         void Awake()
         {
-            _giusto = Tono(0.25f, _ => 880);
-            _sbagliato = Tono(0.5f, _ => 220);
             sirena.clip = Tono(2, t => t < 1 ? 720 : 960);
             sirena.loop = true;
         }
+
+        void Update() => sirena.volume = altoparlanti.isPlaying ? Volume * 0.25f : Volume;
+
+        void Voce(string _) => altoparlanti.PlayOneShot(evacuazione);
 
         protected override void OnEnable()
         {
             base.OnEnable();
             Incendio.Gestore.ObiettivoCompletato += SuObiettivo;
-            Incendio.Gestore.ErroreCommesso += SuErrore;
+            Incendio.Gestore.Messaggio += Voce;
         }
 
         protected override void OnDisable()
@@ -30,18 +32,25 @@ namespace QuestZero.Vr
             base.OnDisable();
             if (Incendio.Gestore == null) return;
             Incendio.Gestore.ObiettivoCompletato -= SuObiettivo;
-            Incendio.Gestore.ErroreCommesso -= SuErrore;
+            Incendio.Gestore.Messaggio -= Voce;
         }
 
         void SuObiettivo(string obiettivo)
         {
-            suoni.PlayOneShot(_giusto);
-            if (obiettivo == "dare-allarme") sirena.Play();
+            if (obiettivo != "dare-allarme") return;
+            sirena.Play();
+            altoparlanti.clip = allarmeRicevuto;
+            altoparlanti.PlayDelayed(1);
         }
 
-        void SuErrore(ErroreAvvenuto _) => suoni.PlayOneShot(_sbagliato);
-        protected override void Ripristina() => sirena.Stop();
-        protected override void Fine() => sirena.Stop();
+        protected override void Ripristina() => Zitto();
+        protected override void Fine() => Zitto();
+
+        void Zitto()
+        {
+            sirena.Stop();
+            altoparlanti.Stop();
+        }
 
         static AudioClip Tono(float secondi, System.Func<float, float> frequenza)
         {
