@@ -119,17 +119,20 @@ namespace QuestZero.Vr.Tests
         }
 
         // Con la variabile d'ambiente QZ_FOTO salva quello che vede il partecipante, per controllarlo a occhio.
-        private protected static void Foto(string nome)
+        private protected static void Foto(string nome, Vector3? guarda = null)
         {
             var cartella = Environment.GetEnvironmentVariable("QZ_FOTO");
             if (string.IsNullOrEmpty(cartella)) return;
             var camera = Giocatore.Attuale.Testa.GetComponent<Camera>();
+            var giro = camera.transform.rotation;
+            if (guarda != null) camera.transform.LookAt(guarda.Value);
             var rt = new RenderTexture(1280, 800, 24);
             var prima = camera.targetTexture;
             camera.targetTexture = rt;
             camera.Render();
             camera.Render(); // al primo giro i materiali nuovi non hanno ancora i colori
             camera.targetTexture = prima;
+            camera.transform.rotation = giro;
             RenderTexture.active = rt;
             var t = new Texture2D(1280, 800);
             t.ReadPixels(new Rect(0, 0, 1280, 800), 0, 0);

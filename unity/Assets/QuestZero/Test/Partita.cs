@@ -40,9 +40,9 @@ namespace QuestZero.Vr.Tests
             public Vector3 Fuoco => GameObject.Find("Punti").transform.Find(Punto("innesco")).position;
             public Collega Collega => Object.FindFirstObjectByType<Collega>();
 
-            void Scatta(string nome)
+            void Scatta(string nome, Vector3? guarda = null)
             {
-                if (_foto) Foto($"g{++_n:00}-{nome}");
+                if (_foto) Foto($"g{++_n:00}-{nome}", guarda);
             }
 
             /// <summary>Un posto libero da cui il bersaglio si vede, alla distanza chiesta, guardandolo.</summary>
@@ -125,7 +125,7 @@ namespace QuestZero.Vr.Tests
                 {
                     Davanti(x.transform.position, 2.2f);
                     yield return null;
-                    Scatta("pericolo-" + x.Chiave);
+                    Scatta("pericolo-" + x.Chiave, x.Pezzi[0].Centro);
                     var qui = Giocatore.Attuale.transform.position;
                     var lasciati = 0;
                     foreach (var pezzo in x.Pezzi)
@@ -156,6 +156,15 @@ namespace QuestZero.Vr.Tests
             public IEnumerator Chiamata(int quante = 6)
             {
                 yield return null;
+                // Preso dalla cintura e portato davanti agli occhi.
+                var regista = Object.FindFirstObjectByType<XRInteractionManager>();
+                var presa = Telefono.GetComponentInChildren<PresaVicina>();
+                var mano = Mano(presa.attachTransform.position);
+                regista.SelectEnter((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
+                var testa = Giocatore.Attuale.Testa;
+                mano.transform.SetPositionAndRotation(Testa + testa.rotation * new Vector3(0, -0.12f, 0.36f), testa.rotation * Quaternion.Euler(-10, 0, 0));
+                yield return new WaitForSeconds(0.3f);
+                Assert.IsTrue(presa.isSelected);
                 Componi("123");
                 Assert.IsFalse(Telefono.InLinea, "Numero inesistente");
                 StringAssert.Contains("Numero inesistente", Testi());
@@ -166,9 +175,10 @@ namespace QuestZero.Vr.Tests
                     Premi(o.Etichetta);
                     yield return null;
                 }
-                Scatta("telefonata");
-                if (quante < 6) yield break;
-                yield return Attendi(() => M.Completato("chiamare-soccorsi")); // detto tutto, riaggancia l'operatore
+                Scatta("telefonata", GameObject.Find("Telefono in mano").transform.position);
+                if (quante >= 6) yield return Attendi(() => M.Completato("chiamare-soccorsi")); // detto tutto, riaggancia l'operatore
+                yield return null;
+                Object.Destroy(mano.gameObject);
             }
 
             static Telefono Telefono => Object.FindFirstObjectByType<Telefono>();
@@ -176,7 +186,7 @@ namespace QuestZero.Vr.Tests
             void Componi(string numero)
             {
                 foreach (var c in numero) Premi(c.ToString());
-                Scatta("telefono-" + numero);
+                Scatta("telefono-" + numero, GameObject.Find("Telefono in mano").transform.position);
                 Premi("Chiama");
             }
 

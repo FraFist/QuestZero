@@ -47,6 +47,9 @@ namespace QuestZero.Vr
             planimetria.Rimetti();
         }
 
+        /// <summary>Davanti a chi gioca compare la scheda finale: la squadra non deve coprirla.</summary>
+        protected override void Fine() => squadra.SetActive(false);
+
         void Update()
         {
             var g = Incendio.Gestore;
