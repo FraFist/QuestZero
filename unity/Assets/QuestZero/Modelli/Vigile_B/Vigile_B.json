@@ -1,0 +1,20 @@
+{
+ "modello": "Vigile_B",
+ "triangoli": {
+  "LOD0": 12524,
+  "LOD1": 4751,
+  "LOD2": 1916
+ },
+ "texture": 2048,
+ "altezza_m": 1.8,
+ "altezza_occhi_m": 1.636,
+ "materiali": 1,
+ "ossa": 54,
+ "fronte": "+Z",
+ "espressioni": [
+  "Occhi_Chiusi",
+  "Paura",
+  "Parla"
+ ],
+ "animazioni": "Persone_Animazioni.fbx (Humanoid)"
+}
