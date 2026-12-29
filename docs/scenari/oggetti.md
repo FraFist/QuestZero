@@ -12,7 +12,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
-| Telefono aziendale | Nessuno | In mano o alla cintura | `chiamare-soccorsi` | 1 |
+| Telefono aziendale con tastiera a numeri, tasto verde e tasto rosso | Tasti; dopo la risposta lo schermo mostra le sei frasi del corso | Alla cintura; si tiene in una mano o si mette in vivavoce e si riaggancia alla cintura | `chiamare-soccorsi` | 1 |
 | Porta tagliafuoco | Anta, maniglione, cuneo che la blocca | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
 | Naspo in cassetta rossa | Sportello, valvola, bobina che gira, tubo, lancia | N1, N2 | `preparare-mezzo`, opzione `naspo` | 2 |
@@ -34,9 +34,12 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 
 | Oggetto | Note | Dove | Passo | Priorità |
 |---|---|---|---|---|
-| Collega in tuta e gilet ad alta visibilità | Fermo e disorientato, calmo che segue, nel panico | C1, C2, C3, C5, C6 | `assistere-collega`, `dialogo-collega` | 1 |
+| Collega in tuta e gilet ad alta visibilità | Fermo e disorientato, si calma quando lo si tocca su una spalla, segue. Niente fumetti né frasi da scegliere | C1, C2, C3, C5, C6 | `assistere-collega` | 1 |
 | Punto di raccolta con cartello verde | All'aperto | PR | `fare-appello` | 1 |
-| Vigili del Fuoco e il loro mezzo | Arrivano presto, tardi o nel posto sbagliato; si fermano, esitano, entrano | PR | `informare-vigili-del-fuoco` | 2 |
+| Tabellone dell'appello | Elenco con i nomi di chi è di turno, collega compreso, e un pennarello attaccato. Ogni nome si tocca per segnarlo | PR | `fare-appello` | 1 |
+| Colleghi già usciti | 2 o 3 persone con il nome sul gilet, lo stesso del tabellone. Il posto del collega resta vuoto se non è uscito | PR | `fare-appello` | 1 |
+| Planimetria del magazzino | Foglio plastificato appeso accanto al tabellone, si stacca con la mano | PR | `informare-vigili-del-fuoco` | 1 |
+| Vigili del Fuoco e il loro mezzo | Arrivano presto, tardi o nel posto sbagliato. Il caposquadra si avvicina e tende la mano per ricevere la planimetria | PR | `informare-vigili-del-fuoco` | 1 |
 
 ## Cartelli e schede
 
@@ -47,7 +50,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Cartello pulsante di allarme | Bianco su rosso | 1 |
 | Cartello «non usare in caso di incendio» | Divieto rotondo, sul montacarichi | 2 |
 | Cartello pericolo elettrico | Triangolo giallo, sui quadri | 2 |
-| Bacheca del corso | Mostra le schede vicino a PE2 | 3 |
+| Schede del corso | Manifesti stampati, sempre visibili: si leggono avvicinandosi, non si aprono finestre. Tre bacheche (vicino a PE2, negli imballaggi vicino a U5, vicino a U2) e i posti indicati in `schede[].dove` | 3 |
 | Merce che copre un estintore | Scatole spostabili davanti a una postazione tra PE1 e PE5, `segnalare-estintore-coperto` | 3 |
 
 ## Pezzi che mostrano le conseguenze
@@ -59,8 +62,8 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Vetro nella porta tagliafuoco o vicino all'uscita | Si vede il fumo fermato o il collega rimasto dentro | 1 |
 | Braci rosse e braci spente sugli scatoloni | CO2 sul cartone, verifica finale | 1 |
 | Strati a terra: polvere, schiuma, acqua | Si vede cosa è stato usato | 2 |
-| Cartello dell'appello con i posti delle persone | Un posto vuoto se manca il collega | 2 |
-| Luci di sicurezza e frecce verdi accese | Dopo aver tolto tensione o deciso di evacuare | 2 |
+| Cartello dell'appello con i posti delle persone | Il nome senza segno se manca il collega | 2 |
+| Luci di sicurezza e frecce verdi accese | Dopo aver tolto tensione o quando il fuoco diventa troppo esteso | 2 |
 | Focolai piccoli intorno alla pozza | Getto troppo vicino al solvente | 3 |
 
 L'elenco completo degli effetti è in [conseguenze.md](conseguenze.md).
@@ -167,9 +170,38 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE4 | - |
 | `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE4 | - |
 
+## Come la scena riconosce le azioni
+Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo durante la partita. Prima di cominciare si può mostrare solo `avvioControllo`, con l'uso dei controller. Distanze e tempi sono scelte nostre (N).
+
+| Azione | Quando è fatta | Chiamata al motore |
+|---|---|---|
+| Staccare la ciabatta | La spina presa con la mano è a più di 10 cm dalla presa | passo `segnalare-multipresa` |
+| Spostare i rifiuti | Tutti i pezzi del cumulo in `rifiuti` sono fuori dal passaggio segnato a terra | passo `segnalare-rifiuti` |
+| Togliere il cuneo | Il cuneo è a più di 30 cm dalla porta in `portaBloccata` | passo `segnalare-porta-tagliafuoco` |
+| Liberare l'estintore | Nessuna scatola a meno di 1 m davanti alla postazione in `estintoreCoperto` | passo `segnalare-estintore-coperto` |
+| Dare l'allarme | Il vetrino è premuto a fondo | passo `dare-allarme` |
+| Telefonare | Composto 115 o 112 e tasto verde. Con un altro numero si sente «numero inesistente» e si ricompone: non è un errore | nessuna |
+| Dire una frase | Si tocca la frase sullo schermo: chi gioca la dice a voce e la frase resta segnata come detta. L'operatore risponde solo «Sì» o «Va bene». Dopo 6 secondi di silenzio può chiedere «Mi dica altro» | scelta `informazioni-chiamata`, opzione toccata |
+| Riagganciare | Tasto rosso, quando si vuole. Con tutte le frasi dette riaggancia l'operatore | `Conferma("informazioni-chiamata")` |
+| Togliere la corrente | La leva dell'interruttore è abbassata | passo `togliere-tensione` |
+| Prendere il mezzo | Estintore staccato dal supporto, o lancia del naspo in mano | passo `raggiungere-estintore`. Nessun errore se poi si rimette giù |
+| Preparare il mezzo | Spina tolta, oppure valvola aperta e tubo srotolato | passo `preparare-mezzo` |
+| Spruzzare | Leva premuta con il mezzo pronto. Da qui il motore capisce che si è deciso di intervenire e con quale mezzo | `Eroga`, che registra `tipo-estintore` e `direzione-getto` |
+| Controllare le braci | 3 secondi entro 4 m dal punto spento, guardandolo | passo `verificare-spegnimento` |
+| Aiutare il collega | Mano a meno di 15 cm da spalla o braccio per mezzo secondo: si calma e segue. Se chi gioca si allontana più di 8 m, lo aspetta | passo `assistere-collega` solo quando è in salvo, vedi sotto |
+| Chiudere la porta | Anta chiusa | passo `chiudere-porte` |
+| Uscire | Chi gioca è fuori da un'uscita libera. Da qui il motore capisce che si è deciso di evacuare | passo `raggiungere-uscita` |
+| Fare l'appello | Si tocca il nome di ogni persona presente. Un secondo tocco toglie il segno. Completo quando tutti i presenti sono segnati | passo `fare-appello` |
+| Segnare un assente | Il nome del collega rimasto dentro resta segnato per 2 secondi | errore `appello-sbagliato` |
+| Dare la planimetria | Il foglio è a meno di 30 cm dalla mano tesa del caposquadra | passo `informare-vigili-del-fuoco`, che chiude la partita |
+
+I Vigili del Fuoco arrivano quando l'appello è completo, o comunque entro 30 secondi dall'uscita (di più dopo `soccorsi-non-chiamati` o `chiamata-incompleta`). **Se fuori non si fa nulla per 3 minuti** la partita si chiude da sola con gli errori `appello-sbagliato` e `vigili-non-informati`: lo fa il motore. Nei primi 3 minuti la scena non segna mai questi passi al posto di chi gioca.
+
+`messaggio` nella regia è una voce dagli altoparlanti, non un testo.
+
 ## Cosa segnala la scena al motore
-- **Passi completati dalla scena:** i quattro `segnalare-…`, `dare-allarme`, `togliere-tensione`, `raggiungere-estintore` (preso un mezzo qualsiasi), `preparare-mezzo`, `verificare-spegnimento` (3 secondi vicino al punto spento), `assistere-collega` (vedi sotto), `chiudere-porte`, `raggiungere-uscita`.
-- **Errori della scena:** `via-di-fuga-non-garantita` (mentre si spruzza, le fiamme stanno per 2 secondi sul percorso a piedi verso l'uscita libera più vicina, esclusa `uscitaInvasa`), `getto-su-persona`, `montacarichi-usato`, `rientro-prima-cessato-allarme`.
+- **Passi completati dalla scena:** tutti quelli della tabella qui sopra. `chiamare-soccorsi` lo completa il motore alla fine della telefonata, `spegnere-incendio` quando il fuoco è spento.
+- **Errori della scena:** `via-di-fuga-non-garantita` (mentre si spruzza, le fiamme stanno per 2 secondi sul percorso a piedi verso l'uscita libera più vicina, esclusa `uscitaInvasa`), `getto-su-persona`, `appello-sbagliato` (segnato un assente), `montacarichi-usato`, `rientro-prima-cessato-allarme`.
 - **Zone:** `zona-fumo-denso`, `uscita-invasa-dal-fumo`.
 - **Quando il collega è in salvo** (`assistere-collega`): si guarda `punti` della variante.
   - Se c'è `porta` e il collega parte dalla stessa parte del fuoco rispetto a quella porta (oggi solo `banco-1` e `banco-2`): quando, calmato, passa la porta con chi gioca, oppure quando arriva con lui a un'uscita sicura.
