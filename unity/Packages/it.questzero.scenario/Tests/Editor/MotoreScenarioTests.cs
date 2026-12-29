@@ -307,6 +307,11 @@ namespace QuestZero.Scenario.Tests
             for (var i = 0; i < 140; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
             Assert.IsTrue(_motore.Stato(MotoreScenario.FuocoGeneralizzato));
             Assert.AreEqual(prima, _motore.Errori);
+            // Chi si ferma e riprova riparte da zero.
+            _motore.FermaGetto();
+            Tempo(1);
+            for (var i = 0; i < 140; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
+            Assert.AreEqual(prima, _motore.Errori);
             for (var i = 0; i < 100; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
             Assert.AreEqual(prima + 1, _motore.Errori);
         }
