@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using Object = UnityEngine.Object;
 
@@ -358,6 +359,8 @@ namespace QuestZero.Vr.EditorTools
             p.attachTransform = attacco;
             p.movementType = XRBaseInteractable.MovementType.Instantaneous;
             p.throwOnDetach = false;
+            p.useDynamicAttach = false;
+            p.farAttachMode = InteractableFarAttachMode.Near; // anche preso con il raggio, arriva in mano
             p.colliders.Add(forma);
             return p;
         }
