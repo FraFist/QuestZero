@@ -85,7 +85,7 @@ namespace QuestZero.Vr.Tests
             /// <summary>Un posto da cui si può ancora uscire senza passare dal fuoco, lontano dall'uscita piena di fumo.</summary>
             bool Sicuro(Vector3 piedi)
             {
-                if (M == null || M.Percorso == MotoreScenario.Controllo || piedi.y > 1) return true;
+                if (M == null || M.Percorso == MotoreScenario.Controllo || !G.FuocoAcceso || piedi.y > 1) return true;
                 var percorsi = Object.FindFirstObjectByType<PercorsiFuga>();
                 var angoli = new Vector3[64];
                 var corta = float.MaxValue;
