@@ -286,12 +286,17 @@ def scaffale(bruc=False):
 
 def pozza(g="Piccola"):
     pulisci(); a = Asset("Pozza_" + g, 512); r = .45 if g == "Piccola" else .95; a.nodo("Pozza"); R = random.Random(len(g)); f = [R.uniform(0, 6) for _ in range(4)]
-    n = 48; k = lambda q: 1 + .16 * math.sin(2 * q + f[0]) + .11 * math.sin(3 * q + f[1]) + .07 * math.sin(5 * q + f[2]) + .03 * math.sin(9 * q + f[3])
-    bm = bmesh.new(); an = [[bm.verts.new((r * t * k(q) * math.cos(q) * 1.15, r * t * k(q) * math.sin(q) * .85, z)) for q in np.linspace(0, 2 * math.pi, n, endpoint=False)] for t, z in ((1, .0006), (.985, .0024), (.95, .0032), (.5, .0034))]
-    c = bm.verts.new((0, 0, .0034))
+    n = 144; k = lambda q: 1 + .16 * math.sin(2 * q + f[0]) + .11 * math.sin(3 * q + f[1]) + .07 * math.sin(5 * q + f[2]) + .03 * math.sin(9 * q + f[3])
+    giro = lambda m, t, z: [bm.verts.new((r * t * k(q) * math.cos(q) * 1.15, r * t * k(q) * math.sin(q) * .85, z)) for q in np.linspace(0, 2 * math.pi, m, endpoint=False)]
+    bm = bmesh.new(); an = [giro(n, t, z) for t, z in ((1, .0006), (.985, .0024), (.95, .0032))]; dentro = giro(n // 6, .5, .0034); c = bm.verts.new((0, 0, .0034))
     for A, B in zip(an, an[1:]):
         for i in range(n): bm.faces.new((A[i], A[(i + 1) % n], B[(i + 1) % n], B[i]))
-    for i in range(n): bm.faces.new((an[-1][i], an[-1][(i + 1) % n], c))
+    for i in range(n // 6):   # bordo fitto, interno rado
+        p = (i + 1) % (n // 6); b = [an[-1][(i * 6 + d) % n] for d in range(7)]
+        for d in range(3): bm.faces.new((b[d], b[d + 1], dentro[i]))
+        bm.faces.new((b[3], dentro[p], dentro[i]))
+        for d in range(3, 6): bm.faces.new((b[d], b[d + 1], dentro[p]))
+        bm.faces.new((dentro[i], dentro[p], c))
     import qz; o = qz._obj(bm); bpy.context.view_layer.update()
     if sum(p.normal.z for p in o.data.polygons) < 0: o.data.flip_normals()
     a.add("Pozza", o, Mat("liquido", "#5d6468", 0, .04, var=.04, sporco=0)); a.punto("Fuoco", (0, 0, .01), (0, 0, 1), "Pozza"); a.tutto(ao_dist=.02, viste=[dict(az=-20, el=35)])
