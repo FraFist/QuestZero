@@ -132,7 +132,7 @@ Fine del tentativo, in qualunque modo sia finito.
 
 Il tentativo è `passed` solo se valgono tutte: `errors` ≤ `maxErrors`, `criticalErrors` ≤ `maxCriticalErrors`, `completionTimeMs` ≤ `maxCompletionTimeMs` e, se `sequenceRequired` è `true`, `sequenceRespected` è `true`.
 
-`objectivesTotal` può cambiare durante il tentativo (dalla 0.10): se si passa da "intervenire" a "evacuare" i passi per spegnere non servono più. Conta i passi del percorso in corso più quelli già completati. Vale l'ultimo ricevuto.
+`objectivesTotal` può cambiare durante il tentativo (dalla 0.10): se si passa da "intervenire" a "evacuare" i passi per spegnere non servono più. Conta i passi del percorso in corso più quelli già completati. Anche una **variante** può avere meno passi di quelli elencati in `situations[].objectives`: per esempio, se il fuoco è lontano da ogni porta tagliafuoco, `chiudere-porte` non c'è. Chi mostra i passi non deve segnare come mancato un passo non ricevuto se `objectivesCompleted` è uguale a `objectivesTotal`. Vale l'ultimo ricevuto.
 
 ### Eventi per la dashboard in tempo reale (RF-16)
 Non serve un evento di "battito": la dashboard ricava scenario in corso, tempo trascorso, errori e punti dagli eventi sopra (`pointsTotal` ed `errorsTotal` sono cumulativi apposta, così un evento perso a video non falsa i totali).
