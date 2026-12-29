@@ -100,7 +100,9 @@ namespace QuestZero.Vr
         async void ProvaSenzaCodice()
         {
             _registro = new RegistroDiProva();
-            if (await CaricaScenario(PrimoScenario())) ScenarioTrovato();
+            if (!await CaricaScenario(PrimoScenario())) return;
+            _gestore.ScegliSituazione(null);
+            ScenarioTrovato();
         }
 
         async void Verifica(string codice)
@@ -135,6 +137,11 @@ namespace QuestZero.Vr
         {
             var client = ClientQuestZero.Istanza;
             if (!await CaricaScenario(client.Sessione.ScenarioId)) return;
+            if (!_gestore.ScegliSituazione(client.Sessione.SituationId))
+            {
+                ingresso.CodiceRifiutato("Questa situazione non è su questo visore");
+                return;
+            }
             var eventi = client.CreaRegistratore(_gestore.Scenario.Versione);
             _registro = eventi;
             if (!client.Sessione.PrivacyRichiesta)
@@ -187,6 +194,17 @@ namespace QuestZero.Vr
             }
             _gestore.SceltaFatta += (_, opzione) =>
                 Avviso(opzione.Corretta ? "Scelta giusta" : "Scelta sbagliata", opzione.Conseguenza);
+            // Gli errori delle scelte e delle zone hanno già il loro avviso.
+            _gestore.ErroreCommesso += e =>
+            {
+                if (e.Scelta == null && _gestore.Scenario.Zone.All(z => z.Id != e.Codice))
+                    Avviso(e.Etichetta, e.Conseguenza);
+            };
+            _gestore.PassoFatto += o =>
+            {
+                if (o.Conseguenza != null) Avviso(o.Etichetta, o.Conseguenza);
+            };
+            _gestore.Messaggio += testo => Avviso("Attenzione", testo);
             _gestore.ZonaViolata += zona => Avviso(zona.Etichetta, zona.Conseguenza);
             _gestore.TroppoLontano += () => Avviso("Troppo lontano", "Avvicinati all'oggetto per usarlo.");
             _gestore.Finito += MostraRisultato;
@@ -234,9 +252,11 @@ namespace QuestZero.Vr
         {
             var i = r.Indicatori;
             var titolo = r.Interrotto ? "Scenario interrotto" : r.Superato ? "Superato" : "Non superato";
-            var testo = $"Errori: {i.Errori}\nTempo: {i.TempoMs / 60000}:{i.TempoMs / 1000 % 60:00}\n" +
+            var testo = $"Errori: {i.Errori}{(i.ErroriCritici > 0 ? $" (gravi: {i.ErroriCritici})" : "")}\nTempo: {i.TempoMs / 60000}:{i.TempoMs / 1000 % 60:00}\n" +
                         $"Sequenza di sicurezza: {(i.SequenzaRispettata ? "rispettata" : "non rispettata")}\n" +
                         $"Punti: {r.Punti}   Livello: {r.Livello}";
+            foreach (var e in r.Errori.GroupBy(e => e.Codice).Select(g => g.First()))
+                testo += $"\n- {e.Etichetta}";
             if (ClientQuestZero.Istanza.ServeNuovoCodice)
                 testo += "\n\nPer inviare i risultati serve un nuovo codice dal formatore.";
             Davanti(titolo, testo, ("Ripeti", Inizia), ("Nuovo codice", NuovoCodice));

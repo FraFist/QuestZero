@@ -13,103 +13,215 @@ namespace QuestZero.Scenario
         public Indicatori Indicatori;
         public int Punti;
         public int Livello;
+        /// <summary>Errori e zone del tentativo, in ordine, per la revisione finale.</summary>
+        public IReadOnlyList<ErroreAvvenuto> Errori;
+    }
+
+    public sealed class ErroreAvvenuto
+    {
+        /// <summary>Codice dell'errore oppure ID della zona.</summary>
+        public string Codice;
+        public string Etichetta;
+        public string Conseguenza;
+        public bool Critico;
+        /// <summary>Scelta da cui nasce; null se non nasce da una scelta.</summary>
+        public string Scelta;
+        /// <summary>Estinguente che stava uscendo in quel momento; null se nessuno.</summary>
+        public string Agente;
     }
 
     /// <summary>
-    /// Un tentativo: tiene il conto di obiettivi, punti, errori e tempo, e registra gli eventi (RF-12).
+    /// Un tentativo: tiene il conto di obiettivi, punti, errori, fuoco e tempo, e registra gli eventi (RF-12).
     /// Non conosce lo scenario incendio: tutto arriva da DefinizioneScenario (RNF-14).
     /// Per ripetere lo scenario si crea un motore nuovo (RF-3).
+    /// Gli avvisi partono a fine azione, quando tutti i valori sono già aggiornati.
     /// </summary>
     public sealed class MotoreScenario
     {
+        public const string FuocoAcceso = "fuoco-acceso";
+        public const string FuocoEsteso = "fuoco-esteso";
+        public const string FuocoGeneralizzato = "fuoco-generalizzato";
+        public const string FuocoSpento = "fuoco-spento";
+        public const string EstintoreScarico = "estintore-scarico";
+        /// <summary>L'agente ha tolto le fiamme ma non le braci: il fuoco riparte appena smette.</summary>
+        public const string FuocoBraci = "fuoco-braci";
+        /// <summary>Vero finché l'estinguente sta uscendo.</summary>
+        public const string GettoAttivo = "getto-attivo";
+        /// <summary>Percorso del giro iniziale: finché è attivo contano solo i passi di fase "controllo".</summary>
+        public const string Controllo = "controllo";
+        /// <summary>Getto da troppo lontano: non arriva al fuoco.</summary>
+        public const string GettoCorto = "getto-corto";
+        /// <summary>Getto da più vicino della distanza di sicurezza.</summary>
+        public const string GettoVicino = "getto-vicino";
+        /// <summary>L'unica mira che spegne: il getto va alla base delle fiamme.</summary>
+        public const string MiraBase = "base";
+
+        const double Passo = 0.1; // secondi: più corto di così il fuoco non cambia in modo visibile
+
         readonly DefinizioneScenario _scenario;
         readonly IRegistroEventi _registro;
         readonly Func<long> _millisecondi;
+        readonly HashSet<string> _stati = new HashSet<string>();
         readonly HashSet<string> _completati = new HashSet<string>();
         readonly HashSet<string> _saltati = new HashSet<string>();
         readonly HashSet<string> _scelteFatte = new HashSet<string>();
+        readonly HashSet<(string, string)> _opzioniPrese = new HashSet<(string, string)>();
+        readonly List<ErroreAvvenuto> _errori = new List<ErroreAvvenuto>();
+        readonly Dictionary<string, double> _usati = new Dictionary<string, double>();
+        readonly HashSet<(string, string)> _erogati = new HashSet<(string, string)>();
+        readonly HashSet<string> _scelteConPunti = new HashSet<string>();
+        readonly Dictionary<string, List<Obiettivo>> _percorsi; // senza i passi tolti dalla variante
+        readonly double[] _attesaRegole; // secondi da cui vale la condizione; NaN = già scattata
+        readonly Queue<Action> _avvisi = new Queue<Action>();
         long _inizio;
-        bool _iniziato;
+        bool _iniziato, _avvisando, _sottoGetto, _gettoVisto;
+        string _mira, _agente;
+        double _secondiMira;
 
+        public Situazione Situazione { get; }
+        /// <summary>Null se la situazione non ha varianti.</summary>
+        public Variante Variante { get; }
+        public string Percorso { get; private set; }
         public int Punti { get; private set; }
         public int Errori { get; private set; }
+        public int ErroriCritici { get; private set; }
         public bool SequenzaRispettata { get; private set; } = true;
         public bool InCorso => _iniziato && Esito == null;
         /// <summary>Null finché il tentativo non è finito.</summary>
         public Risultato Esito { get; private set; }
+        /// <summary>Intensità del fuoco, da 0 (spento) a 1 (generalizzato).</summary>
+        public double Fuoco { get; private set; }
 
         /// <summary>Livello in base ai punti (RF-7). Non entra mai nell'esito (RF-8).</summary>
-        public int Livello => _scenario.SoglieLivelli.Count(soglia => Punti >= soglia);
+        public int Livello => Situazione.SoglieLivelli.Count(soglia => Punti >= soglia);
         public int ObiettiviCompletati => _completati.Count;
+        /// <summary>Obiettivi del percorso attivo più quelli già fatti in un altro percorso.</summary>
+        public int ObiettiviTotali => _completati.Count + PercorsoAttivo.Count(o => !_completati.Contains(o.Id));
+        IReadOnlyList<Obiettivo> PercorsoAttivo => _percorsi[Percorso];
 
+        /// <summary>Obiettivi da mostrare: quelli del percorso attivo, con i testi adatti al momento.</summary>
+        public IEnumerable<Obiettivo> ObiettiviAttivi => PercorsoAttivo.Select(o => o.Casi.Scegli(o, _stati));
         /// <summary>Primo obiettivo ancora da completare; null se sono finiti.</summary>
-        public Obiettivo Prossimo => _scenario.Obiettivi.FirstOrDefault(o => !_completati.Contains(o.Id));
+        public Obiettivo Prossimo => ObiettiviAttivi.FirstOrDefault(o => !_completati.Contains(o.Id));
+        /// <summary>"controllo", "incendio" o "evacuazione".</summary>
+        public string Fase => Percorso == Controllo ? Controllo : (Prossimo ?? PercorsoAttivo[PercorsoAttivo.Count - 1]).Fase;
+
+        public event Action<Obiettivo> ObiettivoCompletato;
+        public event Action<Scelta, Opzione> SceltaFatta;
+        /// <summary>Ogni errore, zona compresa. Per quelli nati da una scelta arriva dopo SceltaFatta.</summary>
+        public event Action<ErroreAvvenuto> ErroreCommesso;
+        public event Action<string> PercorsoCambiato;
+        public event Action<string> FaseCambiata;
+        /// <summary>Uno stato si è acceso (true) o spento (false).</summary>
+        public event Action<string, bool> StatoCambiato;
+        /// <summary>Testo di una regola da mostrare al partecipante.</summary>
+        public event Action<string> Messaggio;
+        public event Action<Risultato> Finito;
 
         /// <param name="millisecondi">Orologio che va solo avanti, per misurare il tempo di completamento.</param>
-        public MotoreScenario(DefinizioneScenario scenario, IRegistroEventi registro, Func<long> millisecondi)
+        /// <param name="situazione">Null = la prima dello scenario.</param>
+        /// <param name="variante">Quella estratta per il tentativo, con Situazione.Estrai.</param>
+        public MotoreScenario(DefinizioneScenario scenario, IRegistroEventi registro, Func<long> millisecondi,
+            Situazione situazione = null, Variante variante = null)
         {
             _scenario = scenario;
             _registro = registro;
             _millisecondi = millisecondi;
+            Situazione = situazione ?? scenario.Situazioni[0];
+            if (variante != null && !Situazione.Varianti.Contains(variante))
+                throw new ArgumentException("La variante non è di questa situazione: " + variante.Id);
+            Variante = variante;
+            _percorsi = Situazione.Percorsi.ToDictionary(p => p.Key,
+                p => p.Value.Where(o => variante == null || !variante.Senza.Contains(o.Id)).ToList());
+            Percorso = Situazione.PercorsoIniziale;
+            _attesaRegole = new double[Situazione.Regole.Count];
+            _stati.Add("situazione:" + Situazione.Id);
+            _stati.Add("percorso:" + Percorso);
+            if (variante == null) return;
+            _stati.Add("variante:" + variante.Id);
+            _stati.UnionWith(variante.Stati);
         }
 
         public bool Completato(string obiettivo) => _completati.Contains(obiettivo);
+        public bool Stato(string stato) => _stati.Contains(stato);
 
         public void Inizia()
         {
             if (_iniziato) throw new InvalidOperationException("Tentativo già iniziato");
-            _registro.ScenarioIniziato();
+            _registro.ScenarioIniziato(Variante?.Id);
             _inizio = _millisecondi();
             _iniziato = true;
+            Azione(() => { });
         }
 
-        /// <summary>Completa un obiettivo (RF-5). L'ultimo della sequenza conclude lo scenario.</summary>
-        /// <returns>False se non è cambiato nulla: tentativo non in corso o obiettivo già completato.</returns>
+        /// <summary>Completa un obiettivo (RF-5). L'ultimo del percorso conclude lo scenario.</summary>
+        /// <returns>False se non è cambiato nulla: tentativo non in corso, obiettivo già completato o di un altro percorso.</returns>
         public bool CompletaObiettivo(string id)
         {
-            var obiettivo = _scenario.Obiettivi.First(o => o.Id == id);
-            if (!InCorso || _completati.Contains(id)) return false;
-
-            // Obiettivi precedenti non ancora fatti: la sequenza è saltata (RF-13). Ognuno conta una volta sola.
-            var nuoviSaltati = _scenario.Obiettivi.TakeWhile(o => o.Id != id)
-                .Where(o => !_completati.Contains(o.Id) && _saltati.Add(o.Id)).ToList();
-            if (nuoviSaltati.Count > 0)
-            {
-                SequenzaRispettata = false;
-                _registro.ErroreCommesso(_scenario.ErroreSequenza, ++Errori);
-            }
-
-            _completati.Add(id);
-            // Un'azione fuori sequenza non è corretta: niente punti (RF-6).
-            var punti = nuoviSaltati.Count > 0 ? 0 : obiettivo.Punti;
-            Punti += punti;
-            _registro.ObiettivoCompletato(id, _completati.Count, _scenario.Obiettivi.Count, punti, Punti);
-
-            if (id == _scenario.Obiettivi[_scenario.Obiettivi.Count - 1].Id) Concludi();
+            if (_scenario.Obiettivi.All(o => o.Id != id)) throw new ArgumentException("Obiettivo sconosciuto: " + id);
+            if (!Completabile(id)) return false;
+            Azione(() => Completa(id));
             return true;
         }
 
-        /// <summary>True se la scelta si può fare adesso: non ancora risolta e senza prerequisiti mancanti.</summary>
+        /// <summary>True se la scelta si può fare adesso: prevista, non ancora risolta e senza prerequisiti mancanti.</summary>
         public bool Disponibile(string sceltaId)
         {
-            var scelta = _scenario.Scelte.First(s => s.Id == sceltaId);
-            return InCorso && !_scelteFatte.Contains(sceltaId) &&
-                   (scelta.Richiede == null || _completati.Contains(scelta.Richiede));
+            var scelta = TrovaScelta(sceltaId);
+            return InCorso && Situazione.Scelte.Contains(scelta) && !_scelteFatte.Contains(sceltaId) &&
+                   scelta.Se.Vale(_stati) && (scelta.Multipla || OpzioniDisponibili(sceltaId).Any());
         }
 
-        /// <summary>Registra una scelta. Se è sbagliata conta come errore e si può riprovare.</summary>
+        /// <summary>Le opzioni da mostrare adesso, con i testi adatti al momento.</summary>
+        public IEnumerable<Opzione> OpzioniDisponibili(string sceltaId) => TrovaScelta(sceltaId).Opzioni
+            .Where(o => !_opzioniPrese.Contains((sceltaId, o.Id)))
+            .Select(o => o.Casi.Scegli(o, _stati)).Where(o => o.Se.Vale(_stati));
+
+        /// <summary>Registra una scelta. Se è sbagliata conta come errore e, di norma, si può riprovare.</summary>
         /// <returns>L'opzione scelta, con la conseguenza da mostrare (RF-2); null se non è disponibile.</returns>
         public Opzione Scegli(string sceltaId, string opzioneId)
         {
-            var opzione = _scenario.Scelte.First(s => s.Id == sceltaId).Opzioni.First(o => o.Id == opzioneId);
+            if (TrovaScelta(sceltaId).Opzioni.All(o => o.Id != opzioneId))
+                throw new ArgumentException($"Opzione sconosciuta: {sceltaId}/{opzioneId}");
             if (!Disponibile(sceltaId)) return null;
-
-            Punti += opzione.Punti;
-            _registro.SceltaEffettuata(sceltaId, opzioneId, opzione.Corretta, opzione.Punti, Punti);
-            if (opzione.Corretta) _scelteFatte.Add(sceltaId);
-            else _registro.ErroreCommesso(opzione.Errore, ++Errori, sceltaId);
-            if (opzione.Completa != null) CompletaObiettivo(opzione.Completa);
+            var opzione = OpzioniDisponibili(sceltaId).FirstOrDefault(o => o.Id == opzioneId);
+            if (opzione != null) Azione(() => Registra(TrovaScelta(sceltaId), opzione));
             return opzione;
+        }
+
+        /// <summary>Chiude una scelta multipla, per esempio quando si riaggancia il telefono.</summary>
+        public bool Conferma(string sceltaId)
+        {
+            var scelta = TrovaScelta(sceltaId);
+            if (!scelta.Multipla) throw new ArgumentException("Non è una scelta multipla: " + sceltaId);
+            if (!Disponibile(sceltaId)) return false;
+            Azione(() =>
+            {
+                _scelteFatte.Add(sceltaId);
+                if (scelta.SeIncompleta != null && !(scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == sceltaId && x.Codice == scelta.SeIncompleta)) &&
+                    OpzioniDisponibili(sceltaId).Any(o => o.Corretta))
+                {
+                    var e = _scenario.TrovaErrore(scelta.SeIncompleta);
+                    Conta(e.Codice, e.Etichetta, scelta.ConseguenzaIncompleta, e.Critico, sceltaId);
+                    _registro.ErroreCommesso(e.Codice, Errori, sceltaId, e.Critico);
+                }
+                if (scelta.Completa != null) Completa(scelta.Completa);
+            });
+            return true;
+        }
+
+        /// <summary>
+        /// Errore visto dalla scena, per esempio l'uso del montacarichi. Conta una volta per tentativo,
+        /// salvo gli errori ripetibili.
+        /// </summary>
+        /// <returns>False se non è stato contato.</returns>
+        public bool SegnalaErrore(string codice)
+        {
+            var errore = _scenario.Errori.FirstOrDefault(e => e.Codice == codice)
+                         ?? throw new ArgumentException("Errore sconosciuto: " + codice);
+            if (!InCorso || GiaContato(errore)) return false;
+            Azione(() => Sbaglia(errore));
+            return true;
         }
 
         /// <summary>Il partecipante è entrato in una zona di pericolo: conta come errore.</summary>
@@ -117,31 +229,389 @@ namespace QuestZero.Scenario
         {
             var zona = _scenario.Zone.First(z => z.Id == zonaId);
             if (!InCorso) return null;
-            _registro.DistanzaViolata(zonaId, ++Errori);
+            Azione(() =>
+            {
+                Conta(zona.Id, zona.Etichetta, zona.Conseguenza, zona.Critica, null);
+                _registro.DistanzaViolata(zonaId, Errori, zona.Critica);
+            });
             return zona;
+        }
+
+        /// <summary>Stato deciso dalla scena, per esempio il collega già al sicuro. Quelli automatici non si toccano.</summary>
+        public void ImpostaStato(string stato, bool acceso)
+        {
+            if (DefinizioneScenario.Automatico(stato)) throw new ArgumentException("Stato gestito dal motore: " + stato);
+            if (InCorso) Azione(() => Cambia(stato, acceso));
+        }
+
+        /// <summary>Fa passare il tempo per fuoco e regole. Da chiamare a ogni fotogramma.</summary>
+        public void Avanza(double secondi)
+        {
+            if (!InCorso || !(secondi > 0)) return;
+            Azione(() =>
+            {
+                // La scena ha smesso di chiamare Getto senza avvisare.
+                if (!_gettoVisto) SmettiGetto();
+                for (; secondi > 1e-9 && InCorso; secondi -= Passo)
+                {
+                    var dt = Math.Min(secondi, Passo);
+                    if (Stato(FuocoAcceso) && !_sottoGetto) CambiaFuoco(Situazione.Fuoco.CrescitaAlSecondo * dt);
+                    ApplicaRegole(dt);
+                }
+                _sottoGetto = _gettoVisto = false;
+            });
+        }
+
+        /// <summary>L'estinguente sta uscendo. Da chiamare a ogni fotogramma finché la leva è premuta.</summary>
+        /// <param name="mira">MiraBase, oppure un'altra opzione della scelta del getto (es. "fiamme", "fumo"); null se il getto va altrove.</param>
+        /// <param name="metri">Distanza dal fuoco; null se la scena non la misura.</param>
+        /// <returns>False se non esce nulla: estintore scarico o tentativo non in corso.</returns>
+        public bool Getto(string agenteId, string mira, double secondi, double? metri = null)
+        {
+            var fuoco = Situazione.Fuoco;
+            if (!InCorso || fuoco == null || !(secondi > 0)) return false;
+            if (!fuoco.Agenti.TryGetValue(agenteId, out var agente))
+                throw new ArgumentException("Estinguente sconosciuto: " + agenteId);
+            agente = agente.Casi.Scegli(agente, _stati);
+            if (Carica(agenteId) <= 0) return false;
+            Azione(() =>
+            {
+                if (agente.CaricaS > 0)
+                {
+                    _usati.TryGetValue(agenteId, out var usati);
+                    _usati[agenteId] = usati + secondi;
+                }
+                _gettoVisto = true;
+                Cambia(GettoAttivo, true);
+                // Una volta per getto, appena è rivolto al fuoco: a vuoto non è ancora una scelta.
+                if (mira != null && agenteId != _agente && Stato(FuocoAcceso))
+                {
+                    _agente = agenteId;
+                    Eroga(agente);
+                }
+                if (!InCorso) return;
+                var corto = mira != null && agente.DistanzaMassima > 0 && metri > agente.DistanzaMassima;
+                Cambia(GettoCorto, corto);
+                Cambia(GettoVicino, mira != null && metri < agente.DistanzaMinima);
+                if (!corto) Mira(mira, secondi);
+                // Generalizzato: nessun estintore basta più.
+                if (!corto && InCorso && Stato(FuocoAcceso) && !Stato(FuocoGeneralizzato)) Bagna(agente, mira, secondi);
+                if (InCorso && Carica(agenteId) <= 0) Cambia(EstintoreScarico, true);
+            });
+            return true;
+        }
+
+        /// <summary>La leva è stata rilasciata: la mira riparte da zero.</summary>
+        public void FermaGetto()
+        {
+            if (InCorso) Azione(SmettiGetto);
+        }
+
+        /// <summary>Quanto resta nell'estintore in uso, da 1 a 0. Il naspo resta sempre a 1.</summary>
+        public double Carica(string agenteId)
+        {
+            if (Situazione.Fuoco == null || !Situazione.Fuoco.Agenti.TryGetValue(agenteId, out var a) || a.CaricaS <= 0) return 1;
+            _usati.TryGetValue(agenteId, out var usati);
+            var resto = 1 - usati / a.CaricaS;
+            return resto < 1e-9 ? 0 : resto;
+        }
+
+        /// <summary>Il partecipante ha preso un altro estintore dello stesso tipo, pieno.</summary>
+        public void NuovoEstintore(string agenteId)
+        {
+            if (!InCorso) return;
+            _usati.Remove(agenteId);
+            Azione(() => Cambia(EstintoreScarico, false));
         }
 
         /// <summary>Comando di interruzione del partecipante, immediato (RNF-16).</summary>
         public void Interrompi()
         {
             if (!InCorso) return;
-            Esito = new Risultato { Interrotto = true, Indicatori = Misura(), Punti = Punti, Livello = Livello };
-            _registro.ScenarioInterrotto(Esito.Indicatori, Punti, Livello, _completati.Count, _scenario.Obiettivi.Count);
+            Azione(() =>
+            {
+                Esito = Riepilogo(Misura());
+                Esito.Interrotto = true;
+                _registro.ScenarioInterrotto(Esito.Indicatori, Punti, Livello, ObiettiviCompletati, ObiettiviTotali);
+                Annuncia(() => Finito?.Invoke(Esito));
+            });
         }
 
-        void Concludi()
+        // --- Regole interne: qui dentro nessun avviso parte subito, si accodano tutti ---
+
+        void Azione(Action azione)
         {
-            var i = Misura();
-            Esito = new Risultato { Superato = Superato(_scenario, i), Indicatori = i, Punti = Punti, Livello = Livello };
-            _registro.ScenarioCompletato(i, Esito.Superato, Punti, Livello, _completati.Count, _scenario.Obiettivi.Count);
+            var fase = Fase;
+            azione();
+            if (InCorso) ApplicaRegole(0);
+            if (Fase != fase)
+            {
+                var nuova = Fase;
+                Annuncia(() => FaseCambiata?.Invoke(nuova));
+            }
+            if (_avvisando) return; // chi ascolta ha chiamato il motore: gli avvisi li finisce il ciclo già aperto
+            _avvisando = true;
+            try
+            {
+                while (_avvisi.Count > 0) _avvisi.Dequeue()();
+            }
+            finally
+            {
+                _avvisando = false;
+            }
         }
 
-        Indicatori Misura() =>
-            new Indicatori(Errori, (int)Math.Min(int.MaxValue, _millisecondi() - _inizio), SequenzaRispettata);
+        void Annuncia(Action avviso) => _avvisi.Enqueue(avviso);
+
+        Scelta TrovaScelta(string id) => _scenario.Scelte.FirstOrDefault(s => s.Id == id)
+                                         ?? throw new ArgumentException("Scelta sconosciuta: " + id);
+
+        bool Completabile(string id) =>
+            InCorso && !_completati.Contains(id) &&
+            PercorsoAttivo.Any(o => o.Id == id && (Percorso != Controllo || o.Fase == Controllo));
+
+        void Completa(string id)
+        {
+            if (!Completabile(id)) return;
+            var obiettivo = PercorsoAttivo.First(o => o.Id == id);
+            obiettivo = obiettivo.Casi.Scegli(obiettivo, _stati);
+            // Prima il percorso: chi esce senza aver spento sta evacuando e non ha saltato lo spegnimento.
+            CambiaPercorso(obiettivo.Effetti.Percorso);
+
+            // Passi precedenti non ancora fatti: la sequenza è saltata (RF-13). Ognuno conta una volta sola,
+            // e più passi saltati insieme con lo stesso codice sono un errore solo.
+            var nuoviSaltati = Precedenti(id).Where(o => !_completati.Contains(o.Id) && _saltati.Add(o.Id)).ToList();
+            if (nuoviSaltati.Any(o => o.Sequenza)) SequenzaRispettata = false;
+            foreach (var codice in nuoviSaltati.Select(o => o.SeSaltato).Distinct()) Sbaglia(_scenario.TrovaErrore(codice));
+
+            _completati.Add(id);
+            // Un'azione fuori sequenza non è corretta: niente punti (RF-6).
+            var punti = nuoviSaltati.Count > 0 ? 0 : obiettivo.Punti;
+            Punti += punti;
+            _registro.ObiettivoCompletato(id, ObiettiviCompletati, ObiettiviTotali, punti, Punti);
+            Annuncia(() => ObiettivoCompletato?.Invoke(obiettivo));
+            Cambia("fatto:" + id, true);
+            Applica(obiettivo.Effetti);
+            ConcludiSeFinito();
+        }
+
+        /// <summary>I passi del percorso attivo che vengono prima, anche a catena, in ordine di percorso.</summary>
+        IEnumerable<Obiettivo> Precedenti(string id)
+        {
+            var trovati = new HashSet<string>();
+            var daVedere = new Stack<string>(new[] { id });
+            while (daVedere.Count > 0)
+            {
+                var visto = daVedere.Pop();
+                var voce = _scenario.Obiettivi.First(o => o.Id == visto);
+                foreach (var prima in voce.Casi.Scegli(voce, _stati).Dopo)
+                    if (trovati.Add(prima)) daVedere.Push(prima);
+            }
+            return PercorsoAttivo.Where(o => o.Id != id && trovati.Contains(o.Id) && o.SeSaltato != null).ToList();
+        }
+
+        void Registra(Scelta scelta, Opzione opzione)
+        {
+            _erogati.Add((opzione.Id, opzione.Errore));
+            // Due frasi inutili nella stessa telefonata sono una telefonata sbagliata, non due errori.
+            var giaDetto = scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == scelta.Id && x.Codice == opzione.Errore);
+            // Cambiare una risposta giusta con un'altra giusta non raddoppia i punti.
+            var punti = opzione.Corretta && !scelta.Multipla && !_scelteConPunti.Add(scelta.Id) ? 0 : opzione.Punti;
+            Punti += punti;
+            _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
+            Annuncia(() => SceltaFatta?.Invoke(scelta, opzione));
+            if (scelta.Multipla) _opzioniPrese.Add((scelta.Id, opzione.Id));
+            else if (opzione.Corretta && !scelta.Riapribile || scelta.Definitiva) _scelteFatte.Add(scelta.Id);
+            if (!opzione.Corretta && !giaDetto)
+            {
+                var e = _scenario.TrovaErrore(opzione.Errore);
+                Conta(e.Codice, e.Etichetta, opzione.Conseguenza, e.Critico, scelta.Id);
+                _registro.ErroreCommesso(e.Codice, Errori, scelta.Id, e.Critico);
+                Applica(e.Effetti);
+            }
+            Applica(opzione.Effetti);
+            if (opzione.Completa != null) Completa(opzione.Completa);
+        }
+
+        bool GiaContato(Errore errore) => !errore.Ripetibile && _errori.Any(e => e.Codice == errore.Codice);
+
+        /// <summary>Errore di una regola, della scena o di un passo saltato: conta una volta per tentativo.</summary>
+        void Sbaglia(Errore errore)
+        {
+            if (GiaContato(errore)) return;
+            Conta(errore.Codice, errore.Etichetta, errore.Conseguenza, errore.Critico, null);
+            _registro.ErroreCommesso(errore.Codice, Errori, null, errore.Critico);
+            Applica(errore.Effetti);
+        }
+
+        void Conta(string codice, string etichetta, string conseguenza, bool critico, string scelta)
+        {
+            Errori++;
+            if (critico) ErroriCritici++;
+            var errore = new ErroreAvvenuto
+            {
+                Codice = codice, Etichetta = etichetta, Conseguenza = conseguenza, Critico = critico, Scelta = scelta,
+                Agente = Stato(GettoAttivo) ? _agente : null,
+            };
+            _errori.Add(errore);
+            Annuncia(() => ErroreCommesso?.Invoke(errore));
+        }
+
+        void Applica(Effetti effetti)
+        {
+            foreach (var stato in effetti.Togli) Cambia(stato, false);
+            foreach (var stato in effetti.Imposta) Cambia(stato, true);
+            CambiaPercorso(effetti.Percorso);
+            ConcludiSeFinito();
+        }
+
+        void CambiaPercorso(string nuovo)
+        {
+            // Una situazione può non avere tutti i percorsi: allora resta dov'è.
+            if (nuovo == null || nuovo == Percorso || !InCorso || !Situazione.Percorsi.ContainsKey(nuovo)) return;
+            Cambia("percorso:" + Percorso, false);
+            Percorso = nuovo;
+            Cambia("percorso:" + Percorso, true);
+            Annuncia(() => PercorsoCambiato?.Invoke(nuovo));
+        }
+
+        void Cambia(string stato, bool acceso)
+        {
+            if (acceso ? !_stati.Add(stato) : !_stati.Remove(stato)) return;
+            Annuncia(() => StatoCambiato?.Invoke(stato, acceso));
+        }
+
+        /// <summary>Accende il fuoco e fa scattare le regole, finché non cambia più nulla.</summary>
+        void ApplicaRegole(double dt)
+        {
+            var f = Situazione.Fuoco;
+            for (var i = 0; i < _attesaRegole.Length; i++)
+            {
+                if (double.IsNaN(_attesaRegole[i])) continue;
+                _attesaRegole[i] = Situazione.Regole[i].Se.Vale(_stati) ? _attesaRegole[i] + dt : 0;
+            }
+            var cambiato = true;
+            while (cambiato && InCorso)
+            {
+                cambiato = false;
+                if (f != null && !Stato(FuocoAcceso) && !Stato(FuocoSpento) && f.Se.Vale(_stati))
+                {
+                    Cambia(FuocoAcceso, true);
+                    CambiaFuoco(f.Iniziale);
+                    cambiato = true;
+                }
+                for (var i = 0; i < _attesaRegole.Length && InCorso; i++)
+                {
+                    var r = Situazione.Regole[i];
+                    if (double.IsNaN(_attesaRegole[i]) || !r.Se.Vale(_stati) || _attesaRegole[i] < r.DopoS - 1e-9) continue;
+                    _attesaRegole[i] = double.NaN;
+                    cambiato = true;
+                    if (r.Messaggio != null) Annuncia(() => Messaggio?.Invoke(r.Messaggio));
+                    if (r.Errore != null) Sbaglia(_scenario.TrovaErrore(r.Errore));
+                    Applica(r.Effetti);
+                    if (r.Completa != null) Completa(r.Completa);
+                }
+            }
+        }
+
+        /// <summary>Scelta dell'estinguente, registrata quando esce. Lo stesso errore non si ripete a ogni pressione.</summary>
+        void Eroga(Agente agente)
+        {
+            var id = agente.Scelta;
+            if (id == null || !Disponibile(id)) return;
+            var opzione = OpzioniDisponibili(id).FirstOrDefault(o => o.Id == agente.Opzione);
+            if (opzione != null && !_erogati.Contains((opzione.Id, opzione.Errore))) Registra(TrovaScelta(id), opzione);
+        }
+
+        void SmettiGetto()
+        {
+            _mira = _agente = null;
+            Cambia(GettoAttivo, false);
+            Cambia(GettoCorto, false);
+            Cambia(GettoVicino, false);
+        }
+
+        void Mira(string mira, double secondi)
+        {
+            if (mira != _mira)
+            {
+                _mira = mira;
+                _secondiMira = 0;
+            }
+            var prima = _secondiMira;
+            _secondiMira += secondi;
+            var dopo = Situazione.Fuoco.GettoDopoS;
+            // Una mira sbagliata tenuta a lungo resta un errore solo: conta il momento in cui supera la soglia.
+            if (prima < dopo && _secondiMira >= dopo || prima == 0 && dopo <= 0) RegistraMira(mira);
+        }
+
+        void RegistraMira(string mira)
+        {
+            var scelta = Situazione.Fuoco.SceltaGetto;
+            if (scelta == null || !Stato(FuocoAcceso) || !Disponibile(scelta)) return;
+            var opzione = OpzioniDisponibili(scelta).FirstOrDefault(o => o.Id == mira);
+            if (opzione != null) Registra(TrovaScelta(scelta), opzione);
+        }
+
+        void Bagna(Agente agente, string mira, double secondi)
+        {
+            if (agente.AlSecondo < 0)
+            {
+                CambiaFuoco(-agente.AlSecondo * secondi); // l'agente sbagliato alimenta il fuoco, dovunque si miri
+                return;
+            }
+            if (mira != MiraBase || agente.AlSecondo == 0) return;
+            _sottoGetto = true;
+            if (Fuoco <= agente.Minimo)
+            {
+                Cambia(FuocoBraci, true);
+                return;
+            }
+            var nuovo = Math.Max(agente.Minimo, Fuoco - agente.AlSecondo * secondi);
+            if (nuovo < 1e-9) RegistraMira(mira); // spento prima della soglia della mira: la scelta giusta va contata lo stesso
+            CambiaFuoco(nuovo - Fuoco);
+        }
+
+        void CambiaFuoco(double differenza)
+        {
+            var f = Situazione.Fuoco;
+            if (Stato(FuocoGeneralizzato)) return;
+            Fuoco = Math.Max(0, Math.Min(1, Fuoco + differenza));
+            Cambia(FuocoEsteso, Fuoco >= f.SogliaEsteso);
+            if (Fuoco >= 1 - 1e-9)
+            {
+                Fuoco = 1;
+                Cambia(FuocoGeneralizzato, true);
+            }
+            if (Fuoco >= 1e-9) return;
+            Fuoco = 0;
+            Cambia(FuocoAcceso, false);
+            Cambia(FuocoBraci, false);
+            Cambia(FuocoEsteso, false);
+            Cambia(FuocoSpento, true);
+            if (f.Completa != null) Completa(f.Completa);
+        }
+
+        void ConcludiSeFinito()
+        {
+            if (!InCorso || !_completati.Contains(PercorsoAttivo[PercorsoAttivo.Count - 1].Id)) return;
+            var i = Misura();
+            Esito = Riepilogo(i);
+            Esito.Superato = Superato(_scenario, i);
+            _registro.ScenarioCompletato(i, Esito.Superato, Punti, Livello, ObiettiviCompletati, ObiettiviTotali);
+            Annuncia(() => Finito?.Invoke(Esito));
+        }
+
+        Risultato Riepilogo(Indicatori i) =>
+            new Risultato { Indicatori = i, Punti = Punti, Livello = Livello, Errori = _errori.ToList() };
+
+        Indicatori Misura() => new Indicatori(Errori, (int)Math.Min(int.MaxValue, _millisecondi() - _inizio),
+            SequenzaRispettata, ErroriCritici);
 
         /// <summary>Esito dai soli indicatori e criteri del catalogo (RF-8, RF-14, RNF-15).</summary>
         public static bool Superato(DefinizioneScenario s, Indicatori i) =>
             i.Errori <= s.ErroriMassimi && i.TempoMs <= s.TempoMassimoMs &&
+            i.ErroriCritici <= s.ErroriCriticiMassimi &&
             (i.SequenzaRispettata || !s.SequenzaObbligatoria);
     }
 }

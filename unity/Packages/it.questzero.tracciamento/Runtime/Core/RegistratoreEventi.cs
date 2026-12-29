@@ -10,9 +10,12 @@ namespace QuestZero.Tracciamento
         public readonly int Errori;
         public readonly int TempoMs;
         public readonly bool SequenzaRispettata;
+        /// <summary>Quanti degli errori sono critici: sono già compresi in Errori.</summary>
+        public readonly int ErroriCritici;
 
-        public Indicatori(int errori, int tempoMs, bool sequenzaRispettata)
+        public Indicatori(int errori, int tempoMs, bool sequenzaRispettata, int erroriCritici = 0)
         {
+            ErroriCritici = erroriCritici;
             Errori = errori;
             TempoMs = tempoMs;
             SequenzaRispettata = sequenzaRispettata;
@@ -94,17 +97,21 @@ namespace QuestZero.Tracciamento
                 ["pointsTotal"] = puntiTotali,
             });
 
-        public void ErroreCommesso(string errorCode, int erroriTotali, string relatedChoiceId = null)
+        public void ErroreCommesso(string errorCode, int erroriTotali, string relatedChoiceId = null, bool critico = false)
         {
             var payload = new JObject { ["errorCode"] = errorCode, ["errorsTotal"] = erroriTotali };
             if (relatedChoiceId != null) payload["relatedChoiceId"] = relatedChoiceId;
+            if (critico) payload["critical"] = true;
             AccodaNelTentativo("error.committed", payload);
         }
 
         /// <summary>Ingresso in una zona di pericolo. Conta già come errore: non chiamare anche ErroreCommesso.</summary>
-        public void DistanzaViolata(string zoneId, int erroriTotali) =>
-            AccodaNelTentativo("safety_distance.violated",
-                new JObject { ["zoneId"] = zoneId, ["errorsTotal"] = erroriTotali });
+        public void DistanzaViolata(string zoneId, int erroriTotali, bool critico = false)
+        {
+            var payload = new JObject { ["zoneId"] = zoneId, ["errorsTotal"] = erroriTotali };
+            if (critico) payload["critical"] = true;
+            AccodaNelTentativo("safety_distance.violated", payload);
+        }
 
         /// <summary>Scenario finito, con l'esito deciso dai soli indicatori (RF-8, RF-14).</summary>
         public void ScenarioCompletato(Indicatori indicatori, bool superato, int puntiTotali, int livello,
@@ -129,6 +136,7 @@ namespace QuestZero.Tracciamento
                     ["errors"] = i.Errori,
                     ["completionTimeMs"] = i.TempoMs,
                     ["sequenceRespected"] = i.SequenzaRispettata,
+                    ["criticalErrors"] = i.ErroriCritici,
                 },
                 ["outcome"] = esito,
                 ["pointsTotal"] = puntiTotali,
