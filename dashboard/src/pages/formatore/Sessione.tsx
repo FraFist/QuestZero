@@ -297,7 +297,7 @@ function PaginaSessione({ id }: { id: string }) {
 
         <div className={`f-pag f-st-${stato}${waiting || stato === 'annullata' ? ' f-una' : ''}`}>
           <div>
-            <section className="f-testa" aria-live="polite">
+            <section className="f-esito" aria-live="polite">
               <Testa
                 stato={stato}
                 who={guest ? 'L’ospite' : who}

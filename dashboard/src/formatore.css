@@ -1496,6 +1496,8 @@ select.f-campo {
   gap: 12px;
   align-items: center;
   min-height: 44px;
+  padding: 6px 0;
+  line-height: 1.35;
   color: #58585d;
 }
 .f-tondo {
@@ -1602,7 +1604,7 @@ select.f-campo {
   .f-pag > div {
     display: contents;
   }
-  .f-testa {
+  .f-esito {
     order: 1;
   }
   .f-num {
