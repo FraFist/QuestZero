@@ -68,7 +68,7 @@ namespace QuestZero.Vr.Tests
             var terra = GameObject.CreatePrimitive(PrimitiveType.Plane);
             terra.transform.SetParent(_mondo.transform);
             terra.transform.localScale = Vector3.one * 3;
-            _camera = new GameObject("Camera").AddComponent<Camera>();
+            _camera = new GameObject("Camera", typeof(AudioListener)).AddComponent<Camera>();
             _camera.transform.SetParent(_mondo.transform);
             _camera.transform.position = new Vector3(2.2f, 1.7f, -0.8f);
             _camera.transform.LookAt(new Vector3(0, 0.7f, 2));
@@ -77,7 +77,13 @@ namespace QuestZero.Vr.Tests
         }
 
         [TearDown]
-        public void Pulisci() => Object.DestroyImmediate(_mondo);
+        public void Pulisci()
+        {
+            // Ciò che è in mano sta fuori dalla gerarchia: senza questo resterebbe acceso nella prova dopo.
+            foreach (var p in Object.FindObjectsByType<PresaVicina>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(p.gameObject);
+            Object.DestroyImmediate(_mondo);
+        }
 
         GameObject Metti(string nome, Vector3 dove)
         {
@@ -106,7 +112,7 @@ namespace QuestZero.Vr.Tests
 
         IEnumerator Foto(string nome)
         {
-            yield return new WaitForEndOfFrame();
+            yield return null; // in batch WaitForEndOfFrame non arriva mai
             var t = new RenderTexture(1280, 720, 24);
             _camera.targetTexture = t;
             _camera.Render();
@@ -115,8 +121,10 @@ namespace QuestZero.Vr.Tests
             foto.ReadPixels(new Rect(0, 0, t.width, t.height), 0, 0);
             RenderTexture.active = null;
             _camera.targetTexture = null;
-            Directory.CreateDirectory("Temp/incendio");
-            File.WriteAllBytes($"Temp/incendio/{nome}.png", foto.EncodeToPNG());
+            // Temp viene svuotata alla chiusura di Unity: QZ_FOTO la sostituisce.
+            var cartella = Environment.GetEnvironmentVariable("QZ_FOTO") ?? "Temp/incendio";
+            Directory.CreateDirectory(cartella);
+            File.WriteAllBytes($"{cartella}/{nome}.png", foto.EncodeToPNG());
             Object.Destroy(foto);
             t.Release();
         }
