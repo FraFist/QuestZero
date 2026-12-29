@@ -4,6 +4,8 @@ Come va ogni partita, dal giro di controllo ai Vigili del Fuoco. I testi e i num
 
 **Da dove viene ogni passo:** **D1–D4** = capitolo della dispensa (le slide dicono le stesse cose). **A** = Appendice A del documento di contesto. **N** = scelta nostra per il gioco, da far rivedere al docente.
 
+Cosa si vede dopo ogni scelta, giusta o sbagliata, è in [conseguenze.md](conseguenze.md).
+
 ## Gli incendi in breve
 
 | Incendio | Parte da | Si spegne con | Naspo | Come si esce |

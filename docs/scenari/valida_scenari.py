@@ -1,5 +1,5 @@
 """Controlla che catalogo e regia dicano la stessa cosa. Uso: python valida_scenari.py <cartella Scenari>"""
-import json,sys,re
+import json,os,re,sys
 d=sys.argv[1]+'/incendio-magazzino.'
 c=json.load(open(d+'catalogo.json',encoding='utf-8'));r=json.load(open(d+'regia.json',encoding='utf-8'))
 O=[o['id'] for o in c['objectives']];E={e['code']:e for e in c['errors']}
@@ -44,4 +44,7 @@ for sid,s in r['situazioni'].items():
         q=list(v['punti'].values());assert len(set(q))==len(q),(sid,v)
         assert ('porta' in v['punti'])==('chiudere-porte' in s['percorsi']['evacuazione'])
 assert usati==set(E),usati^set(E)
+testo=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'conseguenze.md'),encoding='utf-8').read()
+senza=[x for x in [*E,*O,*r['zone']] if '`'+x+'`' not in testo]
+assert not senza,('senza conseguenza visibile',senza)
 print('OK',len(S),'incendi,',len(O),'passi,',len(C),'scelte,',len(E),'errori di cui',sum(e['critical'] for e in E.values()),'critici,',len(r['schede']),'schede')

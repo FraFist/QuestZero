@@ -36,7 +36,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 |---|---|---|---|---|
 | Collega in tuta e gilet ad alta visibilità | Fermo e disorientato, calmo che segue, nel panico | C1, C2, C3 | `assistere-collega`, `dialogo-collega` | 1 |
 | Punto di raccolta con cartello verde | All'aperto | PR | `fare-appello` | 1 |
-| Vigile del Fuoco | Fermo, fa la domanda finale | PR | `informare-vigili-del-fuoco` | 2 |
+| Vigili del Fuoco e il loro mezzo | Arrivano presto, tardi o nel posto sbagliato; si fermano, esitano, entrano | PR | `informare-vigili-del-fuoco` | 2 |
 
 ## Cartelli e schede
 
@@ -49,6 +49,21 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Cartello pericolo elettrico | Triangolo giallo, sui quadri | 2 |
 | Bacheca del corso | Mostra le schede vicino a PE2 | 3 |
 | Merce che copre un estintore | Scatole spostabili davanti a PE1, `segnalare-estintore-coperto` | 3 |
+
+## Pezzi che mostrano le conseguenze
+
+| Oggetto | A cosa serve | Priorità |
+|---|---|---|
+| Spia del quadro, accesa e spenta | Si vede se c'è ancora tensione | 1 |
+| Spie d'allarme e sirena | Si vede se l'allarme è stato dato | 1 |
+| Vetro nella porta tagliafuoco o vicino all'uscita | Si vede il fumo fermato o il collega rimasto dentro | 1 |
+| Braci rosse e braci spente sugli scatoloni | CO2 sul cartone, verifica finale | 1 |
+| Strati a terra: polvere, schiuma, acqua | Si vede cosa è stato usato | 2 |
+| Cartello dell'appello con i posti delle persone | Un posto vuoto se manca il collega | 2 |
+| Luci di sicurezza e frecce verdi accese | Dopo aver tolto tensione o deciso di evacuare | 2 |
+| Focolai piccoli intorno alla pozza | Getto troppo vicino al solvente | 3 |
+
+L'elenco completo degli effetti è in [conseguenze.md](conseguenze.md).
 
 ## Effetti (li prepara chi fa fuoco e fumo)
 Fuoco piccolo, medio ed esteso; braci; fumo che scende dal soffitto e fumo che riempie un'uscita; getto diverso per polvere, CO2, schiuma e acqua; scintille del quadro; schizzi di solvente. Niente luci che lampeggiano più di 3 volte al secondo (RNF-17).
