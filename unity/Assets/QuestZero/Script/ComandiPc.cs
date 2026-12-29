@@ -112,7 +112,7 @@ namespace QuestZero.Vr
             if (ingresso == null) return;
             ingresso.Ricentra(_g.Testa);
             _ingresso = ingresso;
-            foreach (var t in ingresso.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            foreach (var t in FindObjectsByType<TMPro.TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None)) // sta fuori dal pannello
                 if (t.text.StartsWith("Tasto B o Y")) t.gameObject.SetActive(false);
             ingresso.CodiceCompleto += _ => _conCodice = true;
             ingresso.Riprendi += () => _conCodice = true;
