@@ -32,6 +32,7 @@ Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nom
 **Attenzione**
 - I cavi della ciabatta finiscono tagliati: le estremità vanno nascoste dietro il banco o la merce.
 - Nel **Quadro_Zona** la `Spia` ora è **figlia di `Sportello`** e sta sulla faccia esterna: prima era dentro, sul pannello. La scritta interna è «INTERRUTTORE DI ZONA». «Generale» resta solo sul QG.
+- Le ciabatte intere hanno il pezzo `Spina`: la prima spina si stacca verso l'alto con il suo cavo. In quella sovraccarica c'è anche `Adattatore`, con i due cavi in cascata.
 - Il fronte dei banchi è il lato di chi lavora.
 
 ## Sicurezza e conseguenze
@@ -42,7 +43,11 @@ Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nom
 | Pannello_Allarme_Incendio | Sopra le uscite, verso l'interno | `Scritta`: si accende usando `_Colore` anche come emissione | Spento |
 | Luce_Emergenza | Vicino alle uscite e lungo le corsie, 2,5 m o più | `Luce`, `Spia` | `Luce` spenta, `Spia` verde accesa. `Luce` si accende quando si toglie tensione |
 | Uscita_Luminosa | Sopra le porte U1–U7; origine in alto, due facce | `Pannello` con emissione, come sopra | Accesa |
-| Tabellone_Appello | PR, all'aperto | `Presente_…`: si spengono le spunte di chi manca. Il collega è `Presente_Imballaggio` | Spunte spente, si accendono con l'appello |
+| Tabellone_Appello | PR, all'aperto | Una targhetta da toccare per persona: `Nome_Rossi`, `Nome_Bianchi`, `Nome_Ferrari`, `Nome_Conti` (il collega da aiutare), `Nome_Tu`. Ognuna ha due figli, `Presente_…` (spunta verde) e `Assente_…` (croce rossa) | Spunte e croci spente: si accendono toccando il nome |
+| Planimetria | Appesa al tabellone, punto `PostoPlanimetria` | Si stacca e si consegna ai Vigili del Fuoco. Prese ai lati: `Presa_Destra`, `Presa_Sinistra` | Appesa |
+| Telefono_Fisso | Al muro o sui banchi (girato di 90° su X) | `Cornetta` si stacca (`Presa`, `Orecchio`); `Tasto_0`…`Tasto_9`, `Tasto_Asterisco`, `Tasto_Cancelletto` rientrano di 3 mm verso +Z; `Gancio`; `Display`. Con la cornetta in mano si nasconde `Cavo_a_riposo` e si tende un cavo fra `AttaccoCavoBase` e `AttaccoCavoCornetta` | Cornetta agganciata |
+| Presa_Parete | Vicino a ogni ciabatta, origine a 0,30 m da terra | `Spina` si tira verso -Z con il suo cavo; il punto `Cavo` sta a terra e va unito al punto `Cavo` della ciabatta | Spina inserita |
+| Scatola_A, Scatola_B | Davanti a un estintore (`segnalare-estintore-coperto`) o in giro | Chiuse, si prendono ai lati e si spostano | |
 | Serranda_PT2 | PT2, stesse misure e stessa origine di `PT2_avvolgibile` | `Lamella` va ripetuta 22 volte ogni 0,151 m, `Barra_Finale` sotto la prima. `Tasto` sul `Comando` | Aperta |
 | Bacheca_Corso | Al muro vicino a PE2, centro a 1,50 m | `Scheda` è libera per il testo della scena | |
 | Colonnina_Estintore, Colonnina_Pulsante | Dove non c'è un muro | Punti `PostoEstintore`, `PostoPulsante` | |
