@@ -197,7 +197,7 @@ def monitor(a, nodo, x, y, z, giro, m, schermo):
             if r == 4 and 3 < c < 9: continue
             a.add(nodo, trasforma(box((.0245, .0205, .004), (-.182 + c * .028, -.292 + (4 - r) * .0245 + .004, .0215), 0), M), m["tasti"], .7)
         if r == 4: a.add(nodo, trasforma(box((.136, .0205, .004), (-.182 + 6 * .028, -.288, .0215), 0), M), m["tasti"], .6)
-    q = box((.51, .0012, .287), (0, 0, 0), 0); q.data.transform(M @ Matrix.Translation((0, .0148, .343))); a.add(nodo, q, m["schermo"], 1.0); etichetta_uv(a.nodi[nodo]["pezzi"][-1], m["schermo"], schermo, .51, .287)
+    q = box((.51, .0012, .287), (0, 0, 0), 0); q.data.transform(M @ Matrix.Translation((0, .0148, .343))); a.nodo("Schermo", tuple(M @ Vector((0, .0148, .343))), nodo); a.add("Schermo", q, m["schermo"], 1.0); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], m["schermo"], schermo, .51, .287)
 
 
 def banco(nome="Banco_Imballaggi", W=2.1, D=1.0, tipo="imballaggi"):
