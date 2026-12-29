@@ -5,7 +5,7 @@ namespace QuestZero.Vr
 {
     /// <summary>
     /// Sul controller sinistro: spento per tutta la partita, salvo l'aiuto sui comandi. Nella partita
-    /// guidata ripete il testo del cartello (RF-48). Cosa brucia si capisce
+    /// guidata ricorda la fase e i suoi passi (RF-48). Cosa brucia si capisce
     /// guardando; punti, errori e passi stanno solo nella scheda finale (RF-2, RF-5, RF-6, RF-7).
     /// </summary>
     public sealed class PannelloProgressi : MonoBehaviour
@@ -43,7 +43,7 @@ namespace QuestZero.Vr
 
         void Aggiorna()
         {
-            var scritta = (_gestore.InCorso ? _avviso : null) ?? _gestore.Cartello?.Testo;
+            var scritta = (_gestore.InCorso ? _avviso : null) ?? _gestore.Guida?.Promemoria;
             gameObject.SetActive(scritta != null);
             if (scritta != null) testo.text = scritta;
         }

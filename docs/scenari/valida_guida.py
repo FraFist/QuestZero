@@ -1,4 +1,4 @@
-"""Controlla i cartelli della modalità guidata contro catalogo e regia. Uso: python valida_guida.py <cartella Scenari>"""
+"""Controlla fasi e cartelli della modalità guidata contro catalogo e regia. Uso: python valida_guida.py <cartella Scenari>"""
 import json,re,sys
 d=sys.argv[1]+'/incendio-magazzino.'
 def leggi(n): return json.load(open(d+n+'.json',encoding='utf-8'))
@@ -7,9 +7,11 @@ O=[o['id'] for o in c['objectives']];E={e['code']:e['critical'] for e in c['erro
 ID=re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
 assert g['scenarioId']==c['scenarioId']==r['scenarioId']
 assert list(g['passi'])==O,'ogni passo del catalogo ha i suoi cartelli, nello stesso ordine'
-t=g['tempi'];assert 0<t['testoSemplice']<t['gesto']<t['falloPerMe']
-MAX={'testo':90,'perche':110,'semplice':110,'comando':80}
-def testi(x,dove):
+t=g['tempi'];assert 0<t['suggerimento']<t['strada'] and t['spiegazione']>0 and t['pausa']>=0
+assert [p for f in g['fasi'] for p in f['passi']]==O,'le fasi contengono tutti i passi, nello stesso ordine'
+MAX={'testo':90,'perche':110,'semplice':110}
+MAX_FASE={'titolo':25,'situazione':130,'obiettivo':170,'perche':170,'fine':120,'lasciata':130}
+def testi(x,dove,MAX=MAX):
     for k,m in MAX.items():
         v=x.get(k)
         if v is None: continue
@@ -25,13 +27,20 @@ def varianti(x):
             if q['se']==['situazione:'+s]: y={**y,**q};break
         yield s,y
 visti=set()
-for p,cartelli in [('pratica',g['pratica']),*g['passi'].items()]:
-    assert cartelli or p=='pratica',p
+for p,cartelli in g['passi'].items():
+    assert cartelli,p
     for x in cartelli:
         assert ID.match(x['id']) and x['id'] not in visti,x['id'];visti.add(x['id'])
         for s,y in varianti(x):
             testi(y,(p,s));assert y['testo'] and y['evidenzia'],(p,s)
-            if p!='pratica': assert y['perche'] and y['semplice'] and 'comando' in y,(p,s)
+            assert y['perche'] and y['semplice'],(p,s)
+            # Ogni punto da raggiungere ha un nome, in tutte le varianti.
+            for v in r['situazioni'][s]['varianti']:
+                q=v['punti'].get(y.get('dove'),y.get('dove'))
+                assert q is None or q in g['luoghi'] or p in v.get('senza',[]) or p not in r['situazioni'][s]['percorsi']['controllo'],(p,s,v['id'],q)
+for f in g['fasi']:
+    assert ID.match(f['id'])
+    for s,y in varianti(f): testi(y,(f['id'],s),MAX_FASE);assert all(y[k] for k in ('titolo','situazione','obiettivo','perche','fine')),(f['id'],s)
 # Il mezzo consigliato esiste nel magazzino ed è la scelta migliore della regia per quell'incendio.
 tipi=r['scelte']['tipo-estintore']['opzioni'];presenti={a for x in r['postazioni'].values() for a in x}
 for s,y in varianti(g['passi']['raggiungere-estintore'][0]):
@@ -52,4 +61,4 @@ assert not F&S and not F&N and not S&N and F|S|N==set(E)|Z,(F|S|N)^(set(E)|Z)
 assert F=={k for k,v in E.items() if v},'si fermano tutti e soli gli errori critici'
 for k,x in {**g['fermati'],**g['spiegati']}.items():
     for s,y in varianti(x): testi(y,(k,s));assert y['testo'] and y['perche']
-print('OK',len(O),'passi,',sum(map(len,g['passi'].values())),'cartelli,',len(F),'errori fermati,',len(S),'spiegati,',len(N),'non possibili')
+print('OK',len(g['fasi']),'fasi,',len(O),'passi,',sum(map(len,g['passi'].values())),'cartelli,',len(F),'errori fermati,',len(S),'spiegati,',len(N),'non possibili')

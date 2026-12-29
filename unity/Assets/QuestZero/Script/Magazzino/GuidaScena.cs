@@ -8,9 +8,10 @@ using UnityEngine.UI;
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Ciò che si vede nella partita guidata (RF-48): un cartello vicino all'oggetto, il suo contorno acceso, le frecce
-    /// per arrivarci, il cerchio, le mani che mostrano il gesto e il pulsante sul polso. Quale cartello e quanto aiuto
-    /// lo decide la Guida; qui si trova l'oggetto e si riferiscono i gesti. Nella partita normale resta tutto spento.
+    /// Gli aiuti della partita guidata (RF-48), solo se si tarda o li si chiede: prima un cartello, poi anche il contorno
+    /// dell'oggetto, le frecce per arrivarci, il cerchio e le mani che mostrano il gesto. Quale cartello e quanto aiuto lo
+    /// decide la Guida; qui si trova l'oggetto e si riferiscono i gesti. Le schede delle fasi le mostra FlussoApp.
+    /// Nella partita normale resta tutto spento.
     /// </summary>
     public sealed class GuidaScena : MonoBehaviour
     {
@@ -27,7 +28,9 @@ namespace QuestZero.Vr
 
         [Header("Cartello")]
         [SerializeField] RectTransform cartello;
-        [SerializeField] TMP_Text testo, perche, comando;
+        [SerializeField] TMP_Text testo, perche;
+        [Tooltip("Dov'è, in parole")]
+        [SerializeField] TMP_Text comando;
         [SerializeField] Image sfondo;
         [SerializeField] Color normale = new Color(0.03f, 0.13f, 0.24f, 0.96f), sbaglio = new Color(0.36f, 0.12f, 0.02f, 0.96f);
 
@@ -36,7 +39,6 @@ namespace QuestZero.Vr
         [SerializeField] Transform[] frecce;
         [SerializeField] Transform cerchio;
         [SerializeField] Transform manoS, manoD;
-        [SerializeField] PezzoMobile scatola;
 
         [Header("Polso")]
         [SerializeField] RectTransform polso;
@@ -53,7 +55,7 @@ namespace QuestZero.Vr
         Cartello _mostrato;
         Vector3 _davanti, _sosta;
         string _mezzo;
-        bool _vicino, _procede, _telefonoPreso, _scatolaPresa, _sostaTrovata, _inPratica, _avanza;
+        bool _visibile, _vicino, _procede, _sostaTrovata, _avanza;
         float _prossimo, _strada, _posato;
 
         public Transform Oggetto => _oggetto;
@@ -96,8 +98,7 @@ namespace QuestZero.Vr
 
         void Premuto()
         {
-            if (_g.Pratica != null) _g.SaltaPratica();
-            else _g.Guida?.FalloPerMe();
+            _g.Guida?.ChiediAiuto();
         }
 
         string Punto(string chiave)
@@ -112,52 +113,54 @@ namespace QuestZero.Vr
 
         // --- Che cosa si mostra ---
 
+        /// <summary>Frecce, contorno, cerchio e mani: solo con l'aiuto più grande.</summary>
+        bool Strada => _visibile && !_g.Guida.Spiega && _g.Guida.Grado == GradoAiuto.Strada;
+
         void Aggiorna()
         {
-            var c = _g.Cartello;
+            // Senza cartello si segue lo stesso il prossimo passo, per sapere se chi gioca sta già andando lì.
+            var visto = _g.Cartello;
+            var c = visto ?? (_g.InCorso && !_g.InPausa ? _g.Guida?.Prossimo : null);
+            var scritta = _g.InCorso ? _g.Guida?.Pulsante : null;
             if (c == null)
             {
                 Spegni();
                 return;
             }
-            var nuovo = _mostrato?.Id != c.Id || _mostrato?.Evidenzia != c.Evidenzia;
+            var nuovo = _mostrato?.Id != c.Id || _mostrato?.Evidenzia != c.Evidenzia || _visibile != (visto != null);
             _mostrato = c;
-            var spiega = _g.Pratica == null && _g.Guida.Spiega;
-            var grado = _g.Pratica != null ? GradoAiuto.TestoSemplice : _g.Guida.Grado;
-            var semplice = grado >= GradoAiuto.TestoSemplice && !spiega;
+            _visibile = visto != null;
+            var spiega = _g.Guida.Spiega;
             testo.text = c.Testo;
-            perche.text = semplice && !string.IsNullOrEmpty(c.Semplice) ? c.Semplice : c.Perche ?? "";
-            comando.text = semplice && c.Comando != null ? ComandiPc.Gesto(c.Id, c.Evidenzia, c.Comando) : "";
+            perche.text = Strada && !string.IsNullOrEmpty(c.Semplice) ? c.Semplice : c.Perche ?? "";
+            comando.text = !spiega && _g.Guida.Dove != null ? "Dove: " + _g.Guida.Dove : "";
             sfondo.color = spiega ? sbaglio : normale;
             if (nuovo)
             {
                 _vicino = false;
                 _prossimo = _strada = 0;
                 _sostaTrovata = false;
-                _telefonoPreso = _scatolaPresa = false;
             }
             Trova();
-            if (nuovo || spiega) Posa();
-            cartello.gameObject.SetActive(true);
-            polso.gameObject.SetActive(_g.Pratica != null || grado == GradoAiuto.FalloPerMe && !spiega);
-            pulsante.GetComponentInChildren<TMP_Text>(true).text = _g.Pratica != null ? "Salta" : "Fallo per me";
-            if (ComandiPc.Attivo) pulsante.GetComponentInChildren<TMP_Text>(true).text += " (F)";
+            if (_visibile && (nuovo || spiega)) Posa();
+            cartello.gameObject.SetActive(_visibile);
+            polso.gameObject.SetActive(scritta != null);
+            if (scritta != null) pulsante.GetComponentInChildren<TMP_Text>(true).text = ComandiPc.Attivo ? scritta + " (F)" : scritta;
         }
 
         void Spegni()
         {
             _mostrato = null;
             _oggetto = null;
+            _visibile = _procede = _avanza = false;
+            _strada = 0;
             Contorno(null);
             cartello.gameObject.SetActive(false);
             polso.gameObject.SetActive(false);
             cerchio.gameObject.SetActive(false);
             manoS.gameObject.SetActive(false);
             manoD.gameObject.SetActive(false);
-            scatola.gameObject.SetActive(false);
-            _inPratica = false;
             foreach (var f in frecce) f.gameObject.SetActive(false);
-            if (esodo != null) esodo.Guidata(false);
         }
 
         EstintoreVr InMano => _estintori.FirstOrDefault(e => e.InMano);
@@ -195,12 +198,9 @@ namespace QuestZero.Vr
                 case "tabellone": o = tabellone; break;
                 case "planimetria": o = raccolta.Planimetria; break;
                 case "caposquadra": if (raccolta.Arrivati) o = raccolta.Mano; break;
-                case "scatola-pratica": o = scatola; break;
-                case "cerchio-pratica": o = cerchio; break;
             }
             _oggetto = o == null ? null : o is EstintoreVr e1 && _mostrato.Evidenzia == "spina" ? e1.Spina : o is NaspoVr n1 && _mostrato.Evidenzia == "valvola" ? n1.Valvola : o.transform;
-            var spiega = _g.Pratica == null && _g.Guida.Spiega;
-            var senza = spiega || _oggetto == null || _mostrato.Evidenzia is "base-fuoco" or "punto-spento" or "cerchio-pratica";
+            var senza = !Strada || _oggetto == null || _mostrato.Evidenzia is "base-fuoco" or "punto-spento";
             Contorno(senza ? null : _mostrato.Evidenzia == "caposquadra" ? raccolta.Planimetria.transform : _oggetto);
         }
 
@@ -237,7 +237,7 @@ namespace QuestZero.Vr
             var avanti = Vector3.ProjectOnPlane(Giocatore.Attuale.Testa.forward, Vector3.up).normalized;
             if (avanti == Vector3.zero) avanti = Vector3.forward;
             _davanti = Testa + avanti * 1.6f;
-            var spiega = _g.Pratica == null && _g.Guida.Spiega;
+            var spiega = _g.Guida.Spiega;
             var sulCorpo = _mostrato.Evidenzia is "telefono" or "spina" || spiega;
             var p = _davanti + Quaternion.Euler(0, 90, 0) * avanti * -0.25f;
             _vicino = _oggetto != null && !sulCorpo && InPiano(Centro(), Testa) < Lontano + 0.7f;
@@ -270,40 +270,35 @@ namespace QuestZero.Vr
 
         void Update()
         {
-            if (_g.Pratica != null) InPratica();
-            else if (_inPratica) FinePratica();
             if (_g.InCorso && _g.Motore.Guidata) Riferisci();
             if (_mostrato == null) return;
             if (Time.time < _prossimo) return;
             _prossimo = Time.time + 0.5f;
             Trova();
-            var spiega = _g.Pratica == null && _g.Guida.Spiega;
+            var spiega = _g.Guida.Spiega;
             var lontano = InPiano(cartello.position, Testa);
             var arrivato = !_vicino && _oggetto != null && InPiano(Centro(), Testa) < Lontano;
-            if (Time.time - _posato > 1 && !spiega && (lontano > 4.5f || lontano < 0.35f || arrivato && _mostrato.Evidenzia is not ("telefono" or "spina"))) Posa();
-            Frecce(spiega);
+            if (_visibile && Time.time - _posato > 1 && !spiega && (lontano > 4.5f || lontano < 0.35f || arrivato && _mostrato.Evidenzia is not ("telefono" or "spina"))) Posa();
+            Frecce();
             Cerchio();
             _procede = _avanza || Erogatore.Attivo != null || telefono.InLinea || NuvolaPolvere.AgliOcchi(Testa) > 0.3f;
         }
 
-        void Frecce(bool spiega)
+        void Frecce()
         {
-            var uscita = _mostrato.Evidenzia == "uscita";
-            esodo.Guidata(true, uscita && !spiega);
             var usate = 0;
             var quanti = 0;
             var strada = 0f;
-            if (_oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina" or "cerchio-pratica" or "scatola-pratica"))
+            if (_oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina"))
             {
                 var c = Centro();
                 quanti = percorsi.Cerca(Piedi, new Vector3(c.x, c.y > 3.7f ? 4.08f : 0, c.z), _angoli);
-                for (var i = 1; i < quanti; i++) strada += Vector3.Distance(_angoli[i - 1], _angoli[i]);
             }
-            else if (uscita) strada = esodo.Strada;
-            else if (_mostrato.Evidenzia == "cerchio-pratica") strada = InPiano(cerchio.position, Testa);
+            else if (_mostrato.Evidenzia == "uscita" && esodo.Uscita(Piedi, _angoli, out quanti) == null) quanti = 0;
+            for (var i = 1; i < quanti; i++) strada += Vector3.Distance(_angoli[i - 1], _angoli[i]);
             _avanza = _strada > 0 && strada > 0 && _strada - strada > 0.25f;
             _strada = strada;
-            if (!spiega && strada > Lontano && quanti > 1 && !(FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile &&
+            if (Strada && strada > Lontano && quanti > 1 && !(FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile &&
                 Mira.PercorsoNelFuoco(_angoli, quanti, FuocoVr.Attuale.transform.position, FuocoVr.Attuale.Raggio)))
             {
                 // Restano ferme finché si va dove dicono.
@@ -316,8 +311,7 @@ namespace QuestZero.Vr
         /// <summary>Dove mettersi per spruzzare: a portata, con il fuoco in vista e l'uscita libera alle spalle.</summary>
         void Cerchio()
         {
-            if (_g.Pratica != null) return;
-            var serve = _mostrato.Evidenzia == "base-fuoco" && _oggetto != null;
+            var serve = Strada && _mostrato.Evidenzia == "base-fuoco" && _oggetto != null;
             if (serve && !_sostaTrovata) serve = _sostaTrovata = TrovaSosta();
             cerchio.gameObject.SetActive(serve);
             if (serve) cerchio.position = _sosta + Vector3.up * 0.02f;
@@ -390,7 +384,7 @@ namespace QuestZero.Vr
 
         void Mani()
         {
-            var mostra = _mostrato != null && _oggetto != null && _g.Pratica == null && _g.Guida.Grado >= GradoAiuto.Gesto && !_g.Guida.Spiega;
+            var mostra = _mostrato != null && _oggetto != null && Strada;
             var due = false;
             if (mostra)
             {
@@ -431,63 +425,6 @@ namespace QuestZero.Vr
             }
             if (manoD.gameObject.activeSelf != mostra) manoD.gameObject.SetActive(mostra);
             if (manoS.gameObject.activeSelf != (mostra && due)) manoS.gameObject.SetActive(mostra && due);
-        }
-
-        // --- Pratica ---
-
-        void InPratica()
-        {
-            if (!_inPratica)
-            {
-                _inPratica = true;
-                scatola.Rimetti();
-                PreparaPratica();
-            }
-            switch (_mostrato?.Id)
-            {
-                case "cammina":
-                    if (InPiano(cerchio.position, Testa) < RaggioCerchio) _g.CartelloFatto("cammina");
-                    break;
-                case "afferra":
-                    _scatolaPresa |= scatola.InMano;
-                    if (_scatolaPresa && !scatola.InMano && InPiano(scatola.Centro, cerchio.position) < RaggioCerchio + 0.15f) _g.CartelloFatto("afferra");
-                    break;
-                case "telefono":
-                    if (telefono.InMano) _telefonoPreso = true;
-                    else if (_telefonoPreso) _g.CartelloFatto("telefono");
-                    break;
-            }
-        }
-
-        /// <summary>Cerchio e scatola davanti a dove si parte, nello spazio libero.</summary>
-        void PreparaPratica()
-        {
-            var da = _g.Partenza;
-            Vector3 Libero(float metri, float preferito, Vector3 lontanoDa)
-            {
-                for (var i = 0; i < 24; i++)
-                {
-                    var gradi = preferito + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 15;
-                    var p = da.position + Quaternion.Euler(0, gradi, 0) * da.forward * metri;
-                    if (InPiano(p, lontanoDa) < 1.1f) continue;
-                    if (Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    if (Physics.Linecast(da.position + Vector3.up * 0.6f, p + Vector3.up * 0.6f, ~0, QueryTriggerInteraction.Ignore)) continue;
-                    return p;
-                }
-                return da.position + da.forward * metri;
-            }
-            cerchio.position = Libero(2.4f, 0, da.position) + Vector3.up * 0.02f;
-            cerchio.gameObject.SetActive(true);
-            scatola.gameObject.SetActive(true);
-            scatola.transform.position = Libero(1.5f, 60, cerchio.position);
-            if (_mostrato != null) Posa();
-        }
-
-        void FinePratica()
-        {
-            _inPratica = false;
-            scatola.gameObject.SetActive(false);
-            cerchio.gameObject.SetActive(false);
         }
 
         // --- «Fallo per me»: il motore ha già finito il passo ---

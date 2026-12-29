@@ -31,29 +31,12 @@ namespace QuestZero.Vr
         bool _telefono, _preme, _libero, _nascosto, _occupato;
         GUIStyle _stile;
 
-        /// <summary>Si sta giocando da PC: i cartelli parlano di mouse e tastiera.</summary>
+        /// <summary>Si sta giocando da PC, senza visore.</summary>
         public static bool Attivo { get; private set; }
 
         public const string Aiuto = "<b>Comandi</b>\nMouse: ti guardi intorno     W A S D: cammini     Shift: più svelto     C: ti abbassi\n" +
             "Clic: premi, apri, prendi, lasci, tocchi il collega\n" +
             "T: telefono     R: togli la sicura     Tasto destro: spruzzi\nNaspo: clic sulla lancia, poi clic sulla valvola\nP: interrompi la partita";
-
-        /// <summary>Il gesto di un cartello della guida, detto per mouse e tastiera.</summary>
-        public static string Gesto(string cartello, string evidenzia, string comando) => !Attivo ? comando : cartello switch
-        {
-            "cammina" => "W A S D: cammini. Mouse: ti giri.",
-            "afferra" => "Clic per prenderla, un altro clic per lasciarla.",
-            "telefono" => "T: prendi il telefono. Di nuovo T: lo rimetti a posto.",
-            "componi-numero" => "T per prenderlo, poi clic sui tasti",
-            "dai-informazioni" => "Clic sulle frasi",
-            "togli-sicura" => evidenzia == "valvola" ? "Clic sulla valvola" : "Tasto R",
-            "spruzza" => "Tasto destro del mouse, tenuto premuto",
-            "tocca-spalla" => "Clic sul collega",
-            "accompagna" or "esci" => "W A S D per camminare, C per abbassarti",
-            "consegna-planimetria" => "Clic guardando il caposquadra",
-            "stacca-spina" or "sposta-rifiuti" or "libera-porta" or "libera-estintore" => "Clic per prendere, spostati, un altro clic per lasciare",
-            _ => "Clic, da vicino",
-        };
 
         public bool InMano => _preso != null && _preso.isSelected;
 
@@ -202,9 +185,14 @@ namespace QuestZero.Vr
             return k.backspaceKey.wasPressedThisFrame && _ingresso.Tasto(-1);
         }
 
-        /// <summary>«Salta» e «Fallo per me»: stanno sul polso, che segue lo sguardo e non si può puntare.</summary>
+        /// <summary>Chiede aiuto o chiude la scheda di una fase: il pulsante sul polso segue lo sguardo e non si può puntare.</summary>
         void PremiPolso()
         {
+            if (_gestore != null && _gestore.InPausa)
+            {
+                _gestore.Guida.Continua();
+                return;
+            }
             var guida = FindFirstObjectByType<GuidaScena>();
             if (guida != null && guida.Pulsante.isActiveAndEnabled) guida.Pulsante.onClick.Invoke();
         }
@@ -212,7 +200,7 @@ namespace QuestZero.Vr
         Ingresso _ingresso;
         bool _conCodice; // allora che cosa brucia lo decide il formatore
         GestoreScenario _gestore;
-        bool Scelta => !_conCodice && _gestore != null && _gestore.Scenario != null && !_gestore.InCorso && _gestore.Pratica == null;
+        bool Scelta => !_conCodice && _gestore != null && _gestore.Scenario != null && !_gestore.InCorso;
 
         void Testa()
         {
@@ -452,10 +440,24 @@ namespace QuestZero.Vr
 
         const string Elenco = "<b>Comandi da PC</b>\nMouse: guardati intorno\nW A S D: cammina\nShift: cammina svelto\nC: abbassati (tienilo premuto)\n" +
             "Clic o E: premi, apri, prendi, lascia,\n   tocca la spalla del collega\nT: prendi o metti via il telefono\nR: togli la sicura all'estintore\n" +
-            "Tasto destro: spruzza (tienilo premuto)\nNaspo: clic sulla lancia, clic sulla valvola,\n   cammina e spruzza\nF: Salta e Fallo per me (con la guida)\n" +
+            "Tasto destro: spruzza (tienilo premuto)\nNaspo: clic sulla lancia, clic sulla valvola,\n   cammina e spruzza\nF: chiedi aiuto (con la guida)\n" +
             "P: interrompi la partita\nEsc: libera il mouse\nF1: rivedi i comandi    H: nascondi la riga\nAlt+F4: esci";
 
         GUIStyle _elenco;
+
+        /// <summary>Partita guidata: fase e passi in alto a sinistra, come sul polso con il visore.</summary>
+        void Promemoria()
+        {
+            var testo = _gestore.Guida?.Promemoria;
+            if (testo == null) return;
+            if (_gestore.Guida.Pulsante is string aiuto) testo += $"\n\nF: {aiuto}";
+            _elenco ??= new GUIStyle(_stile) { alignment = TextAnchor.UpperLeft, richText = true };
+            var alto = _elenco.CalcHeight(new GUIContent(testo), 320);
+            GUI.color = new Color(0, 0, 0, 0.6f);
+            GUI.DrawTexture(new Rect(12, 12, 344, alto + 16), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(24, 20, 320, alto), testo, _elenco);
+        }
 
         void OnGUI()
         {
@@ -470,7 +472,7 @@ namespace QuestZero.Vr
             GUI.matrix = Matrix4x4.Scale(Vector3.one * Mathf.Max(0.8f, Screen.height / 900f));
             var largo = Screen.width / GUI.matrix.m00;
             var alto = Screen.height / GUI.matrix.m00;
-            if (_gestore == null || !_gestore.InCorso && _gestore.Pratica == null || Keyboard.current != null && Keyboard.current.f1Key.isPressed)
+            if (_gestore == null || !_gestore.InCorso || Keyboard.current != null && Keyboard.current.f1Key.isPressed)
             {
                 _elenco ??= new GUIStyle(_stile) { alignment = TextAnchor.UpperLeft, richText = true };
                 GUI.color = new Color(0, 0, 0, 0.6f);
@@ -478,6 +480,7 @@ namespace QuestZero.Vr
                 GUI.color = Color.white;
                 GUI.Label(new Rect(24, 20, 320, 364), Elenco, _elenco);
             }
+            else Promemoria();
             if (Scelta)
             {
                 var quale = 0;

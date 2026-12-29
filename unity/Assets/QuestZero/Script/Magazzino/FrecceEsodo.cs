@@ -67,30 +67,6 @@ namespace QuestZero.Vr
             return new Vector3(t.x, Giocatore.Attuale.transform.position.y, t.z);
         }
 
-        bool _guidata, _mostra;
-
-        /// <summary>Con la guida si vedono solo quando il cartello dice di uscire.</summary>
-        public void Guidata(bool si, bool mostra = false)
-        {
-            if (_guidata == si && _mostra == mostra) return;
-            _guidata = si;
-            _mostra = mostra;
-            if (si && !mostra) foreach (var f in frecce) f.gameObject.SetActive(false);
-            else if (_accese || mostra) Accendi(null);
-        }
-
-        /// <summary>Metri a piedi fino all'uscita libera; 0 se non si vedono le frecce.</summary>
-        public float Strada
-        {
-            get
-            {
-                if (Uscita(Piedi(), _migliori, out var n) == null) return 0;
-                float metri = 0;
-                for (var i = 1; i < n; i++) metri += Vector3.Distance(_migliori[i - 1], _migliori[i]);
-                return metri;
-            }
-        }
-
         /// <summary>L'uscita libera più vicina a piedi, con il percorso scritto in "strada"; null se non ce n'è.</summary>
         public Transform Uscita(Vector3 da, Vector3[] strada, out int quanti)
         {
@@ -120,7 +96,6 @@ namespace QuestZero.Vr
 
         void Traccia()
         {
-            if (_guidata && !_mostra) return;
             Uscita(Piedi(), _migliori, out var quanti);
             for (var i = Disponi(_migliori, quanti, frecce); i < frecce.Length; i++) frecce[i].gameObject.SetActive(false);
         }

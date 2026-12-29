@@ -31,7 +31,7 @@ namespace QuestZero.Vr.EditorTools
             IncendioEditor.Imposta(g, "pericoli", pericoli);
             IncendioEditor.Imposta(g, "contorno", Contorno());
 
-            // Cartello: testo grande, il perché sotto, in fondo il comando.
+            // Cartello: testo grande, il perché sotto, in fondo dov'è.
             var tela = Tela(o, "Cartello", new Vector2(720, 400));
             var sfondo = tela.gameObject.AddComponent<Image>();
             sfondo.raycastTarget = false;
@@ -41,7 +41,7 @@ namespace QuestZero.Vr.EditorTools
             var testo = MontaggioQuest.Etichetta(tela, "Testo", new Rect(30, 28, 660, 150), 50);
             testo.fontStyle = FontStyles.Bold;
             var perche = MontaggioQuest.Etichetta(tela, "Perché", new Rect(30, 186, 660, 130), 36);
-            var comando = MontaggioQuest.Etichetta(tela, "Comando", new Rect(30, 326, 660, 60), 30);
+            var comando = MontaggioQuest.Etichetta(tela, "Dove", new Rect(30, 326, 660, 60), 30);
             comando.color = Azzurro;
             IncendioEditor.Imposta(g, "cartello", tela);
             IncendioEditor.Imposta(g, "sfondo", sfondo);
@@ -83,10 +83,7 @@ namespace QuestZero.Vr.EditorTools
                 m.gameObject.SetActive(false);
                 IncendioEditor.Imposta(g, lato, m);
             }
-            var scatola = MontaggioQuest.Scatola(o, "A", Vector3.zero, 0);
-            scatola.name = "Scatola della pratica";
-            IncendioEditor.Imposta(g, "scatola", scatola);
-            foreach (var x in new[] { tela, polso, cerchio, scatola.transform }) x.gameObject.SetActive(false);
+            foreach (var x in new[] { tela, polso, cerchio }) x.gameObject.SetActive(false);
         }
 
         static RectTransform Tela(Transform padre, string nome, Vector2 misure)

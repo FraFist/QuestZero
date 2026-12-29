@@ -142,7 +142,7 @@ namespace QuestZero.Vr
         void LateUpdate()
         {
             var g = Incendio.Gestore;
-            var serve = g != null && (g.InCorso ? !g.Motore.Completato("chiamare-soccorsi") : g.Pratica?.Cartello?.Evidenzia == "telefono"); // nella pratica si prova a prenderlo
+            var serve = g != null && g.InCorso && !g.Motore.Completato("chiamare-soccorsi");
             corpo.SetActive(serve);
             presa.enabled = serve;
             if (!serve || presa.isSelected) return;
