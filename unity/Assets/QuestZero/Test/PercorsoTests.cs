@@ -81,11 +81,11 @@ namespace QuestZero.Vr.Tests
             yield return Comincia();
             for (var volta = 1; volta <= 2; volta++)
             {
-                Vai(0, 6, Vector3.forward);
+                Vai(1.8f, -28, Vector3.left); // davanti al quadro di zona QZ1
                 for (var i = 0; i < 5; i++) yield return null;
                 Assert.AreEqual(volta, Gestore.Motore.Errori);
                 StringAssert.Contains("fumo denso", Testi());
-                Vai(0, 0, Vector3.forward);
+                Vai(5, -28, Vector3.left);
                 for (var i = 0; i < 5; i++) yield return null;
             }
         }
@@ -104,13 +104,13 @@ namespace QuestZero.Vr.Tests
         public IEnumerator RF2_LaConseguenzaSiVedeAncheDavantiAlMuro()
         {
             yield return Comincia();
-            Vai(-4.7f, 0.5f, Vector3.left); // muro a 1,2 m
+            Vai(1.4f, -11.1f, Vector3.left); // muro a 1,2 m
             yield return new WaitForFixedUpdate();
             Usa("Estintore acqua");
             yield return null;
             var pannello = GameObject.Find("Pannello principale").transform.position;
-            Assert.Greater(pannello.x, -5.5f, "Il pannello è finito dentro gli estintori o il muro");
-            Assert.Less(pannello.x, -4.9f);
+            Assert.Greater(pannello.x, 0.6f, "Il pannello è finito dentro gli estintori o il muro");
+            Assert.Less(pannello.x, 1.2f);
         }
 
         // Senza controller acceso la mano è spenta: si guarda l'oggetto, non se si vede.
