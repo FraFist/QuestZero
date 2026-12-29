@@ -1,7 +1,7 @@
 {
   "scenarioId": "incendio-magazzino",
   "apprendimento": "Prevenire, riconoscere e affrontare un principio d'incendio: dare l'allarme, scegliere come spegnerlo oppure evacuare, senza mettere in pericolo nessuno.",
-  "avvioControllo": "Sei l'addetto antincendio di turno. Fai il giro del magazzino e segnala quello che non va.",
+  "avvioControllo": "Sei l'addetto antincendio di turno. Fai il giro del magazzino e sistema quello che non va. Se succede qualcosa, agisci come hai imparato al corso.",
   "erroreSequenza": "sequenza-saltata",
   "livelli": [0, 50, 90],
   "obiettivi": {
@@ -11,8 +11,8 @@
       "dopo": [],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Controlla le ciabatte del magazzino: una è collegata male.",
-      "conseguenza": "Giusto: una presa multipla sovraccarica si surriscalda e può incendiare quello che ha vicino."
+      "istruzione": "Trova la ciabatta sovraccarica e stacca la spina.",
+      "conseguenza": "Una ciabatta sovraccarica si surriscalda e può incendiare quello che ha vicino."
     },
     "segnalare-rifiuti": {
       "fase": "controllo",
@@ -20,8 +20,8 @@
       "dopo": [],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Controlla che le vie di esodo siano libere.",
-      "conseguenza": "Giusto: i rifiuti non si lasciano lungo le vie di esodo. Bruciano e bloccano l'uscita."
+      "istruzione": "Sposta i rifiuti che ostacolano la via di esodo.",
+      "conseguenza": "I rifiuti lungo le vie di esodo bruciano e bloccano l'uscita."
     },
     "segnalare-porta-tagliafuoco": {
       "fase": "controllo",
@@ -29,8 +29,8 @@
       "dopo": [],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Controlla le porte tagliafuoco.",
-      "conseguenza": "Giusto: bloccata aperta, una porta tagliafuoco non ferma né il fumo né il fuoco."
+      "istruzione": "Togli il cuneo che tiene aperta la porta tagliafuoco.",
+      "conseguenza": "Bloccata aperta, una porta tagliafuoco non ferma né il fumo né il fuoco."
     },
     "segnalare-estintore-coperto": {
       "fase": "controllo",
@@ -38,8 +38,8 @@
       "dopo": [],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Controlla che gli estintori siano visibili e raggiungibili.",
-      "conseguenza": "Giusto: un estintore deve essere visibile e subito raggiungibile."
+      "istruzione": "Sposta le scatole davanti all'estintore.",
+      "conseguenza": "Un estintore deve essere visibile e subito raggiungibile."
     },
     "dare-allarme": {
       "fase": "incendio",
@@ -47,23 +47,31 @@
       "dopo": [],
       "seSaltato": "allarme-non-dato",
       "sequenza": true,
-      "istruzione": "C'è un incendio. Premi il pulsante rosso di allarme più vicino.",
-      "conseguenza": "Allarme dato: la sirena avvisa tutti e il gestore dell'emergenza è stato avvertito."
+      "istruzione": "Premi il pulsante rosso di allarme più vicino, prima di ogni altra cosa.",
+      "conseguenza": "La sirena ha avvisato tutti e il gestore dell'emergenza."
     },
-    "chiamare-soccorsi": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": "soccorsi-non-chiamati", "sequenza": false, "istruzione": "Prendi il telefono, chiama il 115 o il 112 e scegli cosa dire."},
-    "valutare-incendio": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": null, "sequenza": false, "istruzione": "Guarda il fuoco da lontano: puoi affrontarlo o devi evacuare?"},
+    "chiamare-soccorsi": {
+      "fase": "incendio",
+      "punti": 0,
+      "dopo": [],
+      "seSaltato": "soccorsi-non-chiamati",
+      "sequenza": false,
+      "istruzione": "Chiama il 115 o il 112 e dai tutti i dati: dove sei, che cosa succede, chi è coinvolto, in quale reparto, a che punto è il fuoco, che cosa brucia.",
+      "conseguenza": "I soccorsi sono partiti con le informazioni giuste."
+    },
     "togliere-tensione": {
       "fase": "incendio",
       "punti": 7,
       "dopo": [],
       "seSaltato": "alimentazione-non-intercettata",
       "sequenza": false,
-      "istruzione": "Togli la tensione dal quadro elettrico prima di spegnere.",
+      "istruzione": "Togli la corrente prima di spegnere.",
       "casi": [
-        {"se": ["situazione:ciabatta-imballaggi"], "istruzione": "La ciabatta è sotto tensione. Togli la corrente dal quadro generale, nel locale servizi, o dal quadro di zona più vicino."},
-        {"se": ["situazione:quadro-elettrico"], "istruzione": "Non toccare il quadro che brucia: togli la corrente dal quadro generale, nel locale servizi."}
+        {"se": ["situazione:ciabatta-imballaggi"], "istruzione": "Togli la corrente dal quadro generale, nel locale servizi, o dal quadro di zona più vicino, prima di spegnere."},
+        {"se": ["situazione:quadro-elettrico"], "istruzione": "Togli la corrente dal quadro generale, nel locale servizi, senza toccare il quadro che brucia."}
       ],
-      "togli": ["tensione"]
+      "togli": ["tensione"],
+      "conseguenza": "Senza tensione non c'è più il rischio di scossa."
     },
     "raggiungere-estintore": {
       "fase": "incendio",
@@ -71,12 +79,12 @@
       "dopo": [],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Leggi l'etichetta e prendi il mezzo adatto a questo fuoco.",
+      "istruzione": "Prendi l'estintore o il naspo adatto a ciò che brucia.",
       "casi": [
-        {"se": ["situazione:ciabatta-imballaggi"], "istruzione": "Brucia cartone vicino a un impianto elettrico. Leggi l'etichetta e scegli."},
-        {"se": ["situazione:cartone-uscita"], "istruzione": "Brucia solo cartone e non ci sono impianti elettrici vicini. Quale mezzo raffredda meglio?"},
-        {"se": ["situazione:solvente-versato"], "istruzione": "Brucia un liquido infiammabile, classe B. Leggi l'etichetta e scegli."},
-        {"se": ["situazione:quadro-elettrico"], "istruzione": "Brucia un impianto elettrico. Leggi l'etichetta: quale estintore si può usare?"}
+        {"se": ["situazione:ciabatta-imballaggi"], "istruzione": "Prendi un estintore a polvere: spegne il cartone e si può usare vicino agli impianti elettrici."},
+        {"se": ["situazione:cartone-uscita"], "istruzione": "Prendi il naspo: l'acqua spegne il cartone e raffredda le braci."},
+        {"se": ["situazione:solvente-versato"], "istruzione": "Prendi un estintore a schiuma, oppure a polvere: spengono i liquidi infiammabili."},
+        {"se": ["situazione:quadro-elettrico"], "istruzione": "Prendi un estintore a CO2, oppure a polvere: si possono usare sugli impianti elettrici."}
       ]
     },
     "preparare-mezzo": {
@@ -100,14 +108,23 @@
         {"se": ["situazione:quadro-elettrico"], "istruzione": "Mira alla base. Con la CO2 devi arrivare a circa 2 metri: il getto è corto."}
       ]
     },
-    "verificare-spegnimento": {"fase": "incendio", "punti": 5, "dopo": [], "seSaltato": "spegnimento-non-verificato", "sequenza": false, "istruzione": "Resta a guardare qualche secondo: ci sono ancora braci?"},
+    "verificare-spegnimento": {
+      "fase": "incendio",
+      "punti": 9,
+      "dopo": [],
+      "seSaltato": "spegnimento-non-verificato",
+      "sequenza": false,
+      "istruzione": "Resta qualche secondo a guardare che non ci siano più braci.",
+      "conseguenza": "Le braci erano spente: il fuoco non è ripartito."
+    },
     "assistere-collega": {
       "fase": "evacuazione",
-      "punti": 3,
+      "punti": 5,
       "dopo": [],
       "seSaltato": "collega-abbandonato",
       "sequenza": false,
-      "istruzione": "Un collega è in difficoltà: calmalo e portalo con te fuori dalla zona dell'incendio."
+      "istruzione": "Raggiungi il collega in difficoltà, toccagli una spalla e portalo in salvo con te.",
+      "conseguenza": "Il collega è uscito con te."
     },
     "chiudere-porte": {
       "fase": "evacuazione",
@@ -115,19 +132,36 @@
       "dopo": [],
       "seSaltato": "porte-non-chiuse",
       "sequenza": false,
-      "istruzione": "Quando siete passati tutti, chiudi la porta tagliafuoco per fermare il fumo."
+      "istruzione": "Chiudi la porta tagliafuoco quando siete passati tutti.",
+      "conseguenza": "La porta chiusa ha fermato il fumo."
     },
     "raggiungere-uscita": {
       "fase": "evacuazione",
-      "punti": 1,
+      "punti": 5,
       "dopo": ["dare-allarme", "chiamare-soccorsi", "verificare-spegnimento", "assistere-collega", "chiudere-porte"],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Esci a piedi da un'uscita libera, camminando basso sotto il fumo. Non usare il montacarichi.",
+      "istruzione": "Esci a piedi da un'uscita libera, stando basso sotto il fumo, senza usare il montacarichi.",
       "casi": [{"se": ["!fatto:spegnere-incendio"], "percorso": "evacuazione"}]
     },
-    "fare-appello": {"fase": "evacuazione", "punti": 0, "dopo": ["raggiungere-uscita"], "seSaltato": null, "sequenza": false, "istruzione": "Vai al punto di raccolta e fai l'appello. Non rientrare."},
-    "informare-vigili-del-fuoco": {"fase": "evacuazione", "punti": 0, "dopo": ["fare-appello"], "seSaltato": null, "sequenza": false, "istruzione": "Sono arrivati i Vigili del Fuoco: come puoi aiutarli?"}
+    "fare-appello": {
+      "fase": "evacuazione",
+      "punti": 3,
+      "dopo": ["raggiungere-uscita"],
+      "seSaltato": "appello-sbagliato",
+      "sequenza": false,
+      "istruzione": "Al punto di raccolta, segna sul tabellone chi è presente.",
+      "conseguenza": "Si è capito subito se mancava qualcuno."
+    },
+    "informare-vigili-del-fuoco": {
+      "fase": "evacuazione",
+      "punti": 2,
+      "dopo": ["fare-appello"],
+      "seSaltato": null,
+      "sequenza": false,
+      "istruzione": "Consegna la planimetria ai Vigili del Fuoco.",
+      "conseguenza": "Conoscendo i luoghi, i Vigili del Fuoco sono entrati dalla parte giusta."
+    }
   },
   "scelte": {
     "informazioni-chiamata": {
@@ -135,49 +169,16 @@
       "se": ["!percorso:controllo"],
       "completa": "chiamare-soccorsi",
       "seIncompleta": "chiamata-incompleta",
-      "conseguenzaIncompleta": "Hai dimenticato qualcosa: i soccorsi devono sapere dove andare, cosa brucia e se ci sono persone in pericolo.",
+      "conseguenzaIncompleta": "Hai chiuso la telefonata prima di dare tutti i dati: i soccorsi devono sapere dove andare, che cosa brucia, a che punto è il fuoco e se ci sono persone in pericolo.",
       "opzioni": {
-        "indirizzo-e-telefono": {"etichetta": "Indirizzo e numero di telefono", "corretta": true, "punti": 2, "conseguenza": "Così sanno dove andare e possono richiamarti."},
-        "tipo-emergenza": {"etichetta": "È un incendio", "corretta": true, "punti": 2, "conseguenza": "Così mandano la squadra giusta."},
-        "persone-coinvolte": {"etichetta": "C'è un collega in difficoltà", "corretta": true, "punti": 2, "conseguenza": "Le persone vengono prima di tutto."},
-        "reparto-coinvolto": {"etichetta": "In quale zona del magazzino", "corretta": true, "punti": 2, "conseguenza": "Così non perdono tempo a cercare il punto."},
-        "stadio-evento": {"etichetta": "Quanto è esteso il fuoco", "corretta": true, "punti": 2, "conseguenza": "Così capiscono quanti mezzi servono."},
-        "materiali-coinvolti": {"etichetta": "Che materiale sta bruciando", "corretta": true, "punti": 2, "conseguenza": "Così scelgono come spegnerlo e a che distanza fermarsi."},
-        "valore-merce": {"etichetta": "Quanto vale la merce", "corretta": false, "errore": "chiamata-incompleta", "conseguenza": "Ai soccorsi non serve: fai perdere tempo."},
-        "colpevole": {"etichetta": "Di chi è la colpa", "corretta": false, "errore": "chiamata-incompleta", "conseguenza": "Non è il momento: adesso contano le persone e il luogo."}
+        "indirizzo-e-telefono": {"etichetta": "Dove siamo e a quale numero richiamarci", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano dove andare e come richiamarti."},
+        "tipo-emergenza": {"etichetta": "Che cosa succede: un incendio", "corretta": true, "punti": 2, "conseguenza": "I soccorsi hanno mandato la squadra giusta."},
+        "persone-coinvolte": {"etichetta": "Chi è in difficoltà: un collega", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano che c'era una persona da aiutare."},
+        "reparto-coinvolto": {"etichetta": "In quale reparto brucia", "corretta": true, "punti": 2, "conseguenza": "I soccorsi non hanno perso tempo a cercare il punto."},
+        "stadio-evento": {"etichetta": "A che punto è il fuoco", "corretta": true, "punti": 2, "conseguenza": "I soccorsi hanno capito quanti mezzi servivano."},
+        "materiali-coinvolti": {"etichetta": "Che cosa sta bruciando", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano come spegnerlo e a che distanza fermarsi."}
       },
       "erroreUnaVolta": true
-    },
-    "intervenire-o-evacuare": {
-      "se": ["!percorso:controllo"],
-      "opzioni": {
-        "intervenire": {
-          "etichetta": "Provo a spegnerlo",
-          "corretta": true,
-          "punti": 8,
-          "completa": "valutare-incendio",
-          "conseguenza": "Il fuoco è ancora piccolo: puoi provare, tenendo l'uscita alle spalle.",
-          "casi": [
-            {
-              "se": ["fuoco-generalizzato"],
-              "corretta": false,
-              "punti": 0,
-              "errore": "valutazione-sbagliata",
-              "completa": null,
-              "conseguenza": "No: il fuoco è troppo esteso, un estintore non lo ferma. Devi uscire."
-            }
-          ]
-        },
-        "evacuare": {
-          "etichetta": "Evacuo subito",
-          "corretta": true,
-          "punti": 4,
-          "completa": "valutare-incendio",
-          "percorso": "evacuazione",
-          "conseguenza": "È una scelta prudente. Chiudi le porte vicine e porta fuori chi è con te.",
-          "casi": [{"se": ["fuoco-generalizzato"], "punti": 8, "conseguenza": "Giusto: quando il fuoco è troppo esteso, uscire è la scelta corretta."}]
-        }
-      }
     },
     "tipo-estintore": {
       "se": ["!percorso:controllo"],
@@ -187,43 +188,37 @@
           "etichetta": "Estintore a polvere",
           "corretta": true,
           "punti": 15,
-          "conseguenza": "Giusto: la polvere spegne il cartone e si può usare vicino agli impianti elettrici.",
+          "conseguenza": "Hai usato la polvere: spegne il cartone e si può usare vicino agli impianti elettrici. Era la scelta migliore.",
           "casi": [
             {
               "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
-              "conseguenza": "Il fuoco è troppo esteso: con questo non lo fermi. Lascialo ed esci."
+              "conseguenza": "Hai affrontato una scaffalatura già tutta in fiamme: nessun estintore la ferma. Si doveva uscire subito."
             },
             {
               "se": ["fuoco-generalizzato"],
               "corretta": false,
               "punti": 0,
               "errore": "valutazione-sbagliata",
-              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
+              "conseguenza": "Hai cominciato a spruzzare quando il fuoco era ormai troppo esteso: il getto non serviva più. Si doveva uscire."
             },
             {
               "se": ["situazione:cartone-uscita"],
               "corretta": true,
               "punti": 12,
               "errore": null,
-              "conseguenza": "Va bene: la polvere spegne il cartone. Il naspo però raffredda meglio le braci."
+              "conseguenza": "Hai usato la polvere sul cartone: spegne, ma il naspo raffredda meglio le braci."
             },
             {
               "se": ["situazione:solvente-versato"],
               "corretta": true,
               "punti": 12,
               "errore": null,
-              "conseguenza": "Va bene: la polvere spegne i liquidi infiammabili. La schiuma però impedisce meglio che ripartano."
+              "conseguenza": "Hai usato la polvere sul solvente: spegne, ma la schiuma impedisce meglio che il fuoco riparta."
             },
-            {
-              "se": ["situazione:quadro-elettrico"],
-              "corretta": true,
-              "punti": 10,
-              "errore": null,
-              "conseguenza": "Va bene: la polvere si può usare sugli impianti elettrici, ma può danneggiare il quadro."
-            }
+            {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 10, "errore": null, "conseguenza": "Hai usato la polvere sul quadro: si può, ma può danneggiarlo."}
           ]
         },
         "co2": {
@@ -231,45 +226,57 @@
           "corretta": false,
           "punti": 0,
           "errore": "estinguente-non-adatto",
-          "conseguenza": "Le fiamme calano, ma le braci del cartone restano accese e il fuoco riparte. Serve un altro estinguente.",
+          "conseguenza": "Hai usato la CO2 sul cartone: le fiamme sono calate, ma le braci sono rimaste accese e il fuoco è ripartito.",
           "casi": [
             {
               "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
-              "conseguenza": "Il fuoco è troppo esteso: con questo non lo fermi. Lascialo ed esci."
+              "conseguenza": "Hai affrontato una scaffalatura già tutta in fiamme: nessun estintore la ferma. Si doveva uscire subito."
             },
             {
               "se": ["fuoco-generalizzato"],
               "corretta": false,
               "punti": 0,
               "errore": "valutazione-sbagliata",
-              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
+              "conseguenza": "Hai cominciato a spruzzare quando il fuoco era ormai troppo esteso: il getto non serviva più. Si doveva uscire."
             },
-            {"se": ["situazione:solvente-versato"], "corretta": true, "punti": 8, "errore": null, "conseguenza": "Si può usare sui liquidi, ma è meno efficace e devi avvicinarti molto."},
-            {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 15, "errore": null, "conseguenza": "Giusto: la CO2 non conduce la corrente e non rovina il quadro."}
+            {
+              "se": ["situazione:solvente-versato"],
+              "corretta": true,
+              "punti": 8,
+              "errore": null,
+              "conseguenza": "Hai usato la CO2 sul solvente: si può, ma è meno efficace e costringe ad avvicinarsi molto."
+            },
+            {
+              "se": ["situazione:quadro-elettrico"],
+              "corretta": true,
+              "punti": 15,
+              "errore": null,
+              "conseguenza": "Hai usato la CO2 sul quadro: non conduce la corrente e non lo rovina. Era la scelta migliore."
+            }
           ]
         },
         "schiuma": {
           "etichetta": "Estintore a schiuma",
           "corretta": true,
           "punti": 8,
-          "conseguenza": "Funziona solo perché hai tolto la tensione. Vicino a un impianto elettrico la polvere è più sicura.",
+          "conseguenza": "Hai usato la schiuma dopo aver tolto la tensione: ha funzionato, ma vicino a un impianto elettrico la polvere è più sicura.",
           "casi": [
             {
               "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
-              "conseguenza": "Il fuoco è troppo esteso: con questo non lo fermi. Lascialo ed esci."
+              "conseguenza": "Hai affrontato una scaffalatura già tutta in fiamme: nessun estintore la ferma. Si doveva uscire subito."
             },
             {
               "se": ["tensione"],
               "corretta": false,
               "punti": 0,
               "errore": "estinguente-conduttivo-su-tensione",
-              "conseguenza": "La schiuma contiene acqua e conduce la corrente: rischi una scossa.",
+              "conseguenza": "Hai usato la schiuma con la corrente ancora attaccata: contiene acqua, conduce e si rischia una scossa mortale.",
               "imposta": ["scarica-conduttiva"]
             },
             {
@@ -277,28 +284,28 @@
               "corretta": false,
               "punti": 0,
               "errore": "valutazione-sbagliata",
-              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
+              "conseguenza": "Hai cominciato a spruzzare quando il fuoco era ormai troppo esteso: il getto non serviva più. Si doveva uscire."
             },
             {
               "se": ["situazione:cartone-uscita"],
               "corretta": true,
               "punti": 10,
               "errore": null,
-              "conseguenza": "Va bene: qui non c'è tensione e la schiuma soffoca il fuoco. Il naspo è più efficace."
+              "conseguenza": "Hai usato la schiuma sul cartone: ha soffocato il fuoco, ma il naspo è più efficace."
             },
             {
               "se": ["situazione:solvente-versato"],
               "corretta": true,
               "punti": 15,
               "errore": null,
-              "conseguenza": "Giusto: la schiuma copre il liquido e gli toglie l'aria. È la scelta migliore per la classe B."
+              "conseguenza": "Hai usato la schiuma sul solvente: copre il liquido e gli toglie l'aria. Era la scelta migliore."
             },
             {
               "se": ["situazione:quadro-elettrico"],
               "corretta": false,
               "punti": 0,
               "errore": "estinguente-non-adatto",
-              "conseguenza": "La schiuma non si usa sui quadri elettrici, neanche a corrente staccata: servono CO2 o polvere."
+              "conseguenza": "Hai usato la schiuma sul quadro: non è adatta, neanche a corrente staccata. Servivano CO2 o polvere."
             }
           ]
         },
@@ -306,21 +313,21 @@
           "etichetta": "Naspo",
           "corretta": true,
           "punti": 15,
-          "conseguenza": "Giusto: su carta e cartone l'acqua è l'estinguente migliore, perché raffredda anche le braci.",
+          "conseguenza": "Hai usato il naspo sul cartone: l'acqua è l'estinguente migliore, perché raffredda anche le braci.",
           "casi": [
             {
               "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
-              "conseguenza": "Il fuoco è troppo esteso: con questo non lo fermi. Lascialo ed esci."
+              "conseguenza": "Hai affrontato una scaffalatura già tutta in fiamme: nessun estintore la ferma. Si doveva uscire subito."
             },
             {
               "se": ["tensione"],
               "corretta": false,
               "punti": 0,
               "errore": "estinguente-conduttivo-su-tensione",
-              "conseguenza": "L'acqua conduce la corrente: rischi una scossa.",
+              "conseguenza": "Hai usato l'acqua con la corrente ancora attaccata: l'acqua conduce e si rischia una scossa mortale.",
               "imposta": ["scarica-conduttiva"]
             },
             {
@@ -328,28 +335,28 @@
               "corretta": false,
               "punti": 0,
               "errore": "acqua-su-liquido-infiammabile",
-              "conseguenza": "Il getto pieno d'acqua sparge il solvente in fiamme: la pozza si allarga."
+              "conseguenza": "Hai usato il getto pieno d'acqua sul solvente: ha sparso il liquido in fiamme e la pozza si è allargata."
             },
             {
               "se": ["fuoco-generalizzato"],
               "corretta": false,
               "punti": 0,
               "errore": "valutazione-sbagliata",
-              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
+              "conseguenza": "Hai cominciato a spruzzare quando il fuoco era ormai troppo esteso: il getto non serviva più. Si doveva uscire."
             },
             {
               "se": ["situazione:ciabatta-imballaggi"],
               "corretta": true,
               "punti": 8,
               "errore": null,
-              "conseguenza": "L'acqua spegne bene il cartone, ma qui va bene solo perché hai tolto la tensione."
+              "conseguenza": "Hai usato il naspo dopo aver tolto la tensione: l'acqua spegne bene il cartone, ma solo a corrente staccata."
             },
             {
               "se": ["situazione:quadro-elettrico"],
               "corretta": false,
               "punti": 0,
               "errore": "estinguente-non-adatto",
-              "conseguenza": "L'acqua non si usa sui quadri elettrici, neanche a corrente staccata: servono CO2 o polvere."
+              "conseguenza": "Hai usato l'acqua sul quadro: non è adatta, neanche a corrente staccata. Servivano CO2 o polvere."
             }
           ]
         }
@@ -358,92 +365,44 @@
     "direzione-getto": {
       "se": ["fatto:preparare-mezzo"],
       "opzioni": {
-        "base": {"etichetta": "Alla base delle fiamme", "corretta": true, "punti": 10, "conseguenza": "Giusto: colpendo la base spegni ciò che brucia."},
+        "base": {"etichetta": "Alla base delle fiamme", "corretta": true, "punti": 10, "conseguenza": "Hai colpito la base delle fiamme, cioè ciò che brucia."},
         "fiamme": {
           "etichetta": "Al centro delle fiamme",
           "corretta": false,
           "errore": "getto-non-alla-base",
-          "conseguenza": "Il getto attraversa le fiamme e il fuoco riprende dalla base. Mira più in basso."
+          "conseguenza": "Hai spruzzato al centro delle fiamme: il getto le ha attraversate e il fuoco è continuato dalla base."
         },
-        "fumo": {"etichetta": "Verso il fumo", "corretta": false, "errore": "getto-non-alla-base", "conseguenza": "Così sposti solo il fumo e sprechi l'estinguente. Mira alla base."}
-      }
-    },
-    "dialogo-collega": {
-      "se": ["!percorso:controllo"],
-      "opzioni": {
-        "rassicurare": {"etichetta": "«Stai calmo, usciamo insieme.»", "corretta": true, "punti": 2, "conseguenza": "Il collega si calma e ti segue."},
-        "allarmare": {"etichetta": "«Scappa, brucia tutto!»", "corretta": false, "errore": "panico-trasmesso", "conseguenza": "Il collega va nel panico e si blocca. Parlagli con calma."}
-      }
-    },
-    "esito-appello": {
-      "se": ["fatto:raggiungere-uscita"],
-      "opzioni": {
-        "tutti-presenti": {
-          "etichetta": "Ci siamo tutti",
-          "corretta": true,
-          "punti": 3,
-          "completa": "fare-appello",
-          "conseguenza": "Giusto: nessuno è rimasto dentro.",
-          "casi": [{"se": ["!fatto:assistere-collega"], "corretta": false, "punti": 0, "errore": "appello-sbagliato", "completa": null, "conseguenza": "Conta di nuovo: manca il collega."}]
-        },
-        "manca-qualcuno": {
-          "etichetta": "Manca qualcuno",
+        "fumo": {
+          "etichetta": "Verso il fumo",
           "corretta": false,
-          "errore": "appello-sbagliato",
-          "conseguenza": "Conta di nuovo: il collega è qui con te.",
-          "casi": [
-            {
-              "se": ["!fatto:assistere-collega"],
-              "corretta": true,
-              "punti": 3,
-              "errore": null,
-              "completa": "fare-appello",
-              "conseguenza": "Giusto: avvisa i Vigili del Fuoco che una persona è ancora dentro. Non rientrare tu."
-            }
-          ]
-        }
-      }
-    },
-    "aiuto-vigili-del-fuoco": {
-      "se": ["fatto:fare-appello"],
-      "opzioni": {
-        "descrivere-luoghi": {
-          "etichetta": "Descrivo il magazzino: accessi, quadri, dove brucia, chi manca",
-          "corretta": true,
-          "punti": 2,
-          "completa": "informare-vigili-del-fuoco",
-          "conseguenza": "Giusto: la cosa più utile che puoi dare è la conoscenza dei luoghi."
-        },
-        "non-dire-nulla": {"etichetta": "Mi allontano, ora tocca a loro", "corretta": false, "errore": "vigili-non-informati", "conseguenza": "Loro non conoscono il magazzino: le tue indicazioni servono."},
-        "rientrare-con-loro": {
-          "etichetta": "Rientro con loro per fare strada",
-          "corretta": false,
-          "errore": "vigili-non-informati",
-          "conseguenza": "Non si rientra finché l'edificio non è di nuovo sicuro. Spiega la strada da fuori."
+          "errore": "getto-non-alla-base",
+          "conseguenza": "Hai spruzzato nel fumo: hai consumato l'estinguente senza toccare ciò che bruciava."
         }
       }
     }
   },
   "errori": {
-    "estinguente-conduttivo-su-tensione": {"conseguenza": "Schiuma e acqua conducono la corrente: su un impianto sotto tensione rischi una scossa mortale.", "ripetibile": false},
-    "acqua-su-liquido-infiammabile": {"conseguenza": "Il getto pieno d'acqua sparge il liquido che brucia e allarga l'incendio.", "ripetibile": false},
-    "via-di-fuga-non-garantita": {"conseguenza": "Le fiamme sono tra te e l'uscita: potresti restare bloccato. Spostati.", "ripetibile": false},
-    "fuoco-generalizzato-affrontato": {"conseguenza": "Il fuoco è troppo esteso per un estintore. Lascia tutto ed esci.", "ripetibile": false},
-    "montacarichi-usato": {"conseguenza": "Durante un incendio il montacarichi può bloccarsi o riempirsi di fumo. Usa le scale o vai a piedi.", "ripetibile": false},
-    "collega-abbandonato": {"conseguenza": "Sei uscito lasciando dentro una persona in difficoltà.", "ripetibile": false},
-    "rientro-prima-cessato-allarme": {"conseguenza": "Non si rientra finché l'edificio non è di nuovo sicuro.", "ripetibile": false},
-    "allarme-non-dato": {"conseguenza": "Non hai dato l'allarme: gli altri non sanno che c'è un incendio.", "ripetibile": false},
-    "alimentazione-non-intercettata": {"conseguenza": "La tensione è ancora presente: andava tolta prima di spegnere.", "ripetibile": false},
-    "soccorsi-non-chiamati": {"conseguenza": "Sei uscito senza chiamare i soccorsi.", "ripetibile": false},
-    "liquido-proiettato": {"conseguenza": "Sei troppo vicino: il getto fa schizzare il liquido in fiamme. Fai un passo indietro.", "ripetibile": false},
-    "getto-su-persona": {"conseguenza": "Mai dirigere il getto contro una persona.", "ripetibile": false},
-    "spegnimento-non-verificato": {"conseguenza": "Te ne sei andato senza controllare: le braci possono riaccendere il fuoco.", "ripetibile": false},
-    "porte-non-chiuse": {"conseguenza": "La porta tagliafuoco è rimasta aperta: il fumo passa.", "ripetibile": false},
-    "pericoli-non-segnalati": {"conseguenza": "Nel giro hai segnalato meno di due pericoli su quattro.", "ripetibile": false}
+    "estinguente-conduttivo-su-tensione": {"conseguenza": "Schiuma e acqua conducono la corrente: su un impianto sotto tensione si rischia una scossa mortale.", "ripetibile": false},
+    "acqua-su-liquido-infiammabile": {"conseguenza": "Il getto pieno d'acqua ha sparso il liquido in fiamme e ha allargato l'incendio.", "ripetibile": false},
+    "via-di-fuga-non-garantita": {"conseguenza": "Hai spruzzato con le fiamme tra te e l'uscita: potevi restare bloccato. L'uscita va tenuta alle spalle.", "ripetibile": false},
+    "fuoco-generalizzato-affrontato": {"conseguenza": "Hai continuato a combattere un fuoco troppo esteso invece di uscire.", "ripetibile": false},
+    "montacarichi-usato": {"conseguenza": "Hai usato il montacarichi: durante un incendio può bloccarsi o riempirsi di fumo.", "ripetibile": false},
+    "collega-abbandonato": {"conseguenza": "Sei uscito lasciando dentro un collega in difficoltà.", "ripetibile": false},
+    "rientro-prima-cessato-allarme": {"conseguenza": "Sei rientrato prima che l'edificio fosse di nuovo sicuro.", "ripetibile": false},
+    "allarme-non-dato": {"conseguenza": "Hai cominciato a spegnere o sei uscito senza dare l'allarme: gli altri non sapevano dell'incendio.", "ripetibile": false},
+    "alimentazione-non-intercettata": {"conseguenza": "Hai cominciato a spegnere con la corrente ancora attaccata: andava tolta prima.", "ripetibile": false},
+    "soccorsi-non-chiamati": {"conseguenza": "Sei uscito senza aver chiamato i soccorsi.", "ripetibile": false},
+    "liquido-proiettato": {"conseguenza": "Hai spruzzato da troppo vicino: il getto ha fatto schizzare il liquido in fiamme. Servono almeno 3 metri.", "ripetibile": false},
+    "getto-su-persona": {"conseguenza": "Hai diretto il getto contro una persona: non si fa mai.", "ripetibile": false},
+    "spegnimento-non-verificato": {"conseguenza": "Te ne sei andato senza controllare le braci: il fuoco è ripartito.", "ripetibile": false},
+    "porte-non-chiuse": {"conseguenza": "Hai lasciato aperta la porta tagliafuoco: il fumo è passato nella zona accanto.", "ripetibile": false},
+    "pericoli-non-segnalati": {"conseguenza": "Nel giro di controllo hai sistemato meno di due pericoli su quattro.", "ripetibile": false},
+    "appello-sbagliato": {"conseguenza": "Non hai fatto l'appello, oppure hai segnato presente chi non c'era: così non si sa se qualcuno è rimasto dentro.", "ripetibile": false},
+    "vigili-non-informati": {"conseguenza": "Non hai dato la planimetria ai Vigili del Fuoco: non conoscevano i luoghi e hanno perso tempo.", "ripetibile": false}
   },
   "zone": {
-    "zona-fumo-denso": {"conseguenza": "Sei nel fumo denso: si respira male e non si vede. Torna indietro e stai basso."},
-    "uscita-invasa-dal-fumo": {"conseguenza": "Questa uscita è piena di fumo. Usane un'altra."}
+    "zona-fumo-denso": {"conseguenza": "Sei entrato nel fumo denso: si respira male e non si vede."},
+    "uscita-invasa-dal-fumo": {"conseguenza": "Hai preso un'uscita piena di fumo: ne serviva un'altra."}
   },
   "postazioni": {
     "PE1": ["polvere", "co2"],
@@ -459,7 +418,7 @@
   "situazioni": {
     "ciabatta-imballaggi": {
       "apprendimento": "Affrontare un fuoco di cartone vicino a un impianto elettrico: allarme, tensione, estintore adatto, evacuazione.",
-      "avvio": "Da una postazione di lavoro esce fumo: una ciabatta ha incendiato uno scatolone.",
+      "avvio": "Una ciabatta sovraccarica ha incendiato uno scatolone.",
       "percorsi": {
         "controllo": [
           "segnalare-multipresa",
@@ -468,7 +427,6 @@
           "segnalare-estintore-coperto",
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "togliere-tensione",
           "raggiungere-estintore",
           "preparare-mezzo",
@@ -483,7 +441,6 @@
         "intervento": [
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "togliere-tensione",
           "raggiungere-estintore",
           "preparare-mezzo",
@@ -495,9 +452,24 @@
           "fare-appello",
           "informare-vigili-del-fuoco"
         ],
-        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "valutare-incendio", "assistere-collega", "chiudere-porte", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"]
+        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "chiudere-porte", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"],
+        "chiusura-intervento": [
+          "dare-allarme",
+          "chiamare-soccorsi",
+          "togliere-tensione",
+          "raggiungere-estintore",
+          "preparare-mezzo",
+          "spegnere-incendio",
+          "verificare-spegnimento",
+          "assistere-collega",
+          "chiudere-porte",
+          "fare-appello",
+          "informare-vigili-del-fuoco",
+          "raggiungere-uscita"
+        ],
+        "chiusura-evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "chiudere-porte", "fare-appello", "informare-vigili-del-fuoco", "raggiungere-uscita"]
       },
-      "scelte": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"],
+      "scelte": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"],
       "fuoco": {
         "se": ["!percorso:controllo"],
         "iniziale": 0.2,
@@ -547,13 +519,16 @@
           "se": ["fuoco-generalizzato", "percorso:intervento"],
           "dopoS": 0,
           "percorso": "evacuazione",
-          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+          "messaggio": "Attenzione. L'incendio si sta estendendo. Lasciare subito l'edificio e raggiungere il punto di raccolta."
         },
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 0, "imposta": ["fuoco-affrontato"]},
         {"se": ["fuoco-affrontato"], "dopoS": 15, "imposta": ["tempo-scaduto"]},
         {"se": ["tempo-scaduto", "getto-attivo"], "dopoS": 0, "errore": "fuoco-generalizzato-affrontato"},
         {"se": ["getto-attivo", "fuoco-acceso", "!fatto:dare-allarme"], "dopoS": 1, "errore": "allarme-non-dato"},
-        {"se": ["getto-attivo", "fuoco-acceso", "tensione", "!scarica-conduttiva"], "dopoS": 1, "errore": "alimentazione-non-intercettata"}
+        {"se": ["getto-attivo", "fuoco-acceso", "tensione", "!scarica-conduttiva"], "dopoS": 1, "errore": "alimentazione-non-intercettata"},
+        {"se": ["fatto:raggiungere-uscita", "!fatto:fare-appello"], "dopoS": 180, "errore": "appello-sbagliato"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:intervento"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-intervento"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:evacuazione"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-evacuazione"}
       ],
       "varianti": [
         {
@@ -667,7 +642,7 @@
     },
     "cartone-uscita": {
       "apprendimento": "Spegnere con il naspo un fuoco di cartone e uscire da un'altra parte quando il fumo blocca l'uscita vicina.",
-      "avvio": "Un cumulo di cartone e rifiuti sta bruciando accanto a un'uscita.",
+      "avvio": "Un cumulo di cartone e rifiuti ha preso fuoco accanto a un'uscita.",
       "percorsi": {
         "controllo": [
           "segnalare-multipresa",
@@ -676,7 +651,6 @@
           "segnalare-estintore-coperto",
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "raggiungere-estintore",
           "preparare-mezzo",
           "spegnere-incendio",
@@ -689,7 +663,6 @@
         "intervento": [
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "raggiungere-estintore",
           "preparare-mezzo",
           "spegnere-incendio",
@@ -699,9 +672,22 @@
           "fare-appello",
           "informare-vigili-del-fuoco"
         ],
-        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "valutare-incendio", "assistere-collega", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"]
+        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"],
+        "chiusura-intervento": [
+          "dare-allarme",
+          "chiamare-soccorsi",
+          "raggiungere-estintore",
+          "preparare-mezzo",
+          "spegnere-incendio",
+          "verificare-spegnimento",
+          "assistere-collega",
+          "fare-appello",
+          "informare-vigili-del-fuoco",
+          "raggiungere-uscita"
+        ],
+        "chiusura-evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "fare-appello", "informare-vigili-del-fuoco", "raggiungere-uscita"]
       },
-      "scelte": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"],
+      "scelte": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"],
       "fuoco": {
         "se": ["!percorso:controllo"],
         "iniziale": 0.2,
@@ -751,12 +737,15 @@
           "se": ["fuoco-generalizzato", "percorso:intervento"],
           "dopoS": 0,
           "percorso": "evacuazione",
-          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+          "messaggio": "Attenzione. L'incendio si sta estendendo. Lasciare subito l'edificio e raggiungere il punto di raccolta."
         },
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 0, "imposta": ["fuoco-affrontato"]},
         {"se": ["fuoco-affrontato"], "dopoS": 15, "imposta": ["tempo-scaduto"]},
         {"se": ["tempo-scaduto", "getto-attivo"], "dopoS": 0, "errore": "fuoco-generalizzato-affrontato"},
-        {"se": ["getto-attivo", "fuoco-acceso", "!fatto:dare-allarme"], "dopoS": 1, "errore": "allarme-non-dato"}
+        {"se": ["getto-attivo", "fuoco-acceso", "!fatto:dare-allarme"], "dopoS": 1, "errore": "allarme-non-dato"},
+        {"se": ["fatto:raggiungere-uscita", "!fatto:fare-appello"], "dopoS": 180, "errore": "appello-sbagliato"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:intervento"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-intervento"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:evacuazione"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-evacuazione"}
       ],
       "varianti": [
         {
@@ -898,7 +887,7 @@
     },
     "scaffalatura-estesa": {
       "apprendimento": "Riconoscere un fuoco troppo esteso, non affrontarlo ed evacuare subito con il collega.",
-      "avvio": "Una scaffalatura è già in fiamme fino in alto e il fumo sta scendendo.",
+      "avvio": "Una scaffalatura era già in fiamme fino in alto.",
       "livelli": [0, 30, 50],
       "percorsi": {
         "controllo": [
@@ -908,16 +897,16 @@
           "segnalare-estintore-coperto",
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "assistere-collega",
           "chiudere-porte",
           "raggiungere-uscita",
           "fare-appello",
           "informare-vigili-del-fuoco"
         ],
-        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "valutare-incendio", "assistere-collega", "chiudere-porte", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"]
+        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "chiudere-porte", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"],
+        "chiusura-evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "chiudere-porte", "fare-appello", "informare-vigili-del-fuoco", "raggiungere-uscita"]
       },
-      "scelte": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"],
+      "scelte": ["informazioni-chiamata", "tipo-estintore"],
       "fuoco": {
         "se": ["!percorso:controllo"],
         "iniziale": 1,
@@ -961,7 +950,9 @@
           "dopoS": 0,
           "errore": "pericoli-non-segnalati",
           "imposta": ["giro-valutato"]
-        }
+        },
+        {"se": ["fatto:raggiungere-uscita", "!fatto:fare-appello"], "dopoS": 180, "errore": "appello-sbagliato"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:evacuazione"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-evacuazione"}
       ],
       "varianti": [
         {
@@ -1033,7 +1024,7 @@
     },
     "solvente-versato": {
       "apprendimento": "Spegnere un liquido infiammabile senza spargerlo.",
-      "avvio": "Una tanica perde solvente e la pozza ha preso fuoco nella zona merci.",
+      "avvio": "Una tanica ha perso solvente e la pozza ha preso fuoco.",
       "percorsi": {
         "controllo": [
           "segnalare-multipresa",
@@ -1042,7 +1033,6 @@
           "segnalare-estintore-coperto",
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "raggiungere-estintore",
           "preparare-mezzo",
           "spegnere-incendio",
@@ -1056,7 +1046,6 @@
         "intervento": [
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "raggiungere-estintore",
           "preparare-mezzo",
           "spegnere-incendio",
@@ -1067,9 +1056,23 @@
           "fare-appello",
           "informare-vigili-del-fuoco"
         ],
-        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "valutare-incendio", "assistere-collega", "chiudere-porte", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"]
+        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "chiudere-porte", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"],
+        "chiusura-intervento": [
+          "dare-allarme",
+          "chiamare-soccorsi",
+          "raggiungere-estintore",
+          "preparare-mezzo",
+          "spegnere-incendio",
+          "verificare-spegnimento",
+          "assistere-collega",
+          "chiudere-porte",
+          "fare-appello",
+          "informare-vigili-del-fuoco",
+          "raggiungere-uscita"
+        ],
+        "chiusura-evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "chiudere-porte", "fare-appello", "informare-vigili-del-fuoco", "raggiungere-uscita"]
       },
-      "scelte": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"],
+      "scelte": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"],
       "fuoco": {
         "se": ["!percorso:controllo"],
         "iniziale": 0.2,
@@ -1119,13 +1122,16 @@
           "se": ["fuoco-generalizzato", "percorso:intervento"],
           "dopoS": 0,
           "percorso": "evacuazione",
-          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+          "messaggio": "Attenzione. L'incendio si sta estendendo. Lasciare subito l'edificio e raggiungere il punto di raccolta."
         },
         {"se": ["getto-attivo", "getto-vicino"], "dopoS": 1, "errore": "liquido-proiettato"},
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 0, "imposta": ["fuoco-affrontato"]},
         {"se": ["fuoco-affrontato"], "dopoS": 15, "imposta": ["tempo-scaduto"]},
         {"se": ["tempo-scaduto", "getto-attivo"], "dopoS": 0, "errore": "fuoco-generalizzato-affrontato"},
-        {"se": ["getto-attivo", "fuoco-acceso", "!fatto:dare-allarme"], "dopoS": 1, "errore": "allarme-non-dato"}
+        {"se": ["getto-attivo", "fuoco-acceso", "!fatto:dare-allarme"], "dopoS": 1, "errore": "allarme-non-dato"},
+        {"se": ["fatto:raggiungere-uscita", "!fatto:fare-appello"], "dopoS": 180, "errore": "appello-sbagliato"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:intervento"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-intervento"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:evacuazione"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-evacuazione"}
       ],
       "varianti": [
         {
@@ -1182,7 +1188,7 @@
     },
     "quadro-elettrico": {
       "apprendimento": "Affrontare un quadro elettrico in fiamme: togliere tensione dal quadro generale e usare CO2 o polvere.",
-      "avvio": "Fumo e piccole fiamme escono da un quadro elettrico di zona.",
+      "avvio": "Un quadro elettrico di zona ha preso fuoco.",
       "percorsi": {
         "controllo": [
           "segnalare-multipresa",
@@ -1191,7 +1197,6 @@
           "segnalare-estintore-coperto",
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "togliere-tensione",
           "raggiungere-estintore",
           "preparare-mezzo",
@@ -1205,7 +1210,6 @@
         "intervento": [
           "dare-allarme",
           "chiamare-soccorsi",
-          "valutare-incendio",
           "togliere-tensione",
           "raggiungere-estintore",
           "preparare-mezzo",
@@ -1216,9 +1220,23 @@
           "fare-appello",
           "informare-vigili-del-fuoco"
         ],
-        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "valutare-incendio", "assistere-collega", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"]
+        "evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "raggiungere-uscita", "fare-appello", "informare-vigili-del-fuoco"],
+        "chiusura-intervento": [
+          "dare-allarme",
+          "chiamare-soccorsi",
+          "togliere-tensione",
+          "raggiungere-estintore",
+          "preparare-mezzo",
+          "spegnere-incendio",
+          "verificare-spegnimento",
+          "assistere-collega",
+          "fare-appello",
+          "informare-vigili-del-fuoco",
+          "raggiungere-uscita"
+        ],
+        "chiusura-evacuazione": ["dare-allarme", "chiamare-soccorsi", "assistere-collega", "fare-appello", "informare-vigili-del-fuoco", "raggiungere-uscita"]
       },
-      "scelte": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"],
+      "scelte": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"],
       "fuoco": {
         "se": ["!percorso:controllo"],
         "iniziale": 0.2,
@@ -1268,13 +1286,16 @@
           "se": ["fuoco-generalizzato", "percorso:intervento"],
           "dopoS": 0,
           "percorso": "evacuazione",
-          "messaggio": "Il fuoco è troppo esteso: estintori e naspo non bastano più. Esci e porta fuori chi è con te."
+          "messaggio": "Attenzione. L'incendio si sta estendendo. Lasciare subito l'edificio e raggiungere il punto di raccolta."
         },
         {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 0, "imposta": ["fuoco-affrontato"]},
         {"se": ["fuoco-affrontato"], "dopoS": 15, "imposta": ["tempo-scaduto"]},
         {"se": ["tempo-scaduto", "getto-attivo"], "dopoS": 0, "errore": "fuoco-generalizzato-affrontato"},
         {"se": ["getto-attivo", "fuoco-acceso", "!fatto:dare-allarme"], "dopoS": 1, "errore": "allarme-non-dato"},
-        {"se": ["getto-attivo", "fuoco-acceso", "tensione", "!scarica-conduttiva"], "dopoS": 1, "errore": "alimentazione-non-intercettata"}
+        {"se": ["getto-attivo", "fuoco-acceso", "tensione", "!scarica-conduttiva"], "dopoS": 1, "errore": "alimentazione-non-intercettata"},
+        {"se": ["fatto:raggiungere-uscita", "!fatto:fare-appello"], "dopoS": 180, "errore": "appello-sbagliato"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:intervento"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-intervento"},
+        {"se": ["fatto:raggiungere-uscita", "percorso:evacuazione"], "dopoS": 180, "errore": "vigili-non-informati", "percorso": "chiusura-evacuazione"}
       ],
       "varianti": [
         {
@@ -1329,37 +1350,37 @@
     {
       "id": "triangolo-del-fuoco",
       "titolo": "Il triangolo del fuoco",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 1, vicino a PE2",
       "testo": "Servono combustibile, ossigeno e calore: se ne manca uno, il fuoco si spegne. Si può togliere il combustibile, l'aria o il calore, oppure bloccare la reazione con la polvere."
     },
     {
       "id": "classi-di-fuoco",
       "titolo": "Le classi di fuoco",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 1, vicino a PE2",
       "testo": "A: solidi che fanno brace. B: liquidi. C: gas. D: metalli. F: oli e grassi da cucina. Gli impianti elettrici non hanno una classe propria: si usano polvere o CO2."
     },
     {
       "id": "fuochi-speciali",
       "titolo": "Fuochi che qui non trovi",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 1, vicino a PE2",
       "testo": "Gas: prima chiudi la valvola, poi spegni, altrimenti rischi un'esplosione. Metalli: solo polveri speciali. Oli da cucina: solo estintori di classe F; polvere e CO2 sono pericolose."
     },
     {
       "id": "inneschi",
       "titolo": "Come parte un incendio",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 1, vicino a PE2",
       "testo": "Da una fiamma o una scintilla, dal calore di qualcosa che brucia vicino, dallo sfregamento di due parti, oppure da solo, come gli stracci sporchi d'olio."
     },
     {
       "id": "fasi-incendio",
       "titolo": "Come cresce un incendio",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 1, vicino a PE2",
       "testo": "Ignizione, propagazione, incendio generalizzato, estinzione. Un estintore serve solo all'inizio: dopo si esce."
     },
     {
       "id": "rischio",
       "titolo": "Rischio e prevenzione",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 2, negli imballaggi vicino a U5",
       "testo": "Rischio = probabilità per gravità. Pochi infiammabili e lontani dalle uscite, prese non sovraccariche, niente fumo né fonti di calore vicino alla merce, aree poco usate pulite e chiuse agli estranei."
     },
     {
@@ -1401,7 +1422,7 @@
     {
       "id": "protezione-attiva",
       "titolo": "Chi aiuta contro il fuoco",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 3, vicino a U2",
       "testo": "Protezione passiva: muri, porte e distanze. Protezione attiva: estintori, naspi, rivelatori, allarmi, spruzzatori automatici ed evacuatori di fumo."
     },
     {
@@ -1414,24 +1435,24 @@
       "id": "piano-emergenza",
       "titolo": "Il piano di emergenza",
       "dove": "Accanto a PT1",
-      "testo": "Dice chi fa cosa e vale anche per clienti, visitatori e ditte esterne. Si avvisa il gestore dell'emergenza, si chiama il 115 o il 112, si aiuta chi è in difficoltà e si esce. Le persone vengono prima delle cose."
+      "testo": "Dice chi fa cosa e vale anche per clienti, visitatori e ditte esterne. Si avvisa il gestore dell'emergenza, si chiama il 115 o il 112, si resta calmi, si aiuta chi è in difficoltà e si esce. Le persone vengono prima delle cose."
     },
     {
       "id": "protezione-respiro",
       "titolo": "Protezioni e respiro",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 3, vicino a U2",
       "testo": "Indossa i dispositivi di protezione previsti. La maschera a filtro funziona solo se nell'aria c'è almeno il 17% di ossigeno; se non sai cosa c'è, serve l'autorespiratore. Senza protezioni, nel fumo non si entra."
     },
     {
       "id": "registro",
       "titolo": "Controlli e registro",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 2, negli imballaggi vicino a U5",
       "testo": "Estintori, naspi, porte e uscite si controllano spesso. Controlli e manutenzioni si scrivono nel registro antincendio."
     },
     {
       "id": "gas-leggeri-pesanti",
       "titolo": "Gas leggeri e pesanti",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 3, vicino a U2",
       "testo": "Il metano è più leggero dell'aria e sale. Il GPL è più pesante: resta in basso ed entra in cunicoli e aperture a livello del pavimento."
     },
     {
@@ -1443,13 +1464,13 @@
     {
       "id": "calore-dei-materiali",
       "titolo": "Quanto calore dà un materiale",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 2, negli imballaggi vicino a U5",
       "testo": "Si chiama potere calorifico. A parità di peso la benzina dà più del doppio del calore di carta e legno: circa 45 megajoule al chilo contro circa 20."
     },
     {
       "id": "reazione-al-fuoco",
       "titolo": "Reazione al fuoco",
-      "dove": "Bacheca del corso, vicino a PE2",
+      "dove": "Bacheca 2, negli imballaggi vicino a U5",
       "testo": "Dice quanto un materiale partecipa all'incendio, con classi da 0 a 5: la classe 0 non brucia, la 5 è la peggiore. Conta per rivestimenti, arredi, tende e tessuti."
     }
   ]
