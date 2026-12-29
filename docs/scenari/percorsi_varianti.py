@@ -46,14 +46,23 @@ def mappa(no):
 def cella(M,p,oltre=1.3):
     ids,_=M;d=np.hypot(CX-p[0],CY-p[1]);d[ids<0]=9e9;k=np.argmin(d);assert d.flat[k]<=oltre,('punto irraggiungibile',p,d.flat[k]);return ids.flat[k]
 def da(M,p): return dijkstra(M[1],directed=False,indices=cella(M,p))
-def vista(a,b,k):
+def vista(a,b,k,salta=0,vicino=1.6):
     n=int(np.hypot(a[0]-b[0],a[1]-b[1])*20);bl=P[k].get('blocco')
     for t in np.linspace(0,1,n+2)[1:-1]:
         x,y=a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t
-        if np.hypot(x-b[0],y-b[1])<1.6: break
+        if salta and np.hypot(x-a[0],y-a[1])<salta: continue
+        if np.hypot(x-b[0],y-b[1])<vicino: break
         if pieno[int((y+OY)*S),int((x+OX)*S)]: return False
     return True
 righe=[];stampa=[]
+# Acqua e schiuma lontane dalla corrente: 6 m di getto più mezzo cumulo. Per le taniche vale se non c'è un muro in mezzo.
+for k,v in P.items():
+    if v['tipo'] not in('cumulo','taniche') or v.get('innesco')==False: continue
+    mezzo={'RF1':2.25,'RF2':1.05}.get(k,v.get('blocco',[0,0,2.8])[2]/2)
+    for e,w in P.items():
+        if w['tipo'] not in('ciabatta','quadro','comando'): continue
+        d=float(np.hypot(v['x']-w['x'],v['d']-w['d']))
+        if d<6+mezzo and (v['tipo']=='cumulo' or vista((v['x'],v['d']),(w['x'],w['d']),e,2.2,.1 if w['tipo']=='quadro' else 1.6)): stampa.append((k,(f'corrente troppo vicina: {e} a {d:.1f} m, minimo {6+mezzo:.1f}',)))
 aperta=mappa(np.zeros_like(base))
 for sid,s in r['situazioni'].items():
     for v in s['varianti']:

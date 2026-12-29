@@ -11,7 +11,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Estintore a schiuma, rosso, con manometro ed etichetta «non utilizzare su apparecchiature elettriche sotto tensione» | Spina, leva, tubo con ugello | PE2–PE5 | come sopra, opzione `schiuma` | 1 |
 | Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
-| Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico | 1 |
+| Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
 | Telefono aziendale | Nessuno | In mano o alla cintura | `chiamare-soccorsi` | 1 |
 | Porta tagliafuoco | Anta, maniglione, cuneo che la blocca | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
@@ -22,8 +22,8 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 
 | Oggetto | Varianti visive | Dove | Incendio | Priorità |
 |---|---|---|---|---|
-| Banco di lavoro con merce o computer | Normale | BI1–BI3, OP, BS, BR | ciabatta | 1 |
-| Ciabatta multipresa con spine e cavi | Normale, sovraccarica, bruciata | Sotto BI1–BI3, OP, BS, BR; al muro CR | ciabatta; `segnalare-multipresa` | 1 |
+| Banco di lavoro con merce o computer | Normale | BI1–BI3, OP, BE, BR | ciabatta | 1 |
+| Ciabatta multipresa con spine e cavi | Normale, sovraccarica, bruciata | Sotto BI1–BI3, OP, BE, BR; al muro CR | ciabatta; `segnalare-multipresa` | 1 |
 | Scatoloni di cartone, almeno 3 forme | Integri, anneriti | Accanto ai banchi | ciabatta | 1 |
 | Cumulo di cartone, pellicola e rifiuti | Integro, annerito | RF1–RF4 | cartone; `segnalare-rifiuti` | 2 |
 | Scaffale alto con merce su pallet | Integro, annerito | SA1–SA6 | scaffalatura | 2 |
@@ -81,12 +81,12 @@ Coordinate in metri dalla pianta Rev07: x verso est, d verso sud, piano terra. I
 | BI2 | Ciabatta sotto il banco imballaggi BI2 | 13,05 | 4,5 |
 | BI3 | Ciabatta sotto il banco imballaggi BI3 | 15,85 | 4,5 |
 | OP | Ciabatta sotto il banco operativo, lato ovest | 7 | 10,9 |
-| BS | Banco spedizioni al muro sud, con stampante di etichette e scatoloni (**nuovo**) | 15,1 | 34,3 |
+| BE | Banco etichette in testa allo scaffale SA3, con stampante e scatoloni (**nuovo**) | 14,5 | 15,8 |
 | BR | Banco ricevimento al muro est, con computer e scatoloni (**nuovo**) | 34,3 | 8,6 |
 | CR | Ciabatta al muro ovest della ricarica: può essere il pericolo del giro, non brucia mai perché è vicina alle batterie (**nuovo**) | 17,8 | 5,4 |
 | RF1 | Cartone e rifiuti vicino a U3 | 11,25 | 33,85 |
 | RF2 | Cartone e rifiuti vicino a U2 | 33,55 | 15,75 |
-| RF3 | Cartone e rifiuti vicino a U5, negli imballaggi | 7,9 | 0,85 |
+| RF3 | Cartone e rifiuti vicino a U5, negli imballaggi: può essere il pericolo del giro, non brucia mai perché è accanto alle ciabatte dei banchi | 7,9 | 0,85 |
 | RF4 | Cartone e rifiuti vicino a U4 (**nuovo**) | 27,05 | 34,15 |
 | SA1 | Scaffale SA1 | 1,15 | 21,5 |
 | SA2 | Scaffale SA2 | 7,95 | 23,5 |
@@ -99,7 +99,7 @@ Coordinate in metri dalla pianta Rev07: x verso est, d verso sud, piano terra. I
 | MT3 | Pallet di taniche vicino al portone merci (**nuovo**) | 19,4 | 32,2 |
 | QZ1 | Quadro di zona ovest | 0,3 | 28 |
 | QZ2 | Quadro di zona est | 34,5 | 30 |
-| QR | Quadro della ricarica, accanto a PT2 | 20,2 | 6,8 |
+| QR | Quadro della ricarica, accanto a PT2: non brucia mai perché è vicino alle batterie | 20,2 | 6,8 |
 | QM | Quadro del montacarichi, al muro est (**nuovo**) | 34,6 | 3,4 |
 | QG | Quadro generale, locale servizi: qui non brucia mai | 2 | 7,6 |
 | C1 | Negli imballaggi | 15,6 | 7,3 |
@@ -108,7 +108,7 @@ Coordinate in metri dalla pianta Rev07: x verso est, d verso sud, piano terra. I
 | C5 | Nella ricarica carrelli (**nuovo**) | 24,2 | 5,4 |
 | C6 | Nella corsia fra SA3 e SA4 (**nuovo**) | 17,2 | 20 |
 
-**Da aggiungere alla scena:** banchi BS e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
+**Da aggiungere alla scena:** banchi BE e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
 
 ### Le varianti
 Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette il fuoco in `innesco`, il collega in `collega`, il fumo in `uscitaInvasa`. I quattro pericoli del giro sono `multipresa` (la sola ciabatta sovraccarica), `rifiuti` (il cumulo che ostacola il passaggio), `portaBloccata` (la porta con il cuneo) ed `estintoreCoperto` (la postazione con scatole davanti). Gli altri cumuli restano al loro posto, fuori dal passaggio. Il contenuto delle postazioni è in `postazioni`.
@@ -123,16 +123,17 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `banco-3-ricarica` | BI3 | C5 | PT1 | nessuna | PE2 | - |
 | `banco-operativo-corsia` | OP | C6 | nessuna | nessuna | PE1 | - |
 | `banco-operativo-ricarica` | OP | C5 | nessuna | nessuna | PE1 | - |
-| `spedizioni-corsia` | BS | C2 | nessuna | nessuna | PE3 | - |
-| `spedizioni-imballaggi` | BS | C1 | PT1 | nessuna | PE3 | - |
+| `etichette-corsia` | BE | C2 | nessuna | nessuna | PE2 | - |
+| `etichette-imballaggi` | BE | C1 | PT1 | nessuna | PE2 | - |
 | `ricevimento-uscita` | BR | C3 | nessuna | U2 | PE4 | - |
 | `ricevimento-corsia` | BR | C6 | nessuna | U2 | PE4 | - |
 | `uscita-sud` | RF1 | C2 | nessuna | U3 | PE3 | N1 |
 | `uscita-sud-corsia` | RF1 | C6 | nessuna | U3 | PE3 | N1 |
 | `uscita-est` | RF2 | C3 | nessuna | U2 | PE4 | N2 |
 | `uscita-est-corsia` | RF2 | C6 | nessuna | U2 | PE4 | N2 |
-| `uscita-imballaggi` | RF3 | C1 | nessuna | U5 | PE2 | N1 |
-| `uscita-imballaggi-corsia` | RF3 | C6 | nessuna | U5 | PE2 | N1 |
+| `uscita-sud-imballaggi` | RF1 | C1 | nessuna | U3 | PE3 | N1 |
+| `uscita-est-ricarica` | RF2 | C5 | nessuna | U2 | PE4 | N2 |
+| `uscita-sud-est-ovest` | RF4 | C2 | nessuna | U4 | PE5 | N2 |
 | `uscita-sud-est-corsia` | RF4 | C6 | nessuna | U4 | PE5 | N2 |
 | `uscita-sud-est-ricarica` | RF4 | C5 | nessuna | U4 | PE5 | N2 |
 | `corsia-est` | SA5 | C1 | PT1 | U4 | - | - |
@@ -160,8 +161,9 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `quadro-ovest-corsia` | QZ1 | C6 | nessuna | nessuna | PE3 | - |
 | `quadro-est` | QZ2 | C3 | nessuna | nessuna | PE5 | - |
 | `quadro-est-corsia` | QZ2 | C6 | nessuna | U4 | PE5 | - |
-| `quadro-ricarica` | QR | C1 | nessuna | nessuna | PE4 | - |
-| `quadro-ricarica-corsia` | QR | C2 | nessuna | nessuna | PE4 | - |
+| `quadro-ovest-imballaggi` | QZ1 | C1 | nessuna | nessuna | PE3 | - |
+| `quadro-est-ricarica` | QZ2 | C5 | nessuna | nessuna | PE5 | - |
+| `quadro-montacarichi-corsia` | QM | C6 | nessuna | nessuna | PE4 | - |
 | `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE4 | - |
 | `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE4 | - |
 
