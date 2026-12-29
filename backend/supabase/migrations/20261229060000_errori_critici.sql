@@ -1,5 +1,5 @@
 -- Migrazione 30: errori critici e situazione giocata nei risultati (RF-13, RF-14, RF-37).
--- Contratto: docs/eventi-xapi.md (campi facoltativi "critical" e "indicators.criticalErrors").
+-- Contratto: docs/eventi-xapi.md 0.10 (campi facoltativi "critical" e "indicators.criticalErrors").
 --
 -- Un errore critico, da solo, fa ripetere la prova. Lo decide il visore con i criteri del
 -- catalogo: qui si salva il numero che manda e non si ricalcola l'esito (RF-8, RF-14).
@@ -118,9 +118,11 @@ select
   public.catalog_label(e.scenario_id, e.scenario_version,
                        case x.kind when 'error' then 'errors' else 'zones' end,
                        x.code) as label,
-  public.catalog_critical(e.scenario_id, e.scenario_version,
-                          case x.kind when 'error' then 'errors' else 'zones' end,
-                          x.code) as critical
+  -- Critico se lo dice il visore nell'evento o il catalogo della versione giocata.
+  (e.payload -> 'critical' = 'true'::jsonb) is true
+    or public.catalog_critical(e.scenario_id, e.scenario_version,
+                               case x.kind when 'error' then 'errors' else 'zones' end,
+                               x.code) as critical
 from public.events e
 cross join lateral (
   select

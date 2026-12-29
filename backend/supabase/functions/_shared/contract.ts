@@ -96,6 +96,11 @@ function requireBoolean(obj: Record<string, unknown>, key: string, where: string
   return value;
 }
 
+function optionalBoolean(obj: Record<string, unknown>, key: string, where: string) {
+  if (obj[key] === undefined || obj[key] === null) return;
+  requireBoolean(obj, key, where);
+}
+
 function findTrackingKey(value: unknown): string | null {
   if (Array.isArray(value)) {
     for (const item of value) {
@@ -143,10 +148,12 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
       requireString(p, "errorCode", w);
       optionalString(p, "relatedChoiceId", w);
       requireCount(p, "errorsTotal", w);
+      optionalBoolean(p, "critical", w);
       break;
     case "safety_distance.violated":
       requireString(p, "zoneId", w);
       requireCount(p, "errorsTotal", w);
+      optionalBoolean(p, "critical", w);
       break;
     case "scenario.ended": {
       const reason = p.reason;
@@ -157,7 +164,7 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
       requireCount(p.indicators, "errors", "payload.indicators");
       requireCount(p.indicators, "completionTimeMs", "payload.indicators");
       requireBoolean(p.indicators, "sequenceRespected", "payload.indicators");
-      // Facoltativo: un visore che non conosce gli errori critici non lo manda (RF-14).
+      // Facoltativo (contratto 0.10): un visore che non conosce gli errori critici non lo manda (RF-14).
       if (p.indicators.criticalErrors !== undefined && p.indicators.criticalErrors !== null) {
         requireCount(p.indicators, "criticalErrors", "payload.indicators");
       }
