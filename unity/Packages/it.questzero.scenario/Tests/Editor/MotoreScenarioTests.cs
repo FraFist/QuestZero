@@ -264,6 +264,35 @@ namespace QuestZero.Scenario.Tests
             Assert.IsTrue(_motore.Completato("chiamare-soccorsi"));
         }
 
+        [TestCase(6, null)]
+        [TestCase(5, "chiamata-incompleta")]
+        [TestCase(1, "chiamata-incompleta")]
+        [TestCase(0, "soccorsi-non-chiamati")]
+        public void RF13_UscireConLaTelefonataApertaValeQuantoDetto(int frasi, string errore)
+        {
+            Nuovo("scaffalatura-estesa");
+            Esegui("giro allarme");
+            foreach (var o in _motore.OpzioniDisponibili("informazioni-chiamata").Take(frasi).ToList())
+                _motore.Scegli("informazioni-chiamata", o.Id);
+            Esegui("collega porte uscita");
+            CollectionAssert.AreEqual(errore == null ? new string[0] : new[] { errore }, _avvisi.Select(a => a.Codice).ToArray());
+            Assert.AreEqual(frasi > 0, _motore.Completato("chiamare-soccorsi"));
+            Assert.IsTrue(_motore.Completato("raggiungere-uscita"));
+            Assert.IsFalse(_motore.Conferma("informazioni-chiamata") && frasi > 0, "Già chiusa");
+        }
+
+        [Test]
+        public void RF2_LeFrasiDetteRestanoVisibiliENonSiRipetono()
+        {
+            Nuovo("scaffalatura-estesa");
+            Esegui("giro allarme");
+            var prima = _motore.Opzioni("informazioni-chiamata").Select(o => o.Id).ToArray();
+            Assert.IsNotNull(_motore.Scegli("informazioni-chiamata", prima[2]));
+            Assert.IsTrue(_motore.Presa("informazioni-chiamata", prima[2]));
+            CollectionAssert.AreEqual(prima, _motore.Opzioni("informazioni-chiamata").Select(o => o.Id).ToArray());
+            Assert.IsNull(_motore.Scegli("informazioni-chiamata", prima[2]));
+        }
+
         [Test]
         public void RF13_OgniErroreContaUnaVoltaEVieneAvvisato()
         {
