@@ -100,7 +100,7 @@ def naspo():
     cor = [(x, yp - .0010, z) for x, z in rett(fw, fh, .02, 4, (0, fz))]
     a.add("Sportello", spazza([(-.007, -.002), (.007, -.002), (.007, .002), (.004, .0045), (-.004, .0045), (-.007, .002)], cor, su=(0, -1, 0), chiuso=True), nero, .7)
     # istruzioni: lastrina a parte, con piu' spazio nella texture perche' si leggono da vicino
-    ist = Mat("istruzioni", "#8f130d", 0, .4, var=0, sporco=.05); q = box((.176, .0006, .132), (.075, yp - .0020, .262), 0)
+    ist = Mat("istruzioni", "#ffffff", 0, .4, var=0, sporco=.05); q = box((.176, .0006, .132), (.075, yp - .0020, .262), 0)
     a.add("Sportello", q, ist, 3.4); etichetta_uv(a.nodi["Sportello"]["pezzi"][-1], ist, "naspo_istr", .176, .132)
     a.nodo("Vetro", (0, yp, fz), "Sportello", extra="QZ_Vetro")
     a.add("Vetro", box((fw - .004, .002, fh - .004), (0, yp + .001, fz)))
