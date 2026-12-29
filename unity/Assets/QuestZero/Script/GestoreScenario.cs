@@ -58,7 +58,6 @@ namespace QuestZero.Vr
         public bool HaCommesso(string codice) => _commessi.Contains(codice);
 
         /// <summary>Un avviso della scena: non è né un errore né una scelta.</summary>
-        public void Avvisa(string testo) => Messaggio?.Invoke(testo);
 
         void Awake()
         {

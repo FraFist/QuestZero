@@ -118,22 +118,13 @@ namespace QuestZero.Vr
             if (cuneo != null)
             {
                 cuneo.Segnala(); // durante il giro toglie il cuneo e chiude; dopo, il cuneo tiene la porta aperta
-                if (cuneo.Presente) _g.Avvisa("Un cuneo tiene aperta la porta: non si chiude.");
                 return false;
             }
             if (_g.Motore.Percorso == MotoreScenario.Controllo || porta != Punto("porta")) return true;
             var fuoco = Dentro(porta, _fuoco);
-            if (Dentro(porta, Giocatore.Attuale.Testa.position) == fuoco)
-            {
-                _g.Avvisa("Sei dalla parte del fuoco: prima passa la porta, poi chiudila alle tue spalle.");
-                return false;
-            }
-            if (!_g.Motore.Completato("assistere-collega") && Dentro(porta, collega.transform.position) == fuoco)
-            {
-                _g.Avvisa("Il collega è ancora dall'altra parte: non chiuderlo dentro.");
-                return false;
-            }
-            return true;
+            // Resta aperta finché chi gioca o il collega sono dalla parte del fuoco: nessuno viene chiuso dentro.
+            if (Dentro(porta, Giocatore.Attuale.Testa.position) == fuoco) return false;
+            return _g.Motore.Completato("assistere-collega") || Dentro(porta, collega.transform.position) != fuoco;
         }
 
         void Update()
