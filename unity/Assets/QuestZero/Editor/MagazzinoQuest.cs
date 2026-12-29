@@ -26,8 +26,13 @@ namespace QuestZero.Vr.EditorTools
         const string Nome = "Magazzino di Paola";
         const float Cella = 11.6f, Soppalco = 3.9f;
 
+        public const string LuceSicurezza = "Luce di sicurezza";
+        static readonly string[] Quadri = { "QG", "QZ1", "QZ2", "QR", "QM" };
+        static readonly List<LuciSicurezza.Acceso> Accesi = new List<LuciSicurezza.Acceso>();
+
         static readonly Dictionary<Material, int> Tinte = new Dictionary<Material, int>();
         static Material _tinte, _scritte;
+        static HashSet<Material> _conTensione;
         static Mesh _cuboSmussato;
 
         [MenuItem("QuestZero/Magazzino/Aggiorna la versione per il Quest")]
@@ -70,6 +75,20 @@ namespace QuestZero.Vr.EditorTools
             Unisci(magazzino.transform, vivo);
             Luci(magazzino.transform);
             MontaggioQuest.Monta(scena, ambiente, magazzino.transform, vivo, gestore);
+            var sicurezza = magazzino.AddComponent<LuciSicurezza>();
+            var dati = new SerializedObject(sicurezza);
+            dati.FindProperty("ambiente").objectReferenceValue = vivo;
+            var elenco = dati.FindProperty("accesi");
+            elenco.arraySize = Accesi.Count;
+            for (var i = 0; i < Accesi.Count; i++)
+            {
+                var a = elenco.GetArrayElementAtIndex(i);
+                a.FindPropertyRelative("cosa").objectReferenceValue = Accesi[i].cosa;
+                a.FindPropertyRelative("quadro").stringValue = Accesi[i].quadro;
+                a.FindPropertyRelative("acceso").objectReferenceValue = Accesi[i].acceso;
+                a.FindPropertyRelative("spento").objectReferenceValue = Accesi[i].spento;
+            }
+            dati.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.MarkSceneDirty(scena);
             EditorSceneManager.SaveScene(scena);
@@ -115,13 +134,128 @@ namespace QuestZero.Vr.EditorTools
             EditorUtility.SetDirty(s);
             Lightmapping.lightingSettings = s;
             var inizio = DateTime.Now;
-            var ok = Lightmapping.Bake();
+            var ok = Spente(scena);
+            ok &= Lightmapping.Bake();
             var mappe = LightmapSettings.lightmaps;
+            ok &= Controlla(scena, mappe);
             Debug.Log($"Luci precalcolate: {ok}, {mappe.Length} mappe ({string.Join(", ", mappe.Select(m => m.lightmapColor.width))}), " +
                       $"{(DateTime.Now - inizio).TotalSeconds:0} s");
             EditorSceneManager.SaveScene(scena);
             AssetDatabase.SaveAssets();
             if (!ok && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        // --- Tensione tolta ---
+
+        static string Impronta(Scene scena) => string.Join("|", scena.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<MeshRenderer>(true))
+            .Where(r => r.lightmapIndex >= 0 && r.lightmapIndex < 1000).Select(r => $"{r.name} {r.lightmapIndex} {r.lightmapScaleOffset:F5}"));
+
+        static readonly List<string> Impronte = new List<string>();
+
+        /// <summary>
+        /// Una serie di luci per ogni quadro spento: lampade della zona e schermi via, lampade di sicurezza accese.
+        /// Va prima del calcolo normale, che è l'ultimo e resta quello della scena.
+        /// </summary>
+        static bool Spente(Scene scena)
+        {
+            var cartella = Cartella + "/LuciSpente";
+            AssetDatabase.DeleteAsset(cartella);
+            AssetDatabase.CreateFolder(Cartella, "LuciSpente");
+            var tutte = scena.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<Light>(true))
+                .Where(l => l.lightmapBakeType == LightmapBakeType.Baked && l.type != LightType.Directional).ToArray();
+            var s = scena.GetRootGameObjects().Select(o => o.GetComponentInChildren<LuciSicurezza>(true)).First(x => x != null);
+            var dati = new SerializedObject(s);
+            var serie = dati.FindProperty("serie");
+            var accesi = dati.FindProperty("accesi");
+            serie.arraySize = Quadri.Length;
+            var punti = ScriptableObject.CreateInstance<LuciSpente>();
+            punti.serie = new LuciSpente.Serie[Quadri.Length];
+            var ok = true;
+            Impronte.Clear();
+            try
+            {
+                for (var q = 0; q < Quadri.Length; q++)
+                {
+                    bool Via(string quadro) => quadro != null && (Quadri[q] == "QG" || Quadri[q] == quadro);
+                    foreach (var l in tutte) l.enabled = Via(LuciSicurezza.QuadroDi(l.transform.position)) == (l.name == LuceSicurezza);
+                    for (var i = 0; i < accesi.arraySize; i++)
+                    {
+                        var a = accesi.GetArrayElementAtIndex(i);
+                        ((Renderer)a.FindPropertyRelative("cosa").objectReferenceValue).sharedMaterial = (Material)a.FindPropertyRelative(
+                            Via(a.FindPropertyRelative("quadro").stringValue) ? "spento" : "acceso").objectReferenceValue;
+                    }
+                    ok &= Lightmapping.Bake();
+                    Impronte.Add(Impronta(scena));
+                    var mappe = LightmapSettings.lightmaps;
+                    var voce = serie.GetArrayElementAtIndex(q);
+                    voce.FindPropertyRelative("quadro").stringValue = Quadri[q];
+                    var m = voce.FindPropertyRelative("mappe");
+                    m.arraySize = mappe.Length;
+                    for (var i = 0; i < mappe.Length; i++)
+                    {
+                        var file = $"{cartella}/{Quadri[q]}-{i}.exr";
+                        ok &= AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(mappe[i].lightmapColor), file);
+                        Alleggerisci(file);
+                        m.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>(file);
+                    }
+                    var luce = LightmapSettings.lightProbes.bakedProbes;
+                    punti.punti = LightmapSettings.lightProbes.positions;
+                    var v = new float[luce.Length * 27];
+                    for (var i = 0; i < v.Length; i++) v[i] = luce[i / 27][i % 27 / 9, i % 9];
+                    punti.serie[q] = new LuciSpente.Serie { valori = v };
+                }
+            }
+            finally
+            {
+                foreach (var l in tutte) l.enabled = l.name != LuceSicurezza;
+                for (var i = 0; i < accesi.arraySize; i++)
+                {
+                    var a = accesi.GetArrayElementAtIndex(i);
+                    ((Renderer)a.FindPropertyRelative("cosa").objectReferenceValue).sharedMaterial = (Material)a.FindPropertyRelative("acceso").objectReferenceValue;
+                }
+            }
+            AssetDatabase.CreateAsset(punti, cartella + "/Punti.asset");
+            dati.FindProperty("punti").objectReferenceValue = punti;
+            dati.ApplyModifiedPropertiesWithoutUndo();
+            return ok;
+        }
+
+        /// <summary>Stessa immagine con numeri a 16 bit compressi: un terzo del peso nel repository.</summary>
+        static void Alleggerisci(string file)
+        {
+            var i = (TextureImporter)AssetImporter.GetAtPath(file);
+            var tipo = i.textureType;
+            i.textureType = TextureImporterType.Default;
+            i.sRGBTexture = false;
+            i.mipmapEnabled = false;
+            i.textureCompression = TextureImporterCompression.Uncompressed;
+            i.isReadable = true;
+            i.SaveAndReimport();
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(file);
+            var meta = new Texture2D(t.width, t.height, TextureFormat.RGBAHalf, false, true);
+            meta.SetPixels(t.GetPixels());
+            File.WriteAllBytes(file, meta.EncodeToEXR(Texture2D.EXRFlags.CompressZIP));
+            Object.DestroyImmediate(meta);
+            i.isReadable = false;
+            i.textureCompression = TextureImporterCompression.Compressed;
+            i.textureType = tipo;
+            i.SaveAndReimport();
+        }
+
+        /// <summary>Le serie si scambiano solo se ogni oggetto sta nello stesso posto della mappa.</summary>
+        static bool Controlla(Scene scena, LightmapData[] mappe)
+        {
+            var s = scena.GetRootGameObjects().Select(o => o.GetComponentInChildren<LuciSicurezza>(true)).First(x => x != null);
+            var dati = new SerializedObject(s);
+            var normali = dati.FindProperty("normali");
+            normali.arraySize = mappe.Length;
+            for (var i = 0; i < mappe.Length; i++) normali.GetArrayElementAtIndex(i).objectReferenceValue = mappe[i].lightmapColor;
+            dati.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(scena);
+            var ora = Impronta(scena);
+            var uguali = ora.Length > 0 && Impronte.All(i => i == ora);
+            if (!uguali) Debug.LogError("Le mappe delle luci spente non combaciano con quelle normali");
+            return uguali;
         }
 
         // --- Porte, schermi e montacarichi ---
@@ -213,6 +347,22 @@ namespace QuestZero.Vr.EditorTools
             CreaTinte(disegni.SelectMany(r => r.sharedMaterials).Concat(singoli.SelectMany(r => r.sharedMaterials)));
             _cuboSmussato = CuboSmussato();
 
+            // Lampade e schermi fissi si dividono per quadro, per spegnersi con lui. I cartelli luminosi restano accesi.
+            Accesi.Clear();
+            var schermi = vivo.oggetti.Where(o => o.schermo != null && o.acceso != null).GroupBy(o => o.acceso).ToDictionary(x => x.Key, x => x.First().spento);
+            foreach (var m in disegni.SelectMany(r => r.sharedMaterials).Where(m => m != null && (m.IsKeywordEnabled("_EMISSION") || m.shader.name.Contains("Unlit") || schermi.ContainsKey(m))).Distinct())
+            {
+                Debug.Log($"Luminoso: {m.name} ({m.shader.name}) in {string.Join(", ", disegni.Where(r => r.sharedMaterials.Contains(m)).Select(r => r.name).Distinct().Take(4))}");
+                if (schermi.ContainsKey(m) || !Regex.IsMatch(m.name, "LED|Led|Luce|Lampad|Diffus") || m.name == "Lampada di sicurezza") continue;
+                var via = new Material(m) { name = m.name + " spento" };
+                via.shader = Shader.Find("Universal Render Pipeline/Lit"); // quello di base splende sempre
+                via.DisableKeyword("_EMISSION");
+                via.SetColor("_BaseColor", new Color(0.5f, 0.52f, 0.53f));
+                AssetDatabase.CreateAsset(via, $"{Cartella}/{via.name}.mat");
+                schermi[m] = via;
+            }
+            _conTensione = new HashSet<Material>(schermi.Keys);
+
             var gruppi = new Dictionary<(Transform, Material, int), Gruppo>();
             foreach (var r in disegni)
             {
@@ -250,6 +400,8 @@ namespace QuestZero.Vr.EditorTools
                 o.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var d = o.AddComponent<MeshRenderer>();
                 d.sharedMaterial = materiale;
+                if (cella >= 1000 && cella < 1000 + Quadri.Length && padre == null)
+                    Accesi.Add(new LuciSicurezza.Acceso { cosa = d, quadro = Quadri[cella - 1000], acceso = materiale, spento = schermi[materiale] });
                 d.shadowCastingMode = padre == null ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 if (padre == null)
                     GameObjectUtility.SetStaticEditorFlags(o, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
@@ -293,7 +445,9 @@ namespace QuestZero.Vr.EditorTools
                 for (var i = 0; i < t.Length; i += 3)
                 {
                     int a = t[i], b = giro ? t[i + 2] : t[i + 1], c = giro ? t[i + 1] : t[i + 2];
-                    var cella = padre == null ? CellaDi((m.MultiplyPoint3x4(v[a]) + m.MultiplyPoint3x4(v[b]) + m.MultiplyPoint3x4(v[c])) / 3) : padre.GetInstanceID();
+                    var centro = (m.MultiplyPoint3x4(v[a]) + m.MultiplyPoint3x4(v[b]) + m.MultiplyPoint3x4(v[c])) / 3;
+                    var quadro = padre == null && _conTensione.Contains(materiale) ? Array.IndexOf(Quadri, LuciSicurezza.QuadroDi(centro)) : -1;
+                    var cella = padre != null ? padre.GetInstanceID() : quadro >= 0 ? 1000 + quadro : CellaDi(centro);
                     if (!gruppi.TryGetValue((padre, materiale, cella), out var g)) gruppi[(padre, materiale, cella)] = g = new Gruppo();
                     foreach (var k in new[] { a, b, c })
                     {
@@ -426,7 +580,7 @@ namespace QuestZero.Vr.EditorTools
             {
                 l.lightmapBakeType = LightmapBakeType.Baked;
                 l.shadows = LightShadows.Soft;
-                if (l.type == LightType.Directional) continue;
+                if (l.type == LightType.Directional || l.name == LuceSicurezza) continue;
                 // Le luci di Paola contano su un chiarore uniforme che dentro un edificio chiuso non esiste:
                 // qui il chiarore nasce dai rimbalzi, quindi le lampade devono essere forti come quelle vere.
                 var cabina = l.range < 4;

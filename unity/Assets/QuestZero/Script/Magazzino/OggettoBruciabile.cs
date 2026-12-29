@@ -21,14 +21,14 @@ namespace QuestZero.Vr
         protected override void OnEnable()
         {
             base.OnEnable();
-            QuadroElettrico.GeneraleAbbassato += Spegni;
+            QuadroElettrico.Abbassato += SuQuadro;
             Incendio.Gestore.StatoCambiato += SuStato;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            QuadroElettrico.GeneraleAbbassato -= Spegni;
+            QuadroElettrico.Abbassato -= SuQuadro;
             if (Incendio.Gestore != null) Incendio.Gestore.StatoCambiato -= SuStato;
         }
 
@@ -38,6 +38,11 @@ namespace QuestZero.Vr
         void SuStato(string stato, bool acceso)
         {
             if (stato == "tensione" && !acceso && Innesco) Spegni();
+        }
+
+        void SuQuadro(string quadro)
+        {
+            if (quadro == "QG" || quadro == LuciSicurezza.QuadroDi(transform.position)) Spegni();
         }
 
         void Spegni()

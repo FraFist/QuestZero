@@ -44,6 +44,29 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
+        public IEnumerator RF2_ToltaLaTensioneSiPassaAlleLuciDiSicurezza()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Giro();
+            var prima = LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray();
+            yield return p.Tensione();
+            var luci = Object.FindFirstObjectByType<LuciSicurezza>();
+            Assert.IsTrue(luci.Spento("QZ1"));
+            Assert.IsFalse(luci.Spento("QZ2"), "Il resto del magazzino resta acceso");
+            Vai(17.4f, -13.9f, Vector3.left);
+            yield return null;
+            Foto("c-zona-ovest-spenta");
+            Vai(17.4f, -13.9f, Vector3.right);
+            yield return null;
+            Foto("c-zona-est-accesa");
+            Gestore.Interrompi();
+            Premi("Ripeti");
+            yield return AttendiInizio();
+            Assert.IsFalse(luci.Spento("QZ1"));
+            CollectionAssert.AreEqual(prima, LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray(), "Alla ripetizione torna la luce");
+        }
+
+        [UnityTest]
         public IEnumerator RF2_IlQuadroSbagliatoNonTogliaTensione()
         {
             var p = new Partita(this, "banco-1");
@@ -54,8 +77,27 @@ namespace QuestZero.Vr.Tests
             var quadri = Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None);
             Assert.IsTrue(quadri.All(q => q.SpiaAccesa == (q.Sigla != "QZ2")), "Si spegne solo la sua zona");
             Assert.IsFalse(Gestore.Motore.Completato("togliere-tensione"));
+            p.Davanti(p.Fuoco, 2.6f);
+            yield return new WaitForSeconds(0.5f);
+            Foto("c-quadro-sbagliato-scintille");
+            var luci = Object.FindFirstObjectByType<LuciSicurezza>();
+            Assert.IsTrue(luci.Spento("QZ2"));
+            Assert.IsFalse(luci.Spento("QZ1"));
+            var mappe = LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray();
             yield return p.Tensione("QG");
             Assert.IsFalse(Gestore.Stato("tensione"));
+            Assert.IsTrue(luci.Spento("QZ1"));
+            CollectionAssert.AreNotEqual(mappe, LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray(), "Restano solo le luci di sicurezza");
+            Assert.IsFalse(Magazzino.oggetti.Any(o => o.schermo != null && o.Aperto), "Schermi e luci dell'ufficio si spengono");
+            p.Davanti(p.Fuoco, 2.6f);
+            yield return new WaitForSeconds(0.5f);
+            Foto("c-senza-tensione-banco");
+            Vai(3.9f, -13.9f, Vector3.right);
+            yield return null;
+            Foto("c-senza-tensione-magazzino");
+            Vai(11, -24, Vector3.forward);
+            yield return null;
+            Foto("c-senza-tensione-corsia");
             Assert.IsFalse(quadri.Any(q => q.SpiaAccesa), "Il generale spegne tutto");
         }
 
