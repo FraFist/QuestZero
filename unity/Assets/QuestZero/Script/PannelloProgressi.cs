@@ -1,12 +1,11 @@
-using QuestZero.Scenario;
 using TMPro;
 using UnityEngine;
 
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Sul controller sinistro: cosa sta succedendo e nient'altro. Niente punti, errori o prossima mossa,
-    /// che stanno solo nella scheda finale (RF-5, RF-6, RF-7).
+    /// Sul controller sinistro: spento per tutta la partita, salvo l'aiuto sui comandi. Cosa brucia si capisce
+    /// guardando; punti, errori e passi stanno solo nella scheda finale (RF-2, RF-5, RF-6, RF-7).
     /// </summary>
     public sealed class PannelloProgressi : MonoBehaviour
     {
@@ -42,10 +41,9 @@ namespace QuestZero.Vr
 
         void Aggiorna()
         {
-            var m = _gestore.Motore;
-            gameObject.SetActive(m.InCorso);
-            if (!m.InCorso) return;
-            testo.text = _avviso ?? (m.Fase == MotoreScenario.Controllo ? _gestore.Scenario.AvvioControllo : m.Situazione.Avvio) ?? "";
+            var acceso = _avviso != null && _gestore.InCorso;
+            gameObject.SetActive(acceso);
+            if (acceso) testo.text = _avviso;
         }
     }
 }
