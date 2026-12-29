@@ -31,6 +31,8 @@ namespace QuestZero.Vr
         /// <summary>Dopo ogni azione: obiettivi, punti o errori possono essere cambiati.</summary>
         public event Action Cambiato;
         public event Action<string> ObiettivoCompletato;
+        /// <summary>Come ObiettivoCompletato, con i testi del passo (Conseguenza può essere null).</summary>
+        public event Action<Obiettivo> PassoFatto;
         public event Action<string, Opzione> SceltaFatta;
         public event Action<Zona> ZonaViolata;
         /// <summary>Ogni errore, anche quelli nati da una scelta o da una zona.</summary>
@@ -72,11 +74,18 @@ namespace QuestZero.Vr
 
         public void Inizia(IRegistroEventi registro)
         {
-            var precedente = Motore != null && Motore.Situazione == Situazione ? Motore.Variante?.Id : null;
+            // Ricordata sul visore: anche dopo un riavvio non brucia due volte di fila lo stesso oggetto (RF-37).
+            var ricordo = $"variante/{Scenario.Id}/{Situazione.Id}";
+            var variante = Situazione.Estrai(_caso, PlayerPrefs.GetString(ricordo, null));
+            if (variante != null)
+            {
+                PlayerPrefs.SetString(ricordo, variante.Id);
+                PlayerPrefs.Save();
+            }
             var m = new MotoreScenario(Scenario, registro, () => (long)(Time.realtimeSinceStartupAsDouble * 1000),
-                Situazione, Situazione.Estrai(_caso, precedente));
+                Situazione, variante);
             Motore = m;
-            m.ObiettivoCompletato += o => { ObiettivoCompletato?.Invoke(o.Id); Cambiato?.Invoke(); };
+            m.ObiettivoCompletato += o => { ObiettivoCompletato?.Invoke(o.Id); PassoFatto?.Invoke(o); Cambiato?.Invoke(); };
             m.SceltaFatta += (s, o) => { SceltaFatta?.Invoke(s.Id, o); Cambiato?.Invoke(); };
             m.ErroreCommesso += e => { ErroreCommesso?.Invoke(e); Cambiato?.Invoke(); };
             m.StatoCambiato += (s, acceso) => { StatoCambiato?.Invoke(s, acceso); Cambiato?.Invoke(); };
