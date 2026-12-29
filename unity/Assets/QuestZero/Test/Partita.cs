@@ -46,7 +46,7 @@ namespace QuestZero.Vr.Tests
             }
 
             /// <summary>Un posto libero da cui il bersaglio si vede, alla distanza chiesta, guardandolo.</summary>
-            public void Davanti(Vector3 bersaglio, float distanza, float quotaMira = 0.4f)
+            public void Davanti(Vector3 bersaglio, float distanza, float quotaMira = 0.4f, bool conGetto = false)
             {
                 Physics.SyncTransforms();
                 var mira = new Vector3(bersaglio.x, bersaglio.y + quotaMira, bersaglio.z);
@@ -62,12 +62,25 @@ namespace QuestZero.Vr.Tests
                     var occhi = piedi + Vector3.up * 1.6f;
                     if (Physics.Raycast(occhi, mira - occhi, out var urto, (mira - occhi).magnitude, ~0, QueryTriggerInteraction.Ignore) &&
                         urto.distance < (mira - occhi).magnitude - 1.1f) continue;
+                    if (conGetto && !GettoLibero(occhi, bersaglio)) continue;
                     if (!Sicuro(piedi)) continue;
                     Vai(piedi.x, piedi.z, Vector3.ProjectOnPlane(mira - piedi, Vector3.up));
                     return;
                 }
                 Assert.Fail($"{_variante}: nessun posto libero a {distanza} m da {bersaglio}");
             }
+
+            /// <summary>La mano è più bassa e di lato rispetto agli occhi: un pilastro può coprire il fuoco solo a lei.</summary>
+            static bool GettoLibero(Vector3 occhi, Vector3 fuoco)
+            {
+                var giro = Quaternion.LookRotation(fuoco + Vector3.up * 0.1f - occhi);
+                var mano = occhi + giro * DallaTesta;
+                var verso = fuoco + Vector3.up * 0.12f - mano;
+                // L'ultimo metro è occupato da ciò che brucia.
+                return !Physics.SphereCast(mano, 0.15f, verso, out _, verso.magnitude - 1.1f, ~0, QueryTriggerInteraction.Ignore);
+            }
+
+            static readonly Vector3 DallaTesta = new Vector3(0.2f, -0.35f, 0.4f);
 
             /// <summary>Un posto da cui si può ancora uscire senza passare dal fuoco, lontano dall'uscita piena di fumo.</summary>
             bool Sicuro(Vector3 piedi)
@@ -222,8 +235,8 @@ namespace QuestZero.Vr.Tests
                 regista.SelectEnter((IXRSelectInteractor)altra, (IXRSelectInteractable)spina);
                 yield return null;
                 Assert.IsTrue(!finoInFondo || M.Completato("preparare-mezzo"));
-                Davanti(Fuoco, tipo == "CO2" ? 1.8f : 4, 0.1f);
-                mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * new Vector3(0.2f, -0.35f, 0.4f);
+                Davanti(Fuoco, tipo == "CO2" ? 1.8f : 4, 0.1f, true);
+                mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
                 mano.transform.LookAt(Fuoco + Vector3.up * 0.12f);
                 yield return null;
                 presa.activated.Invoke(new ActivateEventArgs());
