@@ -128,6 +128,7 @@ describe('errori critici ed etichette delle opzioni (RF-14, RNF-14)', () => {
     expect(describeEvent(ev('error.committed', { errorCode: 'grave' }), c)).toMatchObject({ text: 'Errore critico: Errore grave', critical: true })
     expect(describeEvent(ev('error.committed', { errorCode: 'lieve' }), c)).toMatchObject({ text: 'Errore: Errore lieve', critical: false })
     expect(describeEvent(ev('safety_distance.violated', { zoneId: 'fiamme' }), c).critical).toBe(true)
+    expect(describeEvent(ev('error.committed', { errorCode: 'mai-visto', critical: true }), c).critical).toBe(true)
   })
   it('opzione con etichetta, o il codice se non ce l\'ha', () => {
     expect(describeEvent(ev('choice.made', { choiceId: 'mezzo', optionId: 'co2', correct: true }), c).text).toBe('Scelta corretta: Mezzo, Estintore a CO2')

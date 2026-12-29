@@ -108,6 +108,9 @@ function num(payload: Json, key: string): number | undefined {
   return typeof v === 'number' ? v : undefined
 }
 
+/** "critical" mandato dal visore (contratto 0.10); se manca decide il catalogo. */
+const flagged = (payload: Json): boolean => (payload as Record<string, unknown> | null)?.critical === true
+
 /** Un evento del visore → frase per il formatore. */
 export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription {
   const p = e.payload
@@ -147,12 +150,12 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
     }
     case 'error.committed': {
       const code = str(p, 'errorCode')
-      const critical = code !== undefined && catalog.critical.errors.has(code)
+      const critical = flagged(p) || (code !== undefined && catalog.critical.errors.has(code))
       return { text: `${critical ? 'Errore critico' : 'Errore'}: ${label(catalog.errors, code)}`, tone: 'errore', critical }
     }
     case 'safety_distance.violated': {
       const zone = str(p, 'zoneId')
-      const critical = zone !== undefined && catalog.critical.zones.has(zone)
+      const critical = flagged(p) || (zone !== undefined && catalog.critical.zones.has(zone))
       return {
         text: `${critical ? 'Errore critico, entrato' : 'Entrato'} in zona di pericolo: ${label(catalog.zones, zone)}`,
         tone: 'errore',
