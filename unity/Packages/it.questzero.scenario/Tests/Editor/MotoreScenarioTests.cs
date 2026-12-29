@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -117,7 +118,7 @@ namespace QuestZero.Scenario.Tests
                         _motore.CompletaObiettivo("raggiungere-estintore");
                         _motore.CompletaObiettivo("preparare-mezzo");
                         break;
-                    case "getto": Getto(parti[1], parti[2], double.Parse(parti[3]), parti.Length > 4 ? double.Parse(parti[4]) : -1); break;
+                    case "getto": Getto(parti[1], parti[2], double.Parse(parti[3], CultureInfo.InvariantCulture), parti.Length > 4 ? double.Parse(parti[4], CultureInfo.InvariantCulture) : -1); break;
                     case "verifica": _motore.CompletaObiettivo("verificare-spegnimento"); break;
                     case "collega":
                         _motore.Scegli("dialogo-collega", "rassicurare");
