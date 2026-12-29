@@ -77,5 +77,41 @@ namespace QuestZero.Vr.Tests
             Assert.AreEqual(0, Mira.FumoAgliOcchi(0.9f, quota));
             Assert.AreEqual(0, Mira.FumoAgliOcchi(1.7f, Mira.QuotaFumo(5, 1.2f, 0.3f)), "fumo ancora alto");
         }
+
+        /// <summary>Quanto si vede un oggetto attraverso la nebbia di Unity (Exponential Squared), da 0 a 1.</summary>
+        static float SiVede(float densita, float metri) => Mathf.Exp(-densita * metri * densita * metri);
+
+        [Test]
+        public void NellaPolvereSiVedeADueTreMetri()
+        {
+            var q = Mira.Polvere(0, true, 1);
+            Assert.AreEqual(1, q, "piena entro un secondo");
+            var dentro = Mira.PolvereAgliOcchi(2, q);
+            Assert.Greater(SiVede(dentro, 2.5f), 0.5f);
+            Assert.Less(SiVede(dentro, 6), 0.05f);
+            Assert.Greater(SiVede(Mira.PolvereAgliOcchi(3, q), 3), 0.4f, "le fiamme si devono riconoscere");
+            Assert.AreEqual(0, Mira.PolvereAgliOcchi(5.5f, q), "fuori dalla nuvola");
+        }
+
+        [Test]
+        public void LaPolvereSiDiradaInSeiSecondiAncheDopoPiuRaffiche()
+        {
+            float q = 0;
+            for (var raffica = 0; raffica < 5; raffica++)
+            {
+                q = Mira.Polvere(q, true, 2);
+                q = Mira.Polvere(q, false, 0.5f);
+            }
+            q = Mira.Polvere(q, true, 2);
+            Assert.AreEqual(1, q, "più raffiche non la fanno più fitta");
+            Assert.Greater(Mira.Polvere(q, false, 3), 0.4f);
+            Assert.AreEqual(0, Mira.Polvere(q, false, 6.01f));
+        }
+
+        [TestCase(0.45f, 0.45f)] // dentro il fumo fitto non peggiora
+        [TestCase(0, 0.3f)]
+        [TestCase(0.3f, 0.35f)] // con un po' di fumo si somma, fino a un limite
+        public void LaPolvereNonAccecaChiEGiaNelFumo(float fumo, float insieme) =>
+            Assert.AreEqual(insieme, Mira.SommaNebbia(fumo, Mira.DensitaPolvere), 0.001f);
     }
 }
