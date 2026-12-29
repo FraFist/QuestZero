@@ -41,7 +41,15 @@
       "istruzione": "Controlla che gli estintori siano visibili e raggiungibili.",
       "conseguenza": "Giusto: un estintore deve essere visibile e subito raggiungibile."
     },
-    "dare-allarme": {"fase": "incendio", "punti": 8, "dopo": [], "seSaltato": "allarme-non-dato", "sequenza": true, "istruzione": "C'è un incendio. Premi il pulsante rosso di allarme più vicino."},
+    "dare-allarme": {
+      "fase": "incendio",
+      "punti": 8,
+      "dopo": [],
+      "seSaltato": "allarme-non-dato",
+      "sequenza": true,
+      "istruzione": "C'è un incendio. Premi il pulsante rosso di allarme più vicino.",
+      "conseguenza": "Allarme dato: la sirena avvisa tutti e il gestore dell'emergenza è stato avvertito."
+    },
     "chiamare-soccorsi": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": "soccorsi-non-chiamati", "sequenza": false, "istruzione": "Prendi il telefono, chiama il 115 o il 112 e scegli cosa dire."},
     "valutare-incendio": {"fase": "incendio", "punti": 0, "dopo": [], "seSaltato": null, "sequenza": false, "istruzione": "Guarda il fuoco da lontano: puoi affrontarlo o devi evacuare?"},
     "togliere-tensione": {
@@ -182,11 +190,18 @@
           "conseguenza": "Giusto: la polvere spegne il cartone e si può usare vicino agli impianti elettrici.",
           "casi": [
             {
-              "se": ["fuoco-generalizzato"],
+              "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
               "conseguenza": "Il fuoco è troppo esteso: con questo non lo fermi. Lascialo ed esci."
+            },
+            {
+              "se": ["fuoco-generalizzato"],
+              "corretta": false,
+              "punti": 0,
+              "errore": "valutazione-sbagliata",
+              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
             },
             {
               "se": ["situazione:cartone-uscita"],
@@ -219,11 +234,18 @@
           "conseguenza": "Le fiamme calano, ma le braci del cartone restano accese e il fuoco riparte. Serve un altro estinguente.",
           "casi": [
             {
-              "se": ["fuoco-generalizzato"],
+              "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
               "conseguenza": "Il fuoco è troppo esteso: con questo non lo fermi. Lascialo ed esci."
+            },
+            {
+              "se": ["fuoco-generalizzato"],
+              "corretta": false,
+              "punti": 0,
+              "errore": "valutazione-sbagliata",
+              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
             },
             {"se": ["situazione:solvente-versato"], "corretta": true, "punti": 8, "errore": null, "conseguenza": "Si può usare sui liquidi, ma è meno efficace e devi avvicinarti molto."},
             {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 15, "errore": null, "conseguenza": "Giusto: la CO2 non conduce la corrente e non rovina il quadro."}
@@ -236,7 +258,7 @@
           "conseguenza": "Funziona solo perché hai tolto la tensione. Vicino a un impianto elettrico la polvere è più sicura.",
           "casi": [
             {
-              "se": ["fuoco-generalizzato"],
+              "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
@@ -248,6 +270,13 @@
               "punti": 0,
               "errore": "estinguente-conduttivo-su-tensione",
               "conseguenza": "La schiuma contiene acqua e conduce la corrente: rischi una scossa."
+            },
+            {
+              "se": ["fuoco-generalizzato"],
+              "corretta": false,
+              "punti": 0,
+              "errore": "valutazione-sbagliata",
+              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
             },
             {
               "se": ["situazione:cartone-uscita"],
@@ -279,7 +308,7 @@
           "conseguenza": "Giusto: su carta e cartone l'acqua è l'estinguente migliore, perché raffredda anche le braci.",
           "casi": [
             {
-              "se": ["fuoco-generalizzato"],
+              "se": ["situazione:scaffalatura-estesa"],
               "corretta": false,
               "punti": 0,
               "errore": "fuoco-generalizzato-affrontato",
@@ -287,18 +316,25 @@
             },
             {"se": ["tensione"], "corretta": false, "punti": 0, "errore": "estinguente-conduttivo-su-tensione", "conseguenza": "L'acqua conduce la corrente: rischi una scossa."},
             {
-              "se": ["situazione:ciabatta-imballaggi"],
-              "corretta": true,
-              "punti": 8,
-              "errore": null,
-              "conseguenza": "L'acqua spegne bene il cartone, ma qui va bene solo perché hai tolto la tensione."
-            },
-            {
               "se": ["situazione:solvente-versato"],
               "corretta": false,
               "punti": 0,
               "errore": "acqua-su-liquido-infiammabile",
               "conseguenza": "Il getto pieno d'acqua sparge il solvente in fiamme: la pozza si allarga."
+            },
+            {
+              "se": ["fuoco-generalizzato"],
+              "corretta": false,
+              "punti": 0,
+              "errore": "valutazione-sbagliata",
+              "conseguenza": "Il fuoco è cresciuto troppo e questo non lo ferma più. Smetti subito ed esci: se insisti rischi la vita."
+            },
+            {
+              "se": ["situazione:ciabatta-imballaggi"],
+              "corretta": true,
+              "punti": 8,
+              "errore": null,
+              "conseguenza": "L'acqua spegne bene il cartone, ma qui va bene solo perché hai tolto la tensione."
             },
             {
               "se": ["situazione:quadro-elettrico"],
@@ -713,8 +749,7 @@
           "dopoS": 0,
           "errore": "pericoli-non-segnalati",
           "imposta": ["giro-valutato"]
-        },
-        {"se": ["fuoco-generalizzato", "getto-attivo"], "dopoS": 15, "errore": "fuoco-generalizzato-affrontato"}
+        }
       ],
       "varianti": [
         {
@@ -994,7 +1029,13 @@
       "id": "uso-estintore",
       "titolo": "Usare l'estintore",
       "dove": "Su ogni postazione estintori",
-      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
+      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. Non sprecare la carica: se l'estintore lo permette, dai getti brevi. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
+    },
+    {
+      "id": "dopo-lo-spegnimento",
+      "titolo": "Dopo aver spento",
+      "dove": "Su ogni postazione estintori",
+      "testo": "Controlla che non restino braci e che il fuoco non possa ripartire. Attento a gas e vapori tossici e alle strutture portanti lesionate. Poi lascia il posto appena possibile, soprattutto al chiuso."
     },
     {
       "id": "naspo",
@@ -1024,7 +1065,7 @@
       "id": "piano-emergenza",
       "titolo": "Il piano di emergenza",
       "dove": "Accanto a PT1",
-      "testo": "Dice chi fa cosa. Si avvisa il gestore dell'emergenza, si chiama il 115 o il 112, si aiuta chi è in difficoltà e si esce. Le persone vengono prima delle cose."
+      "testo": "Dice chi fa cosa e vale anche per clienti, visitatori e ditte esterne. Si avvisa il gestore dell'emergenza, si chiama il 115 o il 112, si aiuta chi è in difficoltà e si esce. Le persone vengono prima delle cose."
     },
     {
       "id": "protezione-respiro",
@@ -1055,6 +1096,12 @@
       "titolo": "Quanto calore dà un materiale",
       "dove": "Bacheca del corso, vicino a PE2",
       "testo": "Si chiama potere calorifico. A parità di peso la benzina dà più del doppio del calore di carta e legno: circa 45 megajoule al chilo contro circa 20."
+    },
+    {
+      "id": "reazione-al-fuoco",
+      "titolo": "Reazione al fuoco",
+      "dove": "Bacheca del corso, vicino a PE2",
+      "testo": "Dice quanto un materiale partecipa all'incendio, con classi da 0 a 5: la classe 0 non brucia, la 5 è la peggiore. Conta per rivestimenti, arredi, tende e tessuti."
     }
   ]
 }
