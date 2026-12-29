@@ -8,7 +8,8 @@ Comandi dalla cartella `backend/`; serve Docker Desktop acceso. La CLI Supabase 
 - `npm run test:functions` — test completo, con Supabase locale acceso.
 - `npx supabase db reset` — ricrea il DB locale con tutte le migrazioni (circa 75 s). Lancialo prima di `npm test` se è cambiata una migrazione.
 - `npm run demo:utenti` — crea formatori e amministratore di prova (credenziali in `scripts/utenti-demo.mjs`). Da rilanciare dopo ogni `db reset`.
-- `npm run visore:finto -- <codice>` — si abbina con il codice di 6 cifre e invia un tentativo completo, per provare la vista dal vivo senza Unity. Opzioni: `--non-superato`, `--interrompi`, `--pausa <s>`, `--url <progetto>`.
+- `npm run visore:finto -- <codice>` — si abbina con il codice di 6 cifre e invia un tentativo completo, per provare la vista dal vivo senza Unity. Gioca l'incendio della sessione. Opzioni: `--errori <codici>`, `--non-superato` (un errore critico), `--interrompi`, `--variante <id>`, `--pausa <s>`, `--url <progetto>`.
+- `npm run scenario:sql` — dai file in `scripts/scenario/` (copie di quelli del visore) genera `supabase/seed-scenario.sql`: nuova versione di catalogo, lezioni e corso di livello 1. Da rilanciare se cambiano; lo stesso SQL vale online.
 - `npm run lrs:start` / `npm run lrs:stop` — LRS di prova (porta 44380). Va avviato DOPO `npm start`, perché usa la sua rete Docker, e vuole `supabase/functions/.env` copiato da `.env.example`.
 
 Dopo una nuova migrazione rigenera i tipi della dashboard:
