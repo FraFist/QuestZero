@@ -8,7 +8,7 @@ F=re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
 for i in [*O,*E,*C,*S,*[z['id'] for z in c['zones']],*[o for x in C.values() for o in x]]: assert F.match(i),i
 assert list(r['obiettivi'])==O and list(S)==list(r['situazioni']) and {z['id'] for z in c['zones']}==set(r['zone'])
 assert set(C)==set(r['scelte']) and set(r['errori'])<=set(E)
-liberi={'tensione','giro-valutato','getto-attivo','getto-vicino','fuoco-generalizzato','fuoco-spento','fuoco-esteso','fuoco-acceso'}
+liberi={'tensione','giro-valutato','getto-attivo','getto-vicino','fuoco-generalizzato','fuoco-spento','fuoco-esteso','fuoco-acceso','fuoco-affrontato','tempo-scaduto','scarica-conduttiva'}
 def se(x,sid=None):
     for s in x:
         s=s.lstrip('!')
@@ -30,6 +30,7 @@ for k,x in r['scelte'].items():
             if v['corretta']: assert not v.get('errore'),(k,i,v)
             else: assert v['errore'] in E and not v.get('punti') and not v.get('completa'),(k,i,v);usati.add(v['errore'])
 assert usati|set()<=set(E)
+punti={k:v for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'punti.json'),encoding='utf-8')).items() if k[0]!='_'};giri={}
 for sid,s in r['situazioni'].items():
     for p in s['percorsi'].values(): assert set(p)<=set(O) and len(set(p))==len(p) and p[-1]==O[-1]
     assert S[sid]['objectives']==s['percorsi']['controllo'] and S[sid]['choices']==s['scelte'] and set(s['scelte'])<=set(C)
@@ -42,9 +43,14 @@ for sid,s in r['situazioni'].items():
     assert len({v['id'] for v in s['varianti']})==len(s['varianti'])
     for v in s['varianti']:
         q=list(v['punti'].values());assert len(set(q))==len(q),(sid,v)
-        assert ('porta' in v['punti'])==('chiudere-porte' in s['percorsi']['evacuazione'])
+        assert ('porta' in v['punti'])==('chiudere-porte' in s['percorsi']['evacuazione'] and 'chiudere-porte' not in v.get('senza',[])),(sid,v['id'])
+        assert set(q)<=set(punti)|{'PT1','PT2','N1','N2','U1','U2','U3','U4','U5','U6','U7',*r['postazioni']},(sid,v['id'],q)
+        assert punti[v['punti']['innesco']].get('innesco',True) and v['punti']['innesco'] not in('QG',)
+        giri.setdefault(tuple(v['punti'][k] for k in('multipresa','rifiuti','portaBloccata','estintoreCoperto')),set()).add(sid)
+    assert len({v['punti']['innesco'] for v in s['varianti']})>=3,(sid,'servono almeno 3 inneschi')
 assert usati==set(E),usati^set(E)
+assert all(len(x)>1 for x in giri.values()),('il giro svela l incendio',giri)
 testo=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'conseguenze.md'),encoding='utf-8').read()
 senza=[x for x in [*E,*O,*r['zone']] if '`'+x+'`' not in testo]
 assert not senza,('senza conseguenza visibile',senza)
-print('OK',len(S),'incendi,',len(O),'passi,',len(C),'scelte,',len(E),'errori di cui',sum(e['critical'] for e in E.values()),'critici,',len(r['schede']),'schede')
+print('OK',len(S),'incendi,',sum(len(s['varianti']) for s in r['situazioni'].values()),'varianti,',len(O),'passi,',len(C),'scelte,',len(E),'errori di cui',sum(e['critical'] for e in E.values()),'critici,',len(r['schede']),'schede')
