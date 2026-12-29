@@ -30,11 +30,19 @@ export const critici = (catalogo) => [
  * tempoMs (tempo dichiarato), senzaCritici (visore vecchio: niente criticalErrors).
  */
 export function partita(catalogo, regia, situazioneId, opzioni = {}) {
-  const situazione = regia.situazioni?.[situazioneId];
-  if (!situazione) throw new Error(`Situazione ${situazioneId} assente dalla regia`);
-  const varianti = elenco(situazione.varianti);
+  const base = regia.situazioni?.[situazioneId];
+  if (!base) throw new Error(`Situazione ${situazioneId} assente dalla regia`);
+  const varianti = elenco(base.varianti);
   const variante = opzioni.variante ? varianti.find((v) => v.id === opzioni.variante) : varianti[0];
   if (opzioni.variante && !variante) throw new Error(`Variante ${opzioni.variante} assente`);
+  // "senza": passi che questa variante non ha (contratto 0.10), tolti da ogni percorso.
+  const tolti = elenco(variante?.senza);
+  const situazione = {
+    ...base,
+    percorsi: Object.fromEntries(
+      Object.entries(base.percorsi).map(([k, passi]) => [k, passi.filter((o) => !tolti.includes(o))]),
+    ),
+  };
 
   const zone = new Set(elenco(catalogo.zones).map((z) => z.id));
   const setCritici = new Set(critici(catalogo));
