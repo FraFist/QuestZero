@@ -88,3 +88,26 @@ Solo arredo: non entrano nella valutazione. Non devono coprire estintori, uscite
 | Portone_Merci | Al posto delle parti di `Portone()` (vano 4,50 x 3,80 m), fronte verso l'interno | `Lamella` ripetuta 25 volte ogni 152 mm (la prima a Y 0,152, sopra `Barra_Finale`), sale insieme a `Barra_Finale` di 3,84 m |
 
 `QZ_Specchio`: metallo 1, lucidità 0,97, colore #E3E8EA, senza texture; funziona solo con una sonda di riflessione vicina.
+
+## Oggetti che erano ancora squadrati (terza consegna)
+
+Script: `uffici.py`. Solo arredo: non cambiano passi, punti d'innesco né valutazione. Un materiale per modello, nessuna versione lontana (pesano poco). Prima di mettere un modello, spegnere le forme semplici che sostituisce e lasciare i collisori che ci sono.
+
+| Modello | Triangoli | Dove e come | Pezzi |
+|---|---|---|---|
+| Postazione_Computer | 544 | Tre scrivanie e tavolo di controllo. Origine sul PIANO, non a terra: metterla all'altezza del piano (1,00 o 1,10) | `Monitor`, `Schermo` (figlio di Monitor: spegnerlo quando manca la corrente), `Tastiera`, `Mouse`, `Cartellina` |
+| Sedia_Ufficio | 888 | Origine a terra. Chi siede guarda -Z del modello: nella scena la scrivania è verso +Z, quindi girare di 180° su Y | `Seduta` gira su Y (bastano 10-20° per non averle tutte uguali) |
+| Montacarichi_Cabina | 600 | Origine al centro del pavimento, al livello di calpestio. Il vano apre verso -X: girare di +90° su Y. Interno largo circa 1,49 | `Luce` usa QZ_Luce_Bianca; punto `Pulsantiera_Qui` |
+| Montacarichi_Anta | 88 | Origine in basso al centro. Sei copie per ogni porta, tre per lato, ognuna spostata di poco in profondità (4 cm) per non toccarsi | Ogni copia scorre sul suo asse X |
+| Montacarichi_Pulsantiera_Cabina | 464 | Sul punto `Pulsantiera_Qui`. Origine al centro del retro | `Tasto_Soppalco`, `Tasto_Terra`, `Tasto_Apri`; `Display` nero: il testo lo scrive la scena |
+| Montacarichi_Pulsantiera_Piano | 196 | A muro accanto alla porta, una per piano. Origine al centro del retro | `Tasto_Chiama`, `Display` nero |
+| Parapetto_Modulo | 92 | Da ripetere ogni 1,15 m lungo X, solo sui tratti in piano (non sulla scala) | `Montante_Finale`: accenderlo solo sull'ultimo modulo di ogni tratto |
+| Gradino_Metallo | 52 | Uno per gradino, bordo giallo (-Z) verso chi sale | |
+| Armadio_Metallico | 404 | Origine a terra, fronte -Z | `Anta_Sinistra`, `Anta_Destra` girano su Y e si aprono verso il fronte |
+| Armadio_Archivio | 336 | Largo 4,00 su X e profondo 1,33: nella scena è al contrario, girare di 90° su Y. Ante su tutti e due i lati lunghi | `Anta_…` scorrono su X |
+| Scaffaletto_Minuteria | 600 | Origine a terra, fronte -Z, 12 cassette | |
+| Lavaocchi | 764 | Origine a terra, fronte -Z | `Leva` gira su X |
+| Stampante_Etichette, Bilancia_Banco | 188, 392 | FACOLTATIVE, origine sul piano. Banco_Etichette le ha già; Banco_Imballaggi e Banco_Ricevimento hanno solo il monitor | `Display` della bilancia |
+| Carrello_Elevatore_Leggero | 2962 | FACOLTATIVO: stesso ingombro e stessi pezzi di Carrello_Elevatore, da usare se tre carrelli pesano troppo sul Quest | Come Carrello_Elevatore |
+
+Lo schermo di Banco_Imballaggi e Banco_Ricevimento è fuso nel banco: non si spegne da solo.
