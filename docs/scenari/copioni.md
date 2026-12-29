@@ -68,7 +68,7 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 | CO2 | Errore: le fiamme calano, le braci restano e il fuoco riparte | D2 |
 | Schiuma o naspo **con la tensione** | **Errore critico**: rischio di scossa | D1, D2; critico: A |
 
-6. Spegne e controlla le braci. Porta fuori dalla zona il collega, chiude la porta tagliafuoco PT1 ed esce.
+6. Spegne e controlla le braci. Porta in salvo il collega, chiude la porta tagliafuoco PT1 ed esce. Nella variante `banco-3` il collega è già oltre PT1: si chiude la porta e lo si accompagna all'uscita.
 
 **Se perde tempo:** dopo circa un minuto e mezzo il fuoco passa agli scatoloni vicini, dopo circa quattro minuti è troppo esteso (N, più lento dell'Appendice A per lasciare il tempo di leggere). Usare la polvere senza aver tolto tensione è un errore, non critico: il corso la ammette.
 

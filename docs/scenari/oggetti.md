@@ -75,7 +75,11 @@ Le combinazioni sono in `varianti[].punti` di `incendio-magazzino.regia.json`: `
 - **Passi completati dalla scena:** i quattro `segnalare-…`, `dare-allarme`, `togliere-tensione`, `raggiungere-estintore` (preso un mezzo qualsiasi), `preparare-mezzo`, `verificare-spegnimento` (3 secondi vicino al punto spento), `assistere-collega` (vedi sotto), `chiudere-porte`, `raggiungere-uscita`.
 - **Errori della scena:** `via-di-fuga-non-garantita` (fiamme tra chi eroga e tutte le uscite libere), `getto-su-persona`, `montacarichi-usato`, `rientro-prima-cessato-allarme`.
 - **Zone:** `zona-fumo-denso`, `uscita-invasa-dal-fumo`.
-- **Quando il collega è in salvo** (`assistere-collega`): se il collega è dalla parte del fuoco (ciabatta), quando ha passato la porta PT1 insieme a chi gioca; negli altri incendi quando, calmato, è arrivato all'uscita. Va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
-- **La porta tagliafuoco** non si può chiudere finché il collega è dalla parte del fuoco. In scaffalatura e solvente il fuoco è nel magazzino e il collega negli imballaggi: lì PT1 si chiude con tutti e due già al riparo, poi si esce da U5.
+- **Quando il collega è in salvo** (`assistere-collega`): conta dove si trova il collega nella variante, non il tipo di incendio.
+  - Se parte dalla stessa parte del fuoco rispetto a PT1 (`banco-1` e `banco-2`, punto C1): quando, calmato, ha passato PT1 insieme a chi gioca, oppure quando arriva con lui a un'uscita sicura.
+  - In tutte le altre varianti, compresa `banco-3` (punto C2, già oltre PT1): quando, calmato, arriva con chi gioca a un'uscita sicura.
+
+  In ogni caso il passo va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
+- **La porta tagliafuoco** non si può chiudere finché il collega è dalla parte del fuoco. In `banco-3` il collega è già dall'altra parte: PT1 si può chiudere appena chi gioca l'ha passata. In scaffalatura e solvente il fuoco è nel magazzino e il collega negli imballaggi: lì PT1 si chiude con tutti e due già al riparo, poi si esce da U5.
 - **Naspo:** tubo di almeno 25 m. Nella variante `uscita-sud` da N1 al fuoco ci sono circa 27 m a piedi e il getto arriva a 6.
 - Il fuoco si accende quando finisce il percorso `controllo`; prima, allarme, quadri e uscite non fanno partire nulla.
