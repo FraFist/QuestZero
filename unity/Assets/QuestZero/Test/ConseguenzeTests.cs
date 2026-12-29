@@ -84,8 +84,7 @@ namespace QuestZero.Vr.Tests
             Magazzino.Usa(porta);
             yield return null;
             Assert.IsTrue(porta.Aperto);
-            StringAssert.Contains("collega", Testi());
-            Assert.AreEqual(0, Gestore.Motore.Errori, "Un avviso non è un errore");
+            Assert.AreEqual(0, Gestore.Motore.Errori, "Provarci non è un errore");
         }
 
         [UnityTest]

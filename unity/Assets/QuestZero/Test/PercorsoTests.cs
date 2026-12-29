@@ -71,7 +71,7 @@ namespace QuestZero.Vr.Tests
                 Vai(10.8f, -1.2f, Vector3.forward);
                 for (var i = 0; i < 5; i++) yield return null;
                 Assert.AreEqual(volta, Gestore.Motore.Errori);
-                StringAssert.Contains("piena di fumo", Testi());
+                StringAssert.DoesNotContain("piena di fumo", Testi(), "Durante la partita nessun messaggio");
                 Vai(10.8f, -7, Vector3.forward);
                 for (var i = 0; i < 5; i++) yield return null;
             }
