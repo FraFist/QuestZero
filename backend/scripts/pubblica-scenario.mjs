@@ -1,8 +1,9 @@
 // Prepara l'SQL che pubblica una nuova versione dello scenario, a partire dal catalogo del visore
 // (scripts/scenario/*.catalogo.json) e da scripts/scenario/collegamenti.json: quale lezione spiega
 // ogni errore (RF-25, RF-26) e quali incendi prevede il corso (RF-39).
-// Uso (da backend/): npm run scenario:sql   → riscrive supabase/seed-scenario.sql
-// In locale lo carica `db reset`. Online si esegue lo stesso file, solo con l'ok di Francesco.
+// "materiale" e "corsi" si mettono in collegamenti.json solo se anche lezioni o corsi cambiano versione.
+// Uso (da backend/): npm run scenario:sql   → scrive supabase/seed-scenario-<versione>.sql
+// In locale li carica `db reset`, dal più vecchio. I file delle versioni già online non si toccano. Online si esegue lo stesso file, solo con l'ok di Francesco.
 // Le versioni pubblicate non si modificano: l'SQL aggiunge soltanto e si può rilanciare.
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -11,7 +12,7 @@ const leggi = (nome) => JSON.parse(readFileSync(new URL(nome, qui), "utf8"));
 
 export function sqlScenario(catalogo, collegamenti) {
   const { scenarioId, scenarioVersion, errors, zones, situations } = catalogo;
-  const { materiale, corsi, lezioni } = collegamenti;
+  const { materiale, corsi = [], lezioni } = collegamenti;
   const note = [...errors.map((e) => e.code), ...zones.map((z) => z.id)];
   const usati = Object.values(lezioni).flatMap((l) => [...l.errorCodes, ...l.zoneIds]);
   const ignoti = usati.filter((c) => !note.includes(c));
@@ -23,13 +24,13 @@ export function sqlScenario(catalogo, collegamenti) {
   const json = (x) => `$json$${JSON.stringify(x, null, 2)}$json$::jsonb`;
 
   return `-- GENERATO da scripts/pubblica-scenario.mjs (npm run scenario:sql): non modificare a mano.
--- Pubblica ${scenarioId} ${scenarioVersion}, il materiale di studio ${materiale.versione} e i corsi aggiornati.
+-- Pubblica ${scenarioId} ${scenarioVersion}, ${[materiale && `materiale di studio ${materiale.versione}`, ...corsi.map((c) => `corso ${c.courseId} ${c.versione}`)].filter(Boolean).join(", ") || "lezioni e corsi restano come sono"}.
 -- Aggiunge soltanto: le versioni già pubblicate restano come sono. Si può rilanciare.
 
 insert into public.scenarios (scenario_id, version, catalog) values
   ('${scenarioId}', '${scenarioVersion}', ${json(catalogo)})
 on conflict do nothing;
-
+${!materiale ? "" : `
 -- Materiale di studio: uguale alla ${materiale.da}, con gli errori nuovi aggiunti alla lezione che li spiega.
 with nuovi as (select ${json(lezioni)} as l)
 insert into public.study_materials (scenario_id, version, content)
@@ -47,7 +48,7 @@ select m.scenario_id, '${materiale.versione}', jsonb_set(
   from public.study_materials m, nuovi
  where m.scenario_id = '${scenarioId}' and m.version = '${materiale.da}'
 on conflict do nothing;
-${corsi.map((c) => `
+`}${corsi.map((c) => `
 -- Corso ${c.courseId}: gli incendi previsti dal modulo VR (RF-39).
 insert into public.courses (course_id, version, content)
 select c.course_id, '${c.versione}', jsonb_set(
@@ -65,7 +66,8 @@ on conflict do nothing;
 }
 
 if (process.argv[1]?.endsWith("pubblica-scenario.mjs")) {
-  const sql = sqlScenario(leggi("incendio-magazzino.catalogo.json"), leggi("collegamenti.json"));
-  writeFileSync(new URL("../supabase/seed-scenario.sql", import.meta.url), sql);
-  console.log("Scritto supabase/seed-scenario.sql");
+  const catalogo = leggi("incendio-magazzino.catalogo.json");
+  const file = `seed-scenario-${catalogo.scenarioVersion}.sql`;
+  writeFileSync(new URL(`../supabase/${file}`, import.meta.url), sqlScenario(catalogo, leggi("collegamenti.json")));
+  console.log(`Scritto supabase/${file}`);
 }

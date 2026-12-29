@@ -1,5 +1,5 @@
 -- GENERATO da scripts/pubblica-scenario.mjs (npm run scenario:sql): non modificare a mano.
--- Pubblica incendio-magazzino 1.2.0, il materiale di studio 1.3.0 e i corsi aggiornati.
+-- Pubblica incendio-magazzino 1.2.0, materiale di studio 1.3.0, corso antincendio-livello-1 1.1.0.
 -- Aggiunge soltanto: le versioni già pubblicate restano come sono. Si può rilanciare.
 
 insert into public.scenarios (scenario_id, version, catalog) values
