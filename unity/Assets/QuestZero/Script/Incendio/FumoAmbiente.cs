@@ -45,6 +45,8 @@ namespace QuestZero.Vr
 
         /// <summary>0 = aria pulita, 1 = fumo fino alla quota minima.</summary>
         public float Quantita { get; private set; }
+        /// <summary>Quanto è fitto il fumo davanti agli occhi, senza la polvere: oltre 0,2 si tossisce.</summary>
+        public static float AgliOcchi { get; private set; }
         /// <summary>Da quale zona arriva il fumo; null se il fuoco è qui.</summary>
         public void ArrivaDa(FumoAmbiente altra) => da = altra;
 
@@ -76,7 +78,9 @@ namespace QuestZero.Vr
             base.OnDisable();
             if (Incendio.Gestore != null) Incendio.Gestore.ObiettivoCompletato -= SuObiettivo;
             Zone.Remove(this);
-            if (Zone.Count == 0) Nebbia(0, colore);
+            if (Zone.Count > 0) return;
+            AgliOcchi = 0;
+            Nebbia(0, colore);
         }
 
         protected override void Ripristina()
@@ -140,6 +144,7 @@ namespace QuestZero.Vr
                 forte = d;
                 tinta = z.colore;
             }
+            AgliOcchi = forte;
             var polvere = NuvolaPolvere.AgliOcchi(occhi.position);
             if (polvere > 0)
             {
@@ -202,6 +207,7 @@ namespace QuestZero.Vr
         {
             Zone.Clear();
             _accesa = false;
+            AgliOcchi = 0;
         }
     }
 }
