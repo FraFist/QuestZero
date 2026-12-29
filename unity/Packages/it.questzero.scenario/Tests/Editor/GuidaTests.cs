@@ -188,10 +188,10 @@ namespace QuestZero.Scenario.Tests
             Assert.IsNull(_g.Cartello);
         }
 
-        [TestCaseSource(nameof(Incendi))]
-        public void SiArrivaInFondoSoloConFalloPerMe(string incendio)
+        [TestCaseSource(nameof(OgniVariante))]
+        public void SiArrivaInFondoSoloConFalloPerMe(string incendio, string variante)
         {
-            Nuovo(incendio);
+            Nuovo(incendio, variante);
             for (var i = 0; i < 40 && _m.InCorso; i++)
             {
                 Tempo(90);
@@ -200,6 +200,9 @@ namespace QuestZero.Scenario.Tests
             Assert.IsNotNull(_m.Esito, "Fermo sul cartello " + _g.Cartello?.Id);
             Assert.IsTrue(_m.Esito.Passi.All(p => p.Fatto));
             Assert.IsEmpty(_scena);
+            // RF-50: ogni passo finito dalla guida resta segnato, anche quelli completati insieme all'uscita.
+            foreach (var p in _m.Esito.Passi)
+                Assert.IsTrue(_g.Aiuti.Any(a => a.Passo == p.Id && a.Tipo == TipoAiuto.FattoPerMe), p.Id);
         }
 
         [Test]

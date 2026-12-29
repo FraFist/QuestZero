@@ -131,21 +131,26 @@ namespace QuestZero.Scenario
             var cartello = _delPasso;
             var passo = Passo;
             _sbaglio = null;
-            Aggiungi(TipoAiuto.FattoPerMe, null);
             var uscita = _motore.PassoUscita;
             var compagno = _motore.PassoCompagno;
             if (passo == compagno && !Accompagna)
             {
                 // Il collega comincia a seguire; il passo finisce quando è fuori.
+                Aggiungi(TipoAiuto.FattoPerMe, null);
                 _fatti.Add(cartello.Id);
             }
             else if (passo == compagno || passo == uscita)
             {
                 // Si riparte fuori, collega compreso.
-                foreach (var o in _motore.DaFare.TakeWhile(o => o.Id != uscita).Select(o => o.Id).ToList()) _motore.CompletaPerMe(o);
-                _motore.CompletaPerMe(uscita);
+                var insieme = _motore.DaFare.TakeWhile(o => o.Id != uscita).Select(o => o.Id).Append(uscita).ToList();
+                foreach (var o in insieme) Aggiungi(TipoAiuto.FattoPerMe, null, o); // un aiuto per ogni passo finito così
+                foreach (var o in insieme) _motore.CompletaPerMe(o);
             }
-            else _motore.CompletaPerMe(passo);
+            else
+            {
+                Aggiungi(TipoAiuto.FattoPerMe, null);
+                _motore.CompletaPerMe(passo);
+            }
             Aggiorna();
             FattoPerMe?.Invoke(cartello);
             return true;
@@ -221,10 +226,11 @@ namespace QuestZero.Scenario
             Cambiato?.Invoke();
         }
 
-        void Aggiungi(TipoAiuto tipo, Cartello sbaglio)
+        void Aggiungi(TipoAiuto tipo, Cartello sbaglio, string passo = null)
         {
-            if (!_motore.RegistraAiuto(Passo, Codici[(int)tipo], sbaglio?.Id)) return;
-            var a = new Aiuto { Passo = Passo, Tipo = tipo, Sbaglio = sbaglio, Ms = _motore.TempoMs };
+            passo ??= Passo;
+            if (!_motore.RegistraAiuto(passo, Codici[(int)tipo], sbaglio?.Id)) return;
+            var a = new Aiuto { Passo = passo, Tipo = tipo, Sbaglio = sbaglio, Ms = _motore.TempoMs };
             _aiuti.Add(a);
             AiutoDato?.Invoke(a);
         }
