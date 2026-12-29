@@ -86,9 +86,8 @@ namespace QuestZero.Vr
                 case "fuoco-generalizzato-affrontato":
                     Abbassa(1);
                     break;
-                case "valutazione-sbagliata":
-                    fuoco.Vampata();
-                    Abbassa(0.25f);
+                case "valutazione-sbagliata": // il getto che si perde tra le fiamme lo mostra Erogatore
+                    Abbassa(0.5f);
                     break;
                 case "spegnimento-non-verificato":
                     fuoco.RiparteDaSolo();

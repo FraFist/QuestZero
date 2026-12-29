@@ -106,6 +106,8 @@ namespace QuestZero.Vr
                 Distanza = distanza;
             }
             PuntoColpito = da + verso * metri;
+            // Fuoco troppo esteso: il getto si perde tra le fiamme, senza vapore né niente che resti a terra.
+            var inutile = Bersaglio != null && logica != null && logica.Generalizzato;
 
             if (Physics.Raycast(da, verso, out var urto, metri, ostacoli, QueryTriggerInteraction.Ignore))
             {
@@ -113,13 +115,23 @@ namespace QuestZero.Vr
                 metri = urto.distance;
                 Persona(urto.collider);
                 if (Bersaglio != null && DavantiAlFuoco(urto.point, da, fuoco)) Bersaglio = null;
-                if (metri > 0.3f) getto.Deposita(urto.point, urto.normal, dt);
+                if (metri > 0.3f && !inutile) getto.Deposita(urto.point, urto.normal, dt);
             }
             else Persona(null);
 
+            if (inutile) metri = Mathf.Min(metri, FinoAlleFiamme(da, verso, fuoco));
             getto.Spruzza(da, verso, metri, dt);
-            if (Bersaglio == Mira.Base && Distanza <= portata) getto.Vapore(PuntoColpito, dt);
+            if (!inutile && Bersaglio == Mira.Base && Distanza <= portata) getto.Vapore(PuntoColpito, dt);
             logica?.Eroga(agente, Bersaglio, Distanza, dt);
+        }
+
+        /// <summary>Metri di getto prima di sparire dentro le fiamme.</summary>
+        static float FinoAlleFiamme(Vector3 da, Vector3 verso, FuocoVr fuoco)
+        {
+            var c = fuoco.transform.position;
+            var aTerra = new Vector2(c.x - da.x, c.z - da.z).magnitude - fuoco.Raggio * 0.5f;
+            var inclinato = Mathf.Max(0.3f, new Vector2(verso.x, verso.z).magnitude);
+            return Mathf.Max(0.4f, aTerra / inclinato);
         }
 
         /// <summary>Vero se il getto si è fermato contro qualcosa prima di arrivare al fuoco.</summary>
