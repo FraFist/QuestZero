@@ -297,7 +297,7 @@ def specchio():
     a = soffitto_pezzo("Specchio_Convesso"); ros = ral("bordo", "#b5170f", ruvido=.35); m = mat_comuni(); a.nodo("Braccio"); a.add("Braccio", box((.10, .008, .14), (0, -.004, 0), .002, 1), m["nero"]); a.add("Braccio", tubo([(0, -.005, 0), (0, -.10, 0), (0, -.17, -.02), (0, -.22, -.05)], .014, 12, 14), m["nero"])
     d = Vector((0, -.94, -.34)); a.nodo("Specchio", (0, -.22, -.05), "Braccio"); c = Vector((0, -.235, -.055))
     a.add("Specchio", tornio([(0, 0), (.12, .004), (.27, .030), (.302, .046), (.312, .060), (.308, .072), (.296, .074), (.290, .066)], c, d, 40), ros, .7)
-    a.add("Specchio", tornio([(.291, .066), (.24, .088), (.18, .107), (.12, .120), (.06, .128), (0, .130)], c, d, 40), Mat("specchio", "#e3e8ea", 1, .03, var=.01, sporco=.04), .5)
+    a.nodo("Vetro_Specchio", c, "Specchio", extra="QZ_Specchio"); a.add("Vetro_Specchio", tornio([(.291, .066), (.24, .088), (.18, .107), (.12, .120), (.06, .128), (0, .130)], c, d, 40))
     a.tutto(ao_dist=.05, viste=[dict(az=-28, el=4)])
 
 
@@ -335,7 +335,7 @@ def corsia():
     for L in "ABCDEF":
         a.nodo("Lettera_" + L, (0, 0, -.80), "Cartello", scosta=("ABCDEF".index(L) * .8, 1.5, 0))
         for g in (0, 180): adesivo(a, "Lettera_" + L, "corsia_" + L, .56, .36, (0, -.0066 if g == 0 else .0066, -.80), giro=g, peso=1.0)
-    a.tutto(ao_dist=.03, viste=[dict(az=-22, el=4)])
+    a.tutto(ao_dist=.03, viste=[dict(az=-22, el=4, nascondi=["Lettera_" + L for L in "ACDEF"])])
 
 
 def scala():

@@ -146,6 +146,8 @@ def etichetta_uv(ob, mat, file, w, h):
     at = me.attributes.new("et", "FLOAT_VECTOR", "POINT")
     for v in me.vertices:
         d = v.co - c; at.data[v.index].vector = (d.dot(rgt) / w + .5, d.dot(up) / h + .5, 0)
+    if getattr(mat, 'etichettato', None) == file: return   # stesso materiale su piu' etichette: la grafica si aggancia una volta sola
+    mat.etichettato = file
     nt = mat.nt; t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(os.path.join(GRAFICA, file + ".png"), check_existing=True); t.extension = "CLIP"
     b = nt.nodes.new("ShaderNodeAttribute"); b.attribute_name = "et"; nt.links.new(b.outputs["Vector"], t.inputs[0])
     mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
