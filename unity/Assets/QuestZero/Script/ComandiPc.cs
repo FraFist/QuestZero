@@ -36,7 +36,7 @@ namespace QuestZero.Vr
 
         public const string Aiuto = "<b>Comandi</b>\nMouse: ti guardi intorno     W A S D: cammini     Shift: più svelto     C: ti abbassi\n" +
             "Clic: premi, apri, prendi, lasci, tocchi il collega\n" +
-            "T: telefono     R: togli la sicura     Tasto destro: spruzzi\nNaspo: clic sulla lancia, poi clic sulla valvola\nP: interrompi la partita";
+            "T: telefono     R: togli la sicura     Clic tenuto: spruzzi     G: lasci\nNaspo: clic sulla lancia, poi clic sulla valvola\nP: interrompi la partita";
 
         /// <summary>Il gesto di un cartello della guida, detto per mouse e tastiera.</summary>
         public static string Gesto(string cartello, string evidenzia, string comando) => !Attivo ? comando : cartello switch
@@ -47,7 +47,7 @@ namespace QuestZero.Vr
             "componi-numero" => "T per prenderlo, poi clic sui tasti",
             "dai-informazioni" => "Clic sulle frasi",
             "togli-sicura" => evidenzia == "valvola" ? "Clic sulla valvola" : "Tasto R",
-            "spruzza" => "Tasto destro del mouse, tenuto premuto",
+            "spruzza" => "Clic, tenuto premuto",
             "tocca-spalla" => "Clic sul collega",
             "accompagna" or "esci" => "W A S D per camminare, C per abbassarti",
             "consegna-planimetria" => "Clic guardando il caposquadra",
@@ -174,13 +174,34 @@ namespace QuestZero.Vr
             if (m.leftButton.wasPressedThisFrame || k.eKey.wasPressedThisFrame)
             {
                 if (_libero && _sotto == null) _libero = false;
+                else if (!k.eKey.wasPressedThisFrame && Spruzzando(raggio)) _sinistroSpruzza = true;
                 else Clic(raggio);
             }
+            if (!m.leftButton.isPressed || !InMano) _sinistroSpruzza = false;
+            if (k.gKey.wasPressedThisFrame && InMano && !_telefono && !_occupato) Lascia();
             if (k.tKey.wasPressedThisFrame) PrendiTelefono();
             if (k.rKey.wasPressedThisFrame) TogliSicura();
             if (k.fKey.wasPressedThisFrame) PremiPolso();
             if (k.pKey.wasPressedThisFrame && _gestore != null) _gestore.Interrompi(); // sempre disponibile (RNF-16)
-            Spruzza(m.rightButton.isPressed);
+            Spruzza(m.rightButton.isPressed || _sinistroSpruzza);
+        }
+
+        bool _sinistroSpruzza;
+
+        /// <summary>Estintore o naspo in mano: null se non c'è.</summary>
+        Erogatore Getto => InMano && !_telefono ? _preso.GetComponentInParent<Erogatore>() : null;
+
+        PresaFissa Sicura => InMano ? _preso.GetComponentsInChildren<PresaFissa>().FirstOrDefault(x => x.name == "Spina" && x.isActiveAndEnabled) : null;
+
+        /// <summary>Con estintore o naspo in mano il clic sinistro spruzza, a meno di avere davanti una cosa da usare lontano dal fuoco.</summary>
+        bool Spruzzando(Ray raggio)
+        {
+            if (Getto == null || _occupato) return false;
+            Evidenzia(raggio);
+            if (_sotto != null) return false;
+            var fuoco = FuocoVr.Attuale;
+            if (fuoco != null && fuoco.Visibile && Vector3.Distance(Mira(), fuoco.transform.position) < 1.5f) return true;
+            return Cerca(raggio, out _, out var collega) == null && collega == null;
         }
 
         static readonly string[] Fuochi = { "ciabatta", "cartone", "scaffalatura", "solvente", "quadro elettrico" };
@@ -415,7 +436,7 @@ namespace QuestZero.Vr
         public void TogliSicura()
         {
             if (!InMano) return;
-            var spina = _preso.GetComponentsInChildren<PresaFissa>().FirstOrDefault(x => x.name == "Spina" && x.isActiveAndEnabled);
+            var spina = Sicura;
             if (spina != null) StartCoroutine(Usa(spina, spina.transform.position));
         }
 
@@ -452,7 +473,7 @@ namespace QuestZero.Vr
 
         const string Elenco = "<b>Comandi da PC</b>\nMouse: guardati intorno\nW A S D: cammina\nShift: cammina svelto\nC: abbassati (tienilo premuto)\n" +
             "Clic o E: premi, apri, prendi, lascia,\n   tocca la spalla del collega\nT: prendi o metti via il telefono\nR: togli la sicura all'estintore\n" +
-            "Tasto destro: spruzza (tienilo premuto)\nNaspo: clic sulla lancia, clic sulla valvola,\n   cammina e spruzza\nF: Salta e Fallo per me (con la guida)\n" +
+            "Estintore o naspo in mano:\n   tieni premuto il clic per spruzzare\nG: lascia quello che hai in mano\nNaspo: clic sulla lancia, clic sulla valvola,\n   cammina e spruzza\nF: Salta e Fallo per me (con la guida)\n" +
             "P: interrompi la partita\nEsc: libera il mouse\nF1: rivedi i comandi    H: nascondi la riga\nAlt+F4: esci";
 
         GUIStyle _elenco;
@@ -474,9 +495,9 @@ namespace QuestZero.Vr
             {
                 _elenco ??= new GUIStyle(_stile) { alignment = TextAnchor.UpperLeft, richText = true };
                 GUI.color = new Color(0, 0, 0, 0.6f);
-                GUI.DrawTexture(new Rect(12, 12, 340, 376), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(12, 12, 340, 418), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(24, 20, 320, 364), Elenco, _elenco);
+                GUI.Label(new Rect(24, 20, 320, 406), Elenco, _elenco);
             }
             if (Scelta)
             {
@@ -487,7 +508,9 @@ namespace QuestZero.Vr
             }
             var testo = _telefono ? "Mouse: tocca i tasti del telefono    T: metti via il telefono"
                 : _libero ? "Clic: torna al gioco    Alt+F4: esci"
-                : "WASD: cammina    Clic: usa, prendi, lascia, tocca    T: telefono    R: sicura    Tasto destro: spruzza    P: interrompi    F1: tutti i comandi";
+                : Getto != null ? (Sicura != null ? "R: togli la sicura    " : "Tieni premuto il clic: spruzza    ") + "G: lascia    C: abbassati    E: usa    F1: tutti i comandi"
+                : InMano ? "Clic o G: lascia    WASD: cammina    F1: tutti i comandi"
+                : "WASD: cammina    Clic: usa, prendi, tocca    C: abbassati    T: telefono    P: interrompi    F1: tutti i comandi";
             var riga = new Rect(10, alto - 34, largo - 20, 26);
             GUI.color = new Color(0, 0, 0, 0.45f);
             GUI.DrawTexture(new Rect(0, alto - 38, largo, 38), Texture2D.whiteTexture);

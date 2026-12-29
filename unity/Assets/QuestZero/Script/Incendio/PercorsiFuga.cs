@@ -48,6 +48,14 @@ namespace QuestZero.Vr
             if (_dati != null) Destroy(_dati);
         }
 
+        /// <summary>Un posto in cui si cammina, a "scarto" da qualcuno e raggiungibile da lui.</summary>
+        public bool Alle(Vector3 piedi, Vector3 scarto, out Vector3 posto)
+        {
+            var buono = NavMesh.SamplePosition(piedi + scarto, out var p, 2.5f, NavMesh.AllAreas);
+            posto = p.position;
+            return buono && Mathf.Abs(posto.y - piedi.y) < 1;
+        }
+
         /// <summary>Angoli del percorso a piedi, scritti in "angoli". 0 se non si arriva.</summary>
         public int Cerca(Vector3 da, Vector3 a, Vector3[] angoli)
         {
@@ -56,6 +64,48 @@ namespace QuestZero.Vr
                 !NavMesh.CalculatePath(qui.position, la.position, NavMesh.AllAreas, _percorso) ||
                 _percorso.status != NavMeshPathStatus.PathComplete) return 0;
             return _percorso.GetCornersNonAlloc(angoli);
+        }
+
+        readonly Vector3[] _prima = new Vector3[64], _dopo = new Vector3[64];
+
+        /// <summary>
+        /// Per le frecce della guida: attorno al fuoco se la strada diritta ci passa, e sempre almeno la direzione, anche
+        /// quando a piedi non si arriva fino in fondo.
+        /// </summary>
+        public int Indica(Vector3 da, Vector3 a, Vector3[] angoli, Vector3? fuoco, float raggio)
+        {
+            var n = Cerca(da, a, angoli);
+            if (n > 1 && (fuoco == null || !Mira.PercorsoNelFuoco(angoli, n, fuoco.Value, raggio))) return n;
+            if (n > 1)
+            {
+                var corta = float.MaxValue;
+                var giro = 0;
+                for (var i = 0; i < 24; i++)
+                {
+                    var tappa = new Vector3(2 + i % 6 * 6.2f, 0, -new[] { 11.3f, 17, 24, 32.5f }[i / 6]);
+                    int p = Cerca(da, tappa, _prima), d = p < 2 ? 0 : Cerca(tappa, a, _dopo);
+                    if (d < 2 || p + d - 1 > angoli.Length || Mira.PercorsoNelFuoco(_prima, p, fuoco.Value, raggio) || Mira.PercorsoNelFuoco(_dopo, d, fuoco.Value, raggio)) continue;
+                    var metri = Lunga(_prima, p) + Lunga(_dopo, d);
+                    if (metri >= corta) continue;
+                    corta = metri;
+                    System.Array.Copy(_prima, angoli, p);
+                    System.Array.Copy(_dopo, 1, angoli, p, d - 1);
+                    giro = p + d - 1;
+                }
+                return giro > 0 ? giro : Cerca(da, a, angoli);
+            }
+            if (NavMesh.SamplePosition(da, out var qui, 3, NavMesh.AllAreas) && NavMesh.SamplePosition(a, out var la, 5, NavMesh.AllAreas) &&
+                NavMesh.CalculatePath(qui.position, la.position, NavMesh.AllAreas, _percorso) && (n = _percorso.GetCornersNonAlloc(angoli)) > 1) return n;
+            angoli[0] = da;
+            angoli[1] = new Vector3(a.x, da.y, a.z);
+            return 2;
+        }
+
+        static float Lunga(Vector3[] angoli, int quanti)
+        {
+            float metri = 0;
+            for (var i = 1; i < quanti; i++) metri += Vector3.Distance(angoli[i - 1], angoli[i]);
+            return metri;
         }
     }
 }
