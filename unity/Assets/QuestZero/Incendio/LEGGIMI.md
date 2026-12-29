@@ -30,15 +30,15 @@ La nebbia di Unity viene accesa solo quando c'è fumo. In `GraphicsSettings` res
 | `estinguente-non-adatto` con CO2, `fuoco-braci` | Fiamme basse, braci rosse, poi il fuoco riparte (lo decide il motore) |
 | `getto-non-alla-base` | Il getto attraversa le fiamme; niente vapore, il fuoco non cambia |
 | `via-di-fuga-non-garantita` | Fiamme verso l'uscita più vicina, fumo più basso |
-| `fuoco-generalizzato-affrontato` | Il fumo scende fino a 1,2 m |
-| `valutazione-sbagliata` | Vampata, fumo più basso |
+| `fuoco-generalizzato-affrontato` | Il getto sparisce tra le fiamme, il fumo scende fino a 1,2 m |
+| `valutazione-sbagliata` | Il getto sparisce tra le fiamme, il fumo si abbassa. Scatta quando si comincia a spruzzare su un fuoco troppo esteso |
 | `spegnimento-non-verificato` | Il fuoco riparte |
 | `rientro-prima-cessato-allarme` | Vista scura per 4 s |
 | `getto-su-persona` | Segnalato quando il getto tocca il collega |
 | `chiudere-porte` | Il fumo non passa più |
 | `spegnere-incendio`, `verificare-spegnimento` | Fumo chiaro e braci; dopo 3 s a guardarle si spengono e il passo è fatto |
 
-**Non sono coperti qui e li deve mostrare la scena:** `allarme-non-dato`, `soccorsi-non-chiamati`, `chiamata-incompleta`, `panico-trasmesso`, `collega-abbandonato`, `montacarichi-usato`, `appello-sbagliato`, `vigili-non-informati`, `pericoli-non-segnalati`, `sequenza-saltata`, la spia del quadro per `alimentazione-non-intercettata`, l'anta della porta per `porte-non-chiuse` (qui passa solo il fumo) e il collega che si copre il viso per `getto-su-persona`. Manca anche il suono della tosse.
+**Non sono coperti qui e li deve mostrare la scena:** `allarme-non-dato`, `soccorsi-non-chiamati`, `chiamata-incompleta`, `collega-abbandonato`, `montacarichi-usato`, `appello-sbagliato`, `vigili-non-informati`, `pericoli-non-segnalati`, le frecce verdi e la voce quando il fuoco è troppo esteso, la spia del quadro per `alimentazione-non-intercettata`, l'anta della porta per `porte-non-chiuse` (qui passa solo il fumo) e il collega che si copre il viso per `getto-su-persona`. Manca anche il suono della tosse.
 
 **Via di fuga:** l'errore scatta quando, per 2 secondi mentre si spruzza, le fiamme stanno sul percorso a piedi verso l'uscita libera più vicina (Appendice A). L'uscita invasa dal fumo non conta.
 
