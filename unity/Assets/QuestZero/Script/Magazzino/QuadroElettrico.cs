@@ -3,18 +3,21 @@ using UnityEngine;
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Quadro con interruttore generale e spia. Toglie tensione all'incendio solo il quadro generale (QG) o quello
+    /// Quadro con sportello, interruttore generale e spia: il primo tocco apre lo sportello, il secondo aziona la leva. Toglie tensione all'incendio solo il quadro generale (QG) o quello
     /// indicato dalla variante; la spia verde accesa dice che la tensione c'è ancora.
     /// </summary>
     public sealed class QuadroElettrico : ParteIncendio
     {
         [SerializeField] string sigla;
         [SerializeField] Azionabile sensore;
-        [SerializeField] Transform leva;
+        [SerializeField] Transform leva, sportello;
         [SerializeField] Renderer spia;
         [SerializeField] Material accesa, spenta;
 
-        Quaternion _su;
+        Quaternion _su, _chiuso;
+        float _angolo;
+
+        public bool Aperto { get; private set; }
 
         public string Sigla => sigla;
         public bool SpiaAccesa => spia.sharedMaterial == accesa;
@@ -31,8 +34,15 @@ namespace QuestZero.Vr
         void Awake()
         {
             _su = leva.localRotation;
+            _chiuso = sportello.localRotation;
             sensore.Usato += () =>
             {
+                if (!Aperto)
+                {
+                    Aperto = true;
+                    return;
+                }
+                if (Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo) return; // nel giro si guarda soltanto
                 if (Giusto) Incendio.Completa("togliere-tensione");
             };
         }
@@ -49,6 +59,14 @@ namespace QuestZero.Vr
             if (Incendio.Gestore != null) Incendio.Gestore.StatoCambiato -= SuStato;
         }
 
+        void Update()
+        {
+            var arrivo = Aperto ? 112f : 0;
+            if (Mathf.Approximately(_angolo, arrivo)) return;
+            _angolo = Mathf.MoveTowards(_angolo, arrivo, Time.deltaTime * 200);
+            sportello.localRotation = _chiuso * Quaternion.Euler(0, _angolo, 0);
+        }
+
         void SuStato(string stato, bool acceso)
         {
             if (stato == "tensione" && Giusto) Mostra(acceso);
@@ -60,6 +78,12 @@ namespace QuestZero.Vr
             spia.sharedMaterial = tensione ? accesa : spenta;
         }
 
-        protected override void Ripristina() => Mostra(true);
+        protected override void Ripristina()
+        {
+            Mostra(true);
+            Aperto = false;
+            _angolo = 0;
+            sportello.localRotation = _chiuso;
+        }
     }
 }

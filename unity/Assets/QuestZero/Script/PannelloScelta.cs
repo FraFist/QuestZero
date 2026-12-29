@@ -51,7 +51,7 @@ namespace QuestZero.Vr
                 .Select(o => (o.Etichetta, (Action)(() => gestore.Scegli(scelta, o.Id)))).ToList();
             if (s.Multipla) voci.Add(("Ho finito", () => gestore.Conferma(scelta)));
             pannello.Mostra(s.Etichetta, "", voci.ToArray());
-            if (davanti && !_visibile) pannello.PortaDavanti(Giocatore.Attuale.Testa, 38);
+            if (davanti && !_visibile) pannello.PortaDavanti(Giocatore.Attuale.Testa, 33);
             _visibile = true;
         }
     }

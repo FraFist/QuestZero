@@ -188,6 +188,10 @@ namespace QuestZero.Vr.EditorTools
             IncendioEditor.Imposta(effetti.GetComponent<SceltaFuoco>(), "punti", punti);
             IncendioEditor.Imposta(conseguenze, "uscite", uscite);
             IncendioEditor.Imposta(percorsi, "apribili", vivo.oggetti.SelectMany(o => o.movimenti).Select(m => m.parte).Where(p => p != null).Distinct().ToArray());
+            // Tutto il piazzale fino al punto di raccolta: il collega ci arriva a piedi.
+            var zona = new SerializedObject(percorsi);
+            zona.FindProperty("zona").boundsValue = new Bounds(new Vector3(15.4f, 3, -16.5f), new Vector3(54, 9, 52));
+            zona.ApplyModifiedPropertiesWithoutUndo();
             var fumoMagazzino = Fumo(gioco, gestore, "Fumo magazzino", new Vector3(17.4f, 4.25f, -21.9f), new Vector3(34.7f, 8.4f, 25.6f), 90);
             var fumoImballaggi = Fumo(gioco, gestore, "Fumo imballaggi", new Vector3(11.81f, 1.91f, -4.55f), new Vector3(11.3f, 3.8f, 8.9f), 45);
             var fumoRicarica = Fumo(gioco, gestore, "Fumo ricarica", new Vector3(23.56f, 1.91f, -3.55f), new Vector3(11.8f, 3.8f, 6.9f), 45);
@@ -218,8 +222,8 @@ namespace QuestZero.Vr.EditorTools
             var dati = new SerializedObject(regia);
             var porte = dati.FindProperty("porte");
             porte.arraySize = 2;
-            Porta(porte.GetArrayElementAtIndex(0), "PT1", Indice(vivo, new Vector3(10, 1, -9.86f)), new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)));
-            Porta(porte.GetArrayElementAtIndex(1), "PT2", Indice(vivo, new Vector3(23.75f, 1, -7.06f)), new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)));
+            Porta(porte.GetArrayElementAtIndex(0), "PT1", Indice(vivo, new Vector3(10, 1, -9.86f)), new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)), new Vector3(10.8f, 0, -9.06f));
+            Porta(porte.GetArrayElementAtIndex(1), "PT2", Indice(vivo, new Vector3(23.75f, 1, -7.06f)), new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f));
             dati.ApplyModifiedPropertiesWithoutUndo();
 
             var chiamata = vivo.piani[0].chiamata.bounds.center;
@@ -227,11 +231,12 @@ namespace QuestZero.Vr.EditorTools
             Object.DestroyImmediate(stampo);
         }
 
-        static void Porta(SerializedProperty p, string sigla, int indice, Bounds locale)
+        static void Porta(SerializedProperty p, string sigla, int indice, Bounds locale, Vector3 soglia)
         {
             p.FindPropertyRelative("sigla").stringValue = sigla;
             p.FindPropertyRelative("indice").intValue = indice;
             p.FindPropertyRelative("locale").boundsValue = locale;
+            p.FindPropertyRelative("soglia").vector3Value = soglia;
         }
 
         /// <summary>La porta più vicina a un punto: in elenco hanno quasi tutte lo stesso nome.</summary>
@@ -295,6 +300,7 @@ namespace QuestZero.Vr.EditorTools
             IncendioEditor.Imposta(q, "sensore", Sensore(o.transform, new Vector3(0, 0, -0.12f), new Vector3(0.62f, 0.84f, 0.26f)));
             IncendioEditor.Imposta(q, "leva", IncendioEditor.Trova(o.transform, "InterruttoreGenerale"));
             IncendioEditor.Imposta(q, "spia", spia);
+            IncendioEditor.Imposta(q, "sportello", IncendioEditor.Trova(o.transform, "Sportello"));
             IncendioEditor.Imposta(q, "accesa", accesa);
             IncendioEditor.Imposta(q, "spenta", Materiale("Spia verde spenta", new Color(0.03f, 0.12f, 0.04f)));
         }
@@ -417,7 +423,6 @@ namespace QuestZero.Vr.EditorTools
                 {
                     Pezzo(t, "Scatoloni_A", new Vector3(-0.35f, 0, 0.1f), 0, 1);
                     Pezzo(t, "Scatoloni_A", new Vector3(0.45f, 0, -0.25f), 125, 0.8f);
-                    Pezzo(t, "Scatoloni_A", new Vector3(-0.2f, 0.66f, 0), 200, 0.55f);
                 });
             foreach (var c in new[] { ("PT1", new Vector3(10.09f, 0, -10.5f), 90f), ("PT2", new Vector3(22.2f, 0, -7.06f), 0f) })
             {
@@ -463,9 +468,9 @@ namespace QuestZero.Vr.EditorTools
             Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.13f, 0.01f), new Vector3(0.18f, 0.23f, 0.2f), "Pelle", pelle);
             Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.125f, 0.11f), new Vector3(0.03f, 0.04f, 0.04f), "Pelle", pelle);
             foreach (var x in new[] { -0.038f, 0.038f })
-                Forma(c.Testa, PrimitiveType.Sphere, new Vector3(x, 0.15f, 0.095f), Vector3.one * 0.022f, "Scuro", scuro);
-            Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.19f, 0), new Vector3(0.24f, 0.2f, 0.27f), nome + " casco", casco);
-            Forma(c.Testa, PrimitiveType.Cylinder, new Vector3(0, 0.185f, 0.03f), new Vector3(0.25f, 0.006f, 0.32f), nome + " casco", casco);
+                Forma(c.Testa, PrimitiveType.Sphere, new Vector3(x, 0.145f, 0.1f), Vector3.one * 0.026f, "Scuro", scuro);
+            Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.215f, 0), new Vector3(0.235f, 0.19f, 0.265f), nome + " casco", casco);
+            Forma(c.Testa, PrimitiveType.Cylinder, new Vector3(0, 0.2f, 0.03f), new Vector3(0.245f, 0.006f, 0.31f), nome + " casco", casco);
             Transform Braccio(float x, string n)
             {
                 var b = IncendioEditor.Vuoto(c.Busto, n, new Vector3(x, 0.49f, 0));
