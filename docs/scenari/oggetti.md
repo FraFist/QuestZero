@@ -72,8 +72,10 @@ Fuoco piccolo, medio ed esteso; braci; fumo che scende dal soffitto e fumo che r
 Le combinazioni sono in `varianti[].punti` di `incendio-magazzino.regia.json`: `innesco`, `collega`, `porta`, `estintori` (postazione più vicina), `naspo`, `uscitaInvasa` e i quattro pericoli del giro (`multipresa`, `rifiuti`, `portaBloccata`, `estintoreCoperto`). Il contenuto delle postazioni è in `postazioni`.
 
 ## Cosa segnala la scena al motore
-- **Passi completati dalla scena:** i quattro `segnalare-…`, `dare-allarme`, `togliere-tensione`, `raggiungere-estintore` (preso un mezzo qualsiasi), `preparare-mezzo`, `verificare-spegnimento` (3 secondi vicino al punto spento), `assistere-collega` (il collega segue ed è fuori dalla zona dell'incendio), `chiudere-porte`, `raggiungere-uscita`.
+- **Passi completati dalla scena:** i quattro `segnalare-…`, `dare-allarme`, `togliere-tensione`, `raggiungere-estintore` (preso un mezzo qualsiasi), `preparare-mezzo`, `verificare-spegnimento` (3 secondi vicino al punto spento), `assistere-collega` (vedi sotto), `chiudere-porte`, `raggiungere-uscita`.
 - **Errori della scena:** `via-di-fuga-non-garantita` (fiamme tra chi eroga e tutte le uscite libere), `getto-su-persona`, `montacarichi-usato`, `rientro-prima-cessato-allarme`.
 - **Zone:** `zona-fumo-denso`, `uscita-invasa-dal-fumo`.
-- La porta tagliafuoco non si deve poter chiudere finché il collega è ancora dentro.
+- **Quando il collega è in salvo** (`assistere-collega`): se il collega è dalla parte del fuoco (ciabatta), quando ha passato la porta PT1 insieme a chi gioca; negli altri incendi quando, calmato, è arrivato all'uscita. Va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
+- **La porta tagliafuoco** non si può chiudere finché il collega è dalla parte del fuoco. In scaffalatura e solvente il fuoco è nel magazzino e il collega negli imballaggi: lì PT1 si chiude con tutti e due già al riparo, poi si esce da U5.
+- **Naspo:** tubo di almeno 25 m. Nella variante `uscita-sud` da N1 al fuoco ci sono circa 27 m a piedi e il getto arriva a 6.
 - Il fuoco si accende quando finisce il percorso `controllo`; prima, allarme, quadri e uscite non fanno partire nulla.

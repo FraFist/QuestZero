@@ -160,13 +160,15 @@ I 7 errori critici: schiuma o acqua su un impianto sotto tensione, getto pieno d
 | 1 | Inneschi, fasi dell'incendio | Scheda; ciabatta, solvente e crescita del fuoco |
 | 1 | Fumo, monossido di carbonio, calore | Scheda; zona di fumo |
 | 1 | Rischio e prevenzione | Scheda; giro di controllo |
-| 1 | Formule, limiti di infiammabilità, tipi di gas, esplosioni, ustioni | Solo lezioni del sito |
+| 1 | Gas leggeri e pesanti, potere calorifico | Schede |
+| 1 | Altre formule, limiti di infiammabilità, conservazione dei gas, esplosioni, ustioni | Non sono nella simulazione: posto giusto, le lezioni del sito |
 | 2 | Porte tagliafuoco, REI, compartimenti | Scheda; giro di controllo; chiusura della porta |
 | 2 | Vie di esodo e uscite | Giro di controllo; evacuazione |
 | 2 | Tipi di estintore ed etichetta | Scheda; scelta dell'estintore |
 | 2 | Posizione degli estintori | Giro di controllo |
 | 2 | Naspo | Scheda; incendio del cartone |
-| 2 | Idranti, sprinkler, rivelatori, evacuatori di fumo | Citati in una scheda; dettagli nelle lezioni del sito |
+| 2 | Idranti | Scheda; prova in presenza |
+| 2 | Sprinkler, rivelatori, evacuatori di fumo | Citati in una scheda; i dettagli stanno meglio nelle lezioni del sito |
 | 2 | Allarme | Pulsante di allarme |
 | 2 | Cartelli e luci di sicurezza | Scheda; cartelli nel magazzino |
 | 3 | Piano di emergenza e gestore | Scheda |
@@ -177,8 +179,9 @@ I 7 errori critici: schiuma o acqua su un impianto sotto tensione, getto pieno d
 | 4 | Regole d'uso dell'estintore | Uso dell'estintore; scheda |
 | 4 | Due estintori insieme, vento | Scheda |
 | 4 | Verifica finale | Controllo delle braci |
-| 4 | Maschere e autorespiratori | Scheda |
-| 4 | Stendimento della manichetta, ripartitore, focolari di prova | Solo prova in presenza e lezioni del sito |
+| 4 | Dispositivi di protezione, maschere e autorespiratori | Scheda |
+| 4 | Stendimento della manichetta, ripartitore | Scheda; prova in presenza |
+| 4 | Focolari di prova degli estintori | Non sono nella simulazione |
 | Programma 8 h | Controlli e registro antincendio | Scheda |
 
-Le voci «solo lezioni del sito» sono formule o attrezzi che nel magazzino non diventano un gesto. Le lezioni di oggi non sono state ricontrollate voce per voce.
+Le voci fuori dalla simulazione sono formule o dettagli tecnici che nel magazzino non diventano un gesto. Non tutte sono già nelle lezioni del sito: vanno controllate una per una quando si aggiornano le lezioni.
