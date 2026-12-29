@@ -76,7 +76,7 @@ def ciabatta(tipo="A", stato=""):
     if not bruc: a.nodo("Spina", (x0 + lista[0][0] * passo, 0, H), "Corpo", scosta=(0, 0, .5))  # la prima spina si stacca verso l'alto, con il suo cavo
     if sovra: a.nodo("Adattatore", (x0 + 2 * passo, .004, H), "Corpo", scosta=(0, 0, 1.0))
     for k, (i, c, t) in enumerate(lista):
-        if sovra and i == 2: continue  # qui c'e' l'adattatore
+        if sovra and i in (1, 2, 3): continue  # qui c'e' l'adattatore, largo tre posti
         m = mm.setdefault(c, Mat("sp" + c, c, 0, .45, var=.05, sporco=.3, grana=.1, scala_grana=900, **fu))
         spina(a, "Spina" if k == 0 and not bruc else "Corpo", x0 + i * passo, 0, H - .009, m, m, 1 if k % 2 else -1, R.uniform(.24, .36), t, R.uniform(-35, 35))
     if sovra:  # seconda multipresa in cascata e triplo adattatore
@@ -85,6 +85,7 @@ def ciabatta(tipo="A", stato=""):
         for s, c in ((-1, "#1b1c1e"), (1, "#1b1c1e")):
             g = tornio([(0, 0), (.0135, 0), (.0150, .003), (.0150, .020), (.0120, .026), (.0060, .034), (.0045, .046), (0, .046)], (x + s * .026, .004, H + .032), "x" if s > 0 else "-x", 14)
             a.add("Adattatore", g, mm[c]); a.add("Adattatore", tubo([(x + s * .070, .004, H + .032), (x + s * .11, .01, H + .02), (x + s * .15, .06, .02), (x + s * .17, .14, .0036), (x + s * .12, .26, .0036)], .0034, 7, 16), mm[c], .8)
+        spina(a, "Adattatore", x, .004, H + .055, mm["#b8431c"] if "#b8431c" in mm else m, m, -1, .30, False, 20)
     if bruc:  # plastica colata
         colata = [(.03 + (.052 + .014 * math.sin(3 * g) + .008 * math.sin(7 * g)) * math.cos(g), (.046 + .010 * math.sin(4 * g + 1)) * math.sin(g)) for g in np.linspace(0, 2 * math.pi, 26, endpoint=False)]
         a.add("Corpo", lastra(colata, .0035, (0, 0, 0), "z", r=.0015), Mat("colata", "#0d0c0b", 0, .35, var=.2, grana=.5, scala_grana=120))
