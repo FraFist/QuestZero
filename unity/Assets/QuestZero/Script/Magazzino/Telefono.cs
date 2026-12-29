@@ -26,6 +26,8 @@ namespace QuestZero.Vr
         float _ultima;
 
         public bool InLinea => _inLinea;
+        public bool InMano => presa.isSelected;
+        public Transform Corpo => corpo.transform;
 
         void Awake()
         {
@@ -59,7 +61,7 @@ namespace QuestZero.Vr
 
         void Chiama()
         {
-            if (Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo)
+            if (!Incendio.Gestore.InCorso || Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo)
             {
                 Componi("");
                 schermo.text = "Occupato"; // nel giro non c'è ancora nulla da segnalare
@@ -129,7 +131,7 @@ namespace QuestZero.Vr
         void LateUpdate()
         {
             var g = Incendio.Gestore;
-            var serve = g != null && g.InCorso && !g.Motore.Completato("chiamare-soccorsi");
+            var serve = g != null && (g.InCorso ? !g.Motore.Completato("chiamare-soccorsi") : g.Pratica?.Cartello?.Evidenzia == "telefono"); // nella pratica si prova a prenderlo
             corpo.SetActive(serve);
             presa.enabled = serve;
             if (!serve || presa.isSelected) return;

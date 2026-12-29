@@ -173,7 +173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
   raggio: {x: 0.4, y: 1.2}
-  altezza: {x: 0.6, y: 2.6}
+  altezza: {x: 0.9, y: 2.6}
   propagazione:
   - {fileID: 5698105991234663014}
   - {fileID: 6662133841185156228}

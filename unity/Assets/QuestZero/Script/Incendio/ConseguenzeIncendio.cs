@@ -92,9 +92,6 @@ namespace QuestZero.Vr
                 case "spegnimento-non-verificato":
                     fuoco.RiparteDaSolo();
                     break;
-                case "rientro-prima-cessato-allarme":
-                    if (VeloVista.Attuale != null) VeloVista.Attuale.Scurisci(0.75f, 4);
-                    break;
             }
         }
 

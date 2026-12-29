@@ -61,6 +61,7 @@ namespace QuestZero.Vr
             if (_ascoltato != null)
             {
                 _ascoltato.Iniziato += Ripristina;
+                _ascoltato.Preparazione += Ripristina;
                 _ascoltato.Finito += SuFinito;
             }
         }
@@ -69,6 +70,7 @@ namespace QuestZero.Vr
         {
             if (_ascoltato == null) return;
             _ascoltato.Iniziato -= Ripristina;
+            _ascoltato.Preparazione -= Ripristina;
             _ascoltato.Finito -= SuFinito;
         }
 

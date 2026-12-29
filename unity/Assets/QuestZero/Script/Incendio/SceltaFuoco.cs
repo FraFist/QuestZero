@@ -39,7 +39,7 @@ namespace QuestZero.Vr
             foreach (var v in fuochi)
             {
                 v.fuoco.gameObject.SetActive(false);
-                if (v.situazione != motore.Situazione.Id) continue;
+                if (motore == null || v.situazione != motore.Situazione.Id) continue;
                 if (punti != null && motore.Variante != null && motore.Variante.Punti.TryGetValue("innesco", out var sigla))
                 {
                     var posto = punti.Find(sigla);

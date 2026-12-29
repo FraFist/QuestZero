@@ -23,7 +23,7 @@ namespace QuestZero.Vr
         [SerializeField] LayerMask ostacoli = Physics.DefaultRaycastLayers;
 
         AudioSource _suono;
-        bool _eroga;
+        bool _eroga, _fermato;
         float _prossimoSbuffo;
         Collider _ultimo;
         PersonaColpibile _persona;
@@ -59,7 +59,7 @@ namespace QuestZero.Vr
         {
             Aperto = Scarico = false;
             Carica = 1;
-            if (_eroga) Ferma();
+            if (_eroga || _fermato) Ferma();
             getto.Pulisci();
         }
 
@@ -67,10 +67,18 @@ namespace QuestZero.Vr
         {
             if (!Aperto)
             {
-                if (_eroga) Ferma();
+                if (_eroga || _fermato) Ferma();
                 return;
             }
             var logica = Incendio.Logica;
+            // Con la guida il getto pericoloso non esce, finché non si rilascia la leva (RF-48).
+            if (_fermato || Incendio.Gestore != null && Incendio.Gestore.Motore?.GettoFermato(agente) != null)
+            {
+                if (_eroga) Chiudi();
+                if (!_fermato) logica.Eroga(agente, null, 0, Time.deltaTime);
+                _fermato = true;
+                return;
+            }
             if (!Scarico && logica != null)
             {
                 Carica = logica.Carica(agente);
@@ -158,13 +166,19 @@ namespace QuestZero.Vr
 
         void Ferma()
         {
+            Chiudi();
+            _fermato = false;
+            Incendio.Logica?.FineErogazione();
+        }
+
+        void Chiudi()
+        {
             _eroga = false;
             Bersaglio = null;
             _ultimo = null;
             _persona = null;
             if (Attivo == this) Attivo = null;
             _suono.Stop();
-            Incendio.Logica?.FineErogazione();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

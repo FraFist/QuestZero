@@ -32,7 +32,7 @@ namespace QuestZero.Vr.EditorTools
             {
                 ("ciabatta-imballaggi", Fuoco("Fuoco_Ciabatta", new Vector2(0.25f, 0.9f), new Vector2(0.45f, 2), 0.05f, true,
                     new Vector3(0.6f, 0, 0.1f), new Vector3(-0.6f, 0, 0.15f), new Vector3(0.2f, 0.75f, 0), new Vector3(-0.9f, 0, -0.3f))),
-                ("cartone-uscita", Fuoco("Fuoco_Cartone", new Vector2(0.4f, 1.2f), new Vector2(0.6f, 2.6f), null, true,
+                ("cartone-uscita", Fuoco("Fuoco_Cartone", new Vector2(0.4f, 1.2f), new Vector2(0.9f, 2.6f), null, true,
                     new Vector3(0.9f, 0, 0), new Vector3(-0.9f, 0, 0.2f), new Vector3(1.6f, 0, 0.2f), new Vector3(-1.6f, 0, 0))),
                 ("scaffalatura-estesa", Fuoco("Fuoco_Scaffalatura", new Vector2(1, 1.6f), new Vector2(2, 3.2f), null, true,
                     new Vector3(1.4f, 0, 0), new Vector3(-1.4f, 0, 0), new Vector3(0, 1.6f, 0), new Vector3(1.4f, 1.6f, 0),
@@ -153,7 +153,14 @@ namespace QuestZero.Vr.EditorTools
             Imposta(f, "suonoScarica", Suono("scarica"));
             Imposta(f, "propagazione", propagazione.Select((p, i) => (Object)Vuoto(o.transform, "Propagazione" + (i + 1), p)).ToArray());
             if (puntoElettrico != null) Imposta(f, "puntoElettrico", Vuoto(o.transform, "PuntoElettrico", Vector3.up * puntoElettrico.Value));
-            if (nome == "Fuoco_Solvente") Imposta(o.AddComponent<PozzaSolvente>(), "liquido", Mat("Pozza"));
+            if (nome == "Fuoco_Solvente")
+            {
+                var pozza = o.AddComponent<PozzaSolvente>();
+                Imposta(pozza, "liquido", Mat("Pozza"));
+                var liquido = Modello("Pozza_Grande", out _);
+                liquido.transform.SetParent(o.transform, false);
+                Imposta(pozza, "modello", liquido.transform);
+            }
             return Salva(o);
         }
 
@@ -359,12 +366,38 @@ namespace QuestZero.Vr.EditorTools
             PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             var cartella = Path.GetDirectoryName(percorso).Replace('\\', '/');
             foreach (var r in m.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterial = r.name == "Vetro" ? Mat("Vetro") : MaterialeModello(cartella, nome);
+                r.sharedMaterials = r.sharedMaterials.Select(x => r.name == "Vetro" ? Mat("Vetro")
+                    : x != null && x.name.StartsWith("QZ_") ? Comune(x.name) : MaterialeModello(cartella, nome)).ToArray();
             return padre;
         }
 
+        /// <summary>Materiali senza texture comuni a più modelli: vetro, spie, luci, specchio. Le luci sono fisse (RNF-17).</summary>
+        static Material Comune(string nome)
+        {
+            if (nome.StartsWith("QZ_Vetro")) return Mat("Vetro");
+            var file = $"Assets/QuestZero/Materiali/Scenario/{nome}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(file);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var c = nome.Contains("Verde") ? new Color(0.1f, 1, 0.2f) : nome.Contains("Ross") ? new Color(1, 0.1f, 0.05f)
+                : nome.Contains("Blu") ? new Color(0.05f, 0.2f, 1) : new Color(0.89f, 0.91f, 0.92f);
+            m.SetColor("_BaseColor", c);
+            if (nome.Contains("Specchio"))
+            {
+                m.SetFloat("_Metallic", 1);
+                m.SetFloat("_Smoothness", 0.97f);
+            }
+            else
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", c * 2);
+            }
+            AssetDatabase.CreateAsset(m, file);
+            return m;
+        }
+
         /// <summary>Materiale URP dalle tre texture del modello: colore, normali, maschera (metallo, occlusione, lucido).</summary>
-        static Material MaterialeModello(string cartella, string nome)
+        internal static Material MaterialeModello(string cartella, string nome)
         {
             var percorso = $"{cartella}/{nome}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(percorso);

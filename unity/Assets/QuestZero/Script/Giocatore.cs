@@ -33,6 +33,7 @@ namespace QuestZero.Vr
         /// <summary>Camminata, rotazione, teletrasporto e gravità.</summary>
         public bool PuoMuoversi
         {
+            get => movimento.activeSelf;
             set => movimento.SetActive(value);
         }
 
@@ -47,10 +48,14 @@ namespace QuestZero.Vr
             if (Attuale == this) Attuale = null;
         }
 
+        /// <summary>L'app l'ha portato altrove, girato verso il nuovo posto.</summary>
+        public event System.Action Spostato;
+
         public void Sposta(Transform arrivo)
         {
             _origine.MatchOriginUpCameraForward(Vector3.up, arrivo.forward);
             _origine.MoveCameraToWorldLocation(arrivo.position + Vector3.up * _origine.CameraInOriginSpaceHeight);
+            Spostato?.Invoke();
         }
     }
 }

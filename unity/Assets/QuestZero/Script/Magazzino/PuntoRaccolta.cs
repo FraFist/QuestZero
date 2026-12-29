@@ -9,16 +9,19 @@ namespace QuestZero.Vr
     /// </summary>
     public sealed class PuntoRaccolta : ParteIncendio
     {
-        const float Velocita = 11, Passo = 1.6f, SenzaAppello = 30, Consegna = 0.3f;
+        const float Velocita = 11, Passo = 1.6f, SenzaAppello = 30, Consegna = 0.3f, SenzaPlanimetria = 165;
 
         [SerializeField] Transform mezzo;
         [SerializeField] GameObject squadra, colleghi;
         [SerializeField] Transform inizioCorsa, arrivoGiusto, arrivoSbagliato;
         [Tooltip("Viene incontro a chi gioca e tende la mano")]
-        [SerializeField] Transform caposquadra, braccio, mano;
+        [SerializeField] Figura caposquadra;
+        [SerializeField] Transform mano;
+        [SerializeField] Figura[] altriVigili, usciti;
+        [SerializeField] Transform[] ruote;
         [SerializeField] PezzoMobile planimetria;
 
-        float _fuoriDa, _attesa;
+        float _fuoriDa, _attesa, _letta;
         bool _partiti, _consegnata;
         Transform _arrivo;
         Vector3 _posto;
@@ -26,24 +29,27 @@ namespace QuestZero.Vr
 
         public bool Arrivati { get; private set; }
         public Transform Mano => mano;
+        public bool Consegnata => _consegnata;
+
+        /// <summary>«Fallo per me»: la planimetria arriva al caposquadra.</summary>
+        public void Prendi() => Prende();
         public PezzoMobile Planimetria => planimetria;
 
         void Awake()
         {
-            _posto = caposquadra.localPosition;
-            _giro = caposquadra.localRotation;
+            _posto = caposquadra.transform.localPosition;
+            _giro = caposquadra.transform.localRotation;
         }
 
         protected override void Ripristina()
         {
             Arrivati = _partiti = _consegnata = false;
-            _fuoriDa = _attesa = 0;
+            _fuoriDa = _attesa = _letta = 0;
             mezzo.gameObject.SetActive(false);
             squadra.SetActive(false);
             colleghi.SetActive(false);
-            caposquadra.localPosition = _posto;
-            caposquadra.localRotation = _giro;
-            braccio.localRotation = Quaternion.identity;
+            caposquadra.transform.localPosition = _posto;
+            caposquadra.transform.localRotation = _giro;
             planimetria.Rimetti();
         }
 
@@ -55,13 +61,15 @@ namespace QuestZero.Vr
             var g = Incendio.Gestore;
             if (!g.InCorso) return;
             if (g.Motore.Completato("dare-allarme") || g.Motore.Completato("raggiungere-uscita")) colleghi.SetActive(true);
+            foreach (var c in usciti)
+                if (c.isActiveAndEnabled) c.Fai(g.HaCommesso("appello-sbagliato") && !g.Motore.Guidata ? "SiGuardaIntorno" : "Fermo"); // chi manca?
+            if (g.Motore.Completato("raggiungere-uscita")) _fuoriDa += Time.deltaTime;
             if (Arrivati) VieniIncontro();
             else if (g.Motore.Completato("raggiungere-uscita")) Arriva(g);
         }
 
         void Arriva(GestoreScenario g)
         {
-            _fuoriDa += Time.deltaTime;
             if (!_partiti)
             {
                 if (!g.Motore.Completato("fare-appello") && _fuoriDa < SenzaAppello) return;
@@ -78,7 +86,9 @@ namespace QuestZero.Vr
                 mezzo.gameObject.SetActive(true);
             }
             var manca = Vector3.Distance(mezzo.position, _arrivo.position);
-            mezzo.position = Vector3.MoveTowards(mezzo.position, _arrivo.position, Mathf.Clamp(manca, 1, Velocita) * Time.deltaTime);
+            var passo = Mathf.Min(manca, Mathf.Clamp(manca, 1, Velocita) * Time.deltaTime);
+            mezzo.position = Vector3.MoveTowards(mezzo.position, _arrivo.position, passo);
+            foreach (var r in ruote) r.Rotate(passo / 0.5f * Mathf.Rad2Deg, 0, 0, Space.Self);
             if (manca > 0.05f) return;
             squadra.SetActive(true);
             Arrivati = true;
@@ -86,19 +96,56 @@ namespace QuestZero.Vr
 
         void VieniIncontro()
         {
-            var verso = Vector3.ProjectOnPlane(Giocatore.Attuale.Testa.position - caposquadra.position, Vector3.up);
-            var vicino = verso.magnitude < 1.4f;
-            if (!_consegnata && verso.magnitude > 0.1f)
+            // Nessuno dà la planimetria: non sanno da che parte entrare, poi il caposquadra se la prende da solo.
+            var persi = !_consegnata && !Incendio.Gestore.Motore.Guidata && _fuoriDa > SenzaPlanimetria;
+            foreach (var v in altriVigili) v.Fai(persi ? "SiGuardaIntorno" : "Fermo");
+            var capo = caposquadra.transform;
+            if (_consegnata)
             {
-                caposquadra.rotation = Quaternion.RotateTowards(caposquadra.rotation, Quaternion.LookRotation(verso), 200 * Time.deltaTime);
-                if (!vicino) caposquadra.position += verso.normalized * Mathf.Min(Passo * Time.deltaTime, verso.magnitude - 1.3f);
+                _letta += Time.deltaTime;
+                caposquadra.Fai(_letta < 2.5f ? "GuardaPlanimetria" : _letta < 5 ? "CennoSquadra" : "GuardaPlanimetria");
+                return;
             }
-            var teso = Quaternion.Euler(_consegnata ? -45 : vicino ? -78 : 0, 0, 0);
-            braccio.localRotation = Quaternion.RotateTowards(braccio.localRotation, teso, 150 * Time.deltaTime);
-            if (_consegnata || planimetria.Spostato < 0.1f || Vector3.Distance(planimetria.GetComponent<Collider>().ClosestPoint(mano.position), mano.position) > Consegna) return;
-            _consegnata = true;
-            planimetria.Consegna(mano, Quaternion.Euler(20, 0, 0)); // la tiene davanti a sé e la legge
+            if (persi && _fuoriDa < SenzaPlanimetria + 5)
+            {
+                caposquadra.Fai("SiGuardaIntorno");
+                return;
+            }
+            var meta = persi ? planimetria.transform.position : Giocatore.Attuale.Testa.position;
+            var verso = Vector3.ProjectOnPlane(meta - capo.position, Vector3.up);
+            var vicino = verso.magnitude < (persi ? 0.8f : 1.4f);
+            if (verso.magnitude > 0.1f)
+            {
+                capo.rotation = Quaternion.RotateTowards(capo.rotation, Quaternion.LookRotation(verso), 200 * Time.deltaTime);
+                if (!vicino) capo.position += verso.normalized * Mathf.Min(Passo * Time.deltaTime, verso.magnitude - (persi ? 0.7f : 1.3f));
+            }
+            if (vicino) caposquadra.Fai("TendeMano");
+            else caposquadra.Fai("Cammina", Passo / Figura.PassoClip);
+            if (persi && vicino)
+            {
+                Prende(); // senza completare il passo: l'errore resta
+                return;
+            }
+            if (planimetria.Spostato < 0.1f || Vector3.Distance(planimetria.GetComponent<Collider>().ClosestPoint(mano.position), mano.position) > Consegna) return;
+            Prende();
             Incendio.Completa("informare-vigili-del-fuoco");
+        }
+
+        void Prende()
+        {
+            _consegnata = true;
+            planimetria.Consegna(mano, Quaternion.identity);
+        }
+
+        /// <summary>La tiene tra le mani, con la pianta verso di sé.</summary>
+        void LateUpdate()
+        {
+            if (!_consegnata || !squadra.activeInHierarchy) return;
+            var destra = caposquadra.Osso(HumanBodyBones.RightHand).position;
+            var occhi = caposquadra.Osso(HumanBodyBones.Head).position + Vector3.up * 0.1f;
+            var p = planimetria.transform;
+            p.position = destra + caposquadra.transform.right * -0.17f + caposquadra.transform.forward * 0.05f + Vector3.up * 0.05f;
+            p.rotation = Quaternion.LookRotation(p.position - occhi, Vector3.up);
         }
     }
 }
