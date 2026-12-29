@@ -408,7 +408,7 @@ class Asset:
         b = s._unisci(cop, "cottura")
         imgs = {}
         w = bpy.data.worlds.new("w"); sc.world = w; w.light_settings.distance = ao_dist
-        for q, tipo, samp in (("col", "EMIT", 6), ("mr", "EMIT", 6), ("nor", "NORMAL", 8), ("ao", "AO", 16 if BOZZA else 30)):
+        for q, tipo, samp in (("col", "EMIT", 5), ("mr", "EMIT", 3), ("nor", "NORMAL", 6), ("ao", "AO", 16)):
             im = imgs[q] = bpy.data.images.new(q, T, T, float_buffer=True); im.colorspace_settings.name = "Non-Color"
             for m in s.mats.values():
                 if m: m.canale(q, im)
@@ -417,6 +417,7 @@ class Asset:
             bpy.ops.object.bake(type=tipo)
         px = {k: np.array(v.pixels[:], "f").reshape(T, T, 4) for k, v in imgs.items()}
         ao = px["ao"][..., 0]
+        for asse in (0, 1): ao = (np.roll(ao, 1, asse) + 2 * ao + np.roll(ao, -1, asse)) / 4   # toglie la grana dei pochi campioni; il margine evita sbavature
         lin = np.clip(px["col"][..., :3] * (1 - ao_forza + ao_forza * ao)[..., None], 0, 1)
         sr = np.where(lin <= .0031308, lin * 12.92, 1.055 * np.power(np.maximum(lin, 1e-9), 1 / 2.4) - .055)
         from PIL import Image
