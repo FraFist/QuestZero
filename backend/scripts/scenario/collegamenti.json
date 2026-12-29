@@ -1,0 +1,35 @@
+{
+  "materiale": { "da": "1.2.0", "versione": "1.3.0" },
+  "lezioni": {
+    "cause-e-prevenzione": { "errorCodes": ["pericoli-non-segnalati"], "zoneIds": [] },
+    "scegliere-l-estintore": {
+      "errorCodes": ["estinguente-conduttivo-su-tensione", "acqua-su-liquido-infiammabile", "estinguente-non-adatto", "alimentazione-non-intercettata"],
+      "zoneIds": []
+    },
+    "allarme-e-sequenza": {
+      "errorCodes": ["allarme-non-dato", "soccorsi-non-chiamati", "sequenza-saltata", "valutazione-sbagliata", "fuoco-generalizzato-affrontato"],
+      "zoneIds": []
+    },
+    "usare-l-estintore": {
+      "errorCodes": ["via-di-fuga-non-garantita", "getto-non-alla-base", "liquido-proiettato", "getto-su-persona", "spegnimento-non-verificato"],
+      "zoneIds": []
+    },
+    "fumo-e-vie-di-fuga": {
+      "errorCodes": ["montacarichi-usato", "collega-abbandonato", "panico-trasmesso", "rientro-prima-cessato-allarme"],
+      "zoneIds": ["zona-fumo-denso", "uscita-invasa-dal-fumo"]
+    },
+    "compartimentazione-e-porte": { "errorCodes": ["porte-non-chiuse"], "zoneIds": [] },
+    "dpi-soccorsi-e-piano": {
+      "errorCodes": ["chiamata-incompleta", "appello-sbagliato", "vigili-non-informati"],
+      "zoneIds": []
+    }
+  },
+  "corsi": [
+    {
+      "courseId": "antincendio-livello-1",
+      "versione": "1.1.0",
+      "description": "Giro di controllo, poi un principio d'incendio in magazzino: allarme, chiamata, scelta tra intervenire ed evacuare, uso del mezzo giusto, uscita e appello.",
+      "situations": ["ciabatta-imballaggi", "cartone-uscita", "scaffalatura-estesa", "solvente-versato", "quadro-elettrico"]
+    }
+  ]
+}
