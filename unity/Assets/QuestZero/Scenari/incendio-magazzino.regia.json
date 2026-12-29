@@ -29,7 +29,7 @@
       "dopo": [],
       "seSaltato": null,
       "sequenza": false,
-      "istruzione": "Togli il cuneo che tiene aperta la porta tagliafuoco.",
+      "istruzione": "Togli ciò che impedisce alla porta tagliafuoco di chiudersi.",
       "conseguenza": "Bloccata aperta, una porta tagliafuoco non ferma né il fumo né il fuoco."
     },
     "segnalare-estintore-coperto": {
