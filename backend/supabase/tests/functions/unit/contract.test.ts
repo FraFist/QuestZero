@@ -2,7 +2,7 @@
 // Requisiti: RF-12, RNF-13. Esempi presi da docs/eventi-xapi.md.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { validateEvent } from "../../../functions/_shared/contract.ts";
+import { outcomeProblem, validateEvent, type VrEvent } from "../../../functions/_shared/contract.ts";
 
 const base = {
   schemaVersion: 1,
@@ -36,6 +36,9 @@ const examples: Record<string, Record<string, unknown>> = {
     errorCode: "estintore-acqua-su-quadro-elettrico", relatedChoiceId: "tipo-estintore", errorsTotal: 1,
   },
   "safety_distance.violated": { zoneId: "zona-fumo-denso", errorsTotal: 2 },
+  "help.given": {
+    objectiveId: "togliere-tensione", kind: "stopped", errorCode: "estinguente-conduttivo-su-tensione", helpsTotal: 3,
+  },
   "scenario.ended": {
     reason: "completed",
     indicators: { errors: 2, completionTimeMs: 412300, sequenceRespected: true },
@@ -101,10 +104,35 @@ Deno.test("punti negativi o non interi rifiutati", () => {
   }).ok);
 });
 
-Deno.test("RF-14: tentativo completato senza esito rifiutato", () => {
-  assert(reason({
-    ...base, type: "scenario.ended", payload: { ...examples["scenario.ended"], outcome: null },
-  }).startsWith("payload.outcome"));
+Deno.test("RF-14, RF-50: completato, l'esito c'è se e solo se il tentativo non è guidato", () => {
+  const fine = (outcome: unknown, extra = {}) => {
+    const r = validateEvent({ ...base, type: "scenario.ended", payload: { ...examples["scenario.ended"], outcome, ...extra } });
+    assert(r.ok, r.ok ? "" : r.reason);
+    return r.event as VrEvent;
+  };
+  assertEquals(outcomeProblem(fine("passed"), false), null);
+  assertEquals(outcomeProblem(fine(null, { helps: 3 }), true), null);
+  assert(outcomeProblem(fine(null), false)?.startsWith("payload.outcome"));
+  assert(outcomeProblem(fine("passed"), true)?.startsWith("payload.outcome"));
+  const interrotto = fine(null, { reason: "aborted_by_participant" });
+  assertEquals([outcomeProblem(interrotto, false), outcomeProblem(interrotto, true)], [null, null]);
+  const senza = { ...examples["scenario.ended"], outcome: undefined };
+  assert(reason({ ...base, type: "scenario.ended", payload: senza }).startsWith("payload.outcome"));
+});
+
+Deno.test("RF-50: help.given con kind sconosciuto, senza passo o con totale 0 rifiutato", () => {
+  const aiuto = examples["help.given"];
+  for (const [campo, valore] of [["kind", "voce"], ["objectiveId", undefined], ["helpsTotal", 0], ["errorCode", 3]] as const) {
+    assert(reason({ ...base, type: "help.given", payload: { ...aiuto, [campo]: valore } }).includes(`payload.${campo}`));
+  }
+  assert(validateEvent({ ...base, type: "help.given", payload: { ...aiuto, errorCode: undefined, kind: "gesture-shown" } }).ok);
+});
+
+Deno.test("RF-48: guided e helps facoltativi ma del tipo giusto", () => {
+  const inizio = examples["scenario.started"];
+  assert(validateEvent({ ...base, type: "scenario.started", payload: { ...inizio, guided: true } }).ok);
+  assert(reason({ ...base, type: "scenario.started", payload: { ...inizio, guided: "si" } }).includes("guided"));
+  assert(reason({ ...base, type: "scenario.ended", payload: { ...examples["scenario.ended"], outcome: null, helps: -1 } }).includes("helps"));
 });
 
 Deno.test("RNF-16: tentativo interrotto con esito rifiutato, senza esito accettato", () => {

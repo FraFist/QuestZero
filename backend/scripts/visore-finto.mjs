@@ -1,13 +1,15 @@
 // Visore finto: fa quello che farà il client Unity, per provare la dashboard senza visore.
 // Si abbina con il codice di 6 cifre (funzione "pair") e gioca l'incendio scelto dal formatore
 // (o estratto a caso), un evento alla volta con una pausa, verso la funzione "events".
-// Segue docs/eventi-xapi.md (contratto 0.10). Passi, scelte ed errori vengono dagli stessi file
+// Segue docs/eventi-xapi.md (contratto 0.12). Passi, scelte ed errori vengono dagli stessi file
 // del visore (scripts/scenario/): qui non c'è nessun ID.
 //
 // Uso (da backend/, con `npm start` già fatto):
 //   npm run visore:finto -- <codice>                    tentativo superato, 4 s tra un evento e l'altro
 //   npm run visore:finto -- <codice> --errori a,b       commette questi errori (codici del catalogo)
 //   npm run visore:finto -- <codice> --non-superato     commette un errore critico
+//   npm run visore:finto -- <codice> --guida            partita guidata anche se la sessione comincia da soli
+//   npm run visore:finto -- <codice> --da-solo          partita normale anche se la sessione comincia con la guida
 //   npm run visore:finto -- <codice> --interrompi       lo studente interrompe a metà (RNF-16)
 //   npm run visore:finto -- <codice> --variante <id>    una variante precisa, altrimenti a caso
 //   npm run visore:finto -- <codice> --pausa 1          pausa diversa, in secondi
@@ -58,6 +60,8 @@ if (!situazione) {
   console.error("Questa situazione non è su questo visore: genera un nuovo codice con un altro scenario.");
   process.exit(1);
 }
+// La guida la sceglie il formatore (RF-49); se "guided" manca il visore non la offre (contratto 0.12).
+const guidata = "guided" in pair && (flag("--guida") || (pair.guided && !flag("--da-solo")));
 const aCaso = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const errori = option("--errori", "").split(",").filter(Boolean);
 if (flag("--non-superato") && errori.length === 0) {
@@ -68,10 +72,12 @@ if (flag("--non-superato") && errori.length === 0) {
       .some((e) => e.payload.errorCode === c && e.payload.relatedChoiceId));
   errori.push(daScelta ?? critici(catalogo)[0]);
 }
-const { eventi, outcome, errori: nErrori, critici: nCritici } = partita(catalogo, regia, pair.situationId, {
+const { eventi, outcome, errori: nErrori, critici: nCritici, aiuti } = partita(catalogo, regia, pair.situationId, {
   variante: option("--variante", aCaso(situazione.varianti).id),
   errori,
   interrompi: flag("--interrompi"),
+  guidata,
+  aiuti: ["simpler-text", "gesture-shown", "done-for-you"],
   // Contratto 0.9: la numerazione riprende se la sessione continua su un altro visore (RF-37).
   tentativo: (pair.lastAttemptNumber ?? 0) + 1,
 });
@@ -103,7 +109,7 @@ async function send(type, payload) {
     console.error(`  ${type}: non accettato (${res.status})`, JSON.stringify(body.rejected ?? body));
     process.exit(1);
   }
-  console.log(`  ${String(seq).padStart(2)} ${type} ${payload.objectiveId ?? payload.optionId ?? payload.errorCode ?? payload.zoneId ?? ""}`);
+  console.log(`  ${String(seq).padStart(2)} ${type} ${payload.objectiveId ?? payload.optionId ?? payload.errorCode ?? payload.zoneId ?? ""} ${payload.kind ?? ""}`);
 }
 
 if (pair.privacyRequired) {
@@ -116,5 +122,5 @@ for (const { type, payload } of eventi) {
   await send(type, payload);
   if (type !== "scenario.ended") await sleep(pauseMs);
 }
-const esito = outcome === null ? "interrotto" : outcome === "passed" ? "superato" : "non superato";
-console.log(`Tentativo finito: ${esito}, ${nErrori} errori di cui ${nCritici} critici.`);
+const esito = guidata ? "con la guida" : outcome === null ? "interrotto" : outcome === "passed" ? "superato" : "non superato";
+console.log(`Tentativo finito: ${esito}, ${guidata ? `${aiuti} aiuti` : `${nErrori} errori di cui ${nCritici} critici`}.`);

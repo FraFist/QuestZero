@@ -1,6 +1,6 @@
 // Una partita simulata per ogni incendio, contro Supabase locale acceso: abbinamento, eventi,
 // risultato letto come lo legge il sito (con l'accesso del formatore).
-// Requisiti: RF-11, RF-12, RF-13, RF-14, RF-16, RF-17, RF-37, RNF-9, RNF-14, RNF-16. Contratto 0.10.
+// Requisiti: RF-11, RF-12, RF-13, RF-14, RF-16, RF-17, RF-37, RNF-9, RNF-14, RNF-16. RF-48, RF-49, RF-50. Contratto 0.12.
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { createClient } from "npm:@supabase/supabase-js@2";
 // @ts-types="../unit/partite.d.ts"
@@ -53,13 +53,15 @@ Deno.test({
       /** Sessione di un ospite, abbinamento, partita; restituisce la riga che legge il sito. */
       const gioca = async (situationId: string | null, o: Opzioni = {}) => {
         const { data: s, error } = await trainer.from("sessions")
-          .insert({ participant_id: null, trainer_id: trainerId, scenario_id: catalogo.scenarioId, situation_id: situationId })
+          .insert({ participant_id: null, trainer_id: trainerId, scenario_id: catalogo.scenarioId, situation_id: situationId, guided: Boolean(o.guidata) })
           .select("id, situation_id, situation_random").single();
         assertEquals(error, null);
         const { data: c } = await trainer.rpc("create_pairing_code", { p_session_id: s!.id });
         const pair = await post("pair", { pairingCode: c![0].pairing_code, clientVersion: "test" });
         assertEquals(pair.status, 200, JSON.stringify(pair.body));
         assertEquals(pair.body.situationId, s!.situation_id, "RF-37: il visore riceve l'incendio della sessione");
+
+        assertEquals(pair.body.guided, Boolean(o.guidata), "RF-49: il visore sa se cominciare con la guida");
 
         const p = partita(catalogo, regia, pair.body.situationId, o);
         assertEquals(idSconosciuti(catalogo, p.eventi), []);
@@ -97,6 +99,18 @@ Deno.test({
             assertEquals(errori.map((x) => [x.code, x.critical]), [[codice, true]]);
             assert(errori[0].label && errori[0].label !== codice, "etichetta dal catalogo");
           }
+        });
+
+        await t.step(`${situazione}: con la guida, senza esito e con gli aiuti (RF-50)`, async () => {
+          const sbagli = ["montacarichi-usato", "chiamata-incompleta"];
+          const { p, a, errori } = await gioca(situazione, { guidata: true, errori: sbagli, aiuti: ["gesture-shown"] });
+          assertEquals([a.guided, a.end_reason, a.outcome, a.errors_total, a.points_total], [true, "completed", null, 0, 0]);
+          assertEquals([a.helps_total, a.objectives_completed], [p.aiuti, a.objectives_total]);
+          assertEquals(errori, []);
+          const { data: aiuti } = await trainer.from("attempt_helps").select("kind, objective_label, error_label")
+            .eq("attempt_id", a.attempt_id).order("seq");
+          assertEquals(aiuti!.length, 3);
+          assert(aiuti!.every((x) => x.objective_label && (x.kind === "gesture-shown" || x.error_label)));
         });
 
         await t.step(`${situazione}: interrotta senza esito (RNF-16)`, async () => {

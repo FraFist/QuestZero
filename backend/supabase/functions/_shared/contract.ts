@@ -10,10 +10,14 @@ export const EVENT_TYPES = [
   "choice.made",
   "error.committed",
   "safety_distance.violated",
+  "help.given",
   "scenario.ended",
 ] as const;
 
 export type EventType = typeof EVENT_TYPES[number];
+
+// Aiuti di un tentativo guidato (RF-50, contratto 0.12).
+export const HELP_KINDS = ["simpler-text", "gesture-shown", "done-for-you", "explained", "stopped"];
 
 export interface VrEvent {
   schemaVersion: number;
@@ -129,6 +133,7 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
       // Situazione e variante giocate (RF-37, contratto 0.9): stesso formato degli ID di scenario.
       optionalId(p, "situationId", w);
       optionalId(p, "variantId", w);
+      optionalBoolean(p, "guided", w);
       break;
     case "objective.completed":
       requireString(p, "objectiveId", w);
@@ -155,6 +160,14 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
       requireCount(p, "errorsTotal", w);
       optionalBoolean(p, "critical", w);
       break;
+    case "help.given":
+      requireString(p, "objectiveId", w);
+      if (typeof p.kind !== "string" || !HELP_KINDS.includes(p.kind)) {
+        fail(`payload.kind deve essere uno di: ${HELP_KINDS.join(", ")}`);
+      }
+      optionalString(p, "errorCode", w);
+      requireCount(p, "helpsTotal", w, 1);
+      break;
     case "scenario.ended": {
       const reason = p.reason;
       if (reason !== "completed" && reason !== "aborted_by_participant") {
@@ -169,12 +182,14 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
         requireCount(p.indicators, "criticalErrors", "payload.indicators");
       }
       if (reason === "completed") {
-        if (p.outcome !== "passed" && p.outcome !== "failed") {
-          fail("payload.outcome deve essere passed o failed per un tentativo completato");
+        // null è giusto solo se il tentativo è guidato: lo controlla outcomeProblem.
+        if (p.outcome !== "passed" && p.outcome !== "failed" && p.outcome !== null) {
+          fail("payload.outcome deve essere passed, failed o null (solo se guidato)");
         }
       } else if (p.outcome !== null && p.outcome !== undefined) {
         fail("payload.outcome deve essere null per un tentativo interrotto");
       }
+      if (p.helps !== undefined && p.helps !== null) requireCount(p, "helps", w);
       requireCount(p, "pointsTotal", w);
       requireCount(p, "level", w);
       requireCount(p, "objectivesCompleted", w);
@@ -250,4 +265,17 @@ export function validateEvent(raw: unknown): ValidationResult {
     if (error instanceof ContractError) return { ok: false, eventId, reason: error.message };
     throw error;
   }
+}
+
+// L'esito dipende dal tentativo, che un evento da solo non conosce: un tentativo completato ha
+// l'esito se e solo se non è guidato (contratto 0.12). null = tutto a posto, altrimenti il motivo.
+export function outcomeProblem(event: VrEvent, guided: boolean): string | null {
+  if (event.type !== "scenario.ended" || event.payload.reason !== "completed") return null;
+  if (guided && event.payload.outcome !== null) {
+    return "payload.outcome deve essere null per un tentativo guidato";
+  }
+  if (!guided && event.payload.outcome === null) {
+    return "payload.outcome deve essere passed o failed per un tentativo completato e non guidato";
+  }
+  return null;
 }

@@ -6,6 +6,7 @@ export interface Partita {
   outcome: "passed" | "failed" | null;
   errori: number;
   critici: number;
+  aiuti: number;
   obiettivi: string[];
 }
 export interface Opzioni {
@@ -15,6 +16,8 @@ export interface Opzioni {
   tempoMs?: number;
   tentativo?: number;
   senzaCritici?: boolean;
+  guidata?: boolean;
+  aiuti?: string[];
 }
 export function partita(catalogo: Json, regia: Json, situazione: string, opzioni?: Opzioni): Partita;
 export function idSconosciuti(catalogo: Json, eventi: Partita["eventi"]): string[];
