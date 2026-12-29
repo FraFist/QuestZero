@@ -54,25 +54,30 @@ Uguale per tutti gli incendi. Chi gioca è l'addetto antincendio di turno, gira 
 |---|---|---|---|---|
 | Ciabatta sovraccarica: una sola tra tutte | Stacca la spina | Spina lontana dalla presa | La ciabatta continua a fumare | D1 |
 | Rifiuti sulla via di esodo | Li sposta di lato | Passaggio libero | Il passaggio resta ingombro | D1 |
-| Porta tagliafuoco bloccata aperta | Toglie il cuneo | Cuneo lontano dalla porta, che si chiude da sola | La porta resta aperta e il fumo passa | D2; cuneo: N |
+| Porta tagliafuoco bloccata aperta | Toglie il cuneo | Cuneo lontano dalla porta | La porta non si può chiudere | D2; cuneo: N |
 | Estintore nascosto dalla merce | Sposta le scatole | Spazio libero davanti all'estintore | L'estintore resta coperto | D2 |
 
 L'incendio parte 5 secondi dopo il quarto pericolo sistemato, oppure dopo 2 minuti (N). Con meno di due pericoli sistemati si prende un errore non grave, che si legge solo alla fine (N).
 
+Le due porte tagliafuoco sono aperte su un fermo a parete, perché ci passano i carrelli (N). Togliere il cuneo non le chiude: le rende di nuovo libere di chiudersi con una spinta.
+
+Allarme, telefono, quadri e uscite toccati durante il giro non fanno partire nulla e dopo funzionano come sempre.
+
 I quattro pericoli cambiano posto a ogni partita e non sono mai nel punto in cui poi scoppia l'incendio.
 
-## Passi comuni a tutti gli incendi
+## Passi comuni
+Non tutti gli incendi hanno tutti i passi: nella scaffalatura non si spegne nulla e in alcune partite non c'è una porta da chiudere. Quelli che mancano sono scritti in ogni incendio.
 
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbaglia o lo salta | Fonte |
 |---|---|---|---|---|
 | Allarme | Preme il pulsante rosso più vicino, prima di tutto | Vetrino premuto | Nessuna sirena, gli altri non sanno nulla. Se comincia a spruzzare o esce senza averlo dato è un errore e la prova **non è superata** | D3; non superata: N (per A è grave, non critico) |
-| Soccorsi | Prende il telefono, compone 115 o 112, dice le sei informazioni e riaggancia | Numero composto, frasi toccate, tasto rosso | Se riaggancia prima di averle dette tutte, i soccorsi arrivano tardi e nel posto sbagliato: un errore. Se esce senza aver chiamato: errore, e fuori non c'è nessuno | D3 (il corso cita solo il 115); 112: N |
+| Soccorsi | Prende il telefono, compone 115 o 112, dice le sei informazioni e riaggancia | Numero composto, frasi toccate, tasto rosso | Se riaggancia, o esce, prima di averle dette tutte, i soccorsi arrivano tardi e nel posto sbagliato: un errore. Se esce senza aver chiamato: errore, e fuori non c'è nessuno | D3 (il corso cita solo il 115); 112: N |
 | Intervenire o uscire | Usa un mezzo sul fuoco, oppure va verso l'uscita | Getto cominciato, oppure uscita raggiunta | Getto cominciato su un fuoco ormai troppo esteso: non ha effetto ed è un errore | D3 |
 | Prendere e preparare il mezzo | Lo stacca dal supporto e toglie la spina, oppure apre la valvola e srotola il tubo | Mezzo in mano; spina tolta o valvola aperta | Senza prepararlo non esce nulla. Non è un errore | D4 |
 | Spegnere | Tiene l'uscita alle spalle e mira alla base | Mezzo usato, punto colpito, distanza, fiamme sul percorso verso l'uscita | Getto sulle fiamme o sul fumo: il fuoco non cala, errore. Fiamme tra sé e l'uscita libera più vicina per 2 secondi mentre spruzza: **errore critico**. Getto addosso a una persona: errore (N) | D3, D4; critico: A; 2 secondi: N |
 | Verifica | Resta a guardare il punto spento | 3 secondi lì vicino (A) | Se va via subito, il fuoco si riaccende alle sue spalle: errore | D4 |
 | Collega | Lo raggiunge, gli tocca una spalla e lo accompagna fuori | Mano sulla spalla, poi arrivo in salvo insieme | Resta dentro e chiede aiuto da dietro il vetro: **errore critico** | D3 («Prestare assistenza a chi è in difficoltà»); gesto e critico: N |
-| Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | La chiude quando sono passati tutti e due | Anta chiusa | Il fumo riempie la zona accanto: errore | D3 |
+| Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | Le dà una spinta quando sono passati tutti e due: si sgancia dal fermo e finisce di chiudersi da sola | Anta chiusa con tutti e due già passati | Il fumo riempie la zona accanto: errore | D3 |
 | Uscita | Cammina fino a un'uscita libera, basso sotto il fumo | Arrivo all'aperto | Montacarichi: resta bloccato nel fumo per qualche secondo, **errore critico**. Uscita piena di fumo: errore | D4 + N per camminare basso; critico: A |
 | Punto di raccolta | Segna sul tabellone i nomi di chi è presente | Tutti i presenti segnati | Segna chi non c'è, o non fa l'appello: errore. Rientrare: **errore critico** | D3; appello e critico: A; tabellone: N |
 | Vigili del Fuoco | Stacca la planimetria e la dà al caposquadra | Planimetria nella mano del caposquadra | I Vigili del Fuoco non sanno da dove entrare: errore | D3 («mettere a disposizione la conoscenza dei luoghi»); planimetria: N |
@@ -106,7 +111,7 @@ Prima l'allarme e poi i soccorsi è l'ordine del corso, ma chiamare il 115 prima
 
 6. Controlla le braci. Porta in salvo il collega, chiude la porta tagliafuoco se ce n'è una da chiudere, ed esce.
 
-Gli altri passi (allarme, soccorsi, preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni.
+Gli altri passi (allarme, soccorsi, prendere e preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni.
 
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbagliata |
 |---|---|---|---|
@@ -133,7 +138,7 @@ Gli altri passi (allarme, soccorsi, preparare il mezzo, verifica, collega, uscit
 
 4. Controlla le braci, raggiunge il collega ed **esce da un'altra parte**. Entrare nell'uscita piena di fumo conta come errore (N).
 
-Gli altri passi (allarme, soccorsi, preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni.
+Gli altri passi (allarme, soccorsi, prendere il mezzo, verifica, collega, appello, Vigili del Fuoco) sono quelli comuni. Togliere tensione e chiudere la porta tagliafuoco qui non ci sono.
 
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbagliata |
 |---|---|---|---|
@@ -152,7 +157,7 @@ Qui il passo «chiudere la porta tagliafuoco» non c'è: le porte sono lontane e
 3. Raggiunge il collega, gli tocca una spalla e lo porta via camminando basso.
 4. Se il collega è negli imballaggi o nella ricarica, si chiudono la porta tagliafuoco alle spalle ed escono da lì. Altrimenti escono dal magazzino dalla parte opposta al fuoco.
 
-Gli altri passi (allarme, soccorsi, preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni.
+Gli altri passi (allarme, soccorsi, collega, appello, Vigili del Fuoco) sono quelli comuni. Togliere tensione, prendere e preparare il mezzo, spegnere e verificare qui non ci sono.
 
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbagliata |
 |---|---|---|---|
@@ -178,7 +183,7 @@ Prendere un estintore senza usarlo non è un errore.
 3. Se il getto è troppo vicino, il liquido schizza e la pozza si allarga: errore (D4).
 4. Controlla che non riparta, porta via il collega, chiude la porta tagliafuoco se ce n'è una da chiudere, ed esce.
 
-Gli altri passi (allarme, soccorsi, preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni.
+Gli altri passi (allarme, soccorsi, prendere e preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni. Togliere tensione qui non c'è.
 
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbagliata |
 |---|---|---|---|
@@ -205,7 +210,7 @@ Il corso ammette sui liquidi l'acqua frazionata o nebulizzata: nel gioco il nasp
 
 4. Controlla che non riparta, porta via il collega ed esce.
 
-Gli altri passi (allarme, soccorsi, preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni.
+Gli altri passi (allarme, soccorsi, prendere e preparare il mezzo, verifica, collega, uscita, appello, Vigili del Fuoco) sono quelli comuni. Chiudere la porta tagliafuoco qui non c'è.
 
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbagliata |
 |---|---|---|---|
