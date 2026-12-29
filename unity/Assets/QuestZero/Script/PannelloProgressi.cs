@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace QuestZero.Vr
             gameObject.SetActive(m.InCorso);
             if (!m.InCorso) return;
             var t = new StringBuilder($"Punti {m.Punti}   Livello {m.Livello}\n");
-            foreach (var o in _gestore.Scenario.Obiettivi)
+            // Solo i passi della fase in corso: durante il giro non si svela cosa succederà.
+            foreach (var o in m.ObiettiviAttivi.Where(o => o.Fase == m.Fase))
                 t.Append(m.Completato(o.Id) ? "<color=#7CE38B>[X] " : "<color=#FFFFFF>[  ] ").Append(o.Etichetta).Append("</color>\n");
             if (m.Prossimo != null) t.Append("\n<color=#FFD866>").Append(m.Prossimo.Istruzione).Append("</color>");
             testo.text = t.ToString();

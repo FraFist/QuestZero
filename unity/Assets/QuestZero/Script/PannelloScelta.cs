@@ -26,8 +26,10 @@ namespace QuestZero.Vr
                 return;
             }
             var s = gestore.Scenario.Scelte.First(x => x.Id == scelta);
-            pannello.Mostra(s.Etichetta, "",
-                s.Opzioni.Select(o => (o.Etichetta, (System.Action)(() => gestore.Scegli(scelta, o.Id)))).ToArray());
+            var voci = gestore.Motore.OpzioniDisponibili(scelta)
+                .Select(o => (o.Etichetta, (System.Action)(() => gestore.Scegli(scelta, o.Id)))).ToList();
+            if (s.Multipla) voci.Add(("Ho finito", () => gestore.Conferma(scelta)));
+            pannello.Mostra(s.Etichetta, "", voci.ToArray());
         }
     }
 }
