@@ -81,6 +81,7 @@ def ciabatta(tipo="A", stato=""):
         spina(a, "Spina" if k == 0 and not bruc else "Corpo", x0 + i * passo, 0, H - .009, m, m, 1 if k % 2 else -1, R.uniform(.24, .36), t, R.uniform(-35, 35))
     if sovra:  # seconda multipresa in cascata e triplo adattatore
         m = mm["#d5d5cf"]; x = x0 + 2 * passo
+        a.add("Adattatore", cil(.0165, .022, (x, 0, H - .009), "z", 20, .001), m, .7)
         a.add("Adattatore", box((.052, .052, .046), (x, .004, H + .032), .006, 2), m)
         for s, c in ((-1, "#1b1c1e"), (1, "#1b1c1e")):
             g = tornio([(0, 0), (.0135, 0), (.0150, .003), (.0150, .020), (.0120, .026), (.0060, .034), (.0045, .046), (0, .046)], (x + s * .026, .004, H + .032), "x" if s > 0 else "-x", 14)
