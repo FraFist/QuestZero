@@ -54,12 +54,12 @@ Uguale per tutti gli incendi. Chi gioca è l'addetto antincendio di turno, gira 
 |---|---|---|---|---|
 | Ciabatta sovraccarica: una sola tra tutte | Stacca la spina | Spina lontana dalla presa | La ciabatta continua a fumare | D1 |
 | Rifiuti sulla via di esodo | Li sposta di lato | Passaggio libero | Il passaggio resta ingombro | D1 |
-| Porta tagliafuoco bloccata aperta | Toglie il cuneo sotto l'anta (PT1) o gli scatoloni sotto la serranda (PT2) | Cuneo lontano, o spazio libero sotto la serranda | La porta non si può chiudere | D2; cuneo e scatoloni: N |
+| Porta tagliafuoco bloccata aperta | Toglie il cuneo sotto un'anta (PT1) o gli scatoloni sotto la serranda (PT2) | Cuneo lontano, o spazio libero sotto la serranda | La porta non si può chiudere | D2; cuneo e scatoloni: N |
 | Estintore nascosto dalla merce | Sposta le scatole | Spazio libero davanti all'estintore | L'estintore resta coperto | D2 |
 
 L'incendio parte 5 secondi dopo il quarto pericolo sistemato, oppure dopo 2 minuti (N). Con meno di due pericoli sistemati si prende un errore non grave, che si legge solo alla fine (N).
 
-Le due porte tagliafuoco stanno aperte perché ci passano i carrelli, ma sono a chiusura automatica, come dice il corso (D2): un'anta tenuta da un elettromagnete (PT1) e una serranda sospesa sopra il vano (PT2). Cuneo e scatoloni sono un pericolo perché impediscono di chiuderle. Toglierli non le chiude: le rende di nuovo libere.
+Le due porte tagliafuoco stanno aperte perché ci passano i carrelli, ma sono a chiusura automatica, come dice il corso (D2): due ante tenute da elettromagneti (PT1) e una serranda sospesa sopra il vano (PT2). Cuneo e scatoloni sono un pericolo perché impediscono di chiuderle. Toglierli non le chiude: le rende di nuovo libere.
 
 Allarme, telefono, quadri e uscite toccati durante il giro non fanno partire nulla e dopo funzionano come sempre.
 
@@ -77,7 +77,7 @@ Non tutti gli incendi hanno tutti i passi: nella scaffalatura non si spegne null
 | Spegnere | Tiene l'uscita alle spalle e mira alla base | Mezzo usato, punto colpito, distanza, fiamme sul percorso verso l'uscita | Getto sulle fiamme o sul fumo: il fuoco non cala, errore. Fiamme tra sé e l'uscita libera più vicina per 2 secondi mentre spruzza: **errore critico**. Getto addosso a una persona: errore (N) | D3, D4; critico: A; 2 secondi: N |
 | Verifica | Resta a guardare il punto spento | 3 secondi lì vicino (A) | Se va via subito, il fuoco si riaccende alle sue spalle: errore | D4 |
 | Collega | Lo raggiunge, gli tocca una spalla e lo accompagna fuori | Mano sulla spalla, poi arrivo in salvo insieme | Resta dentro e chiede aiuto da dietro il vetro: **errore critico** | D3 («Prestare assistenza a chi è in difficoltà»); gesto e critico: N |
-| Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | Quando sono passati tutti e due, spinge l'anta (PT1) o preme il pulsante della serranda (PT2), senza aspettare che si chiuda da sola | Porta chiusa del tutto con tutti e due già passati | Il fumo riempie la zona accanto prima che scatti la chiusura automatica: errore | D2, D3; chiusura automatica solo dopo l'uscita: N |
+| Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | Quando sono passati tutti e due, spinge le due ante (PT1) o preme il pulsante della serranda (PT2), senza aspettare che si chiuda da sola | Porta chiusa del tutto con tutti e due già passati | Il fumo riempie la zona accanto prima che scatti la chiusura automatica: errore | D2, D3; chiusura automatica solo dopo l'uscita: N |
 | Uscita | Cammina fino a un'uscita libera, basso sotto il fumo | Arrivo all'aperto | Montacarichi: resta bloccato nel fumo per qualche secondo, **errore critico**. Uscita piena di fumo: errore | D4 + N per camminare basso; critico: A |
 | Punto di raccolta | Segna sul tabellone i nomi dei colleghi presenti; il suo è già segnato | Tutti i colleghi presenti segnati | Segna chi non c'è, o non fa l'appello: errore. Rientrare: **errore critico** | D3; appello e critico: A; tabellone: N |
 | Vigili del Fuoco | Stacca la planimetria e la dà al caposquadra | Planimetria nella mano del caposquadra | I Vigili del Fuoco non sanno da dove entrare: errore | D3 («mettere a disposizione la conoscenza dei luoghi»); planimetria: N |
@@ -118,7 +118,7 @@ Gli altri passi (allarme, soccorsi, prendere e preparare il mezzo, verifica, col
 | Togliere tensione | Abbassa la leva del quadro generale o di zona | Leva abbassata | La ciabatta fa ancora scintille; spruzzare così è un errore |
 | Usare il mezzo giusto | Spruzza la polvere | Tipo di estintore in mano quando parte il getto | CO2: restano le braci e il fuoco riparte. Schiuma o acqua con la tensione: arco e scintille, errore critico |
 | Mirare | Punta alla base dello scatolone | Punto colpito dal getto | Le fiamme non calano |
-| Chiudere la porta tagliafuoco (non in tutte le varianti) | Spinge l'anta o preme il pulsante della serranda dopo essere passati | Porta chiusa del tutto | Il fumo passa nella zona accanto |
+| Chiudere la porta tagliafuoco (non in tutte le varianti) | Spinge le ante o preme il pulsante della serranda dopo essere passati | Porta chiusa del tutto | Il fumo passa nella zona accanto |
 
 **Se perde tempo:** dopo circa un minuto e mezzo il fuoco passa agli scatoloni vicini, dopo circa quattro minuti è troppo esteso (N, più lento dell'Appendice A per lasciare il tempo di leggere). Usare la polvere senza aver tolto tensione è un errore, non critico: il corso la ammette.
 
@@ -163,7 +163,7 @@ Gli altri passi (allarme, soccorsi, collega, appello, Vigili del Fuoco) sono que
 |---|---|---|---|
 | Non affrontare il fuoco | Va via senza spruzzare | Nessun getto | Il getto sparisce tra le fiamme, il fumo scende: **errore critico** subito (critico: A; subito: N) |
 | Uscire subito | Raggiunge un'uscita libera con il collega | Arrivo all'aperto | L'uscita vicina al fuoco è piena di fumo: entrarci è un errore |
-| Chiudere la porta tagliafuoco (non in tutte le varianti) | Spinge l'anta o preme il pulsante della serranda quando sono passati tutti e due | Porta chiusa del tutto | Il fumo li segue nella zona accanto |
+| Chiudere la porta tagliafuoco (non in tutte le varianti) | Spinge le ante o preme il pulsante della serranda quando sono passati tutti e due | Porta chiusa del tutto | Il fumo li segue nella zona accanto |
 
 Prendere un estintore senza usarlo non è un errore.
 
@@ -190,7 +190,7 @@ Gli altri passi (allarme, soccorsi, prendere e preparare il mezzo, verifica, col
 | Usare il mezzo giusto | Spruzza schiuma, polvere o CO2 | Mezzo in mano quando parte il getto | Naspo: la pozza in fiamme si allarga, **errore critico** |
 | Tenere la distanza | Resta ad almeno 3 metri; con la CO2 si avvicina | Distanza dal fuoco durante il getto | Gocce accese schizzano intorno: errore |
 | Mirare | Punta alla base delle fiamme | Punto colpito dal getto | Le fiamme non calano |
-| Chiudere la porta tagliafuoco (non in tutte le varianti) | Spinge l'anta o preme il pulsante della serranda dopo essere passati | Porta chiusa del tutto | Il fumo passa nella zona accanto |
+| Chiudere la porta tagliafuoco (non in tutte le varianti) | Spinge le ante o preme il pulsante della serranda dopo essere passati | Porta chiusa del tutto | Il fumo passa nella zona accanto |
 
 Il corso ammette sui liquidi l'acqua frazionata o nebulizzata: nel gioco il naspo ha solo il getto pieno. Questo fuoco cresce più in fretta: diventa troppo esteso dopo circa tre minuti (N).
 
