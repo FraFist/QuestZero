@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace QuestZero.Scenario.Tests
 {
     /// <summary>
-    /// Modalità guidata (docs/scenari/guida.md) sui JSON veri: cartelli, aiuti che crescono, fuoco che aspetta,
+    /// Modalità guidata (docs/scenari/guida.md) sui JSON veri: fasi, aiuti che crescono, fuoco che aspetta,
     /// gesti fermati. RF-2, RF-10, RNF-16.
     /// </summary>
     public class GuidaTests
@@ -43,14 +43,32 @@ namespace QuestZero.Scenario.Tests
             _m.ErroreCommesso += e => _scena.Add(e.Codice);
             _m.Inizia();
             _g.Aggiorna();
+            _lette.Clear();
+            Tempo(0.01);
         }
 
+        /// <summary>Il cartello mostrato, o quello del prossimo passo se si gioca senza aiuti.</summary>
+        Cartello Ora => _g.Cartello ?? (_m.InCorso ? _g.Prossimo : null);
+
+        bool _leggi = true; // le schede si chiudono da sole
+
+        /// <summary>Come GestoreScenario: con una scheda aperta il tempo del motore non passa.</summary>
         void Tempo(double secondi, bool procede = false)
         {
             _ms += (long)(secondi * 1000);
-            _m.Avanza(secondi);
+            while (_leggi && _g.Scheda != null) Chiudi();
+            if (_g.Scheda == null) _m.Avanza(secondi);
             _g.Avanza(secondi, procede);
+            while (_leggi && _g.Scheda != null) Chiudi();
         }
+
+        void Chiudi()
+        {
+            _lette.Add(_g.Scheda);
+            _g.Continua();
+        }
+
+        readonly List<SchedaFase> _lette = new List<SchedaFase>();
 
         void Giro()
         {
@@ -60,8 +78,8 @@ namespace QuestZero.Scenario.Tests
 
         void Fino(string cartello)
         {
-            for (var i = 0; i < 60 && _g.Cartello?.Id != cartello; i++) Segui();
-            Assert.AreEqual(cartello, _g.Cartello?.Id);
+            for (var i = 0; i < 60 && Ora?.Id != cartello; i++) Segui();
+            Assert.AreEqual(cartello, Ora?.Id);
         }
 
         bool Getto(string agente, string mira, double secondi)
@@ -79,7 +97,7 @@ namespace QuestZero.Scenario.Tests
         /// <summary>Fa quello che dice il cartello, come la scena.</summary>
         void Segui()
         {
-            var c = _g.Cartello;
+            var c = Ora;
             if (c == null)
             {
                 Tempo(1);
@@ -105,7 +123,7 @@ namespace QuestZero.Scenario.Tests
                     if (_m.DaFare.Any(o => o.Id == "chiudere-porte") && _portaAperta)
                     {
                         _g.Pronto("chiudere-porte", true);
-                        Assert.AreEqual("chiudi-porta", _g.Cartello.Id);
+                        Assert.AreEqual("chiudi-porta", Ora.Id);
                         break;
                     }
                     Assert.IsNull(_m.Impedimento("raggiungere-uscita", "assistere-collega", "chiudere-porte"));
@@ -125,7 +143,7 @@ namespace QuestZero.Scenario.Tests
         bool _portaAperta;
 
         [SetUp]
-        public void Prepara() => _portaAperta = true;
+        public void Prepara() => _portaAperta = _leggi = true;
 
         /// <summary>Contratto 0.12, in ogni prova: mai errori, zone o scelte sbagliate; punti a 0; aiuti contati da 1.</summary>
         [TearDown]
@@ -163,7 +181,10 @@ namespace QuestZero.Scenario.Tests
             }
             Rifiuta(g => g["scenarioId"] = "altro");
             Rifiuta(g => g["voce"] = true);
-            Rifiuta(g => g["tempi"]["gesto"] = 10);
+            Rifiuta(g => g["tempi"]["strada"] = 10);
+            Rifiuta(g => ((JArray)g["fasi"]).RemoveAt(1));
+            Rifiuta(g => g["fasi"][0]["obiettivo"] = "");
+            Rifiuta(g => ((JObject)g["luoghi"]).Remove("QZ1"));
             Rifiuta(g => ((JObject)g["passi"]).Remove("dare-allarme"));
             Rifiuta(g => ((JObject)g["spiegati"]).Remove("zona-fumo-denso"));
             Rifiuta(g => ((JObject)g["fermati"]).Remove("uscita-anticipata"));
@@ -179,30 +200,55 @@ namespace QuestZero.Scenario.Tests
         {
             Nuovo(incendio, variante);
             for (var i = 0; i < 200 && _m.InCorso; i++) Segui();
-            Assert.IsNotNull(_m.Esito, "Fermo sul cartello " + _g.Cartello?.Id);
+            Assert.IsNotNull(_m.Esito, "Fermo sul cartello " + Ora?.Id);
             Assert.IsTrue(_m.Esito.Guidata);
             Assert.IsTrue(_m.Esito.Passi.All(p => p.Fatto));
             Assert.AreEqual((0, 0, 0), (_m.Errori, _m.Punti, _m.Livello));
             Assert.IsEmpty(_g.Aiuti);
             Assert.IsEmpty(_scena);
-            Assert.IsNull(_g.Cartello);
+            Assert.IsNull(Ora);
         }
 
         [TestCaseSource(nameof(OgniVariante))]
-        public void SiArrivaInFondoSoloConFalloPerMe(string incendio, string variante)
+        public void SiArrivaInFondoSoloConIlPulsanteDiAiuto(string incendio, string variante)
         {
             Nuovo(incendio, variante);
-            for (var i = 0; i < 40 && _m.InCorso; i++)
+            for (var i = 0; i < 100 && _m.InCorso; i++)
             {
-                Tempo(90);
-                if (_g.Cartello != null) Assert.IsTrue(_g.FalloPerMe());
+                Tempo(2);
+                _g.ChiediAiuto();
             }
-            Assert.IsNotNull(_m.Esito, "Fermo sul cartello " + _g.Cartello?.Id);
+            Assert.IsNotNull(_m.Esito, "Fermo sul cartello " + Ora?.Id);
             Assert.IsTrue(_m.Esito.Passi.All(p => p.Fatto));
             Assert.IsEmpty(_scena);
             // RF-50: ogni passo finito dalla guida resta segnato, anche quelli completati insieme all'uscita.
             foreach (var p in _m.Esito.Passi)
                 Assert.IsTrue(_g.Aiuti.Any(a => a.Passo == p.Id && a.Tipo == TipoAiuto.FattoPerMe), p.Id);
+        }
+
+        [TestCaseSource(nameof(OgniVariante))]
+        public void NonSiRestaMaiBloccati(string incendio, string variante)
+        {
+            // Appena scoppia l'incendio si va dritti alla porta: un avviso, poi si esce lo stesso.
+            Nuovo(incendio, variante);
+            Giro();
+            var sistemati = new List<string>();
+            _g.FattoPerMe += c => sistemati.Add(c.Id);
+            Assert.AreEqual("collega-abbandonato", _m.Impedimento("raggiungere-uscita"));
+            Assert.IsFalse(_m.CompletaObiettivo("raggiungere-uscita"));
+            Assert.AreEqual("collega-abbandonato", _g.Cartello.Id);
+            Tempo(3);
+            Assert.IsNull(_m.Impedimento("raggiungere-uscita"));
+            Assert.IsTrue(_m.CompletaObiettivo("raggiungere-uscita"));
+            Assert.IsTrue(_m.Completato("assistere-collega") && _m.Completato("dare-allarme"));
+            CollectionAssert.Contains(sistemati, "accompagna", "La scena porta fuori il collega");
+            Assert.IsFalse(_m.Completato("spegnere-incendio"), "Chi esce non ha spento");
+            Tempo(10);
+            Tempo(2);
+            Assert.AreEqual("segna-presenti", Ora.Id);
+            while (_m.InCorso) Segui();
+            Assert.IsTrue(_m.Esito.Passi.All(p => p.Fatto));
+            Assert.IsEmpty(_scena);
         }
 
         [Test]
@@ -211,7 +257,7 @@ namespace QuestZero.Scenario.Tests
             Nuovo("ciabatta-imballaggi");
             _m.Interrompi();
             Assert.IsTrue(_m.Esito.Interrotto);
-            Assert.IsNull(_g.Cartello);
+            Assert.IsNull(Ora);
             Assert.AreEqual("Partita interrotta", SchedaFinale.PagineGuida(_m.Esito, _g.Aiuti)[0].Titolo);
         }
 
@@ -221,17 +267,17 @@ namespace QuestZero.Scenario.Tests
         public void IPericoliSiSistemanoInQualsiasiOrdineEPoiNienteCartelloFinoAllIncendio()
         {
             Nuovo("ciabatta-imballaggi");
-            Assert.AreEqual("stacca-spina", _g.Cartello.Id);
+            Assert.AreEqual("stacca-spina", Ora.Id);
             _m.CompletaObiettivo("segnalare-rifiuti");
-            Assert.AreEqual("stacca-spina", _g.Cartello.Id);
+            Assert.AreEqual("stacca-spina", Ora.Id);
             _m.CompletaObiettivo("segnalare-multipresa");
-            Assert.AreEqual("libera-porta", _g.Cartello.Id);
+            Assert.AreEqual("libera-porta", Ora.Id);
             _m.CompletaObiettivo("segnalare-porta-tagliafuoco");
             _m.CompletaObiettivo("segnalare-estintore-coperto");
-            Assert.IsNull(_g.Cartello, "«C'è un incendio» prima dell'incendio");
+            Assert.IsNull(Ora, "«C'è un incendio» prima dell'incendio");
             Tempo(5);
             Assert.IsTrue(_m.Stato(MotoreScenario.FuocoAcceso));
-            Assert.AreEqual("premi-allarme", _g.Cartello.Id);
+            Assert.AreEqual("premi-allarme", Ora.Id);
         }
 
         [TestCase("ciabatta-imballaggi", "polvere", "quadro")]
@@ -244,12 +290,12 @@ namespace QuestZero.Scenario.Tests
             if (quadro != null)
             {
                 Fino("abbassa-leva");
-                Assert.AreEqual(quadro, _g.Cartello.Evidenzia);
+                Assert.AreEqual(quadro, Ora.Evidenzia);
             }
             Fino("prendi-mezzo");
-            Assert.AreEqual(mezzo, _g.Cartello.Mezzo);
+            Assert.AreEqual(mezzo, Ora.Mezzo);
             Segui();
-            Assert.AreEqual(mezzo == "naspo" ? "valvola" : "spina", _g.Cartello.Evidenzia);
+            Assert.AreEqual(mezzo == "naspo" ? "valvola" : "spina", Ora.Evidenzia);
         }
 
         [TestCase("cartone-uscita", "polvere", "spina")]
@@ -260,8 +306,8 @@ namespace QuestZero.Scenario.Tests
             Fino("prendi-mezzo");
             _g.MezzoInMano(mezzo);
             _m.CompletaObiettivo("raggiungere-estintore");
-            Assert.AreEqual("togli-sicura", _g.Cartello.Id);
-            Assert.AreEqual(evidenzia, _g.Cartello.Evidenzia);
+            Assert.AreEqual("togli-sicura", Ora.Id);
+            Assert.AreEqual(evidenzia, Ora.Evidenzia);
         }
 
         [Test]
@@ -270,17 +316,17 @@ namespace QuestZero.Scenario.Tests
             Nuovo("scaffalatura-estesa", "corsia-est");
             Fino("tocca-spalla");
             _g.Fatto("tocca-spalla");
-            Assert.AreEqual("accompagna", _g.Cartello.Id);
+            Assert.AreEqual("accompagna", Ora.Id);
             _g.Pronto("chiudere-porte", true);
-            Assert.AreEqual("chiudi-porta", _g.Cartello.Id);
+            Assert.AreEqual("chiudi-porta", Ora.Id);
             Assert.AreEqual("chiudere-porte", _g.Passo);
             _g.Fatto("chiudi-porta");
-            Assert.AreEqual("accompagna", _g.Cartello.Id);
+            Assert.AreEqual("accompagna", Ora.Id);
             _g.DaRifare("chiudi-porta");
-            Assert.AreEqual("chiudi-porta", _g.Cartello.Id, "Porta riaperta");
+            Assert.AreEqual("chiudi-porta", Ora.Id, "Porta riaperta");
             _g.Fatto("chiudi-porta");
             _m.CompletaObiettivo("assistere-collega");
-            Assert.AreEqual("esci", _g.Cartello.Id, "Collega già in salvo, si è ancora dentro");
+            Assert.AreEqual("esci", Ora.Id, "Collega già in salvo, si è ancora dentro");
         }
 
         [Test]
@@ -290,40 +336,173 @@ namespace QuestZero.Scenario.Tests
             Fino("segna-presenti");
             Assert.IsTrue(_m.CompletaObiettivo("informare-vigili-del-fuoco"));
             Assert.IsTrue(_m.InCorso, "Manca l'appello");
-            Assert.AreEqual("segna-presenti", _g.Cartello.Id);
+            Assert.AreEqual("segna-presenti", Ora.Id);
             _m.CompletaObiettivo("fare-appello");
             Assert.IsNotNull(_m.Esito);
 
             Nuovo("cartone-uscita");
             Fino("stacca-planimetria");
             _g.Fatto("stacca-planimetria");
-            Assert.AreEqual("consegna-planimetria", _g.Cartello.Id);
+            Assert.AreEqual("consegna-planimetria", Ora.Id);
             _g.DaRifare("stacca-planimetria");
-            Assert.AreEqual("stacca-planimetria", _g.Cartello.Id);
+            Assert.AreEqual("stacca-planimetria", Ora.Id);
         }
 
         // --- Aiuti che crescono ---
 
         [Test]
-        public void GliAiutiCresconoSoloSeSiStaFermi()
+        public void SiGiocaDaSoliELAiutoArrivaSeSiTarda()
         {
             Nuovo("ciabatta-imballaggi");
-            Tempo(19);
-            Assert.AreEqual(GradoAiuto.Cartello, _g.Grado);
+            Tempo(24);
+            Assert.AreEqual(GradoAiuto.Nessuno, _g.Grado);
+            Assert.IsNull(_g.Cartello, "Nessun cartello finché non serve");
+            StringAssert.Contains("Fase 1 di 5", _g.Promemoria);
             Tempo(100, procede: true);
-            Assert.AreEqual(GradoAiuto.Cartello, _g.Grado, "Sta facendo la cosa giusta");
+            Assert.AreEqual(GradoAiuto.Nessuno, _g.Grado, "Sta facendo la cosa giusta");
             Tempo(1);
-            Assert.AreEqual(GradoAiuto.TestoSemplice, _g.Grado);
-            Tempo(20);
-            Assert.AreEqual(GradoAiuto.Gesto, _g.Grado);
-            Assert.IsFalse(_g.FalloPerMe(), "Il pulsante non c'è ancora");
-            Tempo(50);
-            Assert.AreEqual(GradoAiuto.FalloPerMe, _g.Grado);
-            CollectionAssert.AreEqual(new[] { TipoAiuto.TestoSemplice, TipoAiuto.GestoMostrato }, _g.Aiuti.Select(a => a.Tipo));
+            Assert.AreEqual(GradoAiuto.Suggerimento, _g.Grado);
+            Assert.AreEqual("stacca-spina", _g.Cartello.Id);
+            Assert.AreEqual("sotto il banco operativo, davanti agli imballaggi", _g.Dove);
+            Tempo(25);
+            Assert.AreEqual(GradoAiuto.Strada, _g.Grado);
+            Tempo(3600);
+            CollectionAssert.AreEqual(new[] { TipoAiuto.TestoSemplice, TipoAiuto.GestoMostrato }, _g.Aiuti.Select(a => a.Tipo), "Niente si fa da solo");
             _m.CompletaObiettivo("segnalare-multipresa");
-            Assert.AreEqual(GradoAiuto.Cartello, _g.Grado, "Riparte a ogni cartello");
-            Tempo(19);
+            Assert.AreEqual(GradoAiuto.Nessuno, _g.Grado, "Riparte a ogni passo");
+            Tempo(24);
+            _m.CompletaObiettivo("segnalare-porta-tagliafuoco");
+            Tempo(24);
+            Assert.IsNull(_g.Cartello, "Va avanti in un altro ordine: il conto riparte");
             Assert.AreEqual(2, _g.Aiuti.Count);
+        }
+
+        [Test]
+        public void LAiutoSiPuoChiedereSubito()
+        {
+            Nuovo("quadro-elettrico");
+            Fino("abbassa-leva");
+            Tempo(2);
+            Assert.AreEqual("Aiuto", _g.Pulsante);
+            _g.ChiediAiuto();
+            Assert.AreEqual("abbassa-leva", _g.Cartello.Id);
+            Assert.AreEqual("nel locale servizi, vicino all'uscita U1", _g.Dove);
+            Assert.AreEqual("Mostrami dove", _g.Pulsante);
+            Assert.IsFalse(_g.FalloPerMe(), "Prima si vede la strada");
+            Tempo(24);
+            Assert.AreEqual(GradoAiuto.Suggerimento, _g.Grado);
+            _g.ChiediAiuto();
+            Assert.AreEqual(GradoAiuto.Strada, _g.Grado);
+            Assert.AreEqual("Fallo per me", _g.Pulsante);
+            _g.ChiediAiuto();
+            Assert.IsTrue(_m.Completato("togliere-tensione"));
+        }
+
+        // --- Fasi ---
+
+        [TestCase("ciabatta-imballaggi", "giro,allarme,spegnere,uscita,raccolta")]
+        [TestCase("scaffalatura-estesa", "giro,allarme,uscita,raccolta")]
+        public void OgniFaseSiSpiegaPrimaESiCommentaDopo(string incendio, string fasi)
+        {
+            Nuovo(incendio);
+            while (_m.InCorso)
+            {
+                Segui();
+                Tempo(2);
+            }
+            var f = fasi.Split(',').Select(id => Testi.Fasi.First(x => x.Id == id)).ToList();
+            var attesi = new List<string>();
+            for (var i = 0; i < f.Count; i++)
+            {
+                attesi.Add($"Fase {i + 1} di {f.Count}: {f[i].Titolo}");
+                if (i < f.Count - 1) attesi.Add("Com'è andata: " + f[i].Titolo); // l'ultima è commentata nella scheda finale
+            }
+            CollectionAssert.AreEqual(attesi, _lette.Select(x => x.Titolo));
+            Assert.IsTrue(_lette.All(x => x.Testo.Length < 620), "Si legge su una scheda sola");
+        }
+
+        [Test]
+        public void ConUnaSchedaApertaIlGiocoAspetta()
+        {
+            _leggi = false;
+            Nuovo("ciabatta-imballaggi");
+            Assert.AreEqual("Fase 1 di 5: Giro di controllo", _g.Scheda.Titolo);
+            Assert.IsNull(_g.Pulsante);
+            Assert.IsNull(_g.Promemoria);
+            Tempo(3600);
+            Assert.IsNull(_g.Cartello);
+            Assert.IsEmpty(_g.Aiuti);
+            _g.Continua();
+            Assert.IsNull(_g.Scheda);
+            foreach (var p in Pericoli) _m.CompletaObiettivo(p);
+            Assert.IsNull(_g.Scheda, "Un attimo per vedere che cosa si è fatto");
+            Tempo(1.5);
+            Assert.AreEqual("Com'è andata: Giro di controllo", _g.Scheda.Titolo);
+            StringAssert.Contains("Senza aiuti", _g.Scheda.Testo);
+            Tempo(3600);
+            Assert.IsFalse(_m.Stato(MotoreScenario.FuocoAcceso), "L'incendio non scoppia mentre si legge");
+            _g.Continua();
+            Tempo(5);
+            Tempo(1.5);
+            Assert.AreEqual("Fase 2 di 5: Allarme e soccorsi", _g.Scheda.Titolo);
+            StringAssert.Contains("ciabatta", _g.Scheda.Testo);
+            _m.Interrompi();
+            Assert.IsNull(_g.Scheda, "Si interrompe sempre (RNF-16)");
+        }
+
+        [Test]
+        public void IlCommentoDiceAiutiESbagli()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Giro();
+            Tempo(25);
+            _m.CompletaObiettivo("dare-allarme");
+            _m.SegnalaErrore("montacarichi-usato");
+            Tempo(8);
+            Fino("dai-informazioni");
+            while (!_m.Completato("chiamare-soccorsi")) Segui();
+            Tempo(2);
+            var testo = _lette.Single(x => x.Titolo == "Com'è andata: Allarme e soccorsi").Testo;
+            StringAssert.Contains("<b>Senza aiuti</b>\nChiamare i soccorsi", testo);
+            StringAssert.Contains("<b>Con un suggerimento</b>\nDare l'allarme", testo);
+            StringAssert.Contains("Il montacarichi no.", testo);
+        }
+
+        [Test]
+        public void ChiLasciaIlFuocoEdEsceColCollegaPassaOltre()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Fino("abbassa-leva");
+            Tempo(2);
+            _g.Fatto("tocca-spalla");
+            Assert.AreEqual("uscita-anticipata", _m.Impedimento("raggiungere-uscita", "assistere-collega", "chiudere-porte"));
+            _m.SegnalaErrore("uscita-anticipata");
+            Tempo(3);
+            _m.CompletaObiettivo("assistere-collega");
+            _m.CompletaObiettivo("chiudere-porte");
+            Assert.IsNull(_m.Impedimento("raggiungere-uscita"));
+            Assert.IsTrue(_m.CompletaObiettivo("raggiungere-uscita"));
+            Assert.IsFalse(_g.Aiuti.Any(a => a.Tipo == TipoAiuto.FattoPerMe), "Non mancava altro");
+            Tempo(8);
+            Tempo(2);
+            StringAssert.Contains("hai scelto di uscire", _lette.Single(x => x.Titolo == "Com'è andata: Spegnere o uscire").Testo);
+            Assert.IsTrue(_lette.Last().Titolo.EndsWith("Punto di raccolta"));
+        }
+
+        [Test]
+        public void LAvvisoDiUscitaTornaSeIntantoSiFaAltro()
+        {
+            Nuovo("cartone-uscita");
+            Giro();
+            _m.CompletaObiettivo("raggiungere-uscita");
+            Tempo(31);
+            Assert.AreEqual("collega-abbandonato", _m.Impedimento("raggiungere-uscita"));
+        }
+
+        void Aiutami()
+        {
+            Tempo(2);
+            while (_g.Grado < GradoAiuto.Strada) _g.ChiediAiuto();
         }
 
         [Test]
@@ -331,14 +510,14 @@ namespace QuestZero.Scenario.Tests
         {
             Nuovo("cartone-uscita");
             Fino("tocca-spalla");
-            Tempo(90);
+            Aiutami();
             var fatto = "";
             _g.FattoPerMe += c => fatto = c.Id;
             Assert.IsTrue(_g.FalloPerMe());
             Assert.AreEqual("tocca-spalla", fatto);
             Assert.IsFalse(_m.Completato("assistere-collega"));
-            Assert.AreEqual("accompagna", _g.Cartello.Id);
-            Tempo(90);
+            Assert.AreEqual("accompagna", Ora.Id);
+            Aiutami();
             Assert.IsTrue(_g.FalloPerMe());
             Assert.IsTrue(_m.Completato("assistere-collega") && _m.Completato("raggiungere-uscita"));
         }
@@ -349,7 +528,7 @@ namespace QuestZero.Scenario.Tests
             Nuovo("cartone-uscita");
             Fino("dai-informazioni");
             Segui();
-            Tempo(90);
+            Aiutami();
             Assert.IsTrue(_g.FalloPerMe());
             Assert.IsTrue(_m.Completato("chiamare-soccorsi"));
             Assert.IsFalse(_m.OpzioniDisponibili("informazioni-chiamata").Any());
@@ -416,10 +595,10 @@ namespace QuestZero.Scenario.Tests
             Assert.AreEqual(1, _g.Aiuti.Count, "Una pressione, un aiuto");
             Assert.AreEqual($"aiuto dare-allarme stopped {codice} 1", _registro.Eventi.Last());
             Assert.AreEqual((TipoAiuto.Fermato, codice), (_g.Aiuti[0].Tipo, _g.Aiuti[0].Sbaglio.Id));
-            Assert.AreEqual(codice, _g.Cartello.Id);
+            Assert.AreEqual(codice, Ora.Id);
             Assert.IsEmpty(_scena, "Non è successo: niente effetti");
             Tempo(8);
-            Assert.AreEqual("premi-allarme", _g.Cartello.Id, "Torna il cartello del passo");
+            Assert.AreEqual("premi-allarme", Ora.Id, "Torna il cartello del passo");
         }
 
         [Test]
@@ -452,20 +631,17 @@ namespace QuestZero.Scenario.Tests
         }
 
         [Test]
-        public void NonSiEsceLasciandoIndietroQualcosa()
+        public void ColCollegaAccantoLaPortaSiApre()
         {
             Nuovo("cartone-uscita");
-            Giro();
-            Assert.IsFalse(_m.CompletaObiettivo("raggiungere-uscita"));
-            Assert.AreEqual("uscita-anticipata", _g.Cartello.Id);
-            Assert.AreEqual("intervento", _m.Percorso, "Non diventa un'evacuazione");
-            Tempo(8);
             Fino("tocca-spalla");
             Assert.IsFalse(_m.CompletaObiettivo("raggiungere-uscita"));
             Assert.AreEqual("collega-abbandonato", _g.Cartello.Id);
-            Assert.IsNull(_m.Impedimento("raggiungere-uscita", "assistere-collega"), "Col collega accanto la porta si apre");
+            Assert.AreEqual("intervento", _m.Percorso);
+            Assert.IsNull(_m.Impedimento("raggiungere-uscita", "assistere-collega"));
             _m.CompletaObiettivo("assistere-collega");
             Assert.IsTrue(_m.CompletaObiettivo("raggiungere-uscita"));
+            Assert.AreEqual("intervento", _m.Percorso, "Il fuoco è spento: non è un'evacuazione");
         }
 
         [TestCase("montacarichi-usato")]
@@ -477,7 +653,7 @@ namespace QuestZero.Scenario.Tests
             Giro();
             _m.SegnalaErrore(codice);
             _m.SegnalaErrore(codice);
-            Assert.AreEqual(codice, _g.Cartello.Id);
+            Assert.AreEqual(codice, Ora.Id);
             Assert.AreEqual(1, _g.Aiuti.Count, "Ripetuto mentre si legge");
             Tempo(8);
             _m.SegnalaErrore(codice);
@@ -495,9 +671,9 @@ namespace QuestZero.Scenario.Tests
             Getto("co2", "fiamme", 4);
             CollectionAssert.AreEquivalent(new[] { "estinguente-non-adatto", "allarme-non-dato", "alimentazione-non-intercettata", "getto-non-alla-base" }, _scena);
             _m.EntraInZona("zona-fumo-denso");
-            Assert.AreEqual("zona-fumo-denso", _g.Cartello.Id);
+            Assert.AreEqual("zona-fumo-denso", Ora.Id);
             _m.SegnalaErrore("getto-su-persona");
-            Assert.AreEqual("getto-su-persona", _g.Cartello.Id);
+            Assert.AreEqual("getto-su-persona", Ora.Id);
             Assert.IsTrue(_g.Aiuti.All(a => a.Tipo == TipoAiuto.Spiegato));
             Assert.AreEqual(6, _g.Aiuti.Count);
             Assert.AreEqual((0, 0, true), (_m.Errori, _m.ErroriCritici, _m.SequenzaRispettata));
@@ -523,10 +699,10 @@ namespace QuestZero.Scenario.Tests
             Fino("dai-informazioni");
             Segui();
             Assert.IsFalse(_m.Conferma("informazioni-chiamata"));
-            Assert.AreEqual("chiamata-incompleta", _g.Cartello.Id);
+            Assert.AreEqual("chiamata-incompleta", Ora.Id);
             Assert.IsEmpty(_scena, "I Vigili del Fuoco non devono arrivare tardi");
             Tempo(8);
-            while (_g.Cartello.Id == "dai-informazioni") Segui();
+            while (Ora.Id == "dai-informazioni") Segui();
             Assert.IsTrue(_m.Completato("chiamare-soccorsi"));
         }
 
@@ -536,7 +712,7 @@ namespace QuestZero.Scenario.Tests
         public void RF8_LaSchedaDiceGliAiutiENessunEsito()
         {
             Nuovo("cartone-uscita");
-            Tempo(20);
+            Tempo(25);
             Giro();
             _m.SegnalaErrore("montacarichi-usato");
             while (_m.InCorso) Segui();
@@ -544,16 +720,9 @@ namespace QuestZero.Scenario.Tests
             var testo = string.Join("\n", pagine.Select(p => p.Titolo + "\n" + p.Testo));
             Assert.AreEqual("Hai completato la guida", pagine[0].Titolo);
             StringAssert.Contains("Aiuti ricevuti: 2", testo);
-            StringAssert.Contains("(spiegazione più semplice)", testo);
+            StringAssert.Contains("Con un suggerimento", testo);
             StringAssert.Contains("Il montacarichi no.", testo);
             foreach (var parola in new[] { "uperato", "Punti", "Livello", "Errori" }) StringAssert.DoesNotContain(parola, testo);
-        }
-
-        [Test]
-        public void NessunaPraticaDeiComandi()
-        {
-            Assert.IsTrue(new Pratica(Testi).Finita, "Si comincia subito dal giro di controllo");
-            Assert.IsTrue(Testi.Passi.Values.SelectMany(c => c).All(c => c.Comando == null));
         }
 
         [Test]

@@ -129,14 +129,28 @@ namespace QuestZero.Vr.Tests
                 yield return null;
             }
 
+            /// <summary>Da qui in poi le schede delle fasi si chiudono da sole.</summary>
+            public void LeggiLeSchede() => G.StartCoroutine(Chiudi());
+
+            IEnumerator Chiudi()
+            {
+                while (true)
+                {
+                    if (G.InPausa) G.Guida.Continua();
+                    yield return null;
+                }
+            }
+
             /// <summary>Con la guida: dall'ingresso al giro di controllo.</summary>
-            public IEnumerator Apri()
+            /// <param name="leggi">False se la prova vuole vedere le schede delle fasi.</param>
+            public IEnumerator Apri(bool leggi = true)
             {
                 Premi("Prova senza codice (sviluppo)");
                 yield return Attendi(() => Testi().Contains("Con la guida"));
                 _p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                 Premi("Con la guida");
                 yield return Attendi(() => G.InCorso);
+                if (leggi) LeggiLeSchede();
                 yield return Attendi(() => !GameObject.Find("Sipario").GetComponent<MeshRenderer>().enabled);
             }
 

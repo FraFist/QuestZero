@@ -33,21 +33,49 @@ namespace QuestZero.Scenario
                     $"{r.Situazione}\n\nPassi: {r.Passi.Count(p => p.Fatto)} su {r.Passi.Count}\nAiuti ricevuti: {aiuti.Count}" +
                     "\n\nOra prova da solo: niente cartelli, e il fuoco non aspetta."),
             };
-            Aggiungi(pagine, "Cosa hai fatto", r.Passi.Select(p => PassoGuidato(p, aiuti)).ToList(), PassiPerPagina, "\n");
+            var righe = ComeAndata(r.Passi.Where(p => p.Fatto).Select(p => (p.Id, p.Etichetta)), aiuti);
+            var mancano = r.Passi.Where(p => !p.Fatto).Select(p => p.Etichetta).ToList();
+            if (mancano.Count > 0) righe.Add(Gruppo("Non fatto", mancano));
+            foreach (var pagina in InPagine(righe)) pagine.Add(("Com'è andata", pagina));
             Aggiungi(pagine, "Da ricordare", aiuti.Where(a => a.Sbaglio != null).GroupBy(a => a.Sbaglio.Id)
                 .Select(g => $"<b>{g.First().Sbaglio.Testo}</b>\n{g.First().Sbaglio.Perche}").ToList(), ErroriPerPagina, "\n\n");
             return pagine;
         }
 
-        static string PassoGuidato(PassoRiepilogo p, IEnumerable<Aiuto> aiuti)
+        /// <summary>I passi fatti divisi per quanto aiuto è servito.</summary>
+        internal static List<string> ComeAndata(IEnumerable<(string Id, string Etichetta)> passi, IReadOnlyList<Aiuto> aiuti)
         {
-            // Basta il più grande: chi ha visto il gesto ha già visto anche la spiegazione semplice.
-            var tipi = aiuti.Where(a => a.Passo == p.Id && a.Sbaglio == null).Select(a => a.Tipo).ToList();
-            var aiuto = tipi.Contains(TipoAiuto.FattoPerMe) ? " (fatto dalla guida)"
-                : tipi.Contains(TipoAiuto.GestoMostrato) ? " (gesto mostrato)"
-                : tipi.Count > 0 ? " (spiegazione più semplice)" : "";
-            return $"{(p.Fatto ? "" : "–  ")}{p.Etichetta}{(p.Fatto ? aiuto : ": non fatto")}";
+            // Conta il più grande: chi ha visto le frecce ha già letto anche il suggerimento.
+            int Peso(string id) => aiuti.Where(a => a.Passo == id && a.Sbaglio == null).Select(a => (int)a.Tipo + 1).DefaultIfEmpty(0).Max();
+            return passi.GroupBy(p => Peso(p.Id)).OrderBy(g => g.Key).Select(g => Gruppo(
+                g.Key == 0 ? "Senza aiuti" : g.Key == 1 + (int)TipoAiuto.TestoSemplice ? "Con un suggerimento"
+                : g.Key == 1 + (int)TipoAiuto.GestoMostrato ? "Seguendo le frecce" : "Fatto dalla guida", g.Select(p => p.Etichetta))).ToList();
         }
+
+        /// <summary>Più gruppi nella stessa pagina finché ci stanno; uno lungo continua in quella dopo.</summary>
+        static IEnumerable<string> InPagine(IEnumerable<string> gruppi)
+        {
+            const int Righe = 11;
+            var pagina = new List<string>();
+            foreach (var g in gruppi)
+            {
+                var righe = g.Split('\n');
+                for (var i = 1; i < righe.Length; i += Righe - 1)
+                {
+                    var pezzo = righe.Skip(i).Take(Righe - 1).Prepend(righe[0]).ToList();
+                    if (pagina.Count > 0 && pagina.Count + 1 + pezzo.Count > Righe)
+                    {
+                        yield return string.Join("\n", pagina);
+                        pagina.Clear();
+                    }
+                    if (pagina.Count > 0) pagina.Add("");
+                    pagina.AddRange(pezzo);
+                }
+            }
+            if (pagina.Count > 0) yield return string.Join("\n", pagina);
+        }
+
+        static string Gruppo(string titolo, IEnumerable<string> passi) => $"<b>{titolo}</b>\n{string.Join("\n", passi)}";
 
         public static string Tempo(int ms) => $"{ms / 60000}:{ms / 1000 % 60:00}";
 

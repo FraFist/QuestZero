@@ -14,63 +14,70 @@ namespace QuestZero.Vr.Tests
         static GuidaScena Guida => Object.FindFirstObjectByType<GuidaScena>();
 
         [UnityTest]
-        public IEnumerator RF48_SiGiocaSeguendoICartelli([Values("banco-1", "etichette-corsia")] string variante)
+        public IEnumerator RF48_OgniFaseSiSpiegaPoiSiGiocaDaSoli([Values("banco-1", "etichette-corsia")] string variante)
         {
-            var visti = new System.Collections.Generic.List<string>();
+            var schede = new System.Collections.Generic.List<string>();
+            var cartelli = new System.Collections.Generic.List<string>();
             var p = new Partita(this, variante, guidata: true);
-            yield return p.Apri();
+            yield return p.Apri(leggi: false);
+            yield return Attendi(() => Gestore.InPausa);
+            StringAssert.Contains(Gestore.Guida.Scheda.Titolo, Testi());
+            Assert.IsFalse(Giocatore.Attuale.PuoMuoversi, "Mentre si legge il gioco è fermo");
+            Foto("guida-01-fase");
+            Premi("Inizia");
+            yield return null;
+            Assert.IsFalse(Gestore.InPausa);
+            Assert.IsTrue(Giocatore.Attuale.PuoMuoversi);
+            Assert.AreEqual(0, Guida.ContorniAccesi + Guida.FrecceVisibili, "Nessun aiuto finché non serve");
+            Assert.IsFalse(Guida.Cartello.gameObject.activeSelf);
             Gestore.GuidaCambiata += () =>
             {
-                var id = Gestore.Cartello?.Id;
-                if (id != null && (visti.Count == 0 || visti[visti.Count - 1] != id)) visti.Add(id);
+                if (Gestore.Guida.Scheda is SchedaFase f && !schede.Contains(f.Titolo)) schede.Add(f.Titolo);
+                if (Gestore.Cartello != null) cartelli.Add(Gestore.Cartello.Id);
             };
+            p.LeggiLeSchede();
             yield return p.Giro();
-            Assert.AreEqual("premi-allarme", Gestore.Cartello.Id);
-            yield return new WaitForSeconds(0.7f);
-            Assert.Greater(Guida.ContorniAccesi, 0);
-            Foto("guida-03-allarme");
             yield return p.FinoAllaFine();
-            foreach (var id in new[] { "premi-allarme", "componi-numero", "dai-informazioni", "abbassa-leva", "prendi-mezzo", "togli-sicura", "spruzza", "guarda-braci", "tocca-spalla", "accompagna", "segna-presenti", "stacca-planimetria" })
-                CollectionAssert.Contains(visti, id, "Visti: " + string.Join(", ", visti));
-            CollectionAssert.IsEmpty(visti.Where(v => Gestore.TestiGuida.Fermati.ContainsKey(v) || Gestore.TestiGuida.Spiegati.ContainsKey(v)), "Nessuno sbaglio");
+            foreach (var f in Gestore.TestiGuida.Fasi) Assert.IsTrue(schede.Any(x => x.EndsWith(f.Titolo)), f.Titolo + " in " + string.Join(", ", schede));
+            CollectionAssert.IsEmpty(cartelli.Where(v => Gestore.TestiGuida.Fermati.ContainsKey(v) || Gestore.TestiGuida.Spiegati.ContainsKey(v)), "Nessuno sbaglio");
             Assert.AreEqual(0, Guida.ContorniAccesi, "A fine partita la guida è spenta");
             StringAssert.Contains("Prova da solo", Testi());
             StringAssert.DoesNotContain("Superato", Testi());
         }
 
         [UnityTest]
-        public IEnumerator RF48_ChiSiBloccaArrivaInFondoConFalloPerMe()
+        public IEnumerator RF48_ChiChiedeAiutoArrivaInFondo()
         {
             var p = new Partita(this, "banco-1", guidata: true);
             yield return p.Apri();
             var limite = Time.realtimeSinceStartup + 240;
             var n = 0;
-            var ultimo = "";
             var mani = false;
+            var frecce = false;
             while (Gestore.InCorso && Time.realtimeSinceStartup < limite)
             {
-                Time.timeScale = 15;
                 var g = Gestore.Guida;
-                if (g.Cartello != null && g.Cartello.Id != ultimo && g.Grado == GradoAiuto.Gesto && !g.Spiega)
+                if (g.Pulsante == null)
                 {
-                    Time.timeScale = 1;
-                    ultimo = g.Cartello.Id;
+                    yield return null;
+                    continue;
+                }
+                Assert.IsTrue(Guida.Pulsante.isActiveAndEnabled);
+                if (g.Pulsante == "Fallo per me")
+                {
+                    yield return new WaitForSeconds(0.7f);
+                    frecce |= Guida.FrecceVisibili > 0;
                     var t = Guida.Oggetto;
                     if (t != null) p.Davanti(new Vector3(t.position.x, 0, t.position.z), 2, 1.2f, prova: true);
-                    yield return new WaitForSeconds(1.7f);
-                    mani |= GameObject.Find("Mano destra della guida") != null || GameObject.Find("Mano sinistra della guida") != null;
-                    Foto($"aiuto-{++n:00}-{ultimo}");
-                }
-                if (g.Grado == GradoAiuto.FalloPerMe && Guida.Pulsante.isActiveAndEnabled)
-                {
-                    Time.timeScale = 1;
-                    Premi("Fallo per me");
                     yield return new WaitForSeconds(1.2f);
+                    mani |= GameObject.Find("Mano destra della guida") != null || GameObject.Find("Mano sinistra della guida") != null;
+                    Foto($"aiuto-{++n:00}-{g.Cartello?.Id}");
                 }
-                yield return null;
+                Guida.Pulsante.onClick.Invoke();
+                yield return new WaitForSeconds(0.3f);
             }
-            Time.timeScale = 1;
-            Assert.IsFalse(Gestore.InCorso, "Fermo su " + Gestore.Cartello?.Id);
+            Assert.IsFalse(Gestore.InCorso, "Fermo su " + Gestore.Guida.Passo);
+            Assert.IsTrue(frecce, "Le frecce portano fin lì");
             Assert.IsTrue(mani, "Le mani mostrano il gesto");
             Assert.IsFalse(Gestore.Motore.Esito.Superato);
         }
@@ -97,9 +104,11 @@ namespace QuestZero.Vr.Tests
             ambiente.Usa(porta);
             yield return null;
             yield return null;
-            Assert.IsFalse(porta.Aperto, "La porta d'uscita resta chiusa");
+            Assert.IsFalse(porta.Aperto, "Alla prima prova la porta avvisa e resta chiusa");
             Assert.AreNotEqual("montacarichi-usato", Gestore.Cartello.Id, $"{porta.nome} era {era}, parti {string.Join(", ", porta.movimenti.Select(m => m.parte.name + m.parte.position))}, " +
                 $"motore {Gestore.Motore.Impedimento("raggiungere-uscita")}, testa {Giocatore.Attuale.Testa.position}, aiuti {string.Join(", ", Gestore.Guida.Aiuti.Select(a => a.Tipo + " " + a.Sbaglio?.Id))}");
+            yield return new WaitForSeconds(3.5f);
+            Assert.IsNull(Gestore.Motore.Impedimento("raggiungere-uscita"), "Riprovando si esce: non si resta mai bloccati");
             Assert.AreEqual(0, Gestore.Motore.Errori);
         }
     }

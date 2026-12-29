@@ -205,7 +205,7 @@ namespace QuestZero.Vr
             // Durante la partita nessun messaggio: le conseguenze si vedono nella scena, i risultati nella scheda finale.
             _gestore.TroppoLontano += () => progressi.Avvisa("Avvicinati all'oggetto per usarlo.");
             _gestore.Finito += MostraRisultato;
-            _gestore.PraticaInterrotta += () => MostraPagina(new[] { ("Partita interrotta", "La partita non era ancora cominciata.") }, 0, true);
+            _gestore.GuidaCambiata += MostraFase;
             progressi.Collega(_gestore);
             return true;
         }
@@ -247,6 +247,25 @@ namespace QuestZero.Vr
             giocatore.Sposta(nelloScenario ? _gestore.Partenza : partenza);
             giocatore.PuoMuoversi = nelloScenario;
             await Awaitable.NextFrameAsync(); // gli oggetti appena accesi partono al fotogramma dopo
+        }
+
+        SchedaFase _fase;
+
+        /// <summary>Partita guidata: a ogni fase il gioco si ferma e la scheda spiega o commenta (RF-48).</summary>
+        void MostraFase()
+        {
+            var guida = _gestore.Guida;
+            var nuova = guida?.Scheda;
+            if (nuova == _fase) return;
+            var aperta = _fase != null;
+            _fase = nuova;
+            if (nuova != null)
+            {
+                pannello.Mostra(nuova.Titolo, nuova.Testo, (nuova.Pulsante, guida.Continua));
+                if (!aperta) pannello.PortaDavanti(giocatore.Testa); // girando pagina resta dov'è
+            }
+            else if (_gestore.InCorso) pannello.Nascondi(); // a fine partita c'è già la scheda finale
+            giocatore.PuoMuoversi = nuova == null;
         }
 
         void MostraRisultato(Risultato r) => MostraPagina(
