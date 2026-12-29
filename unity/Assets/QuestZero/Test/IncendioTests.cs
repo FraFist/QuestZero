@@ -96,7 +96,10 @@ namespace QuestZero.Vr.Tests
         {
             var p = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/QuestZero/Incendio/Prefab/{nome}.prefab");
             Assert.IsNotNull(p, "Lanciare prima QuestZero/Incendio/Crea materiali e prefab");
-            return Object.Instantiate(p, dove, Quaternion.identity, _mondo.transform);
+            var o = Object.Instantiate(p, dove, Quaternion.identity, _mondo.transform);
+            // Dopo altre prove può esserci un secondo regista: contano solo le mani di questa.
+            foreach (var i in o.GetComponentsInChildren<XRBaseInteractable>(true)) i.interactionManager = _regista;
+            return o;
         }
 
         XRDirectInteractor Mano(Vector3 dove)
@@ -105,7 +108,9 @@ namespace QuestZero.Vr.Tests
             o.transform.SetParent(_mondo.transform);
             o.transform.position = dove;
             o.AddComponent<SphereCollider>().isTrigger = true;
-            return o.AddComponent<XRDirectInteractor>();
+            var mano = o.AddComponent<XRDirectInteractor>();
+            mano.interactionManager = _regista;
+            return mano;
         }
 
         void Prendi(XRBaseInputInteractor mano, XRBaseInteractable oggetto) =>

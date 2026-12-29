@@ -19,8 +19,8 @@ namespace QuestZero.Vr
         float _angolo;
         bool _giu, _senzaGenerale;
 
-        /// <summary>Il quadro generale ha tolto tensione a tutto il magazzino.</summary>
-        public static event System.Action GeneraleAbbassato;
+        /// <summary>Un quadro ha tolto tensione alla sua zona; il generale (QG) a tutto il magazzino.</summary>
+        public static event System.Action<string> Abbassato;
 
         [Tooltip("Rotazione della leva quando la tensione è tolta")]
         [SerializeField] Vector3 levaGiu = new Vector3(0, 0, 90);
@@ -54,7 +54,7 @@ namespace QuestZero.Vr
                 if (_giu) return;
                 _giu = true;
                 Mostra();
-                if (sigla == "QG") GeneraleAbbassato?.Invoke();
+                Abbassato?.Invoke(sigla);
                 if (Giusto) Incendio.Completa("togliere-tensione");
             };
         }
@@ -62,13 +62,13 @@ namespace QuestZero.Vr
         protected override void OnEnable()
         {
             base.OnEnable();
-            GeneraleAbbassato += Spegni;
+            Abbassato += Spegni;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            GeneraleAbbassato -= Spegni;
+            Abbassato -= Spegni;
         }
 
         void Update()
@@ -79,8 +79,9 @@ namespace QuestZero.Vr
             sportello.localRotation = _chiuso * Quaternion.Euler(0, _angolo, 0);
         }
 
-        void Spegni()
+        void Spegni(string quale)
         {
+            if (quale != "QG") return;
             _senzaGenerale = true;
             Mostra();
         }

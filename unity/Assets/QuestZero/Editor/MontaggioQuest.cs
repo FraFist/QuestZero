@@ -106,10 +106,37 @@ namespace QuestZero.Vr.EditorTools
             foreach (var p in Quadri) Cartello(fermi, "iso_W012", p.Posto + Vector3.up * 2.05f, p.Gradi, 0.2f, 0.2f);
             foreach (var u in Uscite(magazzino))
                 Cartello(fermi, "uscita_luminosa", u.position + Vector3.up * 2.62f + u.forward * 0.42f, u.eulerAngles.y, 0.9f, 0.45f);
+            // Lampade di sicurezza, con la loro batteria: sopra le uscite e ai lati delle porte tagliafuoco.
+            foreach (var u in Uscite(magazzino)) Sicurezza(fermi, u.position + Vector3.up * 3.05f + u.forward * 0.4f, u.eulerAngles.y);
+            Sicurezza(fermi, new Vector3(9.2f, 2.75f, -9.2f), 180);
+            Sicurezza(fermi, new Vector3(9.2f, 2.75f, -8.9f), 0);
+            Sicurezza(fermi, new Vector3(20.6f, 2.75f, -7.2f), 180);
+            Sicurezza(fermi, new Vector3(20.6f, 2.75f, -6.9f), 0);
+            foreach (var d in new[] { 14f, 24.5f })
+            {
+                Sicurezza(fermi, new Vector3(0.06f, 3, -d), 270);
+                Sicurezza(fermi, new Vector3(34.74f, 3, -d), 90);
+            }
             // Punto di raccolta
             var palo = Forma(fermi, PrimitiveType.Cylinder, new Vector3(-8, 1.25f, 8.9f), new Vector3(0.07f, 1.25f, 0.07f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
             palo.gameObject.AddComponent<CapsuleCollider>();
             Cartello(fermi, "raccolta", new Vector3(-8, 2.2f, 8.85f), 0, 1.4f, 0.7f);
+        }
+
+        /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
+        static void Sicurezza(Transform padre, Vector3 posto, float gradi)
+        {
+            var o = Figlio(padre, "Lampada di sicurezza");
+            o.SetPositionAndRotation(posto, Quaternion.Euler(0, gradi, 0));
+            Forma(o, PrimitiveType.Cube, Vector3.zero, new Vector3(0.36f, 0.13f, 0.06f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
+            Forma(o, PrimitiveType.Cube, new Vector3(0, -0.01f, -0.035f), new Vector3(0.31f, 0.09f, 0.03f), "Lampada di sicurezza", new Color(0.92f, 0.97f, 0.9f), 1.2f);
+            var l = Figlio(o, MagazzinoQuest.LuceSicurezza).gameObject.AddComponent<Light>();
+            l.transform.localPosition = new Vector3(0, -0.25f, -0.95f);
+            l.type = LightType.Point;
+            l.color = new Color(0.9f, 1, 0.92f);
+            l.intensity = 1.5f;
+            l.range = 11;
+            l.enabled = false;
         }
 
         // Una ciabatta e delle scatole diverse per posto, come consiglia la nota dei modelli.
