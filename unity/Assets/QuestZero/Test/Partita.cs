@@ -47,7 +47,7 @@ namespace QuestZero.Vr.Tests
             }
 
             /// <summary>Un posto libero da cui il bersaglio si vede, alla distanza chiesta, guardandolo.</summary>
-            public void Davanti(Vector3 bersaglio, float distanza, float quotaMira = 0.4f, bool conGetto = false, bool prova = false)
+            public bool Davanti(Vector3 bersaglio, float distanza, float quotaMira = 0.4f, bool conGetto = false, bool prova = false)
             {
                 Physics.SyncTransforms();
                 var mira = new Vector3(bersaglio.x, bersaglio.y + quotaMira, bersaglio.z);
@@ -66,9 +66,10 @@ namespace QuestZero.Vr.Tests
                     if (conGetto && !GettoLibero(occhi, bersaglio)) continue;
                     if (!Sicuro(piedi)) continue;
                     Vai(piedi.x, piedi.z, Vector3.ProjectOnPlane(mira - piedi, Vector3.up));
-                    return;
+                    return true;
                 }
                 if (!prova) Assert.Fail($"{_variante}: nessun posto libero a {distanza} m da {bersaglio}");
+                return false;
             }
 
             /// <summary>La mano è più bassa e di lato rispetto agli occhi: un pilastro può coprire il fuoco solo a lei.</summary>
@@ -171,8 +172,9 @@ namespace QuestZero.Vr.Tests
 
             public IEnumerator Allarme()
             {
-                var b = Object.FindObjectsByType<PulsanteAllarme>(FindObjectsSortMode.None).OrderBy(x => Vector3.Distance(x.transform.position, Fuoco)).First();
-                Davanti(b.transform.position - Vector3.up * 1.35f, 1.6f, 1.35f);
+                // Il più vicino che si raggiunge senza avvicinarsi al fumo.
+                var b = Object.FindObjectsByType<PulsanteAllarme>(FindObjectsSortMode.None).OrderBy(x => Vector3.Distance(x.transform.position, Fuoco))
+                    .First(x => Davanti(x.transform.position - Vector3.up * 1.35f, 1.6f, 1.35f, prova: true));
                 Usa(b.GetComponentInChildren<Azionabile>());
                 yield return null;
                 Scatta("allarme");
@@ -275,6 +277,8 @@ namespace QuestZero.Vr.Tests
             }
 
             /// <summary>Lancia in mano, valvola aperta, tubo srotolato lungo la strada fino al fuoco, acqua (RF-2).</summary>
+            bool ConNaspo => _variante.StartsWith("uscita-");
+
             public IEnumerator Naspo()
             {
                 var n = GameObject.Find("Naspo " + Punto("naspo")).GetComponent<NaspoVr>();
@@ -307,7 +311,7 @@ namespace QuestZero.Vr.Tests
                     {
                         var qui = angoli[i - 1] + tratto.normalized * m;
                         qui.y = 0;
-                        arrivati = Vector3.Distance(qui, arrivo) < 5 && GettoLibero(qui + Vector3.up * 1.6f, Fuoco);
+                        arrivati = Vector3.Distance(qui, arrivo) < 5.8f && Sicuro(qui) && GettoLibero(qui + Vector3.up * 1.6f, Fuoco);
                         if (arrivati) arrivo = qui;
                         Vai(qui.x, qui.z, tratto);
                         mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;

@@ -112,6 +112,7 @@ namespace QuestZero.Vr.Tests
             Assert.AreEqual("montacarichi-usato", Gestore.Cartello.Id);
             Foto("fermato-montacarichi");
             var porta = ambiente.oggetti.First(o => o.movimenti.Any(m => m.parte != null && Vector3.Distance(m.parte.position, GameObject.Find("U1").transform.position) < 2));
+            yield return new WaitForSeconds(0.5f); // si è appena richiusa da sola
             var era = porta.Aperto; // chi l'ha lasciata aperta prima dell'incendio la chiude, poi non si riapre
             if (era)
             {
@@ -123,7 +124,7 @@ namespace QuestZero.Vr.Tests
             yield return null;
             Assert.IsFalse(porta.Aperto, "La porta d'uscita resta chiusa");
             Assert.AreNotEqual("montacarichi-usato", Gestore.Cartello.Id, $"{porta.nome} era {era}, parti {string.Join(", ", porta.movimenti.Select(m => m.parte.name + m.parte.position))}, " +
-                $"motore {Gestore.Motore.Impedimento("raggiungere-uscita")}, testa {Giocatore.Attuale.Testa.position}");
+                $"motore {Gestore.Motore.Impedimento("raggiungere-uscita")}, testa {Giocatore.Attuale.Testa.position}, aiuti {string.Join(", ", Gestore.Guida.Aiuti.Select(a => a.Tipo + " " + a.Sbaglio?.Id))}");
             Assert.AreEqual(0, Gestore.Motore.Errori);
         }
     }

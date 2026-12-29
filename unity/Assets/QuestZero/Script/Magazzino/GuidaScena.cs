@@ -127,7 +127,7 @@ namespace QuestZero.Vr
             var semplice = grado >= GradoAiuto.TestoSemplice && !spiega;
             testo.text = c.Testo;
             perche.text = semplice && !string.IsNullOrEmpty(c.Semplice) ? c.Semplice : c.Perche ?? "";
-            comando.text = semplice && c.Comando != null ? c.Comando : "";
+            comando.text = semplice && c.Comando != null ? ComandiPc.Gesto(c.Id, c.Evidenzia, c.Comando) : "";
             sfondo.color = spiega ? sbaglio : normale;
             if (nuovo)
             {
@@ -141,6 +141,7 @@ namespace QuestZero.Vr
             cartello.gameObject.SetActive(true);
             polso.gameObject.SetActive(_g.Pratica != null || grado == GradoAiuto.FalloPerMe && !spiega);
             pulsante.GetComponentInChildren<TMP_Text>(true).text = _g.Pratica != null ? "Salta" : "Fallo per me";
+            if (ComandiPc.Attivo) pulsante.GetComponentInChildren<TMP_Text>(true).text += " (F)";
         }
 
         void Spegni()
@@ -162,6 +163,9 @@ namespace QuestZero.Vr
         EstintoreVr InMano => _estintori.FirstOrDefault(e => e.InMano);
         NaspoVr NaspoInMano => _naspi.FirstOrDefault(n => n.InMano);
 
+        /// <summary>Quello previsto dalla versione; se non lo dice, il più vicino.</summary>
+        NaspoVr NaspoGiusto => _naspi.FirstOrDefault(n => n.name.EndsWith(" " + Punto("naspo"))) ?? Vicino(_naspi);
+
         T Vicino<T>(IEnumerable<T> tra) where T : Component =>
             tra.OrderBy(x => InPiano(x.transform.position, Testa) + Mathf.Abs(x.transform.position.y - Testa.y) * 4).FirstOrDefault();
 
@@ -182,7 +186,7 @@ namespace QuestZero.Vr
                 case "collega": o = collega; break;
                 case "telefono": o = telefono.Corpo; break;
                 case "mezzo":
-                    o = _mostrato.Mezzo == "naspo" ? (Component)_naspi.FirstOrDefault(n => n.name.EndsWith(" " + Punto("naspo"))) ?? Vicino(_naspi)
+                    o = _mostrato.Mezzo == "naspo" ? (Component)NaspoGiusto
                         : _estintori.FirstOrDefault(e => e.Agente == _mostrato.Mezzo && e.name.EndsWith(" " + Punto("estintori"))) ?? Vicino(_estintori.Where(e => e.Agente == _mostrato.Mezzo));
                     break;
                 case "spina": o = InMano ?? Vicino(_estintori.Where(e => !e.SpinaTolta && e.Mosso)); break;
@@ -499,14 +503,21 @@ namespace QuestZero.Vr
                     _quadri.First(q => q.Sigla == (fatto.Evidenzia == "quadro-generale" ? "QG" : Punto("quadro") ?? "QG")).AbbassaDaSolo();
                     break;
                 case "prendi-mezzo":
-                    if (_oggetto != null && _oggetto.TryGetComponent<EstintoreVr>(out _)) { }
+                    if (fatto.Mezzo == "naspo")
+                    {
+                        // Il tubo arriva steso lungo la strada, con la lancia ai piedi di chi gioca.
+                        var da = NaspoGiusto.transform.position;
+                        var quanti = percorsi.Cerca(new Vector3(da.x, 0, da.z), Piedi, _angoli);
+                        if (NaspoInMano == null && quanti > 1) NaspoGiusto.Stendi(_angoli, quanti);
+                        break;
+                    }
                     var e = _estintori.FirstOrDefault(x => x.Agente == fatto.Mezzo && x.name.EndsWith(" " + Punto("estintori")));
                     if (e != null) e.Appoggia(Piedi + Vector3.ProjectOnPlane(Giocatore.Attuale.Testa.forward, Vector3.up).normalized * 0.7f);
                     break;
                 case "togli-sicura":
                     if (InMano != null) InMano.SpinaDaSola();
                     else if (fatto.Evidenzia == "spina") foreach (var x in _estintori.Where(x => x.Mosso)) x.SpinaDaSola();
-                    if (NaspoInMano != null) NaspoInMano.ApriDaSolo();
+                    if (fatto.Evidenzia == "valvola") (NaspoInMano ?? NaspoGiusto).ApriDaSolo();
                     break;
                 case "tocca-spalla": collega.Calma(); break;
                 case "chiudi-porta": regia.ChiudiPorta(); break;

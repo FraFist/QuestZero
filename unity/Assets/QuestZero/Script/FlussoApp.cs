@@ -89,8 +89,8 @@ namespace QuestZero.Vr
 
         void MostraHome() => ingresso.MostraHome(ClientQuestZero.Istanza.Sessione != null, DiProva);
 
-        /// <summary>Nell'editor e nelle build di sviluppo si può provare lo scenario senza backend.</summary>
-        static bool DiProva => Application.isEditor || Debug.isDebugBuild;
+        /// <summary>Nell'editor e nelle build di sviluppo, e dal PC, si può provare lo scenario senza backend.</summary>
+        static bool DiProva => Application.isEditor || Debug.isDebugBuild || ComandiPc.Attivo;
 
         async void ProvaSenzaCodice()
         {
@@ -163,7 +163,7 @@ namespace QuestZero.Vr
             var testo = _conGuida ? _gestore.TestiGuida.Introduzione : _gestore.Scenario.AvvioControllo ?? _gestore.Scenario.Apprendimento;
             (string, Action)? conGuida = null;
             if (provaGuida && _gestore.TestiGuida != null) conGuida = ("Con la guida", () => Inizia(true));
-            ingresso.MostraMessaggio(titolo, $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{testo}\n\n" + Comandi,
+            ingresso.MostraMessaggio(titolo, $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{testo}\n\n" + (ComandiPc.Attivo ? ComandiPc.Aiuto : Comandi),
                 ("Inizia", () => Inizia(_conGuida)), conGuida);
         }
 

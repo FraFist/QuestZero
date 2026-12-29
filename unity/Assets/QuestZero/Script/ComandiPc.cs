@@ -31,6 +31,30 @@ namespace QuestZero.Vr
         bool _telefono, _preme, _libero, _nascosto, _occupato;
         GUIStyle _stile;
 
+        /// <summary>Si sta giocando da PC: i cartelli parlano di mouse e tastiera.</summary>
+        public static bool Attivo { get; private set; }
+
+        public const string Aiuto = "<b>Comandi</b>\nMouse: ti guardi intorno     W A S D: cammini     Shift: più svelto     C: ti abbassi\n" +
+            "Clic: premi, apri, prendi, lasci, tocchi il collega\n" +
+            "T: telefono     R: togli la sicura     Tasto destro: spruzzi\nNaspo: clic sulla lancia, poi clic sulla valvola\nP: interrompi la partita";
+
+        /// <summary>Il gesto di un cartello della guida, detto per mouse e tastiera.</summary>
+        public static string Gesto(string cartello, string evidenzia, string comando) => !Attivo ? comando : cartello switch
+        {
+            "cammina" => "W A S D: cammini. Mouse: ti giri.",
+            "afferra" => "Clic per prenderla, un altro clic per lasciarla.",
+            "telefono" => "T: prendi il telefono. Di nuovo T: lo rimetti a posto.",
+            "componi-numero" => "T per prenderlo, poi clic sui tasti",
+            "dai-informazioni" => "Clic sulle frasi",
+            "togli-sicura" => evidenzia == "valvola" ? "Clic sulla valvola" : "Tasto R",
+            "spruzza" => "Tasto destro del mouse, tenuto premuto",
+            "tocca-spalla" => "Clic sul collega",
+            "accompagna" or "esci" => "W A S D per camminare, C per abbassarti",
+            "consegna-planimetria" => "Clic guardando il caposquadra",
+            "stacca-spina" or "sposta-rifiuti" or "libera-porta" or "libera-estintore" => "Clic per prendere, spostati, un altro clic per lasciare",
+            _ => "Clic, da vicino",
+        };
+
         public bool InMano => _preso != null && _preso.isSelected;
 
         /// <summary>Prove automatiche: senza mouse, guarda verso un punto.</summary>
@@ -64,6 +88,7 @@ namespace QuestZero.Vr
 
         void Awake()
         {
+            Attivo = true;
             QualitySettings.vSyncCount = 1; // sui portatili la ventola ringrazia
             _g = GetComponent<Giocatore>();
             _corpo = GetComponentInChildren<CharacterController>();
@@ -87,6 +112,8 @@ namespace QuestZero.Vr
             if (ingresso == null) return;
             ingresso.Ricentra(_g.Testa);
             _ingresso = ingresso;
+            foreach (var t in ingresso.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                if (t.text.StartsWith("Tasto B o Y")) t.gameObject.SetActive(false);
             ingresso.CodiceCompleto += _ => _conCodice = true;
             ingresso.Riprendi += () => _conCodice = true;
             ingresso.Prova += () => _conCodice = false;
@@ -100,6 +127,7 @@ namespace QuestZero.Vr
 
         void OnDestroy()
         {
+            Attivo = false;
             _g.Spostato -= Riparti;
             Giocatore.ManiDiProva.Remove(_tocco);
         }
@@ -150,6 +178,8 @@ namespace QuestZero.Vr
             }
             if (k.tKey.wasPressedThisFrame) PrendiTelefono();
             if (k.rKey.wasPressedThisFrame) TogliSicura();
+            if (k.fKey.wasPressedThisFrame) PremiPolso();
+            if (k.pKey.wasPressedThisFrame && _gestore != null) _gestore.Interrompi(); // sempre disponibile (RNF-16)
             Spruzza(m.rightButton.isPressed);
         }
 
@@ -172,6 +202,13 @@ namespace QuestZero.Vr
             return k.backspaceKey.wasPressedThisFrame && _ingresso.Tasto(-1);
         }
 
+        /// <summary>«Salta» e «Fallo per me»: stanno sul polso, che segue lo sguardo e non si può puntare.</summary>
+        void PremiPolso()
+        {
+            var guida = FindFirstObjectByType<GuidaScena>();
+            if (guida != null && guida.Pulsante.isActiveAndEnabled) guida.Pulsante.onClick.Invoke();
+        }
+
         Ingresso _ingresso;
         bool _conCodice; // allora che cosa brucia lo decide il formatore
         GestoreScenario _gestore;
@@ -187,7 +224,7 @@ namespace QuestZero.Vr
         public void Cammina(Vector2 passo, bool svelto)
         {
             if (_corpo == null || !_g.PuoMuoversi) return;
-            var v = Quaternion.Euler(0, _giro, 0) * new Vector3(passo.x, 0, passo.y).normalized * (svelto ? 3.4f : 1.9f);
+            var v = Quaternion.Euler(0, _giro, 0) * new Vector3(passo.x, 0, passo.y).normalized * (svelto ? 2.4f : 1.7f);
             if (_corpo.enabled) _corpo.Move((v + Vector3.down * 2) * Time.deltaTime);
         }
 
@@ -267,6 +304,8 @@ namespace QuestZero.Vr
                 {
                     if (h.distance > limite) break;
                     if (Mio(h.collider)) continue;
+                    var chi = h.collider.GetComponentInParent<Collega>();
+                    if (chi != null && chi.Calmo) continue; // ti segue: non deve coprire porte e pulsanti
                     if (primo != null)
                     {
                         // Appena dietro c'è una cosa da prendere, come il cuneo sotto la porta: vince lei.
@@ -276,7 +315,7 @@ namespace QuestZero.Vr
                         return dietro;
                     }
                     dove = h.distance > 0 ? h.point : h.collider.ClosestPoint(r.origin);
-                    collega = h.collider.GetComponentInParent<Collega>();
+                    collega = chi;
                     if (collega != null) return null;
                     var o = h.collider.GetComponentsInParent<XRBaseInteractable>().FirstOrDefault(x => x.isActiveAndEnabled && x.colliders.Contains(h.collider));
                     if (o is XRGrabInteractable) return o;
@@ -413,7 +452,8 @@ namespace QuestZero.Vr
 
         const string Elenco = "<b>Comandi da PC</b>\nMouse: guardati intorno\nW A S D: cammina\nShift: cammina svelto\nC: abbassati (tienilo premuto)\n" +
             "Clic o E: premi, apri, prendi, lascia,\n   tocca la spalla del collega\nT: prendi o metti via il telefono\nR: togli la sicura all'estintore\n" +
-            "Tasto destro: spruzza (tienilo premuto)\nEsc: libera il mouse\nF1: rivedi i comandi    H: nascondi la riga\nAlt+F4: esci";
+            "Tasto destro: spruzza (tienilo premuto)\nNaspo: clic sulla lancia, clic sulla valvola,\n   cammina e spruzza\nF: Salta e Fallo per me (con la guida)\n" +
+            "P: interrompi la partita\nEsc: libera il mouse\nF1: rivedi i comandi    H: nascondi la riga\nAlt+F4: esci";
 
         GUIStyle _elenco;
 
@@ -434,9 +474,9 @@ namespace QuestZero.Vr
             {
                 _elenco ??= new GUIStyle(_stile) { alignment = TextAnchor.UpperLeft, richText = true };
                 GUI.color = new Color(0, 0, 0, 0.6f);
-                GUI.DrawTexture(new Rect(12, 12, 330, 292), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(12, 12, 340, 376), Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(24, 20, 310, 280), Elenco, _elenco);
+                GUI.Label(new Rect(24, 20, 320, 364), Elenco, _elenco);
             }
             if (Scelta)
             {
@@ -447,7 +487,7 @@ namespace QuestZero.Vr
             }
             var testo = _telefono ? "Mouse: tocca i tasti del telefono    T: metti via il telefono"
                 : _libero ? "Clic: torna al gioco    Alt+F4: esci"
-                : "WASD: cammina    Clic: usa, prendi, lascia, tocca    T: telefono    R: sicura    Tasto destro: spruzza    F1: tutti i comandi    H: nascondi";
+                : "WASD: cammina    Clic: usa, prendi, lascia, tocca    T: telefono    R: sicura    Tasto destro: spruzza    P: interrompi    F1: tutti i comandi";
             var riga = new Rect(10, alto - 34, largo - 20, 26);
             GUI.color = new Color(0, 0, 0, 0.45f);
             GUI.DrawTexture(new Rect(0, alto - 38, largo, 38), Texture2D.whiteTexture);
