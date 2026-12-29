@@ -4,7 +4,7 @@ import vedi, veste
 OUT = os.environ.get("QZ_USCITA", "/home/user/lav/out"); T = int(os.environ.get("QZ_TEX", 2048)); BASE = dict(eta=.28, razza="caucasian", sesso="male", forme={"head/head-square": .25, "nose/nose-hump-incr": .3, "chin/chin-width-incr": .25, "nose/nose-width2-incr": .2, "stomach/stomach-tone-decr": .3},
             pelle="skin_middleage_caucasian_male_bare.jpg", capelli=("hair_short04", "hair_short04.png", "#2b1f17"), sopr="eyebrow009", barba=.55, occhi="eyes_brown.png", camicia="#27364f", calzoni="#3a3d42", casco="#e9e9e4", nome="CONTI", coda=False)
 VAR = {"Collega": {},
-       "Collega_Rossi": dict(eta=.72, forme={"head/head-round": .4, "nose/nose-width2-incr": .5, "stomach/stomach-tone-decr": .8, "stomach/stomach-pregnant-incr": .25, "cheek/l-cheek-volume-incr": .5, "cheek/r-cheek-volume-incr": .5}, pelle="skin_old_caucasian_male.jpg", capelli=("hair_short04", "hair_short04.png", "#7d7a75"), sopr="eyebrow010", barba=.75, occhi="eyes_blue.png", camicia="#3f4a3c", calzoni="#33363b", nome="ROSSI"),
+       "Collega_Rossi": dict(eta=.72, forme={"head/head-round": .4, "nose/nose-width2-incr": .5, "stomach/stomach-tone-decr": .8, "stomach/stomach-pregnant-incr": .25, "cheek/l-cheek-volume-incr": .15, "cheek/r-cheek-volume-incr": .15}, pelle="skin_old_caucasian_male.jpg", capelli=("hair_short04", "hair_short04.png", "#7d7a75"), sopr="eyebrow010", barba=.75, occhi="eyes_blue.png", camicia="#3f4a3c", calzoni="#33363b", nome="ROSSI"),
        "Collega_Bianchi": dict(eta=.15, sesso="female", forme={"head/head-oval": .4}, pelle="skin_young_caucasian_female.jpg", capelli=("hair_short02", "hair_short02.png", "#4a2f1c"), sopr="eyebrow001", barba=0., occhi="eyes_green.png", camicia="#5a5f66", calzoni="#2c3340", nome="BIANCHI", coda=True, collo=.028),
        "Collega_Ferrari": dict(eta=.1, razza="african", forme={"head/head-rectangular": .3}, pelle="skin_young_african_male.jpg", capelli=("hair_short04", "hair_short04.png", "#120d0b"), sopr="eyebrow002", barba=.35, occhi="eyes_darkbrown.png", camicia="#6b2f2a", calzoni="#3a3d42", casco="#e9e9e4", nome="FERRARI")}
 
@@ -29,7 +29,7 @@ def costruisci(V):
         for k in ("Head", "Neck"): i = c.nomi.index(k); gil.W[:, c.nomi.index("Spine2")] += gil.W[:, i]; gil.W[:, i] = 0
         for k in ("UpLeg",): i = c.nomi.index(l + k); gil.W[:, c.nomi.index("Hips")] += gil.W[:, i] * .8; gil.W[:, i] *= .2
     print("gilet", len(gil.tri), gil.pos.min(0), gil.pos.max(0))
-    te = testa(c, 2600, cima=q["occhi"] + .085); ma = mani(c, 1400); oc = occhi(c)
+    te = testa(c, 3200, cima=q["occhi"] + .085); ma = mani(c, 1400); oc = occhi(c)
     sc = pz.da_abito(c, "shoes_shoes01", "scarpe"); oy = np.array([ab.pos[(ab.pos[:, 0] * x > 0) & (ab.W[:, c.nomi.index(l + 'Foot')] + ab.W[:, c.nomi.index(l + 'Leg')] > .3)][:, 1].min() for x, l in ((1, 'Left'), (-1, 'Right'))]).mean(); print('orlo', oy, 'scarpe', sc.pos[:, 1].min(), sc.pos[:, 1].max()); sc = sc.tieni((sc.pos[sc.tri][..., 1] < oy + .03).any(1)); sc = sc.riduci(900)
     ca, fa = casco_lavoro(c); gil.nor = gil.normali(); g2 = gil.riduci(1700)
     # sotto il gilet la camicia non si vede

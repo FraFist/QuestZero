@@ -1,0 +1,20 @@
+{
+ "modello": "Vigile_Caposquadra",
+ "triangoli": {
+  "LOD0": 12009,
+  "LOD1": 4564,
+  "LOD2": 1687
+ },
+ "texture": 2048,
+ "altezza_m": 1.782,
+ "altezza_occhi_m": 1.626,
+ "materiali": 1,
+ "ossa": 54,
+ "fronte": "+Z",
+ "espressioni": [
+  "Occhi_Chiusi",
+  "Paura",
+  "Parla"
+ ],
+ "animazioni": "Persone_Animazioni.fbx (Humanoid)"
+}

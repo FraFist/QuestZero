@@ -103,7 +103,7 @@ def costruisci(V):
     sc0 = pz.da_abito(c, "shoes_shoes01", "stivali"); g_ = lambda p: .006 + pieghe(p, 13, 4) + .016 * np.clip((gn[1] + .15 - p[:, 1]) / .30, 0, 1)
     kk = sc0.pos[:, 1] > ca_[1] - .03; v, fc = veste.involucro([(B.pos, B.tri), (sc0.pos, sc0.tri[kk[sc0.tri].all(1)])], .014, chiudi=.012, liscio=.012, gonfia=g_, assi=(1,)); s = corpo & (np.abs(x) < .3); nz = np.cross([1, 0, 0], ca_ - an); nz /= np.linalg.norm(nz)
     base = (v, fc, veste.pesi(v, c.metri[s], c.W[s], .03)); pa = pz.guscio(c, "pantaloni", None, [((0, ca_[1] - .004, 0), (0, -1, 0)), ((0, an[1] + .02, 0), (0, 1, 0))], 0, spess=.008, base=base, piani=[(tuple(an), tuple(nz)), ((0, 0, 0), (1, 0, 0))], cuciture=cu(lambda p: ((np.array(p) - an) @ nz > 0, p.x > 0)))
-    te = testa(c, 2300, cima=q["occhi"] + .075); ma = mani(c, 1300, da=.03); ma.pos = ma.pos + ma.nor * .0028; ma.nome = "guanti"; oc = occhi(c); sc = sc0.riduci(900)
+    te = testa(c, 3100, cima=q["occhi"] + .075); ma = mani(c, 1300, da=.03); ma.pos = ma.pos + ma.nor * .0028; ma.nome = "guanti"; oc = occhi(c); sc = sc0.riduci(900)
     ca, so = casco_vvf(c); P = [te, ma, oc, gi.riduci(2700), pa.riduci(1500), sc, ca, so]; D = [2.3, .9, 2.0, .95, .75, .7, 1.0, .5]
     bk = c.metri[corpo & (np.abs(x) < .1)][:, 2].min()
     if V["bombola"]:
@@ -138,7 +138,7 @@ def colori(c, V):
         tasca(.115, an[1] + .055, .135, .125)
         k = av & (np.abs(x[:, 0] - .012) < .032); h = h + k * .0028; cuc = np.maximum(cuc, (av & (np.abs(np.abs(x[:, 0] - .012) - .027) < .0009)) * 1.)
         sm = sfuma(x[:, 1], sp[1] + .012, sp[1] + .020) * (~br) * sfuma(m[:, 0], .07, .075); 
-        k = (~br) & (x[:, 2] < sp[2]); s_ = -x[:, 0]; tx = (scritta(s_, x[:, 1], "VIGILI DEL FUOCO", .030, 0, an[1] + .045) if V["bombola"] else np.maximum(scritta(s_, x[:, 1], "VIGILI", .040, 0, sp[1] - .065), scritta(s_, x[:, 1], "DEL FUOCO", .040, 0, sp[1] - .120))) * k
+        k = (~br) & (x[:, 2] < sp[2]); s_ = -x[:, 0]; tx = (np.zeros(len(x)) if V["bombola"] else np.maximum(scritta(s_, x[:, 1], "VIGILI", .040, 0, sp[1] - .065), scritta(s_, x[:, 1], "DEL FUOCO", .040, 0, sp[1] - .120))) * k
         col, h, ruv = finisci(x, col, h, G, A, 1); col = misto(col, lin("#cfd3d4"), tx * .95); ruv = np.where(tx > .5, .45, ruv); h = h - cuc * .0006; col = col * (1 - .35 * cuc)[:, None]
         if V["bombola"]:             # spallacci e cinghia dell'autorespiratore
             nas = (av & (np.abs(m[:, 0] - .098 - .02 * np.sin((sp[1] - x[:, 1]) * 6)) < .024) & (x[:, 1] > an[1] + .14)) | (~br & (np.abs(m[:, 0] - .098) < .024) & (x[:, 2] <= sp[2]) & (x[:, 1] > sp[1] - .05)) | (~br & (np.abs(x[:, 1] - an[1] - .135) < .024))
