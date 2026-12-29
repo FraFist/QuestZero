@@ -63,7 +63,7 @@ NOMI = ["Rossi", "Bianchi", "Ferrari", "Conti", "Tu"]   # gli stessi nomi sono s
 
 
 def appello():
-    """Tabellone del punto di raccolta su due pali. Ogni nome e' una targhetta da toccare; accanto, la spunta verde e la croce rossa sono pezzi a parte."""
+    """Tabellone del punto di raccolta su due pali. Ogni nome e' una targhetta da toccare; accanto, la spunta verde e' un pezzo a parte."""
     pulisci(); a = Asset("Tabellone_Appello", 2048); m = mat_comuni(); zinc = Mat("zinco", "#9aa0a2", .9, .42, var=.12, sporco=.4)
     fog = Mat("foglio", "#f3f4f1", 0, .35, var=.02, sporco=.15, decal=[dict(file="appello", pos=(0, 0, 1.45), dim=(.90, .64), ruvido=.35)])
     a.nodo("Tabellone"); a.add("Tabellone", box((.90, .006, .64), (0, 0, 1.45), .001, 1), fog, .7)
@@ -75,17 +75,14 @@ def appello():
     # gancio per la planimetria, sotto il tabellone
     for s in (-1, 1): a.add("Tabellone", box((.030, .012, .034), (s * .14, -.004, 1.112), .003, 2), m["nero"], .7)
     a.punto("PostoPlanimetria", (0, -.012, 1.105), (0, -1, 0), "Tabellone")
-    ver = Mat("spunta", "#1f7a4b", 0, .35, var=.02, sporco=.05); ros = Mat("croce", "#b3160d", 0, .35, var=.02, sporco=.05)
+    ver = Mat("spunta", "#1f7a4b", 0, .35, var=.02, sporco=.05)
     for i, r in enumerate(NOMI):
         zr = 1.45 + .32 - .160 - .096 * i - .048; n = "Nome_" + r; a.nodo(n, (0, -.006, zr), "Tabellone")
         t = Mat(n, "#ffffff", 0, .4, var=.01, sporco=.05); a.add(n, box((.86, .004, .082), (0, -.0055, zr), .001, 1), t, 1.2); q = box((.856, .0004, .0816), (0, -.0078, zr), 0); a.add(n, q, t, 1.3); etichetta_uv(a.nodi[n]["pezzi"][-1], t, "appello_nome%d" % i, .856, .0816)
         x = .43 - .038 - .026
         a.nodo("Presente_" + r, (x, -.008, zr), n); c = [(-.022, .002), (-.014, .010), (-.006, .001), (.018, .024), (.026, .016), (-.006, -.016)]
         a.add("Presente_" + r, lastra([(x + p, zr + q_) for p, q_ in reversed(c)], .004, (0, -.0075, 0), r=.0008, seg=1), ver, 1.2)
-        a.nodo("Assente_" + r, (x, -.008, zr), n, scosta=(0, -.4, 0)); d = .0055; e = .019
-        c = [(d, 0), (e, e - d), (e - d, e), (0, d), (-e + d, e), (-e, e - d), (-d, 0), (-e, -e + d), (-e + d, -e), (0, -d), (e - d, -e), (e, -e + d)]
-        a.add("Assente_" + r, lastra([(x + p, zr + q_) for p, q_ in reversed(c)], .004, (0, -.0075, 0), r=.0008, seg=1), ros, 1.2)
-    a.tutto(lontano=.5, ao_dist=.05, viste=[dict(az=-22, el=6), dict(az=-14, el=4, su=(.15, 0, 1.45), r=.32)])
+    a.tutto(ao_dist=.05, viste=[dict(az=-22, el=6), dict(az=-14, el=4, su=(.15, 0, 1.45), r=.32)])
 
 
 def planimetria():
@@ -148,6 +145,28 @@ def presa_parete():
     a.tutto(ao_dist=.05, viste=[dict(az=-34, el=10, su=(0, -.03, -.02), r=.13), dict(az=30, el=12)])
 
 
+def elettromagnete():
+    """Elettromagnete che tiene aperta un'anta di PT1, su un sostegno a terra. Origine a terra sotto il centro del magnete, la faccia che attira guarda -Y."""
+    pulisci(); a = Asset("Elettromagnete_Porta", 512); m = mat_comuni(); gri = ral("scocca", "#b9bcba", ruvido=.45); zinc = Mat("zinco", "#9aa0a2", .9, .42, var=.12, sporco=.4)
+    a.nodo("Sostegno"); a.add("Sostegno", box((.12, .14, .006), (0, .085, .003), .002, 1), zinc, .7); a.add("Sostegno", box((.04, .04, .40), (0, .085, .206), .004, 2), zinc, .6)
+    for x in (-.043, .043):
+        for y in (.035, .135): a.add("Sostegno", cil(.007, .007, (x, y, .005), "z", 6, .001), m["acc"], .7)
+    a.nodo("Magnete", (0, .012, .35)); a.add("Magnete", box((.085, .042, .085), (0, .044, .35), .006, 3), gri); a.add("Magnete", tornio([(.0, 0), (.028, 0), (.028, .010), (.024, .011), (.0, .011)], (0, .023, .35), "-y", 28), m["acc"], 1.0)
+    a.nodo("Spia", (.030, .022, .380), "Magnete", extra="QZ_Spia_Verde"); a.add("Spia", cil(.0032, .003, (.030, .024, .380), "-y", 12, .001))
+    a.punto("Contatto", (0, .012, .35), (0, -1, 0), "Magnete"); a.tutto(ao_dist=.05, viste=[dict(az=-30, el=16)])
+
+
+def sgancio():
+    """Pulsante a muro che chiude la porta tagliafuoco. Origine sul muro, centro a 1,20 m."""
+    pulisci(); a = Asset("Pulsante_Chiusura_Porta", 512); m = mat_comuni(); gri = ral("scocca", "#d0d2cf", ruvido=.45, usura=(.05, "#8a8c8a", 0, .5))
+    a.nodo("Scatola"); a.add("Scatola", lastra(rett(.095, .120, .008, 4), .042, (0, 0, 0), r=.005, seg=3), gri)
+    et = Mat("scritta", "#ffffff", 0, .4, var=.01, sporco=.05); q = box((.085, .0006, .026), (0, -.0422, .040), 0); a.add("Scatola", q, et, 1.8); etichetta_uv(a.nodi["Scatola"]["pezzi"][-1], et, "chiusura_porta", .085, .026)
+    a.add("Scatola", tornio([(.0240, 0), (.0240, .004), (.0210, .006), (.0180, .005), (0, .005)], (0, -.0415, -.014), "-y", 28), m["nero"])
+    a.nodo("Tasto", (0, -.047, -.014), "Scatola"); a.add("Tasto", tornio([(0, 0), (.0170, 0), (.0170, .008), (.0150, .011), (0, .0118)], (0, -.0455, -.014), "-y", 28), ral("tasto", "#1f7a4b", ruvido=.35))
+    a.add("Scatola", cil(.0085, .50, (0, -.020, .058), "z", 14), gri, .4); a.add("Scatola", cil(.0125, .014, (0, -.020, .056), "z", 14, .002), gri, .7)
+    a.punto("Premi", (0, -.057, -.014), (0, 1, 0), "Tasto"); a.tutto(ao_dist=.04, viste=[dict(az=-26, el=8, su=(0, -.02, 0), r=.10)])
+
+
 def bacheca():
     """Bacheca del corso, da parete, 130 x 95 cm. La Superficie e' libera e ha la sua area di texture intera: ci si puo' mettere una scheda diversa."""
     pulisci(); a = Asset("Bacheca_Corso", 2048); m = mat_comuni()
@@ -181,12 +200,13 @@ def serranda():
     pr = [(.000, -.0745), (-.012, -.066), (-.020, -.045), (-.022, 0), (-.020, .045), (-.012, .066), (0, .0745), (.007, .0745), (-.003, .062), (-.011, .043), (-.013, 0), (-.011, -.043), (-.003, -.062), (.007, -.0745)]
     a.add("Lamella", spazza(pr, [(-2.19, 0, .11), (2.19, 0, .11)], su=(0, 0, 1)), zinc, .45)
     a.nodo("Barra_Finale", (0, 0, .11)); a.add("Barra_Finale", box((4.38, .050, .070), (0, 0, .045), .004, 2), zinc, .45); a.add("Barra_Finale", box((4.36, .034, .014), (0, 0, .006), .004, 2), m["nero"], .35)
+    a.add("Guida_Destra", box((.20, .003, .26), (2.41, -.060, 1.62), .0008, 1), Mat("adesivo", "#ffffff", 0, .4, var=.01, sporco=.1, decal=[dict(file="porta_chiusa", pos=(2.41, 0, 1.62), dim=(.20, .26), ruvido=.4)]), 1.2)
     a.nodo("Comando", (2.40, -.09, 1.25)); a.add("Comando", box((.12, .065, .20), (2.40, -.09, 1.25), .008, 3), Mat("giallo_scatola", "#d9a400", 0, .45, sporco=.4))
     a.add("Comando", tornio([(.030, 0), (.030, .004), (.026, .006), (0, .006)], (2.40, -.1225, 1.25), "-y", 28), m["nero"])
     a.nodo("Tasto", (2.40, -.137, 1.25), "Comando"); a.add("Tasto", tornio([(0, 0), (.021, 0), (.021, .012), (.018, .015), (0, .0155)], (2.40, -.1275, 1.25), "-y", 28), ral("tasto", "#a3170f", ruvido=.35))
     a.tutto(ao_dist=.08, viste=[dict(az=-20, el=5), dict(az=-20, el=6, su=(2.2, 0, 1.2), r=.5)])
 
 
-TUTTI = dict(planimetria=planimetria, telefono_fisso=telefono_fisso, presa_parete=presa_parete, sirena=sirena, pannello=pannello, luce=luce, uscita=uscita, appello=appello, bacheca=bacheca, serranda=serranda)
+TUTTI = dict(elettromagnete=elettromagnete, sgancio=sgancio, planimetria=planimetria, telefono_fisso=telefono_fisso, presa_parete=presa_parete, sirena=sirena, pannello=pannello, luce=luce, uscita=uscita, appello=appello, bacheca=bacheca, serranda=serranda)
 if __name__ == "__main__":
     for q in sys.argv[1:] or TUTTI: TUTTI[q]()
