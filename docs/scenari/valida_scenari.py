@@ -13,7 +13,7 @@ def se(x,sid=None):
     for s in x:
         s=s.lstrip('!')
         if ':' in s:
-            k,i=s.split(':');assert i in {'fatto':O,'situazione':S,'percorso':['controllo','intervento','evacuazione']}[k],s
+            k,i=s.split(':');assert i in {'fatto':O,'situazione':S,'percorso':['controllo','intervento','evacuazione','chiusura-intervento','chiusura-evacuazione']}[k],s
         else: assert s in liberi,s
 usati={r['erroreSequenza'],'chiamata-incompleta','via-di-fuga-non-garantita','montacarichi-usato','rientro-prima-cessato-allarme','getto-su-persona'}
 for k,o in r['obiettivi'].items():
@@ -29,10 +29,17 @@ for k,x in r['scelte'].items():
             se(v.get('se',[]));assert v['conseguenza']
             if v['corretta']: assert not v.get('errore'),(k,i,v)
             else: assert v['errore'] in E and not v.get('punti') and not v.get('completa'),(k,i,v);usati.add(v['errore'])
-assert usati|set()<=set(E)
+assert usati<=set(E)
+# Niente quiz: si scelgono solo le frasi della telefonata; mezzo e getto li registra il motore da ciò che si spruzza.
+assert set(C)=={'informazioni-chiamata','tipo-estintore','direzione-getto'},C
+assert all(o['corretta'] for o in r['scelte']['informazioni-chiamata']['opzioni'].values())
+tolti=['valutare-incendio','intervenire-o-evacuare','dialogo-collega','esito-appello','aiuto-vigili-del-fuoco','valore-merce','colpevole','panico-trasmesso']
+assert not [t for t in tolti if t in json.dumps([c,r])]
 punti={k:v for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'punti.json'),encoding='utf-8')).items() if k[0]!='_'};giri={}
 for sid,s in r['situazioni'].items():
-    for p in s['percorsi'].values(): assert set(p)<=set(O) and len(set(p))==len(p) and p[-1]==O[-1]
+    for k,p in s['percorsi'].items():
+        assert set(p)<=set(O) and len(set(p))==len(p) and p[-1]==('raggiungere-uscita' if k.startswith('chiusura-') else O[-1]),(sid,k)
+        if k in('intervento','evacuazione'): assert set(s['percorsi']['chiusura-'+k])==set(p) and any(g.get('percorso')=='chiusura-'+k for g in s['regole']),(sid,k)
     assert S[sid]['objectives']==s['percorsi']['controllo'] and S[sid]['choices']==s['scelte'] and set(s['scelte'])<=set(C)
     assert ('tensione' in s['varianti'][0]['stati'])==('togliere-tensione' in s['percorsi']['controllo'])
     se(s['fuoco']['se']);assert set(s['fuoco']['agenti'])==set(C['tipo-estintore'])
@@ -52,5 +59,6 @@ assert usati==set(E),usati^set(E)
 assert all(len(x)>1 for x in giri.values()),('il giro svela l incendio',giri)
 testo=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'conseguenze.md'),encoding='utf-8').read()
 senza=[x for x in [*E,*O,*r['zone']] if '`'+x+'`' not in testo]
+assert not [t for t in tolti if t in testo]
 assert not senza,('senza conseguenza visibile',senza)
 print('OK',len(S),'incendi,',sum(len(s['varianti']) for s in r['situazioni'].values()),'varianti,',len(O),'passi,',len(C),'scelte,',len(E),'errori di cui',sum(e['critical'] for e in E.values()),'critici,',len(r['schede']),'schede')
