@@ -7,7 +7,7 @@ namespace QuestZero.Vr
 {
     /// <summary>
     /// Mette la scena come dice la variante e riferisce al motore ciò che dipende dal luogo: porta tagliafuoco chiusa
-    /// quando si esce, con tutti al riparo, collega portato in salvo, uscita, rientro, montacarichi. Le posizioni restano qui (RNF-13).
+    /// con tutti al riparo, collega portato in salvo, uscita, rientro, montacarichi. Le posizioni restano qui (RNF-13).
     /// </summary>
     public sealed class RegiaMagazzino : ParteIncendio
     {
@@ -25,7 +25,6 @@ namespace QuestZero.Vr
 
         [SerializeField] AmbienteMagazzino ambiente;
         [SerializeField] Collega collega;
-        [SerializeField] PannelloScelta valutazione;
         [SerializeField] Porta[] porte;
         [SerializeField] PericoloGiro[] pericoli;
         [Tooltip("Uscite, con la sigla come nome: la freccia blu guarda fuori")]
@@ -37,7 +36,7 @@ namespace QuestZero.Vr
 
         GestoreScenario _g;
         Vector3 _fuoco;
-        bool _fuori, _uscito, _salvo;
+        bool _fuori, _uscito, _salvo, _cominciato;
         float _aspetta;
         Transform _uscita;
 
@@ -45,14 +44,7 @@ namespace QuestZero.Vr
 
         void Awake()
         {
-            valutazione.Condizione = VedeIlFuoco;
             ambiente.PuoUsare = PuoUsare;
-            foreach (var p in pericoli.Where(p => p.Chiave == "portaBloccata"))
-                p.Risolto += () =>
-                {
-                    var o = ambiente.oggetti[porte.First(x => x.sigla == p.Sigla).indice];
-                    if (o.Aperto) ambiente.Usa(o); // tolto il cuneo, si chiude da sola
-                };
             ambiente.MontacarichiFermo += acceso =>
             {
                 fumoCabina.SetActive(acceso);
@@ -71,7 +63,7 @@ namespace QuestZero.Vr
 
         protected override void Ripristina()
         {
-            _fuori = _uscito = _salvo = false;
+            _fuori = _uscito = _salvo = _cominciato = false;
             _aspetta = 0;
             _uscita = null;
             fumoCabina.SetActive(false);
@@ -96,17 +88,6 @@ namespace QuestZero.Vr
             return l.Contains(punto);
         }
 
-        bool VedeIlFuoco()
-        {
-            var f = FuocoVr.Attuale;
-            if (f == null || !f.Visibile) return false;
-            var testa = Giocatore.Attuale.Testa;
-            var verso = f.transform.position + Vector3.up * 0.9f - testa.position;
-            if (verso.magnitude > 11 || Vector3.Angle(Vector3.ProjectOnPlane(testa.forward, Vector3.up), Vector3.ProjectOnPlane(verso, Vector3.up)) > 50) return false;
-            return !Physics.Raycast(testa.position, verso, out var urto, verso.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                   || urto.distance > verso.magnitude - 1.6f;
-        }
-
         // --- Porte tagliafuoco ---
 
         bool PuoUsare(AmbienteMagazzino.Oggetto o)
@@ -114,30 +95,26 @@ namespace QuestZero.Vr
             var i = System.Array.IndexOf(ambiente.oggetti, o);
             var porta = porte.FirstOrDefault(p => p.indice == i).sigla;
             if (porta == null || !o.Aperto) return true;
-            var cuneo = pericoli.FirstOrDefault(p => p.Chiave == "portaBloccata" && p.Sigla == porta && p.Presente);
-            if (cuneo != null)
-            {
-                cuneo.Segnala(); // durante il giro toglie il cuneo e chiude; dopo, il cuneo tiene la porta aperta
-                return false;
-            }
-            if (_g.Motore.Percorso == MotoreScenario.Controllo || porta != Punto("porta")) return true;
-            var fuoco = Dentro(porta, _fuoco);
-            // Resta aperta finché chi gioca o il collega sono dalla parte del fuoco: nessuno viene chiuso dentro.
-            if (Dentro(porta, Giocatore.Attuale.Testa.position) == fuoco) return false;
-            return _g.Motore.Completato("assistere-collega") || Dentro(porta, collega.transform.position) != fuoco;
+            // Il cuneo la blocca anche se la si spinge; senza, si chiude e si riapre quando si vuole.
+            return !pericoli.Any(p => p.Chiave == "portaBloccata" && p.Sigla == porta && p.Presente);
         }
 
         void Update()
         {
             if (!_g.InCorso || _g.Motore.Percorso == MotoreScenario.Controllo) return;
-            var porta = Punto("porta");
             var testa = Giocatore.Attuale.Testa.position;
+            if (!_cominciato)
+            {
+                _cominciato = true;
+                _fuori = !edificio.Contains(testa); // chi è già fuori non è ancora "uscito"
+            }
+            var porta = Punto("porta");
             if (porta != null)
             {
-                var p = porte.First(x => x.sigla == porta);
                 var fuoco = Dentro(porta, _fuoco);
-                if (!_salvo && collega.Calmo && Dentro(porta, collega.Partenza) == fuoco &&
-                    Dentro(porta, collega.transform.position) != fuoco && Dentro(porta, testa) != fuoco) Salvo();
+                var tuttiFuori = Dentro(porta, testa) != fuoco && Dentro(porta, collega.transform.position) != fuoco;
+                if (!_salvo && collega.Calmo && Dentro(porta, collega.Partenza) == fuoco && tuttiFuori) Salvo();
+                if (tuttiFuori) ControllaPorta();
             }
             Fumo();
             PorteDelCollega(testa);
@@ -169,13 +146,11 @@ namespace QuestZero.Vr
             }
         }
 
-        /// <summary>Vale com'è la porta quando si esce: chiusa, e nessuno rimasto dalla parte del fuoco.</summary>
+        /// <summary>All'uscita basta che sia chiusa: chi ha lasciato dentro il collega ha già il suo errore.</summary>
         void ControllaPorta()
         {
             var porta = Punto("porta");
-            if (porta == null || Aperta(porta)) return;
-            if (!_salvo && Dentro(porta, collega.transform.position) == Dentro(porta, _fuoco)) return;
-            _g.Completa("chiudere-porte");
+            if (porta != null && !Aperta(porta)) _g.Completa("chiudere-porte");
         }
 
         void Salvo()

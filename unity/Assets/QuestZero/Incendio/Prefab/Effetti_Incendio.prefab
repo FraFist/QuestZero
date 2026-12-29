@@ -192,7 +192,7 @@ Transform:
   - {fileID: 7450423505304264796}
   - {fileID: 2246933082431675251}
   - {fileID: 3710899964105747090}
-  - {fileID: 4861025621341142111}
+  - {fileID: 6125055197285964893}
   - {fileID: 677251315133227216}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -218,7 +218,7 @@ MonoBehaviour:
   - situazione: solvente-versato
     fuoco: {fileID: 4706259620817612261}
   - situazione: quadro-elettrico
-    fuoco: {fileID: 3169691956994117457}
+    fuoco: {fileID: 4433871045047594835}
   punti: {fileID: 0}
 --- !u!114 &542310777975510191
 MonoBehaviour:
@@ -615,7 +615,7 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
---- !u!114 &3169691956994117457 stripped
+--- !u!114 &4433871045047594835 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5070788391965897935, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
   m_PrefabInstance: {fileID: 8923681538680200092}
@@ -626,7 +626,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
---- !u!4 &4861025621341142111 stripped
+--- !u!4 &6125055197285964893 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
   m_PrefabInstance: {fileID: 8923681538680200092}

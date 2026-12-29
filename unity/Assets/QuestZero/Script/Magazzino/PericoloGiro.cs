@@ -1,11 +1,11 @@
-using System;
+using System.Linq;
 using UnityEngine;
 
 namespace QuestZero.Vr
 {
     /// <summary>
     /// Uno dei pericoli del giro di controllo. In scena ce n'è uno per ogni posto possibile; si vede solo quello che
-    /// la variante nomina. Segnalato, si risolve sotto gli occhi di chi gioca (RF-2).
+    /// la variante nomina. Si sistema con le mani: staccando la spina, togliendo il cuneo, spostando le scatole (RF-2).
     /// </summary>
     public sealed class PericoloGiro : ParteIncendio
     {
@@ -15,32 +15,42 @@ namespace QuestZero.Vr
         [SerializeField] string obiettivo;
         [Tooltip("Ciò che si vede solo se il pericolo è qui")]
         [SerializeField] GameObject segno;
-        [SerializeField] Azionabile sensore;
+        [SerializeField] PezzoMobile[] pezzi;
+        [Tooltip("Metri di cui spostare ogni pezzo, se non c'è uno spazio da liberare")]
+        [SerializeField] float metri = 0.1f;
+        [Tooltip("Spazio da liberare, attorno a questo oggetto; vuoto se conta solo la distanza")]
+        [SerializeField] Bounds spazio;
+        [Tooltip("Si spegne quando il pericolo è sistemato: il fumo della ciabatta")]
+        [SerializeField] GameObject fumo;
+
+        bool _sistemato;
 
         public string Chiave => chiave;
         public string Sigla => sigla;
-        /// <summary>Il pericolo di questa partita è qui e nessuno l'ha ancora segnalato.</summary>
-        public bool Presente => segno.activeSelf;
-        public event Action Risolto;
+        public PezzoMobile[] Pezzi => pezzi;
+        /// <summary>Il pericolo di questa partita è qui e nessuno l'ha ancora sistemato.</summary>
+        public bool Presente => segno.activeSelf && !_sistemato;
 
-        void Awake() => sensore.Usato += Segnala;
-
-        public void Segnala()
+        void Update()
         {
             var g = Incendio.Gestore;
-            if (!Presente || g.Motore.Percorso != Scenario.MotoreScenario.Controllo) return;
-            g.Completa(obiettivo);
-            segno.SetActive(false);
-            sensore.gameObject.SetActive(false);
-            Risolto?.Invoke();
+            if (!Presente || !g.InCorso || pezzi.Any(Ingombra)) return;
+            _sistemato = true;
+            if (fumo != null) fumo.SetActive(false);
+            if (g.Motore.Percorso == Scenario.MotoreScenario.Controllo) g.Completa(obiettivo);
         }
+
+        bool Ingombra(PezzoMobile p) => spazio.size == Vector3.zero
+            ? p.Spostato < metri
+            : spazio.Contains(transform.InverseTransformPoint(p.Centro));
 
         protected override void Ripristina()
         {
             var v = Incendio.Gestore.Motore?.Variante;
-            var qui = v != null && v.Punti.TryGetValue(chiave, out var dove) && dove == sigla;
-            segno.SetActive(qui);
-            sensore.gameObject.SetActive(qui);
+            _sistemato = false;
+            segno.SetActive(v != null && v.Punti.TryGetValue(chiave, out var dove) && dove == sigla);
+            foreach (var p in pezzi) p.Rimetti();
+            if (fumo != null) fumo.SetActive(true);
         }
     }
 }

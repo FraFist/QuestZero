@@ -58,8 +58,14 @@ namespace QuestZero.Vr.Tests
             var collega = p.Collega.transform.position;
             yield return Cammina(collega + (new Vector3(10.8f, 0, -8) - collega).normalized * 1.4f);
             Giocatore.Attuale.transform.Rotate(0, Vector3.SignedAngle(Vector3.ProjectOnPlane(Giocatore.Attuale.Testa.forward, Vector3.up), Vector3.ProjectOnPlane(collega - Giocatore.Attuale.Testa.position, Vector3.up), Vector3.up), 0);
-            yield return Attendi(() => Partita.Aperta("dialogo-collega"));
-            p.Scegli("dialogo-collega", "rassicurare");
+            var mano = new GameObject("Mano").transform;
+            Giocatore.ManiDiProva.Add(mano);
+            while (!p.Collega.Calmo)
+            {
+                mano.position = p.Collega.Spalla;
+                yield return null;
+            }
+            Giocatore.ManiDiProva.Remove(mano);
             yield return Cammina(new Vector3(10.8f, 0, -11.2f));
             yield return Attendi(() => p.Collega.transform.position.z < -9.4f, 30);
             yield return Cammina(new Vector3(0.6f, 0, -13.9f));
@@ -67,7 +73,6 @@ namespace QuestZero.Vr.Tests
             yield return Attendi(() => Gestore.Motore.Completato("raggiungere-uscita"), 20);
             Assert.IsFalse(Gestore.HaCommesso("collega-abbandonato"));
             yield return Cammina(new Vector3(-7, 0, 5));
-            yield return Attendi(() => Partita.Aperta("esito-appello"));
             yield return Attendi(() => Vector3.Distance(p.Collega.transform.position, Giocatore.Attuale.transform.position) < 3, 40);
             Foto("a-piedi-raccolta");
         }
