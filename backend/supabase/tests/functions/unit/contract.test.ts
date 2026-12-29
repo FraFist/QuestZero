@@ -153,3 +153,32 @@ Deno.test("RF-37: situationId o variantId fuori formato rifiutati", () => {
     }
   }
 });
+
+Deno.test("RF-13: criticalErrors facoltativo, ma se c'è è un intero ≥ 0", () => {
+  const ended = (extra: Record<string, unknown>) => ({
+    schemaVersion: 1,
+    eventId: crypto.randomUUID(),
+    sessionId: crypto.randomUUID(),
+    attemptId: crypto.randomUUID(),
+    seq: 9,
+    type: "scenario.ended",
+    timestamp: "2026-12-29T08:00:00.000Z",
+    scenarioId: "incendio-magazzino",
+    scenarioVersion: "1.0.0",
+    payload: {
+      reason: "completed",
+      outcome: "failed",
+      pointsTotal: 0,
+      level: 0,
+      objectivesCompleted: 0,
+      objectivesTotal: 1,
+      indicators: { errors: 1, completionTimeMs: 1000, sequenceRespected: true, ...extra },
+    },
+  });
+  for (const ok of [{}, { criticalErrors: 0 }, { criticalErrors: 2 }]) {
+    assertEquals(validateEvent(ended(ok)).ok, true, JSON.stringify(ok));
+  }
+  for (const bad of [-1, 1.5, "1", true]) {
+    assertEquals(validateEvent(ended({ criticalErrors: bad })).ok, false, String(bad));
+  }
+});

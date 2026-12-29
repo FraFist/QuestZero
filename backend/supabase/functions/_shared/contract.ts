@@ -157,6 +157,10 @@ function validatePayload(type: EventType, p: Record<string, unknown>) {
       requireCount(p.indicators, "errors", "payload.indicators");
       requireCount(p.indicators, "completionTimeMs", "payload.indicators");
       requireBoolean(p.indicators, "sequenceRespected", "payload.indicators");
+      // Facoltativo: un visore che non conosce gli errori critici non lo manda (RF-14).
+      if (p.indicators.criticalErrors !== undefined && p.indicators.criticalErrors !== null) {
+        requireCount(p.indicators, "criticalErrors", "payload.indicators");
+      }
       if (reason === "completed") {
         if (p.outcome !== "passed" && p.outcome !== "failed") {
           fail("payload.outcome deve essere passed o failed per un tentativo completato");
