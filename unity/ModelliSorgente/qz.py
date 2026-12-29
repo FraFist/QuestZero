@@ -302,7 +302,8 @@ class Mat:
             q = math_("ADD", vd.outputs["Value"], math_("MULTIPLY", math_("SUBTRACT", noise(14, 8, .7), .5), fuliggine[1] * 1.3))
             k = math_("MULTIPLY", rampa(q, fuliggine[1] * 1.15, fuliggine[1] * .55), fuliggine[2], clamp=True)
             bordo = math_("MULTIPLY", rampa(q, fuliggine[1] * 1.7, fuliggine[1] * .9), .75 * fuliggine[2], clamp=True)
-            col = mix(bordo, col, srgb("#4a2c14")); col = mix(k, col, srgb("#0d0b0a")); 
+            col = mix(bordo, col, srgb("#4a2c14")); col.node.blend_type = "DARKEN"  # scurisce e basta: i sacchi neri non diventano marroni
+            col = mix(k, col, srgb("#0d0b0a")); 
             ruv = math_("ADD", math_("MULTIPLY", ruv, math_("SUBTRACT", 1, k)), math_("MULTIPLY", k, .95)); met = math_("MULTIPLY", met, math_("SUBTRACT", 1, k))
         s.col = col
         if isinstance(met, (int, float)): v = N("ShaderNodeValue"); v.outputs[0].default_value = met; met = v.outputs[0]
@@ -407,7 +408,7 @@ class Asset:
         b = s._unisci(cop, "cottura")
         imgs = {}
         w = bpy.data.worlds.new("w"); sc.world = w; w.light_settings.distance = ao_dist
-        for q, tipo, samp in (("col", "EMIT", 6), ("mr", "EMIT", 6), ("nor", "NORMAL", 8), ("ao", "AO", 16 if BOZZA else 40)):
+        for q, tipo, samp in (("col", "EMIT", 5), ("mr", "EMIT", 3), ("nor", "NORMAL", 6), ("ao", "AO", 16)):
             im = imgs[q] = bpy.data.images.new(q, T, T, float_buffer=True); im.colorspace_settings.name = "Non-Color"
             for m in s.mats.values():
                 if m: m.canale(q, im)
@@ -416,6 +417,7 @@ class Asset:
             bpy.ops.object.bake(type=tipo)
         px = {k: np.array(v.pixels[:], "f").reshape(T, T, 4) for k, v in imgs.items()}
         ao = px["ao"][..., 0]
+        for asse in (0, 1): ao = (np.roll(ao, 1, asse) + 2 * ao + np.roll(ao, -1, asse)) / 4   # toglie la grana dei pochi campioni; il margine evita sbavature
         lin = np.clip(px["col"][..., :3] * (1 - ao_forza + ao_forza * ao)[..., None], 0, 1)
         sr = np.where(lin <= .0031308, lin * 12.92, 1.055 * np.power(np.maximum(lin, 1e-9), 1 / 2.4) - .055)
         from PIL import Image
@@ -523,8 +525,8 @@ def foto(a, viste=None, dim=(1100, 1100), campioni=None, nome="foto"):
     pm = bpy.data.materials.new("pav"); pm.use_nodes = True; pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.42, .44, .46, 1); pm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .7; pav.data.materials.append(pm)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = .005; aggiunti.append(cam)
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
-    sc.cycles.samples = campioni or (16 if BOZZA else 40); sc.cycles.use_denoising = True
-    sc.render.resolution_x, sc.render.resolution_y = [int(x * (.7 if BOZZA else 1)) for x in dim]
+    sc.cycles.samples = campioni or 16; sc.cycles.use_denoising = True
+    sc.render.resolution_x, sc.render.resolution_y = [int(x * .75) for x in dim]
     out = []
     for i, v in enumerate(viste or [dict(az=-25, el=12)]):
         az, el = math.radians(v["az"]), math.radians(v["el"]); f = v.get("mm", 60); cam.data.lens = f
