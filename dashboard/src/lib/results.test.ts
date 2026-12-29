@@ -12,6 +12,8 @@ const attempt = (over: Partial<AttemptOverview>): AttemptOverview => ({
   end_reason: 'completed',
   ended_at: '2026-12-10T10:30:00Z',
   errors_total: 1,
+  guided: false,
+  helps_total: 0,
   level: 2,
   objectives_completed: 2,
   objectives_total: 2,

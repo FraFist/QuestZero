@@ -9,6 +9,7 @@ const att = (over: Partial<AttemptSummary>): AttemptSummary => ({
   outcome: 'passed',
   points_total: 35,
   errors_total: 1,
+  guided: false,
   completion_time_ms: 412_000,
   ...over,
 })

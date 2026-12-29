@@ -9,6 +9,7 @@ interface ProvaLike {
   ended_at: string | null
   end_reason: string | null
   outcome: string | null
+  guided: boolean
 }
 
 export interface RisultatiClasse {
@@ -20,13 +21,13 @@ export interface RisultatiClasse {
 
 /**
  * Superato: almeno una prova superata nella classe. Da ripetere: ha finito almeno una prova ma
- * nessuna superata. Ancora da fare: tutti gli altri, anche chi ha solo prove interrotte.
+ * nessuna superata. Ancora da fare: tutti gli altri, anche chi ha solo prove interrotte o con la guida.
  */
 export function risultatiClasse(memberIds: string[], attempts: ProvaLike[]): RisultatiClasse {
   const passed = new Set<string>()
   const failed = new Set<string>()
   for (const a of attempts) {
-    if (!a.participant_id || !a.ended_at) continue
+    if (!a.participant_id || !a.ended_at || a.guided) continue
     const o = outcomeOf(a)
     if (o === 'superato') passed.add(a.participant_id)
     else if (o === 'non-superato') failed.add(a.participant_id)

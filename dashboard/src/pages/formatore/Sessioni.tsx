@@ -40,7 +40,7 @@ export function Sessioni() {
       supabase
         .from('sessions')
         .select(
-          `${SESSION_COLUMNS}, last_activity_at, attempts(session_id, attempt_number, ended_at, end_reason, outcome, points_total, errors_total, completion_time_ms)`,
+          `${SESSION_COLUMNS}, last_activity_at, attempts(session_id, attempt_number, ended_at, end_reason, outcome, points_total, errors_total, completion_time_ms, guided)`,
         )
         .order('created_at', { ascending: false })
         .order('id')

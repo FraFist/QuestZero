@@ -1,6 +1,7 @@
 // Vista dal vivo (RF-16): dagli eventi e dai tentativi al testo che vede il formatore.
 // Funzioni pure, testate in live.test.ts. Le etichette arrivano SEMPRE dal catalogo dello scenario
 // nel database (RNF-14): la dashboard non ne contiene; un codice sconosciuto si mostra così com'è.
+import { nomeAiuto } from './guida'
 
 export interface Catalog {
   objectives: Map<string, string>
@@ -125,7 +126,8 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
       const details = [situation && label(catalog.situations, situation), variant && `variante ${variant}`]
         .filter(Boolean)
         .join(', ')
-      const text = `Tentativo ${num(p, 'attemptNumber') ?? ''} iniziato`.replace('  ', ' ')
+      const guided = (p as Record<string, unknown> | null)?.guided === true
+      const text = `Tentativo ${num(p, 'attemptNumber') ?? ''} iniziato${guided ? ' con la guida' : ''}`.replace('  ', ' ')
       return { text: details ? `${text}: ${details}` : text, tone: 'info' }
     }
     case 'objective.completed': {
@@ -162,12 +164,21 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
         critical,
       }
     }
+    case 'help.given': {
+      // Aiuto della guida (RF-50): non è un errore, quindi niente rosso.
+      const code = str(p, 'errorCode')
+      const error = code && (catalog.errors.get(code) ?? catalog.zones.get(code))
+      return {
+        text: `${nomeAiuto(str(p, 'kind'))}${error ? `, ${error}` : ''}: ${label(catalog.objectives, str(p, 'objectiveId'))}`,
+        tone: 'info',
+      }
+    }
     case 'scenario.ended': {
       const reason = str(p, 'reason')
       if (reason === 'aborted_by_participant') return { text: 'Scenario interrotto dallo studente', tone: 'info' }
       const outcome = str(p, 'outcome')
       return {
-        text: `Scenario completato: ${outcome === 'passed' ? 'superato' : outcome === 'failed' ? 'non superato' : 'esito non indicato'}`,
+        text: `Scenario completato: ${outcome === 'passed' ? 'superato' : outcome === 'failed' ? 'non superato' : 'con la guida, senza esito'}`,
         tone: outcome === 'passed' ? 'ok' : outcome === 'failed' ? 'errore' : 'info',
       }
     }

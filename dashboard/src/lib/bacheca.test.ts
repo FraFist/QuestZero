@@ -12,6 +12,8 @@ const attempt = {
   outcome: 'passed',
   points_total: 20,
   errors_total: 1,
+  guided: false,
+  helps_total: 0,
   completion_time_ms: 100000,
 }
 

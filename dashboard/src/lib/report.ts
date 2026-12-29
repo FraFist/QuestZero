@@ -2,6 +2,7 @@
 // in report.test.ts); reportPdf.ts decide COME si disegna. Codice e, se c'è, nome dello studente;
 // mai l'email (RNF-19). Esito e indicatori sono quelli calcolati dal visore (RF-8, RF-13).
 import { formatDateTimeFull as formatDateTime, formatDuration } from './format'
+import { daSolo } from './guida'
 import { OUTCOME_LABELS, outcomeOf, yesNo, type AttemptOverview, type ErrorItem } from './results'
 
 export interface ReportSession {
@@ -38,12 +39,15 @@ function isoDay(iso: string): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date(iso))
 }
 
+/** Solo le prove fatte senza guida; di quelle guidate si dice quante sono (RF-50). */
 export function buildReport(
   session: ReportSession,
-  attempts: AttemptOverview[],
+  tutti: AttemptOverview[],
   errors: Map<string, ErrorItem[]>,
   generatedAt: string,
 ): Report {
+  const attempts = daSolo(tutti)
+  const guidate = tutti.length - attempts.length
   const timeOnly = new Intl.DateTimeFormat('it-IT', {
     hour: '2-digit',
     minute: '2-digit',
@@ -64,6 +68,7 @@ export function buildReport(
       ['Visore collegato', session.startedAt ? formatDateTime(session.startedAt) : '—'],
       ['Chiusa', session.closedAt ? formatDateTime(session.closedAt) : '—'],
       ['Tentativi', String(attempts.length)],
+      ...(guidate ? [['Con la guida', `${guidate}, allenamento senza esito`] as [string, string]] : []),
     ],
     attempts: [...attempts]
       .sort((a, b) => a.attempt_number - b.attempt_number)

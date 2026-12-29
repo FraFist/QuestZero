@@ -2,15 +2,19 @@
 // Funzioni pure, testate in results.test.ts. Esito e indicatori sono quelli calcolati dal visore
 // (RF-13, RF-14): qui si mostrano soltanto, non si ricalcolano (RF-8).
 import type { Views } from './supabase'
+import { daSolo } from './guida'
 
 export type AttemptOverview = Views<'attempt_overview'>
 export type AttemptError = Views<'attempt_errors'>
 
-export type Outcome = 'superato' | 'non-superato' | 'interrotto' | 'in-corso'
+/** 'guidata': partita guidata completata, senza esito (RF-50). */
+export type Outcome = 'superato' | 'non-superato' | 'interrotto' | 'in-corso' | 'guidata'
 
 export function outcomeOf(a: Pick<AttemptOverview, 'ended_at' | 'end_reason' | 'outcome'>): Outcome {
   if (!a.ended_at) return 'in-corso'
   if (a.end_reason === 'aborted_by_participant') return 'interrotto'
+  // Completata senza esito: solo una partita guidata (lo garantisce il database, contratto 0.12).
+  if (a.outcome === null) return 'guidata'
   return a.outcome === 'passed' ? 'superato' : 'non-superato'
 }
 
@@ -19,6 +23,7 @@ export const OUTCOME_LABELS: Record<Outcome, string> = {
   'non-superato': 'Non superato',
   interrotto: 'Interrotto',
   'in-corso': 'In corso',
+  guidata: 'Con la guida, completata',
 }
 
 export const OUTCOME_CLASSES: Record<Outcome, string> = {
@@ -26,6 +31,7 @@ export const OUTCOME_CLASSES: Record<Outcome, string> = {
   'non-superato': 'esito-non-superato',
   interrotto: 'esito-neutro',
   'in-corso': 'esito-attivo',
+  guidata: 'esito-neutro',
 }
 
 export interface Summary {
@@ -38,7 +44,9 @@ export interface Summary {
   bestPoints: number | null
 }
 
-export function summarize(attempts: AttemptOverview[]): Summary {
+/** Le partite guidate non si contano (RF-50). */
+export function summarize(list: AttemptOverview[]): Summary {
+  const attempts = daSolo(list)
   const s: Summary = { total: attempts.length, passed: 0, failed: 0, aborted: 0, running: 0, bestPoints: null }
   for (const a of attempts) {
     const o = outcomeOf(a)

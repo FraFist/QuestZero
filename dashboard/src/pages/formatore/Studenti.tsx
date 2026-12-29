@@ -80,7 +80,7 @@ export function Studenti() {
         tutteLeRighe((da, fino) =>
           supabase
             .from('attempt_overview')
-            .select('participant_id, started_at, ended_at, end_reason, outcome, errors_total')
+            .select('participant_id, started_at, ended_at, end_reason, outcome, errors_total, guided')
             .not('participant_id', 'is', null)
             .order('started_at')
             .order('attempt_id')
@@ -196,7 +196,7 @@ export function Studenti() {
                   }}
                 >
                   <option value="">Tutte</option>
-                  {(['ok', 'ko', 'in', 'no'] as const).map((k) => (
+                  {(['ok', 'ko', 'in', 'gu', 'no'] as const).map((k) => (
                     <option key={k} value={k}>
                       {ESITI_STUDENTE[k]}
                     </option>

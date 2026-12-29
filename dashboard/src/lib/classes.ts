@@ -68,7 +68,7 @@ export function classOverview(
   const tried = new Set<string>()
   const passed = new Set<string>()
   for (const a of attempts) {
-    if (!a.participantId || !members.has(a.participantId) || a.outcome === 'in-corso') continue
+    if (!a.participantId || !members.has(a.participantId) || a.outcome === 'in-corso' || a.outcome === 'guidata') continue
     tried.add(a.participantId)
     if (a.outcome === 'superato') passed.add(a.participantId)
   }

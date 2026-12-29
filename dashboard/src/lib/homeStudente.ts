@@ -35,6 +35,7 @@ const OUTCOME_PILL: Record<Outcome, string> = {
   'non-superato': 'Simulazione da ripetere',
   interrotto: 'Simulazione interrotta',
   'in-corso': 'Simulazione in corso',
+  guidata: 'Guida completata',
 }
 
 const minuti = (n: number | null) => (n ? `circa ${n} ${n === 1 ? 'minuto' : 'minuti'}` : '')

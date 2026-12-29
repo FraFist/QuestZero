@@ -8,12 +8,14 @@ import { dayKey } from './quando'
 /** Una sessione resta "aperta" per 2 ore dall'ultimo segnale: una dimenticata non resta accesa. */
 export const OPEN_WINDOW_MS = 2 * 60 * 60 * 1000
 
-export type Esito = 'ok' | 'ko' | 'in' | 'no'
+/** 'gu': solo partita guidata completata, senza esito (RF-50). */
+export type Esito = 'ok' | 'ko' | 'in' | 'gu' | 'no'
 
 export const ESITI: { value: Esito; label: string }[] = [
   { value: 'ok', label: 'Superata' },
   { value: 'ko', label: 'Da ripetere' },
   { value: 'in', label: 'Interrotta' },
+  { value: 'gu', label: 'Con la guida' },
   { value: 'no', label: 'Mai iniziata' },
 ]
 
@@ -23,6 +25,7 @@ export function esitoDi(attempt: Pick<AttemptSummary, 'ended_at' | 'end_reason' 
   const o = outcomeOf(attempt)
   if (o === 'superato') return 'ok'
   if (o === 'non-superato') return 'ko'
+  if (o === 'guidata') return 'gu'
   // Un tentativo rimasto a metà in una sessione ferma conta come interrotto.
   return 'in'
 }

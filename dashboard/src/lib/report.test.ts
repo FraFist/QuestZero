@@ -22,6 +22,8 @@ const attempt = (n: number, over: Partial<AttemptOverview> = {}): AttemptOvervie
   end_reason: 'completed',
   ended_at: '2026-11-25T13:10:00Z',
   errors_total: 1,
+  guided: false,
+  helps_total: 0,
   level: 2,
   objectives_completed: 2,
   objectives_total: 2,

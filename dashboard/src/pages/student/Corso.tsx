@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Link, Outlet, useLocation, useParams } from 'react-router'
 import { useAuth } from '../../lib/auth-context'
 import { supabase } from '../../lib/supabase'
-import { loadErrori, loadStudentData } from '../../lib/studentData'
+import { loadAiuti, loadErrori, loadStudentData } from '../../lib/studentData'
 import { courseBase, inCourse, type Course } from '../../lib/navigation'
 import type { CourseContext } from './corsoContesto'
 import { materialForCourse } from '../../lib/courses'
@@ -54,8 +54,9 @@ export function Corso() {
         : { classId: null, scenarioId: scenarioId ?? '', className: null }
       const model = d.courses.find((c) => c.courseId === course.courseId) ?? null
       const attempts = d.attempts.filter((a) => inCourse(course, a))
-      const [errors, meetings, posts, trainer, browserUrl] = await Promise.all([
+      const [errors, helps, meetings, posts, trainer, browserUrl] = await Promise.all([
         loadErrori(attempts.map((a) => a.attempt_id)),
+        loadAiuti(attempts),
         leggiIncontri(cls ? [cls.id] : []),
         cls ? loadPosts(cls.id) : Promise.resolve([]),
         cls ? supabase.from('profiles').select('display_name').eq('id', cls.trainer_id).maybeSingle() : null,
@@ -77,11 +78,12 @@ export function Corso() {
         progress: d.progress,
         attempts,
         errors: errors.data,
+        helps: helps.data,
         trainerName: trainer?.data?.display_name?.trim() || null,
         title: course.className ?? scenarioName,
         subtitle: model ? model.title : course.className ? scenarioName : 'Senza classe',
         archived: Boolean(cls?.archived_at),
-        error: d.error || errors.error,
+        error: d.error || errors.error || helps.error,
         look: cls ? lookOf(cls) : classLook(course.scenarioId),
         cover: { path: cls?.cover_image ?? null, pos: cls?.cover_position ?? 50 },
       })

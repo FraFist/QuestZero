@@ -29,7 +29,7 @@ export function msUntil(expiresAt: string, now: number): number {
 // Lettura dal database (la RLS limita alle sessioni del formatore, RF-22)
 // ---------------------------------------------------------------------------
 export const SESSION_COLUMNS =
-  'id, status, trainer_id, scenario_id, situation_id, situation_random, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name), cls:classes(name)'
+  'id, status, trainer_id, scenario_id, situation_id, situation_random, guided, participant_id, class_id, created_at, started_at, closed_at, participant:profiles!sessions_participant_id_fkey(participant_code, first_name, last_name), cls:classes(name)'
 
 export interface SessionRow {
   id: string
@@ -40,6 +40,8 @@ export interface SessionRow {
   situation_id: string | null
   /** true se il formatore ha scelto "Casuale" e la situazione l'ha estratta il database. */
   situation_random: boolean
+  /** Comincia con la guida (RF-49); vale per il primo tentativo. */
+  guided: boolean
   /** null = ospite senza account (RF-38). */
   participant_id: string | null
   /** Classe della sessione (RF-31); null per le sessioni di prova o fatte prima delle classi. */

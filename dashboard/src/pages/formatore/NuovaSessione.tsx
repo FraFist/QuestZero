@@ -5,6 +5,8 @@
 //    sotto, il link per un ospite senza account (RF-38).
 // 2. Situazione (RF-37): carte in una riga, "Casuale" già scelta; con una classe solo quelle del
 //    suo corso (RF-39). "Casuale" la estrae il database alla creazione.
+// 3. Come gioca (RF-49): con la guida o da solo. La guida è già scelta per chi non ha mai fatto una
+//    prova; una scelta fatta a mano non cambia più da sola.
 // In basso una barra fissa riassume la scelta e crea la sessione; il pulsante è spento finché non
 // è stato scelto chi entra. Dopo la creazione la pagina della sessione genera il codice di 6 cifre.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
@@ -20,6 +22,7 @@ import { allowedSituations, classeDellaSessione, situationsOf, type SituationOpt
 import { relDay } from '../../lib/quando'
 import { nomeCompleto } from '../../lib/nomi'
 import { matchesWords, plural } from '../../lib/cerca'
+import { guidaConsigliata } from '../../lib/guida'
 import { situationLook } from '../../lib/tinte'
 import { Copertina } from '../../components/formatore/Disegni'
 import { FIcona } from '../../components/formatore/FIcona'
@@ -54,6 +57,10 @@ export function NuovaSessione() {
   const [scenarioId, setScenarioId] = useState('')
   // '' = "Casuale"
   const [situationId, setSituationId] = useState('')
+  // Chi ha già iniziato almeno una prova nel visore.
+  const [provati, setProvati] = useState<Set<string>>(new Set())
+  // null = nessuna scelta a mano: vale quella consigliata.
+  const [guida, setGuida] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [now] = useState(() => new Date())
@@ -73,7 +80,7 @@ export function NuovaSessione() {
       tutteLeRighe((da, fino) =>
         supabase
           .from('sessions')
-          .select('participant_id, created_at')
+          .select('participant_id, created_at, attempts(id)')
           .not('participant_id', 'is', null)
           .order('created_at', { ascending: false })
           .order('id')
@@ -86,6 +93,7 @@ export function NuovaSessione() {
       const last = new Map<string, string>()
       for (const r of se.data) if (r.participant_id && !last.has(r.participant_id)) last.set(r.participant_id, r.created_at)
       setLastSession(last)
+      setProvati(new Set(se.data.flatMap((r) => (r.participant_id && r.attempts.length > 0 ? [r.participant_id] : []))))
       setStudents((st.data ?? []).map((s) => ({ id: s.id, code: s.participant_code ?? s.id, name: nomeCompleto({ firstName: s.first_name, lastName: s.last_name }) })))
       const scen = (sc.data ?? []).map((s) => ({
         id: s.scenario_id,
@@ -133,6 +141,8 @@ export function NuovaSessione() {
       .join(', ')
   const student = students?.find((s) => s.id === studentId)
 
+  const conGuida = guida ?? guidaConsigliata({ guest, studentId: student ? studentId : '' }, provati)
+
   // Cosa manca per creare la sessione (null = si può creare).
   const missing = !guest && !student ? 'Scegli chi entra nel visore' : scegli ? 'Scegli la classe' : !effectiveScenario ? 'Scegli l\'ambiente' : null
   const situationLabel = chosenSituation ? chosenSituation.label : situations.length > 0 ? 'Scenario casuale' : (scenario?.label ?? '')
@@ -164,6 +174,7 @@ export function NuovaSessione() {
         class_id: cls && !guest ? cls.id : null,
         // null = "Casuale": la estrae il database (RF-37). Per un ospite il database non conosce la
         // classe, quindi "Casuale" tra le situazioni del corso si fa qui.
+        guided: conGuida === true,
         situation_id: chosenSituation ? chosenSituation.id : guest && cls ? randomOf(situations) : null,
       })
       .select('id')
@@ -368,6 +379,31 @@ export function NuovaSessione() {
               )}
             </section>
 
+            <section className="f-passo">
+              <div className="f-passo-t">
+                <div>
+                  <h2>3 · Come gioca</h2>
+                  <p>Per chi non ha mai fatto una prova la guida è già scelta.</p>
+                </div>
+              </div>
+              <div className="f-gio" role="radiogroup" aria-label="Come gioca">
+                <label>
+                  <input type="radio" name="guida" checked={conGuida === true} onChange={() => setGuida(true)} />
+                  <span>
+                    <strong>Con la guida</strong>
+                    Un cartello alla volta dice cosa fare e perché. È un allenamento: non ha esito e non conta nei risultati.
+                  </span>
+                </label>
+                <label>
+                  <input type="radio" name="guida" checked={conGuida === false} onChange={() => setGuida(false)} />
+                  <span>
+                    <strong>Da solo</strong>
+                    Nessun aiuto durante la prova. Alla fine c’è l’esito, che conta nei risultati.
+                  </span>
+                </label>
+              </div>
+            </section>
+
             <div className="f-fondo">
               <p role="status">
                 {error ? (
@@ -386,7 +422,7 @@ export function NuovaSessione() {
                   <>
                     <strong>{guest ? 'Ospite' : (student?.name ?? student?.code)}</strong>
                     {cls && !guest && <span className="f-gr">, {cls.name}</span>}
-                    <span className="f-gr">, {situationLabel.charAt(0).toLowerCase() + situationLabel.slice(1)}</span>
+                    <span className="f-gr">, {situationLabel.charAt(0).toLowerCase() + situationLabel.slice(1)}{conGuida ? ', con la guida' : ''}</span>
                   </>
                 )}
               </p>

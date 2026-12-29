@@ -12,6 +12,7 @@ export interface AttemptSummary {
   points_total: number
   errors_total: number
   completion_time_ms: number | null
+  guided: boolean
 }
 
 export interface SessionListItem {
@@ -26,12 +27,16 @@ export interface SessionListItem {
   attempt?: AttemptSummary
 }
 
-/** L'ultimo tentativo (numero più alto) di ogni sessione. */
+/**
+ * L'ultimo tentativo (numero più alto) di ogni sessione. Una partita guidata vale solo se non ce
+ * n'è una fatta da soli: ripetere con la guida non nasconde l'esito già ottenuto (RF-50).
+ */
 export function latestAttempts(rows: AttemptSummary[]): Map<string, AttemptSummary> {
   const map = new Map<string, AttemptSummary>()
   for (const r of rows) {
     const cur = map.get(r.session_id)
-    if (!cur || r.attempt_number > cur.attempt_number) map.set(r.session_id, r)
+    const meglio = !cur || (cur.guided === r.guided ? r.attempt_number > cur.attempt_number : cur.guided)
+    if (meglio) map.set(r.session_id, r)
   }
   return map
 }
@@ -54,6 +59,7 @@ export const STATE_LABELS: Record<ListState, string> = {
   'non-superato': 'Non superato',
   interrotto: 'Interrotto',
   'in-corso': 'In corso',
+  guidata: 'Con la guida, completata',
   'in-attesa': 'In attesa del visore',
   'senza-tentativi': 'Nessun tentativo',
 }
@@ -63,6 +69,7 @@ export const STATE_CLASSES: Record<ListState, string> = {
   'non-superato': 'esito-non-superato',
   interrotto: 'esito-neutro',
   'in-corso': 'esito-attivo',
+  guidata: 'esito-neutro',
   'in-attesa': 'esito-neutro',
   'senza-tentativi': 'esito-neutro',
 }

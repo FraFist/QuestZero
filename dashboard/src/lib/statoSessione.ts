@@ -2,7 +2,7 @@
 // punto 11 di docs/da-fare.md). Funzioni pure, testate in statoSessione.test.ts.
 import type { Catalog, LiveAttempt } from './live'
 
-export type Stato = 'codice' | 'collegato' | 'viva' | 'ok' | 'ko' | 'in' | 'annullata'
+export type Stato = 'codice' | 'collegato' | 'viva' | 'ok' | 'ko' | 'in' | 'gu' | 'annullata'
 
 export interface TentativoBreve extends LiveAttempt {
   end_reason: string | null
@@ -14,6 +14,7 @@ export interface TentativoBreve extends LiveAttempt {
  * - collegato: visore abbinato, scenario non ancora iniziato;
  * - viva: tentativo in corso (in una sessione aperta);
  * - ok / ko / in: esito dell'ultimo tentativo (deciso da Francesco);
+ * - gu: partita guidata completata, senza esito (RF-50);
  * - annullata: chiusa senza che lo scenario sia mai iniziato.
  */
 export function statoDi(status: string, last: TentativoBreve | undefined): Stato {
@@ -23,6 +24,7 @@ export function statoDi(status: string, last: TentativoBreve | undefined): Stato
   }
   if (!last.ended_at) return status === 'closed' ? 'in' : 'viva'
   if (last.end_reason === 'aborted_by_participant') return 'in'
+  if (last.outcome === null) return 'gu'
   return last.outcome === 'passed' ? 'ok' : 'ko'
 }
 

@@ -117,16 +117,16 @@ describe('reviewFor (RF-25: ripasso del corso)', () => {
   ]
   it("usa solo l'ultimo tentativo concluso", () => {
     const attempts = [
-      { attempt_id: 't3', ended_at: null },
-      { attempt_id: 't2', ended_at: '2026-12-16T10:00:00Z' },
-      { attempt_id: 't1', ended_at: '2026-12-15T10:00:00Z' },
+      { attempt_id: 't3', ended_at: null, guided: false },
+      { attempt_id: 't2', ended_at: '2026-12-16T10:00:00Z', guided: false },
+      { attempt_id: 't1', ended_at: '2026-12-15T10:00:00Z', guided: false },
     ]
     const r = reviewFor(material, attempts, errors)
     expect(r?.at).toBe('2026-12-16T10:00:00Z')
     expect(r?.items.map((i) => i.lesson.id)).toEqual(['b', 'c'])
   })
   it('null senza materiale o senza tentativi conclusi', () => {
-    expect(reviewFor(null, [{ attempt_id: 't1', ended_at: 'x' }], errors)).toBeNull()
-    expect(reviewFor(material, [{ attempt_id: 't1', ended_at: null }], errors)).toBeNull()
+    expect(reviewFor(null, [{ attempt_id: 't1', ended_at: 'x', guided: false }], errors)).toBeNull()
+    expect(reviewFor(material, [{ attempt_id: 't1', ended_at: null, guided: false }], errors)).toBeNull()
   })
 })
