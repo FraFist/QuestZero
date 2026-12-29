@@ -300,6 +300,12 @@ namespace QuestZero.Vr.Tests
                 }
             }
 
+            /// <summary>Le ante di PT1 (una finché non si monta il modello a due); la prima è quella che il cuneo blocca nel giro.</summary>
+            public static AmbienteMagazzino.Oggetto[] Ante(AmbienteMagazzino ambiente) =>
+                ambiente.oggetti.Where(o => o.nome.Contains("porta"))
+                    .Where(o => Vector3.Distance(o.sensori[0].bounds.center, new Vector3(10.8f, 1, -9.46f)) < 1.8f)
+                    .OrderBy(o => o.sensori[0].bounds.center.x).ToArray();
+
             static bool Imballaggi(Vector3 p) => p.x > 6.06f && p.x < 17.56f && p.z > -9.06f;
 
             /// <summary>Con il collega dietro, oltre la porta da chiudere se c'è, fino all'uscita libera più comoda.</summary>
@@ -315,9 +321,14 @@ namespace QuestZero.Vr.Tests
                     Vai(10.8f, dentro ? -7.2f : -11.2f, dentro ? Vector3.back : Vector3.forward);
                     yield return Attendi(() => Imballaggi(Collega.transform.position) == dentro &&
                                                Vector3.Distance(Collega.transform.position, Testa) < 2.6f, 30);
-                    var porta = ambiente.oggetti.Where(o => o.nome.Contains("porta")).OrderBy(o => Vector3.Distance(o.sensori[0].bounds.center, new Vector3(10, 1, -9.86f))).First();
-                    ambiente.Usa(porta);
-                    yield return Attendi(() => porta.Progresso < 0.01f);
+                    var ante = Ante(ambiente);
+                    Assert.IsNotEmpty(ante);
+                    foreach (var a in ante)
+                    {
+                        Assert.IsFalse(M.Completato("chiudere-porte"), "Con un'anta aperta la porta non è chiusa");
+                        ambiente.Usa(a);
+                        yield return Attendi(() => a.Progresso < 0.01f);
+                    }
                     yield return Attendi(() => M.Completato("chiudere-porte"));
                     Scatta("porta-chiusa");
                 }

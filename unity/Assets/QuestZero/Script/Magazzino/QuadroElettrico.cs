@@ -3,8 +3,9 @@ using UnityEngine;
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Quadro con sportello, interruttore generale e spia: il primo tocco apre lo sportello, il secondo aziona la leva. Toglie tensione all'incendio solo il quadro generale (QG) o quello
-    /// indicato dalla variante; la spia verde accesa dice che la tensione c'è ancora.
+    /// Quadro con sportello, interruttore generale e spia: il primo tocco apre lo sportello, il secondo abbassa la leva e spegne
+    /// la zona di quel quadro. All'incendio toglie tensione solo il quadro generale (QG), che spegne tutti, o quello
+    /// indicato dalla variante. Con gli altri la leva scende lo stesso, ma la ciabatta continua a fare scintille.
     /// </summary>
     public sealed class QuadroElettrico : ParteIncendio
     {
@@ -16,6 +17,10 @@ namespace QuestZero.Vr
 
         Quaternion _su, _chiuso;
         float _angolo;
+        bool _giu, _senzaGenerale;
+
+        /// <summary>Il quadro generale ha tolto tensione a tutto il magazzino.</summary>
+        public static event System.Action GeneraleAbbassato;
 
         [Tooltip("Rotazione della leva quando la tensione è tolta")]
         [SerializeField] Vector3 levaGiu = new Vector3(0, 0, 90);
@@ -46,6 +51,10 @@ namespace QuestZero.Vr
                     return;
                 }
                 if (Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo) return; // nel giro si guarda soltanto
+                if (_giu) return;
+                _giu = true;
+                Mostra();
+                if (sigla == "QG") GeneraleAbbassato?.Invoke();
                 if (Giusto) Incendio.Completa("togliere-tensione");
             };
         }
@@ -53,13 +62,13 @@ namespace QuestZero.Vr
         protected override void OnEnable()
         {
             base.OnEnable();
-            Incendio.Gestore.StatoCambiato += SuStato;
+            GeneraleAbbassato += Spegni;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
-            if (Incendio.Gestore != null) Incendio.Gestore.StatoCambiato -= SuStato;
+            GeneraleAbbassato -= Spegni;
         }
 
         void Update()
@@ -70,20 +79,22 @@ namespace QuestZero.Vr
             sportello.localRotation = _chiuso * Quaternion.Euler(0, _angolo, 0);
         }
 
-        void SuStato(string stato, bool acceso)
+        void Spegni()
         {
-            if (stato == "tensione" && Giusto) Mostra(acceso);
+            _senzaGenerale = true;
+            Mostra();
         }
 
-        void Mostra(bool tensione)
+        void Mostra()
         {
-            leva.localRotation = tensione ? _su : _su * Quaternion.Euler(levaGiu);
-            spia.sharedMaterial = tensione ? accesa : spenta;
+            leva.localRotation = _giu ? _su * Quaternion.Euler(levaGiu) : _su;
+            spia.sharedMaterial = _giu || _senzaGenerale ? spenta : accesa;
         }
 
         protected override void Ripristina()
         {
-            Mostra(true);
+            _giu = _senzaGenerale = false;
+            Mostra();
             Aperto = false;
             _angolo = 0;
             sportello.localRotation = _chiuso;
