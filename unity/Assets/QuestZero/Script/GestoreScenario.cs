@@ -57,8 +57,6 @@ namespace QuestZero.Vr
         /// <summary>L'errore è già successo in questo tentativo.</summary>
         public bool HaCommesso(string codice) => _commessi.Contains(codice);
 
-        /// <summary>Un avviso della scena: non è né un errore né una scelta.</summary>
-
         void Awake()
         {
             Scenario = DefinizioneScenario.Leggi(catalogo.text, regia.text);
