@@ -26,6 +26,9 @@ namespace QuestZero.Vr
         float _ultima;
 
         public bool InLinea => _inLinea;
+        /// <summary>Suona occupato, finché si tocca un altro tasto.</summary>
+        public bool Occupato { get; private set; }
+        public event System.Action<string> Suona;
         public bool InMano => presa.isSelected;
         public Transform Corpo => corpo.transform;
 
@@ -34,7 +37,11 @@ namespace QuestZero.Vr
             foreach (var c in cifre)
             {
                 var cifra = c.GetComponentInChildren<TMP_Text>(true).text;
-                c.onClick.AddListener(() => Componi(_numero + cifra));
+                c.onClick.AddListener(() =>
+                {
+                    Suona?.Invoke("telefono-tasto");
+                    Componi(_numero + cifra);
+                });
             }
             cancella.onClick.AddListener(() => Componi(""));
             chiama.onClick.AddListener(Chiama);
@@ -55,6 +62,7 @@ namespace QuestZero.Vr
 
         void Componi(string numero)
         {
+            Occupato = false;
             _numero = numero.Length > 10 ? _numero : numero;
             schermo.text = _numero;
         }
@@ -64,6 +72,7 @@ namespace QuestZero.Vr
             if (!Incendio.Gestore.InCorso || Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo)
             {
                 Componi("");
+                Occupato = true;
                 schermo.text = "Occupato"; // nel giro non c'è ancora nulla da segnalare
                 return;
             }
@@ -71,6 +80,7 @@ namespace QuestZero.Vr
             {
                 Componi("");
                 schermo.text = "Numero inesistente";
+                Suona?.Invoke("telefono-inesistente");
                 return;
             }
             var opzioni = Incendio.Gestore.Motore.Opzioni(Chiamata).ToArray();
@@ -101,6 +111,7 @@ namespace QuestZero.Vr
         {
             var parlava = _inLinea;
             _inLinea = false;
+            Suona?.Invoke("telefono-chiudi");
             if (parlava) Incendio.Gestore.Conferma(Chiamata);
             Componi("");
             Mostra();

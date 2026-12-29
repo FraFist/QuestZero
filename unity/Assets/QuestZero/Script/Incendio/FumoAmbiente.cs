@@ -132,19 +132,21 @@ namespace QuestZero.Vr
             var occhi = Giocatore.Attuale != null ? Giocatore.Attuale.Testa
                 : Camera.main != null ? Camera.main.transform : null;
             if (occhi == null) return;
-            float forte = 0;
+            float forte = 0, fumo = 0;
             var tinta = colore;
             foreach (var z in Zone)
             {
                 var qui = z.Dentro(occhi.position);
                 if (qui <= 0) continue;
+                var occhiDentro = Mira.FumoAgliOcchi(occhi.position.y, z.Quota);
+                fumo = Mathf.Max(fumo, qui * z.Quantita * occhiDentro);
                 // Sotto lo strato resta una foschia leggera.
-                var d = qui * Mathf.Lerp(0.05f * z.Quantita, z.densita, Mira.FumoAgliOcchi(occhi.position.y, z.Quota));
+                var d = qui * Mathf.Lerp(0.05f * z.Quantita, z.densita, occhiDentro);
                 if (d <= forte) continue;
                 forte = d;
                 tinta = z.colore;
             }
-            AgliOcchi = forte;
+            AgliOcchi = fumo;
             var polvere = NuvolaPolvere.AgliOcchi(occhi.position);
             if (polvere > 0)
             {

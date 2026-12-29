@@ -29,6 +29,7 @@ namespace QuestZero.Vr
 
         public bool Arrivati { get; private set; }
         public Transform Mano => mano;
+        public Transform Mezzo => mezzo;
         public bool Consegnata => _consegnata;
 
         /// <summary>«Fallo per me»: la planimetria arriva al caposquadra.</summary>

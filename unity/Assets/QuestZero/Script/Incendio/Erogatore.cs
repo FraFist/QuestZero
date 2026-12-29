@@ -46,6 +46,8 @@ namespace QuestZero.Vr
         public Vector3 PuntoColpito { get; private set; }
 
         public event Action Iniziato;
+        /// <summary>Leva premuta a vuoto: esce solo uno sbuffo.</summary>
+        public static event Action<Vector3> Sbuffo;
 
         void Awake() => _suono = Particelle.Suono(ugello, suono, true);
 
@@ -91,6 +93,7 @@ namespace QuestZero.Vr
                 if (Time.time < _prossimoSbuffo) return;
                 _prossimoSbuffo = Time.time + Random.Range(0.6f, 1.1f);
                 getto.Spruzza(ugello.position, ugello.forward, 0.4f, 0.1f, 0.5f);
+                Sbuffo?.Invoke(ugello.position);
                 return;
             }
 

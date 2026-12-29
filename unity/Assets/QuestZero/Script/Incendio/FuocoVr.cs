@@ -159,10 +159,20 @@ namespace QuestZero.Vr
         }
 
         /// <summary>Le fiamme salgono per qualche secondo.</summary>
-        public void Vampata() => _spinta = 0.35f;
+        public void Vampata()
+        {
+            if (_spinta <= 0) Divampa?.Invoke(transform.position);
+            _spinta = 0.35f;
+        }
+
+        public static event System.Action<Vector3> Divampa;
 
         /// <summary>Il fuoco riparte dalle braci lasciate senza controllo: solo da vedere, la partita non cambia.</summary>
-        public void RiparteDaSolo() => _riaccensione = 0.5f;
+        public void RiparteDaSolo()
+        {
+            Divampa?.Invoke(transform.position);
+            _riaccensione = 0.5f;
+        }
 
         /// <summary>Scintille forti per qualche secondo: acqua o schiuma sotto tensione.</summary>
         public void Scarica(float secondi = 1.5f)
