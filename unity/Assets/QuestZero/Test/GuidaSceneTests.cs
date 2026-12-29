@@ -39,13 +39,15 @@ namespace QuestZero.Vr.Tests
         {
             var visti = new System.Collections.Generic.List<string>();
             var p = new Partita(this, variante, guidata: true);
+            GestoreScenario.ConPratica = variante == "banco-1"; // spenta nel gioco, resta pronta
             yield return p.Apri();
+            GestoreScenario.ConPratica = false;
             Gestore.GuidaCambiata += () =>
             {
                 var id = Gestore.Cartello?.Id;
                 if (id != null && (visti.Count == 0 || visti[visti.Count - 1] != id)) visti.Add(id);
             };
-            yield return Pratica();
+            if (variante == "banco-1") yield return Pratica();
             yield return p.Giro();
             Assert.AreEqual("premi-allarme", Gestore.Cartello.Id);
             yield return new WaitForSeconds(0.7f);
@@ -65,7 +67,6 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1", guidata: true);
             yield return p.Apri();
-            Premi("Salta");
             yield return Attendi(() => Gestore.InCorso);
             var limite = Time.realtimeSinceStartup + 240;
             var n = 0;
@@ -104,7 +105,6 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1", guidata: true);
             yield return p.Apri();
-            Premi("Salta");
             yield return p.Giro();
             var ambiente = Object.FindFirstObjectByType<AmbienteMagazzino>();
             ambiente.Chiama(1);

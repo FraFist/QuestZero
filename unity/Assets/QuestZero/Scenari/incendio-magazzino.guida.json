@@ -12,19 +12,19 @@
   ],
   "passi": {
     "segnalare-multipresa": [
-      { "id": "stacca-spina", "testo": "Stacca la spina di questa ciabatta.", "perche": "Ha troppe spine attaccate: si scalda e può prendere fuoco.", "semplice": "Afferra la spina vicino alla presa e tirala via.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "multipresa" }
+      { "id": "stacca-spina", "testo": "Giro di controllo, prima dell'incendio: stacca la spina di questa ciabatta.", "perche": "È sovraccarica ma non brucia ancora: si scalda e può prendere fuoco.", "semplice": "Afferra la spina vicino alla presa e tirala via.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "multipresa" }
     ],
     "segnalare-rifiuti": [
-      { "id": "sposta-rifiuti", "testo": "Sposta questi rifiuti di lato.", "perche": "Bloccano la via per uscire in caso di emergenza.", "semplice": "Prendi i pezzi uno alla volta e lasciali fuori dal passaggio segnato a terra.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "rifiuti" }
+      { "id": "sposta-rifiuti", "testo": "Giro di controllo, prima dell'incendio: sposta questi rifiuti di lato.", "perche": "Bloccano la via per uscire in caso di emergenza.", "semplice": "Prendi i pezzi uno alla volta e lasciali fuori dal passaggio segnato a terra.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "rifiuti" }
     ],
     "segnalare-porta-tagliafuoco": [
-      { "id": "libera-porta", "testo": "Togli ciò che blocca questa porta tagliafuoco.", "perche": "In un incendio deve potersi chiudere, per fermare fuoco e fumo.", "semplice": "Prendi l'oggetto illuminato e portalo lontano dalla porta.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "portaBloccata" }
+      { "id": "libera-porta", "testo": "Giro di controllo, prima dell'incendio: libera questa porta tagliafuoco.", "perche": "In un incendio deve potersi chiudere, per fermare fuoco e fumo.", "semplice": "Prendi l'oggetto illuminato e portalo lontano dalla porta.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "portaBloccata" }
     ],
     "segnalare-estintore-coperto": [
-      { "id": "libera-estintore", "testo": "Sposta le scatole davanti all'estintore.", "perche": "Un estintore si deve vedere e prendere subito.", "semplice": "Prendi le scatole una alla volta e lasciale più in là.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "estintoreCoperto" }
+      { "id": "libera-estintore", "testo": "Giro di controllo, prima dell'incendio: sposta le scatole davanti all'estintore.", "perche": "Un estintore si deve vedere e prendere subito.", "semplice": "Prendi le scatole una alla volta e lasciale più in là.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "estintoreCoperto" }
     ],
     "dare-allarme": [
-      { "id": "premi-allarme", "testo": "C'è un incendio. Premi il pulsante rosso di allarme.", "perche": "Prima di tutto si avvisano gli altri.", "semplice": "Segui le frecce fino alla scatola rossa sul muro e premi al centro.", "comando": "Pulsante laterale, da vicino", "evidenzia": "pulsante-allarme",
+      { "id": "premi-allarme", "testo": "È scoppiato un incendio! Premi il pulsante rosso di allarme.", "perche": "Prima di tutto si avvisano gli altri.", "semplice": "Segui le frecce fino alla scatola rossa sul muro e premi al centro.", "comando": "Pulsante laterale, da vicino", "evidenzia": "pulsante-allarme",
         "casi": [
           { "se": ["situazione:scaffalatura-estesa"], "perche": "Il fuoco è troppo grande per un estintore: si dà l'allarme e si esce." }
         ] }
@@ -34,7 +34,7 @@
       { "id": "dai-informazioni", "testo": "Tocca una alla volta le frasi da dire.", "perche": "I soccorsi devono sapere dove andare e che cosa trovano.", "semplice": "Tocca tutte e sei le frasi, in qualsiasi ordine. Poi la chiamata si chiude da sola.", "comando": "Raggio e grilletto", "evidenzia": "telefono" }
     ],
     "togliere-tensione": [
-      { "id": "abbassa-leva", "testo": "Togli la corrente: abbassa la leva di questo quadro.", "perche": "Vicino al fuoco c'è un impianto elettrico: spegnere con la corrente attaccata è pericoloso.", "semplice": "Tocca lo sportello per aprirlo, poi tocca la leva per abbassarla.", "comando": "Pulsante laterale, da vicino", "evidenzia": "quadro",
+      { "id": "abbassa-leva", "testo": "Togli la corrente da qui: abbassa la leva di questo quadro.", "perche": "Vicino al fuoco c'è corrente: può dare la scossa a chi spegne. Quello che brucia non si tocca.", "semplice": "Tocca lo sportello per aprirlo, poi tocca la leva per abbassarla.", "comando": "Pulsante laterale, da vicino", "evidenzia": "quadro",
         "casi": [
           { "se": ["situazione:quadro-elettrico"], "testo": "Togli la corrente da qui, dal quadro generale.", "perche": "Il quadro che brucia non si tocca: si stacca la corrente a monte.", "evidenzia": "quadro-generale" }
         ] }

@@ -96,7 +96,7 @@ namespace QuestZero.Vr.Tests
                 {
                     if (u.name == Punto("uscitaInvasa"))
                     {
-                        if (Vector3.Distance(u.position, piedi) < 3.2f) return false;
+                        if (Vector3.Distance(u.position, piedi) < 2.2f) return false;
                         continue;
                     }
                     var n = percorsi.Cerca(piedi, u.position, angoli);
@@ -136,7 +136,7 @@ namespace QuestZero.Vr.Tests
                 yield return Attendi(() => Testi().Contains("Con la guida"));
                 _p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                 Premi("Con la guida");
-                yield return Attendi(() => G.Pratica != null);
+                yield return Attendi(() => G.Pratica != null || G.InCorso);
                 yield return Attendi(() => !GameObject.Find("Sipario").GetComponent<MeshRenderer>().enabled);
             }
 

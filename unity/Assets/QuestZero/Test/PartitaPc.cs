@@ -135,11 +135,9 @@ namespace QuestZero.Vr.Tests
                     _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                     yield return new WaitForSeconds(0.5f);
                     yield return SulPannello("Con la guida");
-                    yield return Attendi(() => _q.G.Pratica != null);
-                    yield return new WaitForSeconds(1);
-                    StringAssert.Contains("W A S D", Testi());
+                    yield return Attendi(() => _q.G.Pratica != null || _q.G.InCorso);
+                    Assert.IsNull(_q.G.Pratica, "La guida non comincia con i comandi");
                     Foto("pc-12-guida");
-                    yield return Tasto(Key.F);
                     yield return Attendi(() => _q.G.InCorso);
                     yield return Tasto(Key.P);
                     yield return Attendi(() => !_q.G.InCorso);
@@ -218,6 +216,234 @@ namespace QuestZero.Vr.Tests
                     yield return DopoIlFuoco();
                 }
 
+                /// <summary>
+                /// Chi non conosce la mappa: legge solo il cartello e va dove portano le frecce a terra, con i tasti. Se le frecce
+                /// mancano o non portano all'oggetto, la prova si ferma e dice dove.
+                /// </summary>
+                public IEnumerator SegueLaGuida()
+                {
+                    yield return new WaitForSeconds(0.5f);
+                    yield return _q.Apri();
+                    yield return Attendi(() => _q.G.InCorso);
+                    var guida = Object.FindFirstObjectByType<GuidaScena>();
+                    var raccolta = Object.FindFirstObjectByType<PuntoRaccolta>();
+                    var frecce = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "Freccia").ToArray();
+                    var limite = Time.realtimeSinceStartup + 700;
+                    var visti = new System.Collections.Generic.List<string>();
+                    var ultimo = "";
+                    float dal = Time.time, senza = 0;
+                    var fermoDa = Time.time;
+                    var dovEra = Testa;
+                    string Dove() => $"cartello «{ultimo}» in {Testa}, oggetto {(guida.Oggetto != null ? guida.Oggetto.name + " " + guida.Oggetto.position : "nessuno")}, collega {_q.Collega.transform.position} calmo {_q.Collega.Calmo}, visti: {string.Join(", ", visti)}";
+                    while (_q.G.InCorso)
+                    {
+                        Assert.Less(Time.realtimeSinceStartup, limite, "Tempo finito: " + Dove());
+                        var c = _q.G.Cartello;
+                        if (c == null) { yield return null; continue; }
+                        if (c.Id != ultimo)
+                        {
+                            ultimo = c.Id;
+                            visti.Add(c.Id);
+                            dal = fermoDa = Time.time;
+                            yield return new WaitForSeconds(0.8f);
+                            Foto($"novizio-{_q._variante}-{visti.Count:00}-{c.Id}");
+                            continue;
+                        }
+                        Assert.Less(Time.time - dal, 150, "Fermo troppo a lungo: " + Dove());
+                        var o = guida.Oggetto;
+                        var fuoco = c.Evidenzia is "base-fuoco" or "punto-spento";
+                        var piano = o == null ? 99 : Vector3.ProjectOnPlane(o.position - Testa, Vector3.up).magnitude;
+                        var pezzo = Object.FindObjectsByType<PericoloGiro>(FindObjectsSortMode.None).FirstOrDefault(x => x.Presente && x.Chiave == c.Evidenzia)?.Pezzi
+                            .FirstOrDefault(p => o != null && p.transform == o);
+                        if (pezzo != null) piano = Vector3.ProjectOnPlane(pezzo.Centro - Testa, Vector3.up).magnitude;
+                        if (c.Evidenzia is "telefono" or "spina" || c.Evidenzia != "uscita" && piano < (c.Evidenzia == "tabellone" ? 1.9f : 1.7f) || fuoco && piano < 6 && GettoLibero(Testa, _q.Fuoco))
+                        {
+                            InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                            yield return null;
+                            yield return Gesto(c, o, pezzo, raccolta, guida);
+                            fermoDa = Time.time;
+                            continue;
+                        }
+                        // Dove portano le frecce.
+                        var piedi = new Vector3(Testa.x, Giocatore.Attuale.transform.position.y, Testa.z);
+                        var accese = frecce.Where(t => t.gameObject.activeInHierarchy && Mathf.Abs(t.position.y - piedi.y) < 1.5f).OrderBy(t => Vector3.Distance(t.position, piedi)).ToArray();
+                        Vector3 meta;
+                        if (accese.Length > 0)
+                        {
+                            senza = 0;
+                            var prima = accese[0];
+                            var poi = Vector3.Distance(prima.position, piedi) > 1 ? prima : accese.Skip(1).Where(t => Vector3.Dot(t.position - prima.position, prima.forward) > 0.2f)
+                                .OrderBy(t => Vector3.Distance(t.position, prima.position)).FirstOrDefault();
+                            meta = poi != null && Vector3.Distance(poi.position, piedi) < 5 ? poi.position : prima.position + prima.forward * 1.8f;
+                        }
+                        else if (o != null && piano < 4.5f) meta = pezzo != null ? pezzo.Centro : o.position;
+                        else
+                        {
+                            senza += Time.deltaTime;
+                            Assert.Less(senza, 6, "Nessuna freccia: " + Dove());
+                            InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                            yield return null;
+                            continue;
+                        }
+                        _pc.Guarda(new Vector3(meta.x, Testa.y, meta.z));
+                        InputSystem.QueueStateEvent(_tasti, new KeyboardState(Key.W, Key.LeftShift));
+                        if (Vector3.Distance(Testa, dovEra) > 0.4f)
+                        {
+                            dovEra = Testa;
+                            fermoDa = Time.time;
+                        }
+                        else if (Time.time - fermoDa > 2)
+                        {
+                            // Davanti a qualcosa: una porta si apre con un clic, altrimenti si gira attorno di un passo.
+                            InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                            yield return Clic();
+                            yield return new WaitForSeconds(1.2f);
+                            yield return Tasto(Time.frameCount % 2 == 0 ? Key.A : Key.D, 0.35f);
+                            fermoDa = Time.time;
+                        }
+                        yield return null;
+                    }
+                    Foto($"novizio-{_q._variante}-fine");
+                    Assert.IsTrue(Fatto("raggiungere-uscita") && Fatto("informare-vigili-del-fuoco"), "Non è arrivato in fondo: " + Dove());
+                    Debug.Log("Novizio " + _q._variante + ": " + string.Join(", ", visti));
+                }
+
+                IEnumerator Gesto(QuestZero.Scenario.Cartello c, Transform o, PezzoMobile pezzo, PuntoRaccolta raccolta, GuidaScena guida)
+                {
+                    switch (c.Id)
+                    {
+                        case "stacca-spina": case "sposta-rifiuti": case "libera-porta": case "libera-estintore":
+                            if (pezzo == null) break;
+                            for (var i = 0; i < 3 && !pezzo.InMano; i++) yield return ClicSu(pezzo.Centro);
+                            if (!pezzo.InMano)
+                            {
+                                yield return Tasto(Key.A, 0.3f);
+                                break;
+                            }
+                            // Portato indietro da dove si è venuti, e lasciato.
+                            var via = Testa + Vector3.ProjectOnPlane(Testa - pezzo.Centro, Vector3.up).normalized * 3;
+                            _pc.Guarda(via);
+                            yield return Tasto(Key.W, 1.3f);
+                            _pc.Guarda(Testa + (via - Testa).normalized * 2 + Vector3.down);
+                            yield return new WaitForSeconds(0.3f);
+                            yield return Tasto(Key.G);
+                            yield return new WaitForSeconds(0.4f);
+                            break;
+                        case "componi-numero":
+                            if (!_pc.InMano) yield return Tasto(Key.T);
+                            yield return new WaitForSeconds(0.4f);
+                            foreach (var n in "115") yield return SulTelefono(n.ToString());
+                            yield return SulTelefono("Chiama");
+                            break;
+                        case "dai-informazioni":
+                            foreach (var f in _q.G.Scenario.Scelte.First(s => s.Id == Vr.Telefono.Chiamata).Opzioni.Take(6).ToArray()) yield return SulTelefono(f.Etichetta);
+                            yield return new WaitForSeconds(3);
+                            break;
+                        case "togli-sicura":
+                            if (c.Evidenzia == "valvola") yield return ClicSu(o.position);
+                            else yield return Tasto(Key.R);
+                            yield return new WaitForSeconds(0.4f);
+                            break;
+                        case "spruzza":
+                            for (var fine = Time.time + 4; Time.time < fine && Vector3.ProjectOnPlane(guida.Sosta - Testa, Vector3.up).magnitude > 0.5f;)
+                            {
+                                _pc.Guarda(new Vector3(guida.Sosta.x, Testa.y, guida.Sosta.z));
+                                InputSystem.QueueStateEvent(_tasti, new KeyboardState(Key.W));
+                                yield return null;
+                            }
+                            InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                            yield return null;
+                            _pc.Guarda(_q.Fuoco + Vector3.up * 0.1f);
+                            InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Left));
+                            for (var fine = Time.time + 12; Time.time < fine && _q.G.FuocoAcceso;) yield return null;
+                            InputSystem.QueueStateEvent(_mouse, new MouseState());
+                            yield return null;
+                            break;
+                        case "guarda-braci":
+                            _pc.Guarda(_q.Fuoco);
+                            yield return new WaitForSeconds(1);
+                            if (_pc.InMano) yield return Tasto(Key.G);
+                            break;
+                        case "tocca-spalla":
+                            yield return ClicSu(_q.Collega.transform.position + Vector3.up * 1.2f);
+                            yield return new WaitForSeconds(1.5f);
+                            break;
+                        case "segna-presenti":
+                            foreach (var riga in Object.FindFirstObjectByType<Tabellone>().Righe.Where(Tabellone.Presente).ToArray()) yield return ClicSu(Centro(riga.sensore));
+                            yield return new WaitForSeconds(0.5f);
+                            break;
+                        default: // pulsante, leva, estintore, naspo, porta, planimetria, caposquadra
+                            var presa = o == null ? null : o.GetComponentInChildren<PresaVicina>();
+                            yield return ClicSu(c.Evidenzia == "caposquadra" ? o.position : c.Evidenzia == "planimetria" ? raccolta.Planimetria.Centro
+                                : presa != null && presa.attachTransform != null && c.Mezzo == "naspo" ? presa.attachTransform.position
+                                : o.GetComponentInChildren<Azionabile>() is Azionabile az ? Centro(az) : Centro(o));
+                            yield return new WaitForSeconds(0.9f);
+                            break;
+                    }
+                }
+
+                /// <summary>Con le porte aperte si entra in ogni stanza, e al soppalco si sale con le scale.</summary>
+                public IEnumerator Stanze()
+                {
+                    yield return new WaitForSeconds(0.5f);
+                    yield return SulPannello("Prova senza codice (sviluppo)");
+                    yield return Attendi(() => Testi().Contains("Sessione trovata"));
+                    _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
+                    yield return new WaitForSeconds(0.6f);
+                    yield return SulPannello("Inizia");
+                    yield return _q._p.AttendiInizio();
+                    var vivo = Object.FindFirstObjectByType<AmbienteMagazzino>();
+                    var testo = new System.Text.StringBuilder();
+                    foreach (var o in vivo.oggetti.Where(o => o.movimenti.Length > 0))
+                    {
+                        if (!o.Aperto) vivo.Usa(o);
+                        testo.AppendLine($"{o.nome}: {string.Join(" ", o.movimenti.Where(m => m.parte != null).Select(m => m.parte.position))} aperta {o.Aperto}");
+                    }
+                    yield return new WaitForSeconds(6);
+                    Physics.SyncTransforms();
+                    const float passo = 0.25f;
+                    var chiuse = 0;
+                    foreach (var (quota, x0, d0) in new[] { (0f, 5f, 11.3f), (4.08f, 5f, 1.2f) })
+                    {
+                        int nx = (int)(34.9f / passo), nd = (int)((quota > 0 ? 12.4f : 34.7f) / passo);
+                        var stato = new char[nx, nd];
+                        for (var i = 0; i < nx; i++)
+                            for (var j = 0; j < nd; j++)
+                            {
+                                var p = new Vector3(i * passo, quota, -j * passo);
+                                var pieno = Physics.CheckCapsule(p + Vector3.up * 0.65f, p + Vector3.up * 1.5f, 0.25f, ~0, QueryTriggerInteraction.Ignore);
+                                stato[i, j] = pieno || quota > 0 && !Physics.Raycast(p + Vector3.up * 0.6f, Vector3.down, 1, ~0, QueryTriggerInteraction.Ignore) ? '#' : 'o';
+                            }
+                        var coda = new System.Collections.Generic.Queue<(int, int)>();
+                        coda.Enqueue(((int)(x0 / passo), (int)(d0 / passo)));
+                        while (coda.Count > 0)
+                        {
+                            var (i, j) = coda.Dequeue();
+                            if (i < 0 || j < 0 || i >= nx || j >= nd || stato[i, j] != 'o') continue;
+                            stato[i, j] = '.';
+                            coda.Enqueue((i + 1, j)); coda.Enqueue((i - 1, j)); coda.Enqueue((i, j + 1)); coda.Enqueue((i, j - 1));
+                        }
+                        testo.AppendLine($"quota {quota}");
+                        for (var j = 0; j < nd; j++)
+                        {
+                            for (var i = 0; i < nx; i++)
+                            {
+                                testo.Append(stato[i, j]);
+                                if (stato[i, j] == 'o') chiuse++;
+                            }
+                            testo.AppendLine();
+                        }
+                    }
+                    System.IO.File.WriteAllText("Build/rapporti/piante.txt", testo.ToString());
+                    Vai(5.05f, -11.2f, Vector3.forward);
+                    yield return null;
+                    _pc.Guarda(Testa + Vector3.forward * 5);
+                    yield return Tasto(Key.W, 7);
+                    Foto("pc-13-soppalco");
+                    Assert.Greater(Giocatore.Attuale.transform.position.y, 3.9f, $"Le scale si salgono: fermo a {Giocatore.Attuale.transform.position}");
+                    Assert.Less(chiuse * passo * passo, 12, "Metri quadri in cui non si entra: vedi Build/rapporti/piante.txt");
+                }
+
                 IEnumerator Estintore()
                 {
                     var estintore = GameObject.Find("Estintore_Polvere " + _q.Punto("estintori"));
@@ -230,7 +456,7 @@ namespace QuestZero.Vr.Tests
                     _q.Davanti(_q.Fuoco, 3.6f, 0.1f, true);
                     _pc.Guarda(_q.Fuoco + Vector3.up * 0.1f);
                     var limite = Time.realtimeSinceStartup + 15;
-                    InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+                    InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Left));
                     yield return new WaitForSeconds(1);
                     Foto("pc-06-getto");
                     while (_q.G.FuocoAcceso && Time.realtimeSinceStartup < limite) yield return null;
@@ -239,10 +465,12 @@ namespace QuestZero.Vr.Tests
                     Assert.IsFalse(_q.G.FuocoAcceso, $"Fuoco {_q.M.Fuoco:0.00}, getto su {Erogatore.Attivo?.Bersaglio ?? "niente"}");
                     yield return Clic();
                     yield return null;
+                    Assert.IsTrue(_pc.InMano, "Il clic non fa cadere l'estintore");
                     _q.Davanti(_q.Fuoco, 2.6f);
                     _pc.Guarda(_q.Fuoco);
                     yield return Attendi(() => Fatto("verificare-spegnimento"), 12);
-                    if (_pc.InMano) yield return Clic();
+                    if (_pc.InMano) yield return Tasto(Key.G);
+                    Assert.IsFalse(_pc.InMano, "G lascia quello che si ha in mano");
                 }
 
                 /// <summary>Lancia, valvola e poi si cammina davvero fino al fuoco, con il tubo dietro.</summary>
@@ -287,7 +515,7 @@ namespace QuestZero.Vr.Tests
                     Assert.IsTrue(arrivati, $"A piedi si arriva a tiro: fermo a {qui}, fuoco {fuoco}");
                     Assert.IsTrue(n.InMano, $"Il tubo arriva ({n.Srotolato:0} m)");
                     _pc.Guarda(_q.Fuoco + Vector3.up * 0.1f);
-                    InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+                    InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Left));
                     yield return new WaitForSeconds(1);
                     Foto("pc-06-getto-naspo");
                     var limite = Time.realtimeSinceStartup + 20;
@@ -299,7 +527,8 @@ namespace QuestZero.Vr.Tests
                     _q.Davanti(_q.Fuoco, 3);
                     _pc.Guarda(_q.Fuoco);
                     yield return Attendi(() => Fatto("verificare-spegnimento"), 12);
-                    if (_pc.InMano) yield return Clic();
+                    if (_pc.InMano) yield return Tasto(Key.G);
+                    Assert.IsFalse(_pc.InMano, "G lascia quello che si ha in mano");
                 }
 
                 IEnumerator DopoIlFuoco()
@@ -349,6 +578,19 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, variante);
             using (var pc = new Partita.Pc(p)) yield return pc.Gioca();
+        }
+
+        /// <summary>La partita guidata intera, a piedi, seguendo solo cartelli e frecce (RF-48).</summary>
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF48_ChiNonConosceLaMappaArrivaInFondo([Values("banco-1", "etichette-corsia", "uscita-sud", "merci-ovest", "quadro-est", "scaffale-3")] string variante)
+        {
+            using (var pc = new Partita.Pc(new Partita(this, variante, guidata: true))) yield return pc.SegueLaGuida();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF2_SiEntraInTutteLeStanze()
+        {
+            using (var pc = new Partita.Pc(new Partita(this, "banco-1"))) yield return pc.Stanze();
         }
 
         [UnityEngine.TestTools.UnityTest]
