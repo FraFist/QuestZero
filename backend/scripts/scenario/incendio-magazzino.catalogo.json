@@ -1,15 +1,14 @@
 {
   "scenarioId": "incendio-magazzino",
-  "scenarioVersion": "1.2.0",
+  "scenarioVersion": "1.3.0",
   "name": "Emergenza incendio in magazzino",
   "objectives": [
-    {"id": "segnalare-multipresa", "label": "Segnalare la multipresa sovraccarica"},
-    {"id": "segnalare-rifiuti", "label": "Segnalare i rifiuti sulla via di esodo"},
-    {"id": "segnalare-porta-tagliafuoco", "label": "Segnalare la porta tagliafuoco bloccata aperta"},
-    {"id": "segnalare-estintore-coperto", "label": "Segnalare l'estintore non raggiungibile"},
+    {"id": "segnalare-multipresa", "label": "Staccare la ciabatta sovraccarica"},
+    {"id": "segnalare-rifiuti", "label": "Liberare la via di esodo dai rifiuti"},
+    {"id": "segnalare-porta-tagliafuoco", "label": "Sbloccare la porta tagliafuoco"},
+    {"id": "segnalare-estintore-coperto", "label": "Liberare l'estintore coperto"},
     {"id": "dare-allarme", "label": "Dare l'allarme"},
     {"id": "chiamare-soccorsi", "label": "Chiamare i soccorsi"},
-    {"id": "valutare-incendio", "label": "Decidere se intervenire o evacuare"},
     {"id": "togliere-tensione", "label": "Togliere tensione"},
     {"id": "raggiungere-estintore", "label": "Raggiungere l'estintore o il naspo"},
     {"id": "preparare-mezzo", "label": "Preparare l'estintore o il naspo"},
@@ -19,48 +18,30 @@
     {"id": "chiudere-porte", "label": "Chiudere la porta tagliafuoco"},
     {"id": "raggiungere-uscita", "label": "Raggiungere l'uscita di emergenza"},
     {"id": "fare-appello", "label": "Fare l'appello al punto di raccolta"},
-    {"id": "informare-vigili-del-fuoco", "label": "Informare i Vigili del Fuoco"}
+    {"id": "informare-vigili-del-fuoco", "label": "Dare la planimetria ai Vigili del Fuoco"}
   ],
   "choices": [
     {
       "id": "informazioni-chiamata",
-      "label": "Cosa dire ai soccorsi",
+      "label": "Dati detti ai soccorsi",
       "options": [
         {"id": "indirizzo-e-telefono", "label": "Indirizzo e numero di telefono"},
         {"id": "tipo-emergenza", "label": "È un incendio"},
         {"id": "persone-coinvolte", "label": "C'è un collega in difficoltà"},
         {"id": "reparto-coinvolto", "label": "In quale zona del magazzino"},
         {"id": "stadio-evento", "label": "Quanto è esteso il fuoco"},
-        {"id": "materiali-coinvolti", "label": "Che materiale sta bruciando"},
-        {"id": "valore-merce", "label": "Quanto vale la merce"},
-        {"id": "colpevole", "label": "Di chi è la colpa"}
+        {"id": "materiali-coinvolti", "label": "Che materiale sta bruciando"}
       ]
     },
-    {"id": "intervenire-o-evacuare", "label": "Intervenire o evacuare", "options": [{"id": "intervenire", "label": "Provo a spegnerlo"}, {"id": "evacuare", "label": "Evacuo subito"}]},
     {
       "id": "tipo-estintore",
-      "label": "Scelta dell'estintore o del naspo",
+      "label": "Mezzo usato sul fuoco",
       "options": [{"id": "polvere", "label": "Estintore a polvere"}, {"id": "co2", "label": "Estintore a CO2"}, {"id": "schiuma", "label": "Estintore a schiuma"}, {"id": "naspo", "label": "Naspo"}]
     },
     {
       "id": "direzione-getto",
-      "label": "Dove dirigere il getto",
+      "label": "Dove ha colpito il getto",
       "options": [{"id": "base", "label": "Alla base delle fiamme"}, {"id": "fiamme", "label": "Al centro delle fiamme"}, {"id": "fumo", "label": "Verso il fumo"}]
-    },
-    {
-      "id": "dialogo-collega",
-      "label": "Cosa dire al collega",
-      "options": [{"id": "rassicurare", "label": "Stai calmo, usciamo insieme."}, {"id": "allarmare", "label": "Scappa, brucia tutto!"}]
-    },
-    {"id": "esito-appello", "label": "Esito dell'appello", "options": [{"id": "tutti-presenti", "label": "Ci siamo tutti"}, {"id": "manca-qualcuno", "label": "Manca qualcuno"}]},
-    {
-      "id": "aiuto-vigili-del-fuoco",
-      "label": "Come aiutare i Vigili del Fuoco",
-      "options": [
-        {"id": "descrivere-luoghi", "label": "Descrivo il magazzino: accessi, quadri, dove brucia, chi manca"},
-        {"id": "non-dire-nulla", "label": "Mi allontano, ora tocca a loro"},
-        {"id": "rientrare-con-loro", "label": "Rientro con loro per fare strada"}
-      ]
     }
   ],
   "errors": [
@@ -74,18 +55,17 @@
     {"code": "allarme-non-dato", "label": "Allarme non dato prima di intervenire o di uscire", "critical": false},
     {"code": "alimentazione-non-intercettata", "label": "Tensione non tolta prima di spegnere", "critical": false},
     {"code": "soccorsi-non-chiamati", "label": "Soccorsi non chiamati", "critical": false},
-    {"code": "chiamata-incompleta", "label": "Chiamata ai soccorsi incompleta o imprecisa", "critical": false},
-    {"code": "valutazione-sbagliata", "label": "Decisione sbagliata tra intervenire ed evacuare", "critical": false},
+    {"code": "chiamata-incompleta", "label": "Telefonata ai soccorsi chiusa senza tutti i dati", "critical": false},
+    {"code": "valutazione-sbagliata", "label": "Getto cominciato su un fuoco ormai troppo esteso", "critical": false},
     {"code": "estinguente-non-adatto", "label": "Estinguente non adatto a questo fuoco", "critical": false},
     {"code": "getto-non-alla-base", "label": "Getto non diretto alla base delle fiamme", "critical": false},
     {"code": "liquido-proiettato", "label": "Getto troppo vicino: liquido in fiamme sparso", "critical": false},
     {"code": "getto-su-persona", "label": "Getto diretto verso una persona", "critical": false},
     {"code": "spegnimento-non-verificato", "label": "Fuoco lasciato senza controllare che fosse spento", "critical": false},
     {"code": "porte-non-chiuse", "label": "Porta tagliafuoco lasciata aperta", "critical": false},
-    {"code": "panico-trasmesso", "label": "Panico trasmesso al collega", "critical": false},
-    {"code": "appello-sbagliato", "label": "Appello sbagliato", "critical": false},
-    {"code": "vigili-non-informati", "label": "Vigili del Fuoco non aiutati nel modo giusto", "critical": false},
-    {"code": "pericoli-non-segnalati", "label": "Pericoli non segnalati nel giro di controllo", "critical": false},
+    {"code": "appello-sbagliato", "label": "Appello non fatto o sbagliato", "critical": false},
+    {"code": "vigili-non-informati", "label": "Vigili del Fuoco lasciati senza planimetria", "critical": false},
+    {"code": "pericoli-non-segnalati", "label": "Meno di due pericoli sistemati nel giro di controllo", "critical": false},
     {"code": "sequenza-saltata", "label": "Sequenza di sicurezza non rispettata", "critical": false}
   ],
   "zones": [{"id": "zona-fumo-denso", "label": "Zona di fumo denso"}, {"id": "uscita-invasa-dal-fumo", "label": "Uscita invasa dal fumo"}],
@@ -101,7 +81,6 @@
         "segnalare-estintore-coperto",
         "dare-allarme",
         "chiamare-soccorsi",
-        "valutare-incendio",
         "togliere-tensione",
         "raggiungere-estintore",
         "preparare-mezzo",
@@ -113,7 +92,7 @@
         "fare-appello",
         "informare-vigili-del-fuoco"
       ],
-      "choices": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"]
+      "choices": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"]
     },
     {
       "id": "cartone-uscita",
@@ -126,7 +105,6 @@
         "segnalare-estintore-coperto",
         "dare-allarme",
         "chiamare-soccorsi",
-        "valutare-incendio",
         "raggiungere-estintore",
         "preparare-mezzo",
         "spegnere-incendio",
@@ -136,7 +114,7 @@
         "fare-appello",
         "informare-vigili-del-fuoco"
       ],
-      "choices": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"]
+      "choices": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"]
     },
     {
       "id": "scaffalatura-estesa",
@@ -149,14 +127,13 @@
         "segnalare-estintore-coperto",
         "dare-allarme",
         "chiamare-soccorsi",
-        "valutare-incendio",
         "assistere-collega",
         "chiudere-porte",
         "raggiungere-uscita",
         "fare-appello",
         "informare-vigili-del-fuoco"
       ],
-      "choices": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"]
+      "choices": ["informazioni-chiamata", "tipo-estintore"]
     },
     {
       "id": "solvente-versato",
@@ -169,7 +146,6 @@
         "segnalare-estintore-coperto",
         "dare-allarme",
         "chiamare-soccorsi",
-        "valutare-incendio",
         "raggiungere-estintore",
         "preparare-mezzo",
         "spegnere-incendio",
@@ -180,7 +156,7 @@
         "fare-appello",
         "informare-vigili-del-fuoco"
       ],
-      "choices": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"]
+      "choices": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"]
     },
     {
       "id": "quadro-elettrico",
@@ -193,7 +169,6 @@
         "segnalare-estintore-coperto",
         "dare-allarme",
         "chiamare-soccorsi",
-        "valutare-incendio",
         "togliere-tensione",
         "raggiungere-estintore",
         "preparare-mezzo",
@@ -204,7 +179,7 @@
         "fare-appello",
         "informare-vigili-del-fuoco"
       ],
-      "choices": ["informazioni-chiamata", "intervenire-o-evacuare", "tipo-estintore", "direzione-getto", "dialogo-collega", "esito-appello", "aiuto-vigili-del-fuoco"]
+      "choices": ["informazioni-chiamata", "tipo-estintore", "direzione-getto"]
     }
   ],
   "passCriteria": {"maxErrors": 2, "maxCriticalErrors": 0, "maxCompletionTimeMs": 900000, "sequenceRequired": true}

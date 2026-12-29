@@ -115,7 +115,9 @@ Deno.test({
       });
 
       await t.step("un errore non critico resta tale e la prova si supera", async () => {
-        const nonCritico = catalogo.errors.find((e) => !e.critical)!.code;
+        // Non uno che salta la sequenza (es. allarme non dato): quello fa ripetere per un altro criterio.
+        const inSequenza = Object.values(regia.obiettivi).filter((o) => o.sequenza).map((o) => o.seSaltato);
+        const nonCritico = catalogo.errors.find((e) => !e.critical && !inSequenza.includes(e.code))!.code;
         const { a, errori } = await gioca("ciabatta-imballaggi", { errori: [nonCritico] });
         assertEquals([a.outcome, a.errors_total, a.critical_errors], ["passed", 1, 0]);
         assertEquals(errori[0].critical, false);
