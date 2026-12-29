@@ -13,27 +13,6 @@ namespace QuestZero.Vr.Tests
     {
         static GuidaScena Guida => Object.FindFirstObjectByType<GuidaScena>();
 
-        IEnumerator Pratica()
-        {
-            Assert.AreEqual("cammina", Gestore.Cartello.Id);
-            yield return new WaitForSeconds(0.3f);
-            Foto("guida-01-pratica");
-            var cerchio = GameObject.Find("Cerchio della guida").transform;
-            Vai(cerchio.position.x, cerchio.position.z, cerchio.position - Gestore.Partenza.position);
-            yield return Attendi(() => Gestore.Cartello.Id == "afferra");
-            var scatola = GameObject.Find("Scatola della pratica").GetComponent<PezzoMobile>();
-            Vai(Gestore.Partenza.position.x, Gestore.Partenza.position.z, scatola.transform.position - Gestore.Partenza.position);
-            yield return new WaitForSeconds(0.6f);
-            Assert.Greater(Guida.ContorniAccesi, 0, "La scatola è evidenziata");
-            Foto("guida-02-scatola", scatola.Centro);
-            yield return Partita.Sposta(scatola, cerchio.position + Vector3.up * 0.3f);
-            yield return Attendi(() => Gestore.Cartello.Id == "telefono");
-            Assert.IsFalse(Gestore.InCorso, "Il tentativo non è ancora cominciato");
-            Premi("Salta");
-            yield return Attendi(() => Gestore.InCorso);
-            Assert.IsNull(GameObject.Find("Scatola della pratica"));
-        }
-
         [UnityTest]
         public IEnumerator RF48_SiGiocaSeguendoICartelli([Values("banco-1", "etichette-corsia")] string variante)
         {
@@ -45,7 +24,6 @@ namespace QuestZero.Vr.Tests
                 var id = Gestore.Cartello?.Id;
                 if (id != null && (visti.Count == 0 || visti[visti.Count - 1] != id)) visti.Add(id);
             };
-            yield return Pratica();
             yield return p.Giro();
             Assert.AreEqual("premi-allarme", Gestore.Cartello.Id);
             yield return new WaitForSeconds(0.7f);
@@ -65,8 +43,6 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1", guidata: true);
             yield return p.Apri();
-            Premi("Salta");
-            yield return Attendi(() => Gestore.InCorso);
             var limite = Time.realtimeSinceStartup + 240;
             var n = 0;
             var ultimo = "";
@@ -104,7 +80,6 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1", guidata: true);
             yield return p.Apri();
-            Premi("Salta");
             yield return p.Giro();
             var ambiente = Object.FindFirstObjectByType<AmbienteMagazzino>();
             ambiente.Chiama(1);

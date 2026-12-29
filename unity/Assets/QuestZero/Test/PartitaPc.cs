@@ -125,7 +125,7 @@ namespace QuestZero.Vr.Tests
                     yield return Attendi(() => !Testi().Contains("Inserisci il codice"));
                 }
 
-                /// <summary>P interrompe subito (RNF-16); il tasto F preme il pulsante del polso.</summary>
+                /// <summary>P interrompe subito (RNF-16).</summary>
                 public IEnumerator Interrompi()
                 {
                     yield return new WaitForSeconds(1.5f);
@@ -135,12 +135,9 @@ namespace QuestZero.Vr.Tests
                     _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                     yield return new WaitForSeconds(0.5f);
                     yield return SulPannello("Con la guida");
-                    yield return Attendi(() => _q.G.Pratica != null);
-                    yield return new WaitForSeconds(1);
-                    StringAssert.Contains("W A S D", Testi());
-                    Foto("pc-12-guida");
-                    yield return Tasto(Key.F);
                     yield return Attendi(() => _q.G.InCorso);
+                    yield return new WaitForSeconds(1);
+                    Foto("pc-12-guida");
                     yield return Tasto(Key.P);
                     yield return Attendi(() => !_q.G.InCorso);
                 }
@@ -352,7 +349,7 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityEngine.TestTools.UnityTest]
-        public IEnumerator RNF16_PInterrompeEFSalta()
+        public IEnumerator RNF16_PInterrompe()
         {
             using (var pc = new Partita.Pc(new Partita(this, "banco-1"))) yield return pc.Interrompi();
         }
