@@ -84,11 +84,12 @@ namespace QuestZero.Vr.EditorTools
             Materiale("Arco", "Fuoco", "punto", Color.white);
             Materiale("Fumo", "Fumo", "fumo", Color.white);
             Materiale("Strato", "Fumo", "strato_fumo", Color.white);
-            Materiale("Velo", "Fumo", null, Color.white).renderQueue = 4000;
-            Materiale("Bruciato", "Fumo", "bruciato", Color.white).renderQueue = 2900;
-            Materiale("Pozza", "Fumo", "pozza", new Color(0.16f, 0.15f, 0.12f, 0.8f)).renderQueue = 2901;
+            Materiale("Velo", "Fumo", null, Color.white);
+            Materiale("Bruciato", "Fumo", "bruciato", Color.white);
+            Materiale("Pozza", "Fumo", "pozza", new Color(0.16f, 0.15f, 0.12f, 0.8f));
             Materiale("Schiuma", "Fumo", "schiuma", Color.white);
             Materiale("Gocce", "Fumo", "goccia", Color.white);
+            Materiale("Vetro", "Fumo", null, new Color(0.8f, 0.9f, 0.95f, 0.12f));
             Pieno("Rosso_Estintore", new Color(0.62f, 0.03f, 0.03f), 0.6f); // vicino al RAL 3000
             Pieno("Nero_Gomma", new Color(0.03f, 0.03f, 0.03f), 0.25f);
             Pieno("Metallo", new Color(0.6f, 0.6f, 0.62f), 0.7f);
@@ -208,9 +209,11 @@ namespace QuestZero.Vr.EditorTools
             corpo.mass = 9;
             corpo.isKinematic = true;
             var forma = o.AddComponent<CapsuleCollider>();
-            forma.center = new Vector3(0, 0.27f, 0);
-            forma.height = 0.54f;
-            forma.radius = 0.085f;
+            var misura = Trova(t, "Corpo").GetComponent<Renderer>().bounds;
+            var cima = Mathf.Max(misura.max.y, Trova(t, "Leva").GetComponentInChildren<Renderer>().bounds.max.y);
+            forma.center = new Vector3(0, cima / 2, 0);
+            forma.height = cima;
+            forma.radius = misura.extents.z;
 
             var ugello = Trova(t, "Ugello");
             var getto = Getto(ugello, agente);
@@ -223,8 +226,8 @@ namespace QuestZero.Vr.EditorTools
 
             var spina = Trova(t, "Spina");
             var lancia = Trova(t, "Lancia");
-            var presa = Impugnabile(o, Trova(t, "Presa"), forma);
-            var presaSpina = Toccabile(spina, spina.position, 0.035f);
+            var presa = Impugnabile(o, Trova(t, "Presa"), forma, Trova(t, "Presa"));
+            var presaSpina = Toccabile(spina, spina.position + Vector3.back * 0.02f, 0.035f) /* sull'anello */;
             var presaLancia = Toccabile(Trova(t, "PresaLancia"), Trova(t, "PresaLancia").position, 0.05f);
 
             var e = o.AddComponent<EstintoreVr>();
@@ -307,7 +310,7 @@ namespace QuestZero.Vr.EditorTools
             var forma = lancia.gameObject.AddComponent<SphereCollider>();
             forma.radius = 0.07f;
             forma.center = lancia.InverseTransformPoint(Vector3.Lerp(lancia.position, ugello.position, 0.4f));
-            var presa = Impugnabile(lancia.gameObject, lancia, forma, ugello);
+            var presa = Impugnabile(lancia.gameObject, Trova(t, "PresaLancia", true) ?? lancia, forma, ugello);
 
             var erogatore = lancia.gameObject.AddComponent<Erogatore>();
             Imposta(erogatore, "agente", "naspo");
@@ -327,7 +330,11 @@ namespace QuestZero.Vr.EditorTools
             Imposta(n, "valvola", valvola);
             Imposta(n, "sportello", sportello);
             Imposta(n, "tubo", Tubo(t, 0.032f, 80));
-            Imposta(n, "uscitaTubo", Trova(t, "UscitaTubo"));
+            var uscita = Trova(t, "UscitaTubo");
+            uscita.SetParent(t, true); // nel modello sta sulla bobina e girerebbe con lei
+            Imposta(n, "uscitaTubo", uscita);
+            Imposta(n, "tuboFermo", new[] { "Tubo_lancia", "Bobina_capo" }.Select(x => Trova(t, x, true))
+                .Where(x => x != null).Select(x => (Object)x.gameObject).ToArray());
             Imposta(n, "suonoValvola", Suono("valvola"));
             Salva(o);
         }
@@ -349,14 +356,45 @@ namespace QuestZero.Vr.EditorTools
             var padre = new GameObject(nome); // la radice resta a scala 1 qualunque sia l'importazione
             var m = (GameObject)PrefabUtility.InstantiatePrefab(Carica<GameObject>(percorso), padre.transform);
             PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var cartella = Path.GetDirectoryName(percorso).Replace('\\', '/');
+            foreach (var r in m.GetComponentsInChildren<Renderer>(true))
+                r.sharedMaterial = r.name == "Vetro" ? Mat("Vetro") : MaterialeModello(cartella, nome);
             return padre;
         }
 
-        static PresaVicina Impugnabile(GameObject o, Transform dove, Collider forma, Transform puntaCome = null)
+        /// <summary>Materiale URP dalle tre texture del modello: colore, normali, maschera (metallo, occlusione, lucido).</summary>
+        static Material MaterialeModello(string cartella, string nome)
         {
-            // Il fronte dei modelli è -Z: chi impugna guarda da quella parte.
+            var percorso = $"{cartella}/{nome}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(percorso);
+            if (m != null) return m;
+            Texture2D Prendi(string quale, Action<TextureImporter> imposta)
+            {
+                var f = $"{cartella}/{nome}_{quale}.png";
+                var t = (TextureImporter)AssetImporter.GetAtPath(f);
+                if (t == null) throw new FileNotFoundException("Manca " + f);
+                imposta(t);
+                t.SaveAndReimport();
+                return Carica<Texture2D>(f);
+            }
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.SetTexture("_BaseMap", Prendi("Colore", t => t.sRGBTexture = true));
+            m.SetTexture("_BumpMap", Prendi("Normali", t => t.textureType = TextureImporterType.NormalMap));
+            var maschera = Prendi("Maschera", t => t.sRGBTexture = false);
+            m.SetTexture("_MetallicGlossMap", maschera);
+            m.SetTexture("_OcclusionMap", maschera);
+            m.SetFloat("_Smoothness", 1); // il lucido sta nella maschera
+            m.EnableKeyword("_NORMALMAP");
+            m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            m.EnableKeyword("_OCCLUSIONMAP");
+            AssetDatabase.CreateAsset(m, percorso);
+            return m;
+        }
+
+        static PresaVicina Impugnabile(GameObject o, Transform dove, Collider forma, Transform puntaCome)
+        {
             var attacco = Vuoto(o.transform, "Impugnatura", o.transform.InverseTransformPoint(dove.position));
-            attacco.rotation = puntaCome != null ? puntaCome.rotation : Quaternion.LookRotation(-o.transform.forward);
+            attacco.rotation = Quaternion.LookRotation(puntaCome.forward, Mathf.Abs(puntaCome.forward.y) > 0.9f ? Vector3.back : Vector3.up);
             var p = o.AddComponent<PresaVicina>();
             p.attachTransform = attacco;
             p.movementType = XRBaseInteractable.MovementType.Instantaneous;
@@ -459,7 +497,7 @@ namespace QuestZero.Vr.EditorTools
                 var ago = Vuoto(t, "Ago", new Vector3(0, 0.47f, -0.045f));
                 Pezzo(ago, "AgoForma", PrimitiveType.Cube, new Vector3(0, 0.008f, 0), new Vector3(0.002f, 0.016f, 0.002f), "Nero_Gomma");
             }
-            Vuoto(t, "Presa", new Vector3(0, 0.51f, -0.04f));
+            Vuoto(t, "Presa", new Vector3(0, 0.51f, -0.04f)).localRotation = Quaternion.LookRotation(Vector3.back);
             var attacco = Vuoto(t, "AttaccoTubo", new Vector3(-0.04f, 0.47f, 0));
             attacco.localRotation = Quaternion.LookRotation(Vector3.left);
             var lancia = Vuoto(t, "Lancia", new Vector3(-0.11f, 0.3f, 0));
@@ -477,7 +515,7 @@ namespace QuestZero.Vr.EditorTools
             var disco = Pezzo(bobina, "BobinaForma", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.5f, 0.05f, 0.5f), "Nero_Gomma");
             disco.localRotation = Quaternion.Euler(90, 0, 0);
             var valvola = Vuoto(t, "Valvola", new Vector3(-0.25f, 0.24f, -0.12f));
-            Pezzo(valvola, "ValvolaForma", PrimitiveType.Cube, Vector3.zero, new Vector3(0.12f, 0.03f, 0.03f), "Metallo");
+            Pezzo(valvola, "ValvolaForma", PrimitiveType.Cube, Vector3.zero, new Vector3(0.03f, 0.12f, 0.03f), "Metallo");
             Vuoto(t, "UscitaTubo", new Vector3(0, -0.25f, -0.15f)).localRotation = Quaternion.LookRotation(Vector3.back);
             var lancia = Vuoto(t, "Lancia", new Vector3(0.22f, 0.1f, -0.2f));
             Pezzo(lancia, "LanciaForma", PrimitiveType.Cylinder, new Vector3(0, -0.12f, 0), new Vector3(0.05f, 0.12f, 0.05f), "Nero_Gomma");

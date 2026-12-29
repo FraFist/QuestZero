@@ -26,11 +26,14 @@ namespace QuestZero.Vr
         [SerializeField] Vector3 asseBobina = Vector3.forward;
         [SerializeField] float raggioBobina = 0.22f;
         [SerializeField] Transform valvola;
-        [SerializeField] Vector3 valvolaAperta = new Vector3(0, 0, -90);
+        [Tooltip("Il modello è con la leva lungo il tubo, cioè aperta: da chiusa sta di traverso")]
+        [SerializeField] Vector3 valvolaChiusa = new Vector3(0, 0, -90);
         [SerializeField] Transform sportello;
         [SerializeField] Vector3 sportelloAperto = new Vector3(0, 110, 0);
 
         [Header("Tubo")]
+        [Tooltip("Pezzi di tubo del modello, nascosti quando si prende la lancia")]
+        [SerializeField] GameObject[] tuboFermo = new GameObject[0];
         [SerializeField] TuboFlessibile tubo;
         [SerializeField] Transform uscitaTubo;
         [SerializeField] float lunghezzaTubo = 25;
@@ -94,6 +97,7 @@ namespace QuestZero.Vr
             presaLancia.enabled = true;
             erogatore.Ripristina();
             tubo.Visibile = false;
+            foreach (var t in tuboFermo) t.SetActive(true);
             Muovi();
         }
 
@@ -111,8 +115,9 @@ namespace QuestZero.Vr
             _sportelloSu = true;
             if (_posati == 0)
             {
-                _pavimento = Pavimento(uscitaTubo.position + uscitaTubo.forward * 0.3f, transform.position.y - 1.2f);
-                var giu = uscitaTubo.position + uscitaTubo.forward * 0.35f;
+                foreach (var t in tuboFermo) t.SetActive(false);
+                var giu = uscitaTubo.position - transform.forward * 0.45f; // oltre il bordo della cassetta
+                _pavimento = Pavimento(giu, transform.position.y - 1.2f);
                 _terra[_posati++] = uscitaTubo.position;
                 _terra[_posati++] = new Vector3(giu.x, _pavimento, giu.z);
             }
@@ -150,7 +155,7 @@ namespace QuestZero.Vr
         {
             var dt = Time.deltaTime;
             _apertura = Mathf.MoveTowards(_apertura, _aperta ? 1 : 0, dt * 1.5f);
-            valvola.localRotation = _valvolaGiro * Quaternion.Euler(valvolaAperta * _apertura);
+            valvola.localRotation = _valvolaGiro * Quaternion.Euler(valvolaChiusa * (1 - _apertura));
             tubo.Gonfio = Mathf.Lerp(0.8f, 1, _apertura);
             bobina.localRotation = _bobinaGiro * Quaternion.AngleAxis(Srotolato / raggioBobina * Mathf.Rad2Deg, asseBobina);
             if (sportello == null) return;
