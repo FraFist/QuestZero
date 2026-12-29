@@ -121,11 +121,11 @@ def quadro(tipo="zona", bruciato=False):
     GR = "#b9bdbc"
     lam = Mat("lamiera", GR, 0, .42, var=.04, usura=(.15, "#6d7071", 0, .5), sporco=.35, grana=.12, scala_grana=330, spigolo=.002, **fe)
     por = Mat("porta", GR, 0, .42, var=.04, usura=(.15, "#6d7071", 0, .5), sporco=.35, grana=.12, scala_grana=330, spigolo=.002, **fe,
-              decal=[dict(file="quadro_gen" if gen else "quadro_zona", pos=(0, 0, .325), dim=(.24, .0371), ruvido=.45), dict(file="quadro_avviso", pos=(-.02, 0, .13), dim=(.26, .117), ruvido=.45),
+              decal=[dict(file="quadro_gen" if gen else "quadro_zona", pos=(0, 0, .325), dim=(.24, .0371), ruvido=.45), dict(file="quadro_tensione", pos=(.200, 0, .200), dim=(.090, .018), ruvido=.45), dict(file="quadro_avviso", pos=(-.02, 0, .13), dim=(.26, .117), ruvido=.45),
                      dict(file="quadro_vietato", pos=(-.02, 0, -.03), dim=(.26, .117), ruvido=.45)])
     fondo = Mat("fondo", "#a9adac", 0, .5, sporco=.8, **fu)
     pann = Mat("pannello", "#c4c7c5", 0, .45, var=.03, sporco=.5, grana=.1, scala_grana=330, **fu,
-               decal=[dict(file="quadro_generale", pos=(0, 0, .305 if gen else .300), dim=(.20, .0309)),
+               decal=[dict(file="quadro_generale" if gen else "quadro_interruttore_zona", pos=(0, 0, .305 if gen else .300), dim=(.20, .0309)),
                       dict(file="quadro_riga0", pos=(0, 0, .0425), dim=(.432, .014)), dict(file="quadro_riga1", pos=(0, 0, -.1325), dim=(.432, .014))])
     modu = lambda i, x, z: Mat(f"mod{i}", "#d0d2cf", 0, .45, var=.03, sporco=.5, **fu, decal=[dict(file="modulare", pos=(x, 0, z), dim=(.054, .045))])
     nero = Mat("nero", "#1a1b1d", 0, .45, var=.06, sporco=.35, grana=.12, scala_grana=900, **fu)
@@ -176,18 +176,17 @@ def quadro(tipo="zona", bruciato=False):
         a.add("InterruttoreGenerale", tornio([(0, 0), (.027, 0), (.027, .006), (.024, .010), (0, .010)], (0, yp - .048, zg), "-y", 28), rosso)
         a.add("InterruttoreGenerale", box((.017, .026, .056), (0, yp - .068, zg), .005, 2), rosso)
         a.add("InterruttoreGenerale", box((.003, .0008, .016), (0, yp - .0812, zg + .017)), Mat("tacca", "#e8e8e4", sporco=.1))
-    # spie di tensione sul pannello: la spia e' un oggetto a parte, da rendere luminoso
-    a.nodo("Spia", (.200, yp, .235), extra="QZ_Spia_Verde")
-    a.add("Cassa", tornio([(0, 0), (.0135, 0), (.0135, .004), (.0110, .006), (.0095, .004), (0, .004)], (.200, yp - .001, .235), "-y", 20), acc)
-    a.add("Spia", tornio([(.0092, 0), (.0092, .006), (.0075, .010), (.0040, .012), (0, .0125)], (.200, yp - .004, .235), "-y", 18))
     # cavi visibili nella parte alta dietro il pannello
     # sportello, cerniera a sinistra
     yd = -P + .0125
     a.nodo("Sportello", (-W / 2 - .003, yd, 0), scosta=(0, -1.3, 0))
-    a.add("Sportello", lastra(rett(W, H, .002, 1), .0018, (0, yd - .001, 0), fori=[rett(.030, .030, .015, 6, (.200, .235))]), por, 1.0)
+    a.add("Sportello", lastra(rett(W, H, .002, 1), .0018, (0, yd - .001, 0)), por, 1.0)
     for s in (-1, 1):
         a.add("Sportello", box((.0018, .014, H - .002), (s * (W / 2 - .001), yd + .006, 0)), por, .35); a.add("Sportello", box((W - .002, .014, .0018), (0, yd + .006, s * (H / 2 - .001))), por, .35)
-    a.add("Sportello", tornio([(.0145, 0), (.0185, 0), (.0185, .003), (.0145, .004), (.0145, 0)], (.200, yd - .0025, .235), "-y", 20), nero)
+    # spia di tensione sulla faccia esterna dello sportello: si vede anche a quadro chiuso e di lato. Pezzo a parte, da accendere e spegnere.
+    a.add("Sportello", tornio([(0, 0), (.0185, 0), (.0185, .003), (.0165, .0055), (.0128, .0055), (.0120, .004), (0, .004)], (.200, yd - .0025, .235), "-y", 24), acc, .9)
+    a.nodo("Spia", (.200, yd - .006, .235), "Sportello", extra="QZ_Spia_Verde")
+    a.add("Spia", tornio([(.0118, 0), (.0118, .007), (.0100, .0115), (.0060, .0145), (0, .0155)], (.200, yd - .006, .235), "-y", 24))
     a.add("Sportello", box((.034, .006, .110), (.262, yd - .0055, 0), .003), nero, .9)
     a.add("Sportello", box((.020, .012, .078), (.262, yd - .0120, -.008), .004), nero, .9)
     a.add("Sportello", cil(.0055, .005, (.262, yd - .0080, .042), "-y", 12, .0008), acc)
