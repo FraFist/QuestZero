@@ -42,6 +42,8 @@ const EXT = {
   level: `${BASE}/xapi/ext/level`,
   situation: `${BASE}/xapi/ext/situation`,
   variant: `${BASE}/xapi/ext/variant`,
+  guided: `${BASE}/xapi/ext/guided`,
+  helps: `${BASE}/xapi/ext/helps`,
 } as const;
 
 // deno-lint-ignore no-explicit-any
@@ -51,6 +53,7 @@ export interface StatementContext {
   participantCode: string; // mai email o nome (RNF-19)
   scenarioName?: string;   // dal catalogo, se pubblicato
   actorHomePage?: string;  // XAPI_ACTOR_HOMEPAGE; di default https://questzero.it
+  guided?: boolean;        // il tentativo è guidato: solo inizio e fine, senza esito (RF-50)
   newId?: () => string;    // per i test; di default crypto.randomUUID
 }
 
@@ -111,10 +114,15 @@ export function buildStatements(event: VrEvent, ctx: StatementContext): Statemen
       timestamp: event.timestamp,
     };
     if (result) statement.result = result;
+    if (ctx.guided) statement.context.extensions = { [EXT.guided]: true };
     return statement;
   };
 
+  // Un tentativo guidato è un allenamento: niente statement dei singoli eventi (contratto 0.12).
+  if (ctx.guided && event.type !== "scenario.started" && event.type !== "scenario.ended") return [];
+
   switch (event.type) {
+    case "help.given": // resta nel backend, come l'informativa
     case "privacy.accepted":
       // Resta nel backend, non va all'LRS (contratto).
       return [];
@@ -122,7 +130,7 @@ export function buildStatements(event: VrEvent, ctx: StatementContext): Statemen
     case "scenario.started": {
       const statement = make(VERBS.initialized, scenario, undefined, false);
       // Situazione e variante giocate (RF-37), solo se il visore le manda.
-      const extensions: Statement = {};
+      const extensions: Statement = { ...statement.context.extensions };
       if (typeof p.situationId === "string") extensions[EXT.situation] = p.situationId;
       if (typeof p.variantId === "string") extensions[EXT.variant] = p.variantId;
       if (Object.keys(extensions).length > 0) statement.context.extensions = extensions;
@@ -171,6 +179,14 @@ export function buildStatements(event: VrEvent, ctx: StatementContext): Statemen
         completionTimeMs: number;
         sequenceRespected: boolean;
       };
+      if (p.reason === "completed" && ctx.guided) {
+        // Solo "completato": mai passed, failed, success o punteggio.
+        return [make(VERBS.completed, scenario, {
+          completion: true,
+          duration: isoDuration(indicators.completionTimeMs),
+          extensions: { [EXT.helps]: p.helps ?? 0 },
+        }, false)];
+      }
       if (p.reason === "completed") {
         // success dipende solo dall'esito, deciso dagli indicatori (RF-8);
         // score.raw è solo informativo, score.scaled è la parte di procedura completata.

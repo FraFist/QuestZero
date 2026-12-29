@@ -4,7 +4,8 @@ Questo è il contratto tra client VR (Unity) e backend. È la fonte di verità: 
 
 Requisiti coperti: RF-4, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RNF-5, RNF-9, RNF-11, RNF-12, RNF-13, RNF-14, RNF-18, RNF-19 (vedi `docs/requisiti.md`).
 
-Stato: **bozza 0.11**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
+Stato: **bozza 0.12**, da confermare con lo sviluppatore Unity. I punti aperti sono in fondo.
+- 0.12 (29/12/2026, approvata da Francesco): **partita guidata** (regole in `docs/scenari/guida.md`). `pair` restituisce `guided`; `scenario.started` ha `guided`; nuovo evento [`help.given`](#helpgiven-rf-50); un tentativo guidato completato ha `outcome` `null` e in xAPI risulta solo completato. I tentativi non guidati mandano gli stessi dati di prima e `schemaVersion` resta 1. Il visore offre la guida solo se `pair` contiene `guided`: con un backend più vecchio tutto funziona come prima.
 - 0.11 (29/12/2026): **una scelta è un'azione osservata, non una domanda** (richiesta di Francesco: niente quiz durante la partita). `choice.made` resta uguale; cambia solo quando arriva, vedi [`choice.made`](#choicemade-rf-2-rf-6-rf-12). La versione 1.3.0 dello scenario toglie quattro scelte, un passo e un errore, vedi [Codici tolti](#codici-tolti-nella-130). Nessun campo cambia, `schemaVersion` resta 1, backend e dashboard non vanno modificati.
 - 0.10 (29/12/2026): **errori critici** e passi di ogni situazione. Un errore critico (es. schiuma su un impianto sotto tensione, montacarichi) rende il tentativo non superato da solo. Nel catalogo: `errors[].critical`, `zones[].critical`, `passCriteria.maxCriticalErrors`, `situations[].objectives`, `situations[].choices` e opzioni con etichetta. Negli eventi: `critical` in `error.committed` e `safety_distance.violated`, `criticalErrors` negli indicatori di fine. Tutti campi facoltativi: un client vecchio continua a funzionare, `schemaVersion` resta 1. I codici del catalogo segnaposto cambiano, vedi [Codici sostituiti](#codici-sostituiti-nella-120).
 - 0.2: il catalogo dello scenario sta nella tabella `scenarios` e la dashboard lo legge da lì (niente copie nella dashboard). Gli eventi non cambiano, `schemaVersion` resta 1.
@@ -79,7 +80,8 @@ Inizia un tentativo, dopo la familiarizzazione con i comandi (RF-10).
 - `attemptNumber`: progressivo dei tentativi della sessione, parte da 1. Se il visore si abbina di nuovo alla stessa sessione continua da `lastAttemptNumber + 1` (vedi [Avvio sul visore](#avvio-sul-visore)).
 - `situationId` (facoltativo, dalla 0.9): la situazione giocata, cioè quella ricevuta con l'abbinamento. Si omette se lo scenario non ha situazioni.
 - `variantId` (facoltativo, dalla 0.9): la variante estratta dal visore per questo tentativo. Stesso formato degli ID (minuscole, cifre, trattini); conviene che si legga da sola (es. `banco-2-senza-collega`), perché la dashboard la mostra così com'è. Si omette se la situazione non ha varianti.
-- Il backend salva entrambi nel tentativo senza controllarli sul catalogo.
+- `guided` (facoltativo, dalla 0.12, RF-48): `true` se il tentativo è guidato. Se manca vale `false`. Vale per il singolo tentativo: nella stessa sessione possono esserci tentativi guidati e no.
+- Il backend salva `situationId` e `variantId` nel tentativo senza controllarli sul catalogo.
 
 ### `objective.completed` (RF-5, RF-6)
 Completato un obiettivo intermedio.
@@ -127,16 +129,34 @@ Fine del tentativo, in qualunque modo sia finito.
 | Campo | Valori |
 |---|---|
 | `reason` | `completed` (scenario finito), `aborted_by_participant` (comando di interruzione, RNF-16). L'interruzione dalla dashboard del formatore è fuori dall'MVP. |
-| `outcome` | `passed`, `failed`; `null` se `reason` non è `completed` |
+| `outcome` | `passed`, `failed`; `null` se `reason` non è `completed` oppure se il tentativo è guidato (dalla 0.12). In un tentativo non guidato e completato è obbligatorio |
 | `indicators` | Calcolati dal client con i criteri del catalogo. Unica base per `outcome` (RF-8). |
 | `indicators.criticalErrors` | Facoltativo, dalla 0.10: quanti errori critici, già compresi in `errors`. Se manca vale 0. |
+| `helps` | Facoltativo, dalla 0.12, solo nei tentativi guidati: totale degli aiuti ricevuti. |
 
-Il tentativo è `passed` solo se valgono tutte: `errors` ≤ `maxErrors`, `criticalErrors` ≤ `maxCriticalErrors`, `completionTimeMs` ≤ `maxCompletionTimeMs` e, se `sequenceRequired` è `true`, `sequenceRespected` è `true`.
+Il tentativo non guidato è `passed` solo se valgono tutte: `errors` ≤ `maxErrors`, `criticalErrors` ≤ `maxCriticalErrors`, `completionTimeMs` ≤ `maxCompletionTimeMs` e, se `sequenceRequired` è `true`, `sequenceRespected` è `true`.
 
 `objectivesTotal` può cambiare durante il tentativo (dalla 0.10): se si esce senza spegnere, o il fuoco diventa troppo esteso, i passi per spegnere non servono più. Conta i passi del percorso in corso più quelli già completati. Anche una **variante** può avere meno passi di quelli elencati in `situations[].objectives`: per esempio, se il fuoco è lontano da ogni porta tagliafuoco, `chiudere-porte` non c'è. Chi mostra i passi non deve segnare come mancato un passo non ricevuto se `objectivesCompleted` è uguale a `objectivesTotal`. Vale l'ultimo ricevuto.
 
 ### Eventi per la dashboard in tempo reale (RF-16)
 Non serve un evento di "battito": la dashboard ricava scenario in corso, tempo trascorso, errori e punti dagli eventi sopra (`pointsTotal` ed `errorsTotal` sono cumulativi apposta, così un evento perso a video non falsa i totali).
+
+### `help.given` (RF-50)
+Dalla 0.12, solo nei tentativi guidati: il partecipante ha ricevuto un aiuto oltre al cartello iniziale del passo.
+```json
+{ "objectiveId": "togliere-tensione", "kind": "stopped", "errorCode": "estinguente-conduttivo-su-tensione", "helpsTotal": 3 }
+```
+| Campo | Valori |
+|---|---|
+| `objectiveId` | Il passo in corso quando arriva l'aiuto |
+| `kind` | `simpler-text` (spiegazione più semplice), `gesture-shown` (gesto mostrato), `done-for-you` (passo fatto dalla guida), `explained` (sbaglio spiegato), `stopped` (gesto pericoloso fermato) |
+| `errorCode` | Facoltativo, per `explained` e `stopped`: un `errorCode` o uno `zoneId` del catalogo, oppure `uscita-anticipata` (non è nel catalogo) |
+| `helpsTotal` | Aiuti ricevuti finora nel tentativo, da 1. Cumulativo |
+
+### Che cosa cambia in un tentativo guidato
+- `error.committed`, `safety_distance.violated` e i `choice.made` con `correct: false` **non** si mandano: al loro posto c'è `help.given`.
+- `objective.completed` e i `choice.made` giusti si mandano come sempre, con `pointsAwarded` e `pointsTotal` a 0.
+- `scenario.ended` con `reason` `completed` ha `outcome` `null`; punti, `level`, `indicators.errors` e `indicators.criticalErrors` sono 0 e `sequenceRespected` è `true`.
 
 ## Avvio sul visore
 Il visore non ha un account e non conosce email o password (RNF-19). Si collega a una sessione così (RNF-11, RNF-12):
@@ -152,6 +172,7 @@ Il visore non ha un account e non conosce email o password (RNF-19). Si collega 
      "sessionToken": "<token opaco>",
      "scenarioId": "incendio-magazzino",
      "situationId": "ciabatta-imballaggi",
+     "guided": true,
      "privacyRequired": true,
      "privacyNoticeVersion": "2026-12-01",
      "lastSeq": 0,
@@ -159,6 +180,7 @@ Il visore non ha un account e non conosce email o password (RNF-19). Si collega 
    }
    ```
    - `situationId` (dalla 0.9, RF-37): la situazione da caricare, scelta dal formatore o estratta dal backend per "Casuale". È `null` solo se lo scenario non ha situazioni. Se il visore non la conosce (app più vecchia del catalogo), mostra "Questa situazione non è su questo visore" e chiede un nuovo codice, come per uno scenario sconosciuto.
+   - `guided` (dalla 0.12, RF-49): `true` se il formatore ha scelto di cominciare con la guida, altrimenti `false`. Vale per il primo tentativo; dalla scheda finale il partecipante può poi provare da solo o ripetere con la guida. **Se il campo manca, il visore non offre la guida.**
    - `lastSeq` e `lastAttemptNumber` (dalla 0.9): il `seq` più alto e il numero di tentativo più alto **già salvati dal backend** per questa sessione (0 se nessuno). Il visore riparte da `max(numero sul proprio disco, numero ricevuto) + 1`: così la numerazione non ricomincia da 1 quando la sessione continua su un altro visore o dopo aver cancellato i dati dell'app. Gli eventi ancora in coda sul visore il backend non li conosce: per questo vale il massimo dei due.
 4. Il visore conserva `sessionToken` su disco, insieme alla coda degli eventi, e lo manda in ogni chiamata nell'intestazione `Authorization: Bearer <sessionToken>`.
 
@@ -233,6 +255,8 @@ Vocabolario: profilo xAPI for Serious Games (xAPI-SG), `https://w3id.org/xapi/se
 | `safety_distance.violated` | accessed `https://w3id.org/xapi/seriousgames/verbs/accessed` | zona (zone) | `success: false` |
 | `scenario.ended` con `completed` | completed | scenario (serious-game) | vedi sotto |
 | `scenario.ended` con `completed` | passed `http://adlnet.gov/expapi/verbs/passed` se `outcome` è `passed`, altrimenti failed `http://adlnet.gov/expapi/verbs/failed` (fuori dal profilo) | scenario (serious-game) | vedi sotto |
+| `scenario.ended` con `completed`, tentativo guidato | solo completed | scenario (serious-game) | vedi [Tentativo guidato](#tentativo-guidato) |
+| `help.given` | — | — | Non inviato all'LRS: resta nel backend. |
 | `scenario.ended` interrotto | terminated `http://adlnet.gov/expapi/verbs/terminated` (fuori dal profilo) | scenario (serious-game) | `completion: false`, `duration` |
 
 IRI dei tipi di attività:
@@ -243,7 +267,7 @@ IRI dei tipi di attività:
 - errore-sicurezza (proprio, il profilo non ne ha uno): `https://questzero.it/xapi/activity-types/errore-sicurezza`
 
 ### Statement di fine scenario
-Un tentativo completato produce **due** statement sullo scenario, con lo stesso `result`:
+Un tentativo completato e non guidato produce **due** statement sullo scenario, con lo stesso `result`:
 1. `completed`: il profilo xAPI-SG lo usa per la fine del gioco.
 2. `passed` oppure `failed` (dalla 0.8): è il verbo che i gestionali e cmi5 leggono per sapere se il corso è superato. Molti LMS ignorano `completed` con `success`.
 
@@ -256,6 +280,11 @@ Un tentativo completato produce **due** statement sullo scenario, con lo stesso 
 - `result.extensions`: `errors`, `sequence-respected`, `level`, progress = 1.
 
 Il tentativo interrotto produce solo `terminated` (nessun esito).
+
+#### Tentativo guidato
+Dalla 0.12. È un allenamento: all'LRS arrivano solo `initialized` e poi `completed` oppure `terminated`, mai `passed`, `failed` o gli statement dei singoli eventi.
+- Tutti hanno `context.extensions` `https://questzero.it/xapi/ext/guided` = `true`.
+- Il `result` di `completed` ha solo `completion: true`, `duration` e l'estensione `https://questzero.it/xapi/ext/helps` = `helps`. Senza `success`, `score` ed errori.
 
 Esempio:
 ```json
@@ -357,4 +386,4 @@ Non arrivano più dal visore. I tentativi fatti con la 1.2.0 restano leggibili c
 `situations` (facoltativo, dalla 0.9, RF-37) elenca le situazioni dello scenario: `id` (minuscole, cifre e trattini, tutti diversi), `label` mostrata al formatore nel menu "Situazione", `description` facoltativa. Se manca o è vuoto, il formatore non sceglie nulla e `situationId` è `null`. "Casuale" estrae dall'elenco della versione più recente del catalogo, limitato alle situazioni previste dal corso della classe, se un suo modulo VR le elenca (RF-39). Gli `id` devono restare stabili tra versioni, come gli `errorCode`. Una situazione nuova si aggiunge pubblicando una nuova versione del catalogo, senza toccare backend e dashboard (RNF-14).
 
 ## Punti aperti
-- Errori critici (0.10): l'elenco va confermato da Francesco e poi dal docente dell'ente. Decisi in 0.7: chiusura della sessione (vedi Concetti) e LRS di prova (in locale SQL LRS di Yet Analytics in Docker, online LRS.io di Veracity, piano gratuito).
+- Nessuno sugli errori critici (0.10): l'elenco è deciso, con i motivi in `docs/scenari/copioni.md`, "Scelte fatte e perché". Decisi in 0.7: chiusura della sessione (vedi Concetti) e LRS di prova (in locale SQL LRS di Yet Analytics in Docker, online LRS.io di Veracity, piano gratuito).

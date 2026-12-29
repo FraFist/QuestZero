@@ -1,7 +1,7 @@
 // Test completo contro Supabase locale (serve `npm start` acceso): formatore, invito,
 // sessione, abbinamento del visore, invio eventi, tentativo, coda xAPI.
-// Requisiti: RF-11, RF-12, RF-14, RF-15, RF-20, RF-22, RNF-9, RNF-11, RNF-13, RNF-19.
-// Contratto: docs/eventi-xapi.md (bozza 0.5).
+// Requisiti: RF-11, RF-12, RF-14, RF-15, RF-20, RF-22, RF-50, RNF-9, RNF-11, RNF-13, RNF-19.
+// Contratto: docs/eventi-xapi.md (bozza 0.12).
 // Crea utenti di prova con nomi unici e li cancella alla fine.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
@@ -255,6 +255,36 @@ Deno.test({
           participant_code: participantCode, outcome: "passed",
           scenario_name: "Emergenza incendio in magazzino",
         }]);
+      });
+
+      await t.step("RF-50: partita guidata nella stessa sessione, in due pacchetti: niente esito, all'LRS solo inizio e fine", async () => {
+        const guidato = crypto.randomUUID();
+        const inizio = [
+          ev("scenario.started", { attemptNumber: 2, guided: true }, guidato),
+          ev("objective.completed", {
+            objectiveId: "dare-allarme", objectivesCompleted: 1, objectivesTotal: 1, pointsAwarded: 0, pointsTotal: 0,
+          }, guidato),
+          ev("help.given", { objectiveId: "dare-allarme", kind: "gesture-shown", helpsTotal: 1 }, guidato),
+        ];
+        const payload = {
+          reason: "completed", indicators: { errors: 0, criticalErrors: 0, completionTimeMs: 90000, sequenceRespected: true },
+          helps: 1, pointsTotal: 0, level: 0, objectivesCompleted: 1, objectivesTotal: 1,
+        };
+        assertEquals((await call("events", inizio, visore)).body.rejected, []);
+        // Un esito in un tentativo guidato è fuori contratto: il server lo sa dal tentativo già salvato.
+        const conEsito = await call("events", [ev("scenario.ended", { ...payload, outcome: "passed" }, guidato)], visore);
+        assert(conEsito.body.rejected[0].reason.startsWith("payload.outcome"));
+        seq -= 1;
+        const fine = ev("scenario.ended", { ...payload, outcome: null }, guidato);
+        assertEquals((await call("events", [fine], visore)).body, { accepted: [fine.eventId], rejected: [] });
+
+        const { data: a } = await trainer.from("attempt_overview")
+          .select("guided, helps_total, end_reason, outcome").eq("attempt_id", guidato).single();
+        assertEquals(a, { guided: true, helps_total: 1, end_reason: "completed", outcome: null });
+        const { data } = await admin.from("xapi_outbox").select("statement")
+          .in("event_id", [...inizio, fine].map((e) => e.eventId));
+        assertEquals(data!.map((r) => r.statement.verb.id.split("/").at(-1)).sort(), ["completed", "initialized"]);
+        assert(data!.every((r) => r.statement.context.extensions["https://questzero.it/xapi/ext/guided"] === true));
       });
 
       // --- Errori sull'intera richiesta (contratto 0.5) -----------------------------------

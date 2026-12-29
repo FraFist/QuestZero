@@ -27,7 +27,9 @@ export const critici = (catalogo) => [
  * Partita di una situazione: { eventi: [{ type, payload }], outcome, errori, critici }.
  * opzioni: variante (id), errori (codici da commettere, nel punto in cui la scelta sbagliata
  * esiste, altrimenti dopo il primo obiettivo), interrompi (dopo metà degli obiettivi),
- * tempoMs (tempo dichiarato), senzaCritici (visore vecchio: niente criticalErrors).
+ * tempoMs (tempo dichiarato), senzaCritici (visore vecchio: niente criticalErrors),
+ * guidata (contratto 0.12: gli errori diventano aiuti, niente punti né esito), aiuti (kind degli
+ * aiuti in più, uno per passo dall'inizio).
  */
 export function partita(catalogo, regia, situazioneId, opzioni = {}) {
   const base = regia.situazioni?.[situazioneId];
@@ -46,7 +48,9 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
 
   const zone = new Set(elenco(catalogo.zones).map((z) => z.id));
   const setCritici = new Set(critici(catalogo));
+  const guidata = Boolean(opzioni.guidata);
   const daCommettere = [...(opzioni.errori ?? [])];
+  const daAiutare = guidata ? [...(opzioni.aiuti ?? [])] : [];
   const stati = new Set([`situazione:${situazioneId}`, "fuoco-acceso", ...elenco(variante?.stati)]);
   if (variante) stati.add(`variante:${variante.id}`);
   if ((situazione.fuoco?.iniziale ?? 0) >= 1) stati.add("fuoco-generalizzato");
@@ -60,6 +64,7 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
   let punti = 0;
   let errori = 0;
   let nCritici = 0;
+  let nAiuti = 0;
   let percorso = Object.keys(situazione.percorsi)[0];
   const cambiaPercorso = (p) => {
     if (!p || p === percorso || !situazione.percorsi[p]) return;
@@ -76,7 +81,21 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
   const totale = () => new Set([...situazione.percorsi[percorso], ...fatti]).size;
   const emetti = (type, payload) => eventi.push({ type, payload });
 
+  function aiuta(kind, errorCode) {
+    nAiuti += 1;
+    emetti("help.given", {
+      objectiveId: daFare()[0] ?? fatti.at(-1) ?? situazione.percorsi[percorso][0],
+      kind, ...(errorCode ? { errorCode } : {}), helpsTotal: nAiuti,
+    });
+  }
+
   function sbaglia(codice, relatedChoiceId) {
+    if (guidata) {
+      // Nella guidata lo sbaglio è un aiuto: i critici li ferma la guida, gli altri li spiega.
+      daCommettere.splice(daCommettere.indexOf(codice), 1);
+      aiuta(setCritici.has(codice) ? "stopped" : "explained", codice);
+      return;
+    }
     errori += 1;
     if (setCritici.has(codice)) nCritici += 1;
     const critical = !opzioni.senzaCritici && setCritici.has(codice) ? { critical: true } : {};
@@ -91,11 +110,11 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
     const o = risolvi(regia.obiettivi[id] ?? {}, stati);
     fatti.push(id);
     stati.add(`fatto:${id}`);
-    punti += o.punti ?? 0;
+    if (!guidata) punti += o.punti ?? 0;
     applica(o);
     emetti("objective.completed", {
       objectiveId: id, objectivesCompleted: fatti.length, objectivesTotal: totale(),
-      pointsAwarded: o.punti ?? 0, pointsTotal: punti,
+      pointsAwarded: guidata ? 0 : (o.punti ?? 0), pointsTotal: punti,
     });
   }
 
@@ -105,10 +124,11 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
       .map(([oid, o]) => [oid, risolvi(o, stati)]);
 
   function scegli(id, optionId, o) {
-    if (o.corretta) punti += o.punti ?? 0;
+    if (guidata && !o.corretta) return sbaglia(o.errore);
+    if (o.corretta && !guidata) punti += o.punti ?? 0;
     emetti("choice.made", {
       choiceId: id, optionId, correct: Boolean(o.corretta),
-      pointsAwarded: o.corretta ? (o.punti ?? 0) : 0, pointsTotal: punti,
+      pointsAwarded: o.corretta && !guidata ? (o.punti ?? 0) : 0, pointsTotal: punti,
     });
     if (!o.corretta) sbaglia(o.errore, id);
     applica(o);
@@ -122,12 +142,14 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
     for (const [oid, o] of opzioniAperte(id)) {
       if (!o.corretta && o.errore && daCommettere.includes(o.errore)) {
         scegli(id, oid, o);
-        if (s.definitiva) { scelteFatte.add(id); inEntrata.delete(id); return; }
+        if (s.definitiva && !guidata) { scelteFatte.add(id); inEntrata.delete(id); return; }
       }
     }
     const giuste = opzioniAperte(id).filter(([, o]) => o.corretta);
     if (s.multipla) {
-      const saltane = s.seIncompleta && daCommettere.includes(s.seIncompleta) ? 1 : 0;
+      const incompleta = s.seIncompleta && daCommettere.includes(s.seIncompleta);
+      if (incompleta && guidata) sbaglia(s.seIncompleta); // la telefonata continua
+      const saltane = incompleta && !guidata ? 1 : 0;
       giuste.slice(saltane).forEach(([oid, o]) => scegli(id, oid, o));
       if (saltane) sbaglia(s.seIncompleta, id);
       scelteFatte.add(id);
@@ -178,6 +200,7 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
   function salta(id) {
     const codice = regia.obiettivi[id]?.seSaltato;
     if (!codice || !daCommettere.includes(codice)) return false;
+    if (guidata) { sbaglia(codice); return false; } // la guida lo spiega, poi il passo si fa
     if (regia.obiettivi[id].sequenza) sequenza = false;
     saltati.add(id);
     sbaglia(codice);
@@ -193,6 +216,7 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
   emetti("scenario.started", {
     attemptNumber: opzioni.tentativo ?? 1, clientVersion: "visore-finto",
     situationId: situazioneId, ...(variante ? { variantId: variante.id } : {}),
+    ...(guidata ? { guided: true } : {}),
   });
 
   const meta = Math.max(1, Math.ceil(situazione.percorsi[percorso].length / 2));
@@ -203,6 +227,7 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
     scelteLibere();
     const prossimo = daFare()[0];
     if (!prossimo) break;
+    if (daAiutare.length) aiuta(daAiutare.shift());
     if (salta(prossimo)) continue;
     // Un errore segnalato dalla scena (montacarichi, zona…) si commette verso la fine della prova;
     // quelli legati a una scelta o a un obiettivo ancora da fare aspettano il loro momento.
@@ -217,18 +242,19 @@ export function partita(catalogo, regia, situazioneId, opzioni = {}) {
     nCritici <= (criteri.maxCriticalErrors ?? 0) &&
     (sequenza || !criteri.sequenceRequired) &&
     tempo <= (criteri.maxCompletionTimeMs ?? Infinity);
-  const outcome = interrotto ? null : superato ? "passed" : "failed";
+  const outcome = interrotto || guidata ? null : superato ? "passed" : "failed";
   emetti("scenario.ended", {
     reason: interrotto ? "aborted_by_participant" : "completed",
     indicators: {
       errors: errori, completionTimeMs: tempo, sequenceRespected: sequenza,
       ...(opzioni.senzaCritici ? {} : { criticalErrors: nCritici }),
     },
+    ...(guidata ? { helps: nAiuti } : {}),
     outcome, pointsTotal: punti,
-    level: Math.max(0, elenco(situazione.livelli ?? regia.livelli).filter((l) => punti >= l).length),
+    level: guidata ? 0 : Math.max(0, elenco(situazione.livelli ?? regia.livelli).filter((l) => punti >= l).length),
     objectivesCompleted: fatti.length, objectivesTotal: totale(),
   });
-  return { eventi, outcome, errori, critici: nCritici, obiettivi: fatti };
+  return { eventi, outcome, errori, critici: nCritici, aiuti: nAiuti, obiettivi: fatti };
 }
 
 /** ID usati dagli eventi ma assenti dal catalogo (deve essere vuoto). */
@@ -238,6 +264,8 @@ export function idSconosciuti(catalogo, eventi) {
   const op = new Map(elenco(catalogo.choices).map((c) => [c.id, new Set(elenco(c.options).map(idOpzione))]));
   return eventi.flatMap(({ type, payload: p }) => {
     if (type === "objective.completed" && !ob.has(p.objectiveId)) return [`obiettivo ${p.objectiveId}`];
+    if (type === "help.given" && !ob.has(p.objectiveId)) return [`passo ${p.objectiveId}`];
+    if (type === "help.given" && p.errorCode && !er.has(p.errorCode) && !zo.has(p.errorCode)) return [`errore ${p.errorCode}`];
     if (type === "error.committed" && !er.has(p.errorCode)) return [`errore ${p.errorCode}`];
     if (type === "safety_distance.violated" && !zo.has(p.zoneId)) return [`zona ${p.zoneId}`];
     if (type === "choice.made" && !op.get(p.choiceId)?.has(p.optionId)) return [`scelta ${p.choiceId}/${p.optionId}`];

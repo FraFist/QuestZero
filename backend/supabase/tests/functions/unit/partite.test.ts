@@ -137,3 +137,21 @@ Deno.test("RF-37: i passi in \"senza\" non ci sono e la prova si completa lo ste
   const fine = p.eventi.at(-1)!.payload;
   assertEquals([p.outcome, fine.objectivesCompleted, fine.objectivesTotal], ["passed", 4, 4]);
 });
+
+Deno.test("RF-48, RF-50: nella partita guidata gli sbagli diventano aiuti, senza punti né esito", () => {
+  const p = partita(catalogo, regia, "presa", {
+    guidata: true, errori: ["schiuma-in-tensione", "chiamata-incompleta", "montacarichi"], aiuti: ["simpler-text", "done-for-you"],
+  });
+  assertEquals([p.outcome, p.errori, p.critici, p.aiuti], [null, 0, 0, 5]);
+  assertEquals(p.obiettivi, percorsi.intervento, "tutti i passi si fanno lo stesso");
+  assertEquals(p.eventi[0].payload.guided, true);
+  assert(!p.eventi.some((e) => e.type === "error.committed" || e.payload.correct === false));
+  assert(p.eventi.every((e) => (e.payload.pointsTotal ?? 0) === 0 && (e.payload.pointsAwarded ?? 0) === 0));
+  const aiuti = p.eventi.filter((e) => e.type === "help.given").map((e) => e.payload);
+  assertEquals(aiuti.map((a) => a.helpsTotal), [1, 2, 3, 4, 5]);
+  assertEquals(aiuti.find((a) => a.errorCode === "schiuma-in-tensione")?.kind, "stopped");
+  assertEquals(aiuti.find((a) => a.errorCode === "chiamata-incompleta")?.kind, "explained");
+  const fine = p.eventi.at(-1)!.payload;
+  assertEquals([fine.outcome, fine.helps, fine.level, fine.indicators.sequenceRespected], [null, 5, 0, true]);
+  assertEquals(idSconosciuti(catalogo, p.eventi), []);
+});

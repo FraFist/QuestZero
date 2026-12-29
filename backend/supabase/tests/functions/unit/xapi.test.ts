@@ -219,3 +219,31 @@ Deno.test("RNF-19: homePage dell'attore configurabile, il nome resta il codice",
     account: { homePage: "https://lms.azienda.example", name: "P-0042" },
   });
 });
+
+Deno.test("RF-50: un tentativo guidato manda solo initialized e completed, senza esito", () => {
+  const guidato = { ...ctx, guided: true };
+  const ext = { "https://questzero.it/xapi/ext/guided": true };
+  const [inizio, ...altri] = buildStatements(
+    event("scenario.started", { attemptNumber: 1, guided: true, situationId: "ciabatta" }), guidato);
+  assertEquals([inizio.verb.id, altri.length], [VERBS.initialized.id, 0]);
+  assertEquals(inizio.context.extensions, { ...ext, "https://questzero.it/xapi/ext/situation": "ciabatta" });
+
+  const indicators = { errors: 0, completionTimeMs: 412300, sequenceRespected: true };
+  const fine = { indicators, outcome: null, helps: 4, pointsTotal: 0, level: 0, objectivesCompleted: 5, objectivesTotal: 5 };
+  const completato = buildStatements(event("scenario.ended", { reason: "completed", ...fine }), guidato);
+  assertEquals(completato.map((s) => s.verb.id), [VERBS.completed.id]);
+  assertEquals(completato[0].context.extensions, ext);
+  assertEquals(completato[0].result, {
+    completion: true, duration: "PT6M52.3S", extensions: { "https://questzero.it/xapi/ext/helps": 4 },
+  });
+
+  const interrotto = buildStatements(event("scenario.ended", { reason: "aborted_by_participant", ...fine }), guidato);
+  assertEquals(interrotto.map((s) => s.verb.id), [VERBS.terminated.id]);
+  assertEquals(interrotto[0].context.extensions, ext);
+
+  for (const [type, payload] of [
+    ["objective.completed", { objectiveId: "a", objectivesCompleted: 1, objectivesTotal: 5, pointsAwarded: 0 }],
+    ["choice.made", { choiceId: "a", optionId: "b", correct: true }],
+    ["help.given", { objectiveId: "a", kind: "stopped", helpsTotal: 1 }],
+  ] as const) assertEquals(buildStatements(event(type, payload), guidato), [], type);
+});

@@ -221,7 +221,7 @@ select is(
 );
 select set_eq(
   $$ select jsonb_object_keys(valore::jsonb) from appunti where nome = 'risposta' $$,
-  array['sessionId', 'sessionToken', 'scenarioId', 'situationId', 'privacyRequired',
+  array['sessionId', 'sessionToken', 'scenarioId', 'situationId', 'guided', 'privacyRequired',
         'privacyNoticeVersion', 'lastSeq', 'lastAttemptNumber'],
   'RNF-19: la risposta non contiene dati del partecipante'
 );

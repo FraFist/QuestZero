@@ -4,7 +4,7 @@
 // Non richiede il login di Supabase (verify_jwt = false in config.toml): il visore si
 // identifica con il token ricevuto all'abbinamento.
 
-import { validateEvent, type VrEvent } from "../_shared/contract.ts";
+import { outcomeProblem, validateEvent, type VrEvent } from "../_shared/contract.ts";
 import { bearerToken, errorResponse, json, preflight, readJson } from "../_shared/http.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { buildStatements } from "../_shared/xapi.ts";
@@ -68,12 +68,22 @@ Deno.serve(async (req) => {
 
   // 5. Controllo di ogni evento secondo il contratto.
   const rejected: { eventId: string | null; reason: string }[] = [];
-  const valid: VrEvent[] = [];
+  const wellFormed: VrEvent[] = [];
   for (const item of raw) {
     const result = validateEvent(item);
-    if (result.ok) valid.push(result.event);
+    if (result.ok) wellFormed.push(result.event);
     else rejected.push({ eventId: result.eventId, reason: result.reason });
   }
+
+  // Tentativi guidati (RF-50): senza esito, e al sistema esterno arrivano solo come completati.
+  const guided = await loadGuidedAttempts(db, sessionId, wellFormed);
+  if (!guided) return errorResponse(500, "server_error", "Errore interno, riprova");
+  const isGuided = (event: VrEvent) => event.attemptId !== null && guided.has(event.attemptId.toLowerCase());
+  const valid = wellFormed.filter((event) => {
+    const reason = outcomeProblem(event, isGuided(event));
+    if (reason) rejected.push({ eventId: event.eventId, reason });
+    return reason === null;
+  });
 
   const scenarioNames = await loadScenarioNames(db, valid);
 
@@ -81,6 +91,7 @@ Deno.serve(async (req) => {
     event,
     statements: guest || !participantCode ? [] : buildStatements(event, {
       participantCode,
+      guided: isGuided(event),
       actorHomePage: Deno.env.get("XAPI_ACTOR_HOMEPAGE") ?? undefined,
       scenarioName: scenarioNames.get(`${event.scenarioId}@${event.scenarioVersion}`) ??
         scenarioNames.get(event.scenarioId),
@@ -104,6 +115,31 @@ Deno.serve(async (req) => {
 
   return json({ accepted, rejected });
 });
+
+// ID dei tentativi guidati citati dagli eventi: quelli già salvati e quelli che cominciano in
+// questa richiesta. null se il database non risponde: indovinare darebbe statement sbagliati.
+async function loadGuidedAttempts(
+  db: ReturnType<typeof adminClient>,
+  sessionId: string,
+  events: VrEvent[],
+): Promise<Set<string> | null> {
+  const { data, error } = await db
+    .from("attempts")
+    .select("id")
+    .eq("session_id", sessionId)
+    .eq("guided", true);
+  if (error) {
+    console.error("tentativi guidati:", error.message);
+    return null;
+  }
+  const guided = new Set((data ?? []).map((row) => row.id as string));
+  for (const event of events) {
+    if (event.type === "scenario.started" && event.payload.guided === true && event.attemptId) {
+      guided.add(event.attemptId.toLowerCase());
+    }
+  }
+  return guided;
+}
 
 // Nome di ogni scenario: per versione esatta e, in mancanza, dall'ultima versione pubblicata.
 async function loadScenarioNames(
