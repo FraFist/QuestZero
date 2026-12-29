@@ -324,13 +324,14 @@ class Mat:
 
 
 # materiali condivisi, non cotti: (colore, opacita', emissione)
-EXTRA = {"QZ_Vetro": ("#c8dcd8", .16, 0), "QZ_Spia_Verde": ("#27c95a", 1, 4), "QZ_Spia_Rossa": ("#ff2a1a", 1, 4), "QZ_Luce_Bianca": ("#ffffff", 1, 3)}
+EXTRA = {"QZ_Vetro": ("#c8dcd8", .16, 0), "QZ_Spia_Verde": ("#27c95a", 1, 4), "QZ_Spia_Rossa": ("#ff2a1a", 1, 4), "QZ_Luce_Bianca": ("#ffffff", 1, 3), "QZ_Specchio": ("#e3e8ea", 1, 0)}
 
 
 def extra(nome):
     if nome in bpy.data.materials: return bpy.data.materials[nome]
     c, al, em = EXTRA[nome]; m = bpy.data.materials.new(nome); m.use_nodes = True; p = m.node_tree.nodes["Principled BSDF"]
     p.inputs["Base Color"].default_value = srgb(c); p.inputs["Roughness"].default_value = .08; p.inputs["Alpha"].default_value = al
+    p.inputs["Metallic"].default_value = float(nome == "QZ_Specchio")
     p.inputs["Emission Color"].default_value = srgb(c); p.inputs["Emission Strength"].default_value = em * .35
     return m
 
@@ -521,7 +522,7 @@ def foto(a, viste=None, dim=(1100, 1100), campioni=None, nome="foto"):
         o.rotation_euler = (c - o.location).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(o); aggiunti.append(o)
     luce((-2.6, -2.6, 2.8), 190, 2.2); luce((3, -1.8, 1.2), 70, 2.5, (.93, .96, 1)); luce((.5, 3, 2.6), 130, 1.6)
     w = bpy.data.worlds.new("studio"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.62, .66, .70, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55; sc.world = w
-    bpy.ops.mesh.primitive_plane_add(size=600 * R, location=(c.x, c.y, mn.z - .0005)); pav = bpy.context.object; aggiunti.append(pav)
+    bpy.ops.mesh.primitive_plane_add(size=600 * R, location=(c.x, c.y, mn.z - .0005 - (4 * R if any(v['el'] < 0 for v in viste or []) else 0))); pav = bpy.context.object; aggiunti.append(pav)
     pm = bpy.data.materials.new("pav"); pm.use_nodes = True; pm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.42, .44, .46, 1); pm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .7; pav.data.materials.append(pm)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam; cam.data.clip_start = .005; aggiunti.append(cam)
     sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
@@ -534,6 +535,7 @@ def foto(a, viste=None, dim=(1100, 1100), campioni=None, nome="foto"):
         d = rr / math.sin(math.atan(18 / f)) * 1.02
         cam.location = t + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * d
         cam.rotation_euler = (t - cam.location).to_track_quat("-Z", "Y").to_euler()
+        for n, o_ in ((n, a.nodi[n]["ob"]) for n in v.get("nascondi", ())): o_.hide_render = True
         for n, (asse, g) in v.get("posa", {}).items(): a.nodi[n]["ob"].rotation_euler["xyz".index(asse)] = math.radians(g)
         p = os.path.join(a.dir, f"{a.nome}_{nome}{i + 1}.png"); sc.render.filepath = p; bpy.ops.render.render(write_still=True); out.append(p)
         for n in v.get("posa", {}): a.nodi[n]["ob"].rotation_euler = (0, 0, 0)

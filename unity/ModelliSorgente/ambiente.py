@@ -226,7 +226,8 @@ def tanica_pezzi(a, nodo, M, mat, tappo, et, peso=1.0):
     pz.append((tubo([(-.095, 0, h - .012), (-.088, 0, h + .024), (-.055, 0, h + .036), (.012, 0, h + .036), (.030, 0, h + .020), (.034, 0, h - .012)], .0135, 8, 9), mat))
     pz.append((cil(.030, .020, (.085, 0, h - .004), "z", 14), mat)); pz.append((tornio([(0, 0), (.031, 0), (.031, .020), (.029, .023), (0, .023)], (.085, 0, h + .010), "z", 14), tappo))
     for o, q in pz: a.add(nodo, trasforma(o, M), q, peso)
-    q = box((.19, .0008, .15), (0, 0, 0), 0); q.data.transform(M @ Matrix.Translation((0, -d / 2 - .0036, .165))); a.add(nodo, q, et, peso * 1.4); etichetta_uv(a.nodi[nodo]["pezzi"][-1], et, "solvente", .19, .15)
+    q = box((.19, .0008, .15), (0, 0, 0), 0); etichetta_uv(q, et, "solvente", .19, .15)   # prima l'etichetta, poi la rotazione: cosi' non si specchia
+    q.data.transform(M @ Matrix.Translation((0, -d / 2 - .0036, .165))); a.add(nodo, q, et, peso * 1.8)
 
 
 def taniche(stato="Integre"):
@@ -235,7 +236,7 @@ def taniche(stato="Integre"):
     pulisci(); a = Asset("Pallet_Taniche" + ("" if stato == "Integre" else "_" + stato), 2048); fu = FU((.2, -.4, .35), .7, .95) if bruc else {}
     a.nodo("Pallet"); pallet_pezzi(a, "Pallet", 0, 0, fu, .5)
     pl = Mat("plastica", "#2d5f9e", 0, .38, var=.05, usura=(.25, "#6f95c4", 0, .6), sporco=.4, grana=.15, scala_grana=500, **fu); tp = Mat("tappo", "#b3261a", 0, .4, sporco=.3, **fu)
-    ets = Mat("et", "#e6e6e0", 0, .45, var=.02, sporco=.2, **fu)
+    ets = Mat("et", "#ffffff", 0, .45, var=.02, sporco=.2, **fu)
     for lv in range(2):
         for i in range(4):
             for j in range(2):
@@ -276,7 +277,7 @@ def scaffale(bruc=False):
             a.add("Campata", spazza([(-.022, -.06), (.022, -.06), (.022, .06), (-.022, .06)], [(-L / 2, s * D / 2, z), (L / 2, s * D / 2, z)], su=(0, 0, 1)), ara, .6)
             for e in (-1, 1): a.add("Campata", box((.006, .066, .19), (e * (L / 2 - .001), s * D / 2, z), .001, 1), ara, .6); a.add("Campata", cil(.006, .008, (e * (L / 2 - .02), s * (D / 2 + .022), z + .03), "-y" if s < 0 else "y", 8), zinc, .6)
         for x in (-.9, -.3, .3, .9): a.add("Campata", box((.05, D - .04, .028), (x, 0, z + .040), .001, 1), zinc, .35)
-    port = Mat("portata", "#e6e6e0", 0, .45, sporco=.2, **fu)
+    port = Mat("portata", "#ffffff", 0, .45, sporco=.2, **fu)
     a.add("Campata", box((.26, .0016, .10), (-L / 2 + .30, -D / 2 - .0232, 1.70), 0), port, 1.6); etichetta_uv(a.nodi["Campata"]["pezzi"][-1], port, "portata", .26, .10)
     for i, z in enumerate((.225, 1.765, 3.215)):
         for j, x in enumerate((-.65, .65)): a.punto(f"Pallet_{i}{j}", (x, 0, z), None, "Campata")
