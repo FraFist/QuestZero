@@ -97,7 +97,7 @@ namespace QuestZero.Vr
             braccio.localRotation = Quaternion.RotateTowards(braccio.localRotation, teso, 150 * Time.deltaTime);
             if (_consegnata || planimetria.Spostato < 0.1f || Vector3.Distance(planimetria.GetComponent<Collider>().ClosestPoint(mano.position), mano.position) > Consegna) return;
             _consegnata = true;
-            planimetria.Consegna(mano);
+            planimetria.Consegna(mano, Quaternion.Euler(20, 0, 0)); // la tiene davanti a sé e la legge
             Incendio.Completa("informare-vigili-del-fuoco");
         }
     }

@@ -42,7 +42,7 @@ namespace QuestZero.Vr
         public void Rimetti() => Fissa(Presa == null ? null : _padre, _posto, _giro, true);
 
         /// <summary>Lo prende qualcun altro: esce di mano e resta lì.</summary>
-        public void Consegna(Transform a) => Fissa(a, Vector3.zero, Quaternion.identity, false);
+        public void Consegna(Transform a, Quaternion giro) => Fissa(a, Vector3.zero, giro, false);
 
         void Fissa(Transform padre, Vector3 posto, Quaternion giro, bool prendibile)
         {

@@ -1,0 +1,43 @@
+using UnityEngine;
+
+namespace QuestZero.Vr
+{
+    /// <summary>Ciabatta e scatole di un posto. Se l'incendio parte da qui, sotto le fiamme diventano resti bruciati (RF-2).</summary>
+    public sealed class OggettoBruciabile : ParteIncendio
+    {
+        const float Dopo = 8; // secondi: quando le fiamme coprono già tutto
+
+        [SerializeField] string sigla;
+        [SerializeField] GameObject intero, bruciato;
+
+        float _brucia;
+
+        public bool Bruciato => bruciato.activeSelf;
+
+        protected override void Ripristina()
+        {
+            _brucia = 0;
+            Mostra(false);
+        }
+
+        void Update()
+        {
+            var g = Incendio.Gestore;
+            if (Bruciato || !g.InCorso) return;
+            if (!g.FuocoAcceso)
+            {
+                if (_brucia > 0) Mostra(true); // spento in fretta: il segno resta comunque
+                return;
+            }
+            if (!g.Motore.Variante.Punti.TryGetValue("innesco", out var dove) || dove != sigla) return;
+            _brucia += Time.deltaTime;
+            if (_brucia >= Dopo) Mostra(true);
+        }
+
+        void Mostra(bool resti)
+        {
+            intero.SetActive(!resti);
+            bruciato.SetActive(resti);
+        }
+    }
+}
