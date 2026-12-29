@@ -302,7 +302,8 @@ class Mat:
             q = math_("ADD", vd.outputs["Value"], math_("MULTIPLY", math_("SUBTRACT", noise(14, 8, .7), .5), fuliggine[1] * 1.3))
             k = math_("MULTIPLY", rampa(q, fuliggine[1] * 1.15, fuliggine[1] * .55), fuliggine[2], clamp=True)
             bordo = math_("MULTIPLY", rampa(q, fuliggine[1] * 1.7, fuliggine[1] * .9), .75 * fuliggine[2], clamp=True)
-            col = mix(bordo, col, srgb("#4a2c14")); col = mix(k, col, srgb("#0d0b0a")); 
+            col = mix(bordo, col, srgb("#4a2c14")); col.node.blend_type = "DARKEN"  # scurisce e basta: i sacchi neri non diventano marroni
+            col = mix(k, col, srgb("#0d0b0a")); 
             ruv = math_("ADD", math_("MULTIPLY", ruv, math_("SUBTRACT", 1, k)), math_("MULTIPLY", k, .95)); met = math_("MULTIPLY", met, math_("SUBTRACT", 1, k))
         s.col = col
         if isinstance(met, (int, float)): v = N("ShaderNodeValue"); v.outputs[0].default_value = met; met = v.outputs[0]
