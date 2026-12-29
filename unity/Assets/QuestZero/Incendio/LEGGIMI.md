@@ -1,0 +1,51 @@
+# Fuoco, fumo, estintori e naspo
+
+Il motore dello scenario decide quanto cresce il fuoco e che cosa è un errore. Questi componenti mostrano lo stato e riferiscono il getto, attraverso `ILogicaFuoco` e `GestoreScenario`, che trovano da soli: niente da collegare a mano.
+
+## Montaggio
+1. Menu **QuestZero > Incendio > Crea materiali e prefab** (o `-executeMethod QuestZero.Vr.EditorTools.IncendioEditor.Crea`). Crea `Incendio/Materiali` e `Incendio/Prefab`. Se nel progetto ci sono i modelli `Estintore_Polvere`, `Estintore_CO2`, `Estintore_Schiuma` e `Naspo` usa quelli, altrimenti forme provvisorie. Si rilancia quando arrivano i modelli: i prefab già in scena si aggiornano.
+2. Sotto l'oggetto `ambiente` del gestore metti **un** `Effetti_Incendio`: contiene i cinque fuochi, l'arco elettrico, il velo sulla vista e le conseguenze degli errori.
+   - `SceltaFuoco > punti`: il padre degli oggetti vuoti chiamati con le sigle (`BI1`, `RF1`, `SA5`, `MT1`, `QZ1`…), figli diretti. A ogni tentativo il fuoco giusto va sul punto `innesco` della variante. Il punto sta a terra; per `QZ1` e `QZ2` sul bordo basso del quadro.
+   - `ConseguenzeIncendio > uscite`: oggetti vuoti chiamati `U1`…`U7`. Senza, l'errore `via-di-fuga-non-garantita` non scatta.
+   - `ConseguenzeIncendio > fumo`: il `Fumo_Zona` della zona dove brucia.
+3. **Fumo**: `Fumo_Zona` nella zona dell'incendio, regolando il BoxCollider (il lato alto è il soffitto). Per la zona oltre la porta tagliafuoco un secondo `Fumo_Zona` con `da` = il primo: il fumo passa finché non si completa `chiudere-porte`. `Fumo_Uscita` sull'uscita invasa. In `zona` si può mettere la `ZonaPericolo`: si accende quando il fumo arriva ad altezza d'uomo.
+4. **Estintori** e **Naspo**: nelle postazioni, fronte -Z verso la stanza. Il naspo ha l'origine sul muro, l'estintore alla base.
+5. Sul collega: `PersonaColpibile` più un collider non trigger. L'evento `Colpita` serve a chi lo anima.
+6. Togli `EffettiMagazzino` dalla scena: muoverebbe un secondo fuoco.
+
+La nebbia di Unity viene accesa solo quando c'è fumo. In `GraphicsSettings` resta compilata la sola variante Exponential Squared: senza, nell'APK il fumo non ridurrebbe la vista.
+
+## Comandi (RNF-7)
+- Tasto laterale: si impugna l'estintore o la lancia. Con l'altra mano, da vicino, si sfila la spina, si apre la valvola o si dirige la lancia.
+- Grilletto della mano che impugna: esce il getto. Con la spina inserita o la valvola chiusa non esce nulla.
+
+## Che cosa accende ogni effetto
+| Codice, stato o passo | Che cosa si vede |
+|---|---|
+| `tensione` | Scintille dall'impianto ogni 1,2–3 s, anche a fiamme spente |
+| `estinguente-conduttivo-su-tensione` | Arco azzurro sul getto, scintille forti, vampata, vibrazione, vista scura per 0,6 s |
+| `acqua-su-liquido-infiammabile`, naspo sul solvente | Vampata; la pozza si allarga e prende fuoco verso chi spruzza |
+| `liquido-proiettato` | Gocce accese e 4 piccoli fuochi intorno |
+| `estinguente-non-adatto` con CO2, `fuoco-braci` | Fiamme basse, braci rosse, poi il fuoco riparte (lo decide il motore) |
+| `getto-non-alla-base` | Il getto attraversa le fiamme; niente vapore, il fuoco non cambia |
+| `via-di-fuga-non-garantita` | Fiamme verso l'uscita più vicina, fumo più basso |
+| `fuoco-generalizzato-affrontato` | Il fumo scende fino a 1,2 m |
+| `valutazione-sbagliata` | Vampata, fumo più basso |
+| `spegnimento-non-verificato` | Il fuoco riparte |
+| `rientro-prima-cessato-allarme` | Vista scura per 4 s |
+| `getto-su-persona` | Segnalato quando il getto tocca il collega |
+| `chiudere-porte` | Il fumo non passa più |
+| `spegnere-incendio`, `verificare-spegnimento` | Fumo chiaro e braci; dopo 3 s a guardarle si spengono e il passo è fatto |
+
+## Peso e sicurezza
+- Particelle al massimo: fuoco 152 (36 fiamme, 36 fumo, 40 braci, 40 scintille); ogni mezzo 60 in volo, 40 depositate, 16 di vapore. Un fuoco e un getto insieme: 268.
+- Una luce in tempo reale, senza ombre. Varia dell'8%, sotto un'onda al secondo. Scariche al massimo 2 al secondo (RNF-17).
+- Il fumo di zona è una lastra sola più la nebbia.
+- Nessuna posizione esce dal visore (RNF-13).
+
+## Texture e suoni
+Tutti generati da `unity/Strumenti/genera_effetti.py`: nessun file di terzi, nessuna licenza da citare.
+
+## Prove
+- `MiraTests`: calcoli di mira, distanza, via di fuga e fumo.
+- `IncendioTests` (Play Mode, solo nell'editor): spina, carica, valvola, tubo, crescita e spegnimento. Salva le foto in `unity/Temp/incendio`.
