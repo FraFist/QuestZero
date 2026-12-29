@@ -145,7 +145,7 @@ def transpallet():
         a.add("Telaio", tubo([(x, .20, .045), (x, 1.0, .040)], .010, 8, liscio=False), m["nero"], .5)
     a.add("Telaio", lastra([(-.27, .035), (.27, .035), (.27, .10), (.17, .155), (.10, .34), (.075, .37), (-.075, .37), (-.10, .34), (-.17, .155), (-.27, .10)], .012, (0, .150, 0), r=.003, seg=2), gial, .8)
     for s in (-1, 1): a.add("Telaio", lastra([(.02, .12), (.145, .06), (.145, .34), (.10, .36)], .010, (s * .085 - .005, 0, 0), "x", r=.002), gial, .7)
-    a.add("Telaio", box((.17, .10, .012), (0, .10, .365), .003, 1), gial, .7); adesivo(a, "Telaio", "trans_portata", .15, .04, (0, .1370, .225), peso=2.4)
+    a.add("Telaio", box((.17, .10, .012), (0, .10, .365), .003, 1), gial, .7); adesivo(a, "Telaio", "trans_portata", .15, .04, (0, .1512, .250), giro=180, peso=2.4)
     a.nodo("Sterzo", (0, 0, .10), "Telaio")   # gira attorno alla verticale insieme al timone
     for s in (-1, 1): ruota(a, "Sterzo", s * .048, 0, .10, .10, .050, gom, m["acc"])
     a.add("Sterzo", cil(.012, .17, (-.085, 0, .10), "x", 12), m["acc"], .6); a.add("Sterzo", box((.030, .075, .16), (0, 0, .16), .006, 2), ros, .7); a.add("Sterzo", cil(.042, .13, (0, .012, .215), "z", 24, .005), ros, .8); a.add("Sterzo", cil(.018, .05, (0, .012, .335), "z", 18), cro, .8)
@@ -221,7 +221,7 @@ def avvolto(k=0):
     o = qz._obj(bm, uv_fatta=True); a.add("Pallet", o, film, .8)
     from imballaggi import mat_cartone
     a.add("Pallet", box((1.0, .64, .02), (0, 0, .120 + H - .010), 0), mat_cartone(0), .8)
-    adesivo(a, "Pallet", "cartone_et1", .20, .14, (.24, -.401, .74 if k else .80), giro=0, peso=1.6); a.punto("Fuoco", (.15, -.38, .5), (0, 0, 1), "Pallet")
+    adesivo(a, "Pallet", "cartone_et1", .20, .14, (.24, -.3925 - .0025 * k, .74 if k else .80), giro=0, peso=1.6); a.punto("Fuoco", (.15, -.38, .5), (0, 0, 1), "Pallet")
     a.tutto(lontano=.25, ao_dist=.2, viste=[dict(az=-28, el=16)])
 
 
@@ -238,7 +238,7 @@ def cassette():
                 for q in (-.21, -.12, .12, .21): P(box((.010, .376, .180), (q, 0, .10), .002, 1), .5)
                 for q in (-1, 1): P(box((.576, .010, .180), (0, q * .11, .10), .002, 1), .5)
                 P(box((.13, .012, .040), (0, -.187, .165), .005, 2)); P(box((.578, .378, .016), (0, 0, .267), .005, 2))
-                if R.random() < .6: q = Mat("cart%d%d" % (lv, len(a.mats)), "#ffffff", 0, .5, var=.02, sporco=.15); o = box((.15, .0012, .055), (0, 0, 0), 0); etichetta_uv(o, q, et, .15, .055); o.data.transform(M @ T((0, -.1925, .075))); a.add("Pallet", o, q, 1.2)
+                if R.random() < .6: q = Mat("cart%d%d" % (lv, len(a.mats)), "#ffffff", 0, .5, var=.02, sporco=.15); o = box((.15, .0012, .055), (0, 0, 0), 0); etichetta_uv(o, q, et, .15, .055); o.data.transform(M @ T((0, -.1925, .075))); a.add("Pallet", o, q, 2.4)
     a.punto("Fuoco", (.15, -.38, .5), (0, 0, 1), "Pallet"); a.tutto(lontano=.35, ao_dist=.2, viste=[dict(az=-28, el=18)])
 
 
@@ -263,7 +263,7 @@ def gabbia():
     fil = Mat("film", "#b9bcb8", 0, .22, var=.12, scala_var=8, sporco=.25, grana=.3, scala_grana=60)
     for i, (px, py, pz, r) in enumerate(((.17, -.14, .37, .17), (.19, .15, .35, .16), (.13, .02, .56, .16))):
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r)
-        for v in bm.verts: c = v.co.copy() / r; v.co *= 1 + .10 * math.sin(c.x * 9 + i) * math.sin(c.y * 8) + .07 * abs(math.sin(c.z * 14 + c.x * 7 + i)) - .05 * abs(math.sin(c.y * 19 + c.z * 5)); v.co.z *= .92
+        for v in bm.verts: c = v.co.copy() / r; v.co *= 1 + .09 * math.sin(c.x * 4 + i) * math.sin(c.y * 4 + 1) + .030 * abs(math.sin(c.z * 9 + c.x * 5 + i)) - .022 * abs(math.sin(c.y * 11 + c.z * 4 + 2 * i)); v.co.z *= .92
         o = qz._obj(bm); o.data.transform(T((px, py, pz))); a.add("Contenitore", o, fil, .6)
     a.tutto(lontano=.35, ao_dist=.15, viste=[dict(az=-28, el=14)])
 
