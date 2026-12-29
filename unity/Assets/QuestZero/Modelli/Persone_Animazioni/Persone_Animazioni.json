@@ -1,0 +1,122 @@
+[
+ {
+  "nome": "Fermo",
+  "ciclica": true,
+  "secondi": 4.0,
+  "fotogrammi": 121,
+  "velocita_m_s": 0.0,
+  "origine": "CMU 77_02"
+ },
+ {
+  "nome": "Disorientato",
+  "ciclica": true,
+  "secondi": 6.0,
+  "fotogrammi": 181,
+  "velocita_m_s": 0.0,
+  "origine": "posa CMU 77_02, gesti nostri"
+ },
+ {
+  "nome": "Agitato",
+  "ciclica": true,
+  "secondi": 3.5,
+  "fotogrammi": 106,
+  "velocita_m_s": 0.0,
+  "origine": "CMU 79_73"
+ },
+ {
+  "nome": "Annuisce",
+  "ciclica": false,
+  "secondi": 2.37,
+  "fotogrammi": 72,
+  "velocita_m_s": 0.0,
+  "origine": "posa CMU 77_02, gesti nostri"
+ },
+ {
+  "nome": "Cammina",
+  "ciclica": true,
+  "secondi": 1.13,
+  "fotogrammi": 35,
+  "velocita_m_s": 1.3,
+  "origine": "CMU 35_01"
+ },
+ {
+  "nome": "Corri",
+  "ciclica": true,
+  "secondi": 0.73,
+  "fotogrammi": 23,
+  "velocita_m_s": 3.17,
+  "origine": "CMU 35_17"
+ },
+ {
+  "nome": "CamminaBasso",
+  "ciclica": true,
+  "secondi": 1.13,
+  "fotogrammi": 35,
+  "velocita_m_s": 1.1,
+  "origine": "passo CMU 35_01, postura nostra"
+ },
+ {
+  "nome": "ChiedeAiuto",
+  "ciclica": true,
+  "secondi": 3.0,
+  "fotogrammi": 91,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ },
+ {
+  "nome": "Saluta",
+  "ciclica": false,
+  "secondi": 2.57,
+  "fotogrammi": 78,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ },
+ {
+  "nome": "CopreViso",
+  "ciclica": false,
+  "secondi": 2.47,
+  "fotogrammi": 75,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ },
+ {
+  "nome": "SiGuardaIntorno",
+  "ciclica": true,
+  "secondi": 5.5,
+  "fotogrammi": 166,
+  "velocita_m_s": 0.0,
+  "origine": "posa CMU 77_02, gesti nostri"
+ },
+ {
+  "nome": "TendeMano",
+  "ciclica": true,
+  "secondi": 4.0,
+  "fotogrammi": 121,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ },
+ {
+  "nome": "GuardaPlanimetria",
+  "ciclica": true,
+  "secondi": 4.0,
+  "fotogrammi": 121,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ },
+ {
+  "nome": "CennoSquadra",
+  "ciclica": false,
+  "secondi": 2.37,
+  "fotogrammi": 72,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ },
+ {
+  "nome": "Indica",
+  "ciclica": true,
+  "secondi": 3.0,
+  "fotogrammi": 91,
+  "velocita_m_s": 0.0,
+  "origine": "gesti nostri"
+ }
+]
