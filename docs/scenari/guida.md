@@ -1,6 +1,6 @@
 # Modalità guidata
 
-La partita con i cartelli, per chi non ha mai seguito un corso. Piano approvato da Francesco il 29/12/2026, **senza voce**: [piano](https://claude.ai/artifact/KtTornPgahtnjZeaU2xsgM). I testi stanno in `unity/Assets/QuestZero/Scenari/incendio-magazzino.guida.json`; vanno rivisti dal docente come gli altri (D2).
+La partita con i cartelli, per chi non ha mai seguito un corso. Piano approvato da Francesco il 29/12/2026, **senza voce**: [piano](https://claude.ai/artifact/KtTornPgahtnjZeaU2xsgM). I testi stanno in `unity/Assets/QuestZero/Scenari/incendio-magazzino.guida.json`; seguono la dispensa del corso, ma nessun docente li ha rivisti. Tempi, distanze fuori dalla dispensa, tabellone e planimetria sono scelte di gioco: i cartelli non le presentano come regole.
 
 Stato: testi, regole e contratto pronti. I [requisiti](#requisiti-da-aggiungere) vanno ancora copiati in `docs/requisiti.md`, nel ramo del sito.
 
@@ -42,7 +42,7 @@ Se si prende un mezzo diverso ma adatto, la guida lo accetta: cartello della sic
 I `casi` cambiano solo i campi che scrivono, gli altri restano quelli del cartello. Vince il primo caso valido.
 
 ## Aiuti che crescono
-I tempi sono in `tempi` (secondi) e ripartono a ogni cartello. Il conto si ferma mentre si va nella direzione giusta, si tiene in mano l'oggetto giusto, si spruzza o si è al telefono.
+I tempi sono in `tempi` (secondi) e ripartono a ogni cartello. Il conto si ferma mentre si va nella direzione giusta, si tiene in mano l'oggetto giusto, si spruzza, si è al telefono o la nuvola di polvere copre la vista.
 
 | Quando | Cosa compare |
 |---|---|

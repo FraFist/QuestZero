@@ -61,7 +61,7 @@
         ] }
     ],
     "verificare-spegnimento": [
-      { "id": "guarda-braci", "testo": "Resta qui e guarda il punto spento.", "perche": "Se sono rimaste braci, il fuoco può ripartire.", "semplice": "Fermati vicino al punto illuminato e guardalo per qualche secondo.", "comando": null, "evidenzia": "punto-spento" }
+      { "id": "guarda-braci", "testo": "Resta qui e guarda il punto spento.", "perche": "Se sono rimaste braci, il fuoco può ripartire.", "semplice": "Se c'è polvere nell'aria, aspetta che si diradi. Poi guarda il punto illuminato per qualche secondo.", "comando": null, "evidenzia": "punto-spento" }
     ],
     "assistere-collega": [
       { "id": "tocca-spalla", "testo": "Tocca la spalla del tuo collega.", "perche": "È spaventato e da solo non esce.", "semplice": "Segui le frecce, avvicinati e appoggia la mano sulla sua spalla.", "comando": "Basta avvicinare la mano", "evidenzia": "collega",
