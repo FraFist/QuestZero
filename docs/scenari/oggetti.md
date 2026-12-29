@@ -6,14 +6,14 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 
 | Oggetto | Pezzi separati che si muovono | Dove | Passo o scelta | Priorità |
 |---|---|---|---|---|
-| Estintore a polvere, 6 kg, rosso, con manometro | Spina, leva, tubo con ugello | PE1–PE7 | `raggiungere-estintore`, `preparare-mezzo`, opzione `polvere` | 1 |
-| Estintore a CO2, rosso, ogiva grigia, cono diffusore con impugnatura, **senza manometro** | Spina, leva, cono | PE1–PE7 | come sopra, opzione `co2` | 1 |
-| Estintore a schiuma, rosso, con manometro ed etichetta «non utilizzare su apparecchiature elettriche sotto tensione» | Spina, leva, tubo con ugello | PE2–PE5 | come sopra, opzione `schiuma` | 1 |
+| Estintore a polvere, 6 kg, rosso, con manometro | Spina, leva, tubo con ugello | PE1–PE10 | `raggiungere-estintore`, `preparare-mezzo`, opzione `polvere` | 1 |
+| Estintore a CO2, rosso, ogiva grigia, cono diffusore con impugnatura, **senza manometro** | Spina, leva, cono | PE1, PE3, PE5, PE6, PE9, PE10 | come sopra, opzione `co2` | 1 |
+| Estintore a schiuma, rosso, con manometro ed etichetta «non utilizzare su apparecchiature elettriche sotto tensione» | Spina, leva, tubo con ugello | PE2, PE4, PE8 | come sopra, opzione `schiuma` | 1 |
 | Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
 | Telefono aziendale con tastiera a numeri, tasto verde e tasto rosso | Tasti; dopo la risposta lo schermo mostra le sei frasi del corso | Alla cintura; si tiene in una mano o si mette in vivavoce e si riaggancia alla cintura | `chiamare-soccorsi` | 1 |
-| Porta tagliafuoco a un'anta | Anta, maniglione, elettromagnete a parete, pulsante a muro, cuneo (solo se è `portaBloccata`). Adesivo: «Porta tagliafuoco a chiusura automatica. Non bloccare» | PT1 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
+| Porta tagliafuoco a due ante | Due ante, maniglioni, un elettromagnete a parete per anta, pulsante a muro, cuneo (solo se è `portaBloccata`). Adesivo: «Porta tagliafuoco a chiusura automatica. Non bloccare» | PT1 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
 | Serranda tagliafuoco | Telo avvolgibile che scende, pulsante a muro, scatoloni sotto (solo se è `portaBloccata`). Stesso adesivo, sul montante | PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 2 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
 | Naspo in cassetta rossa | Sportello, valvola, bobina che gira, tubo, lancia | N1, N2 | `preparare-mezzo`, opzione `naspo` | 2 |
@@ -112,12 +112,30 @@ Coordinate in metri dalla pianta Rev07: x verso est, d verso sud, piano terra. I
 | C5 | Nella ricarica carrelli (**nuovo**) | 24,2 | 5,4 |
 | C6 | Nella corsia fra SA3 e SA4 (**nuovo**) | 17,2 | 20 |
 
-**Da aggiungere alla scena:** banchi BE e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
+**Da aggiungere alla scena:** postazioni PE8, PE9 e PE10, banchi BE e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
+
+### Gli estintori
+Al massimo due tipi per postazione, scelti per ciò che c'è vicino, come chiede il corso (D2: estintori adatti vicino ai rischi speciali). Studio e fonti: `rush-vr/estintori/proposta-estintori.md` nella cartella condivisa. Disposizione nostra (N).
+
+| Postazione | Estintori | Perché | x | d |
+|---|---|---|---|---|
+| PE1 | Polvere, CO2 | Quadro generale | 1,2 | 12,2 |
+| PE2 | Polvere, schiuma | Taniche MT1; la più vicina agli imballaggi | 14 | 12,2 |
+| PE3 | Polvere, CO2 | Quadro QZ1 | 1,3 | 33,6 |
+| PE4 | Polvere, schiuma | Taniche MT2, cartone RF2 | 28 | 16 |
+| PE5 | Polvere, CO2 | Quadro QZ2 | 33,6 | 33,6 |
+| PE6, soppalco | Polvere, CO2 | Computer dell'ufficio | 7,9 | 6,6 |
+| PE7, soppalco | Polvere | Nessun quadro vicino | 28,1 | 9 |
+| PE8 (**nuova**), muro sud | Polvere, schiuma | Taniche MT3, cartone RF1 | 16 | 34,3 |
+| PE9 (**nuova**), muro est vicino a U2 | Polvere, CO2 | Quadro del montacarichi, banco ricevimento | 34,3 | 11,57 |
+| PE10 (**nuova**), muro ovest della ricarica | Polvere, CO2 | Ricarica carrelli | 18 | 2,2 |
+
+PE8 e PE9 sono spostate di poco rispetto alla mappa dello studio: lì stavano a 3 metri dalle taniche e a meno di 2 dal banco ricevimento, e in quegli incendi si sarebbe dovuto prendere l'estintore accanto alle fiamme. Al piano terra c'è sempre una postazione entro 16 metri a piedi (il corso dice circa 15). Il punto più lontano è il fondo del passaggio dietro la scala est.
 
 ### Le varianti
-Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette il fuoco in `innesco`, il collega in `collega`, il fumo in `uscitaInvasa`. I quattro pericoli del giro sono `multipresa` (la sola ciabatta sovraccarica), `rifiuti` (il cumulo che ostacola il passaggio), `portaBloccata` (la porta con il cuneo) ed `estintoreCoperto` (la postazione con scatole davanti). Gli altri cumuli restano al loro posto, fuori dal passaggio. Il contenuto delle postazioni è in `postazioni`.
+Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette il fuoco in `innesco`, il collega in `collega`, il fumo in `uscitaInvasa`. I quattro pericoli del giro sono `multipresa` (la sola ciabatta sovraccarica), `rifiuti` (il cumulo che ostacola il passaggio), `portaBloccata` (la porta con il cuneo) ed `estintoreCoperto` (la postazione con scatole davanti). Gli altri cumuli restano al loro posto, fuori dal passaggio. Il contenuto delle postazioni è in `postazioni`. `estintori` è la postazione più vicina che ha il mezzo migliore per quell'incendio: per il solvente, per esempio, quella con la schiuma. Vanno bene anche le altre: la polvere c'è ovunque.
 
-| Variante | Fuoco | Collega | Porta da chiudere | Uscita piena di fumo | Estintori vicini | Naspo |
+| Variante | Fuoco | Collega | Porta da chiudere | Uscita piena di fumo | Estintori adatti più vicini | Naspo |
 |---|---|---|---|---|---|---|
 | `banco-1` | BI1 | C1 | PT1 | nessuna | PE2 | - |
 | `banco-1-ricarica` | BI1 | C5 | PT1 | U5 | PE2 | - |
@@ -129,13 +147,13 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `banco-operativo-ricarica` | OP | C5 | nessuna | nessuna | PE1 | - |
 | `etichette-corsia` | BE | C2 | nessuna | nessuna | PE2 | - |
 | `etichette-imballaggi` | BE | C1 | PT1 | nessuna | PE2 | - |
-| `ricevimento-uscita` | BR | C3 | nessuna | U2 | PE4 | - |
-| `ricevimento-corsia` | BR | C6 | nessuna | U2 | PE4 | - |
-| `uscita-sud` | RF1 | C2 | nessuna | U3 | PE3 | N1 |
-| `uscita-sud-corsia` | RF1 | C6 | nessuna | U3 | PE3 | N1 |
+| `ricevimento-uscita` | BR | C3 | nessuna | U2 | PE9 | - |
+| `ricevimento-corsia` | BR | C6 | nessuna | U2 | PE9 | - |
+| `uscita-sud` | RF1 | C2 | nessuna | U3 | PE8 | N1 |
+| `uscita-sud-corsia` | RF1 | C6 | nessuna | U3 | PE8 | N1 |
 | `uscita-est` | RF2 | C3 | nessuna | U2 | PE4 | N2 |
 | `uscita-est-corsia` | RF2 | C6 | nessuna | U2 | PE4 | N2 |
-| `uscita-sud-imballaggi` | RF1 | C1 | nessuna | U3 | PE3 | N1 |
+| `uscita-sud-imballaggi` | RF1 | C1 | nessuna | U3 | PE8 | N1 |
 | `uscita-est-ricarica` | RF2 | C5 | nessuna | U2 | PE4 | N2 |
 | `uscita-sud-est-ovest` | RF4 | C2 | nessuna | U4 | PE5 | N2 |
 | `uscita-sud-est-corsia` | RF4 | C6 | nessuna | U4 | PE5 | N2 |
@@ -158,18 +176,18 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 | `merci-est` | MT2 | C1 | PT1 | nessuna | PE4 | - |
 | `merci-est-corsia` | MT2 | C6 | nessuna | U2 | PE4 | - |
 | `merci-est-uscita` | MT2 | C3 | nessuna | U2 | PE4 | - |
-| `portone` | MT3 | C1 | PT1 | nessuna | PE5 | - |
-| `portone-ricarica` | MT3 | C5 | PT2 | nessuna | PE5 | - |
-| `portone-corsia` | MT3 | C6 | nessuna | nessuna | PE5 | - |
+| `portone` | MT3 | C1 | PT1 | nessuna | PE8 | - |
+| `portone-ricarica` | MT3 | C5 | PT2 | nessuna | PE8 | - |
+| `portone-corsia` | MT3 | C6 | nessuna | nessuna | PE8 | - |
 | `quadro-ovest` | QZ1 | C2 | nessuna | nessuna | PE3 | - |
 | `quadro-ovest-corsia` | QZ1 | C6 | nessuna | nessuna | PE3 | - |
 | `quadro-est` | QZ2 | C3 | nessuna | nessuna | PE5 | - |
 | `quadro-est-corsia` | QZ2 | C6 | nessuna | U4 | PE5 | - |
 | `quadro-ovest-imballaggi` | QZ1 | C1 | nessuna | nessuna | PE3 | - |
 | `quadro-est-ricarica` | QZ2 | C5 | nessuna | nessuna | PE5 | - |
-| `quadro-montacarichi-corsia` | QM | C6 | nessuna | nessuna | PE4 | - |
-| `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE4 | - |
-| `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE4 | - |
+| `quadro-montacarichi-corsia` | QM | C6 | nessuna | nessuna | PE9 | - |
+| `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE9 | - |
+| `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE9 | - |
 
 ## Come la scena riconosce le azioni
 Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo durante la partita. Prima di cominciare si può mostrare solo `avvioControllo`, con l'uso dei controller. Distanze e tempi sono scelte nostre (N).
@@ -178,7 +196,7 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 |---|---|---|
 | Staccare la ciabatta | La spina presa con la mano è a più di 10 cm dalla presa | passo `segnalare-multipresa` |
 | Spostare i rifiuti | Tutti i pezzi del cumulo in `rifiuti` sono fuori dal passaggio segnato a terra | passo `segnalare-rifiuti` |
-| Sbloccare la porta tagliafuoco | PT1: il cuneo è a più di 30 cm dall'anta. PT2: nessuno scatolone sotto la serranda | passo `segnalare-porta-tagliafuoco` |
+| Sbloccare la porta tagliafuoco | PT1: il cuneo è a più di 30 cm dalle ante. PT2: nessuno scatolone sotto la serranda | passo `segnalare-porta-tagliafuoco` |
 | Liberare l'estintore | Nessuna scatola a meno di 1 m davanti alla postazione in `estintoreCoperto` | passo `segnalare-estintore-coperto` |
 | Dare l'allarme | Il vetrino è premuto a fondo | passo `dare-allarme` |
 | Telefonare | Composto 115 o 112 e tasto verde. Con un altro numero si sente «numero inesistente» e si ricompone: non è un errore | nessuna |
@@ -190,7 +208,7 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 | Spruzzare | Leva premuta con il mezzo pronto. Da qui il motore capisce che si è deciso di intervenire e con quale mezzo | `Eroga`, che registra `tipo-estintore` e `direzione-getto` |
 | Controllare le braci | 3 secondi entro 4 m dal punto spento, guardandolo | passo `verificare-spegnimento` |
 | Aiutare il collega | Mano a meno di 15 cm da spalla o braccio per mezzo secondo: si calma e segue. Se chi gioca si allontana più di 8 m, lo aspetta | passo `assistere-collega` solo quando è in salvo, vedi sotto |
-| Chiudere la porta | Porta in `punti.porta` chiusa del tutto (anta accostata, serranda a terra), con chi gioca e il collega già passati | passo `chiudere-porte`, vedi sotto |
+| Chiudere la porta | Porta in `punti.porta` chiusa del tutto (tutte e due le ante accostate, serranda a terra), con chi gioca e il collega già passati | passo `chiudere-porte`, vedi sotto |
 | Uscire | Chi gioca è fuori da un'uscita libera. Da qui il motore capisce che si è deciso di evacuare | passo `raggiungere-uscita` |
 | Fare l'appello | Si tocca il nome di ogni collega presente. La riga «Tu» è già segnata e non si tocca. Un secondo tocco toglie il segno. Completo quando tutti i colleghi presenti sono segnati | passo `fare-appello` |
 | Segnare un assente | Il nome del collega rimasto dentro resta segnato per 2 secondi | errore `appello-sbagliato` |
@@ -210,10 +228,10 @@ I Vigili del Fuoco arrivano quando l'appello è completo, o comunque entro 30 se
 
   In ogni caso il passo va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
 - **Le porte tagliafuoco** all'inizio sono aperte tutte e due, perché ci passano carrelli e merci, tenute da un sistema a chiusura automatica (D2). Accanto a ognuna c'è un pulsante a muro.
-  - **PT1** è un'anta: la tiene un elettromagnete a parete. Si chiude spingendola o con il pulsante, poi finisce di chiudersi da sola. Si riapre con il maniglione e, spinta fino in fondo, resta di nuovo sul magnete.
+  - **PT1** ha due ante, ognuna tenuta da un elettromagnete a parete. Si chiudono spingendole una per volta, o tutte e due insieme con il pulsante, poi finiscono di chiudersi da sole. È chiusa quando sono accostate tutte e due. Si riaprono con il maniglione e, spinte fino in fondo, restano di nuovo sui magneti.
   - **PT2** è una serranda avvolgibile, sospesa sopra il vano. Si chiude con il pulsante e scende in circa 3 secondi; un secondo tocco la rialza. Se sotto c'è una persona si ferma e risale. È chiusa quando tocca terra.
   - **Chiusura automatica:** nella realtà scatta con il fumo. Qui, se chi gioca esce senza averla chiusa, scatta dopo l'uscita, quando il fumo è già passato: è arrivata tardi e l'errore resta. Durante la partita non scatta mai da sola e nemmeno con l'allarme, così chiuderla in tempo resta compito di chi gioca, come chiede il corso (D3). È una semplificazione nostra (N).
-  - **Che cosa la blocca** nel giro (`punti.portaBloccata`): un cuneo sotto l'anta di PT1, scatoloni sotto la serranda di PT2. Finché ci sono, la porta non si chiude. Tolti, il passo del giro è fatto e la porta resta aperta come l'altra. Non è mai la porta da chiudere durante l'incendio.
+  - **Che cosa la blocca** nel giro (`punti.portaBloccata`): un cuneo sotto un'anta di PT1, scatoloni sotto la serranda di PT2. Finché ci sono, la porta non si chiude. Tolti, il passo del giro è fatto e la porta resta aperta come l'altra. Non è mai la porta da chiudere durante l'incendio.
   - **Da chiudere** è solo quella in `punti.porta`. Se manca, il passo non c'è (la variante ha `"senza": ["chiudere-porte"]`).
   - **Si può chiudere in qualsiasi momento**, anche con il collega ancora dalla parte del fuoco: il collega la riapre per passare e la lascia aperta. Il passo vale quando la porta è chiusa e chi gioca e il collega sono tutti e due fuori dalla parte del fuoco: si controlla ogni volta che la porta si chiude o uno dei due passa, e ancora una volta all'uscita, dopo `assistere-collega` e **prima** di `raggiungere-uscita`.
   - **Chiusa durante il giro**, resta chiusa quando scoppia l'incendio. Chi deve passare la riapre e poi la richiude; se non serve passarci, vale già chiusa con la regola qui sopra.

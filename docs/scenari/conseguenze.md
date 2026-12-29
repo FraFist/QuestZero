@@ -73,7 +73,7 @@ Troppo lontano, il getto cade prima del fuoco. A estintore scarico escono solo s
 | `spegnere-incendio` | Fiamme spente, resta fumo chiaro |
 | `verificare-spegnimento` | Le ultime braci diventano grigie |
 | `assistere-collega` | Toccato su una spalla, il collega si calma, annuisce e segue. Il passo si completa quando è in salvo |
-| `chiudere-porte` | L'anta si accosta o la serranda scende fino a terra, e il fumo si ferma contro la porta |
+| `chiudere-porte` | Le due ante si accostano o la serranda scende fino a terra, e il fumo si ferma contro la porta |
 | `raggiungere-uscita` | Luce del giorno, il fumo resta dentro |
 | `fare-appello` | I nomi dei presenti sono segnati; quello di chi manca resta in bianco |
 | `informare-vigili-del-fuoco` | Il caposquadra prende la planimetria, la guarda e fa cenno alla squadra. I Vigili del Fuoco entrano dalla parte giusta |
