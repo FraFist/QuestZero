@@ -26,7 +26,7 @@ Ogni scelta cambia qualcosa **nella scena**, entro un secondo (RF-2, RNF-3). Il 
 | `alimentazione-non-intercettata` | La spia del quadro è ancora accesa e la ciabatta continua a fare scintille anche a fiamme spente | Finché non si toglie tensione |
 | `soccorsi-non-chiamati` | Al punto di raccolta non c'è nessuno: i Vigili del Fuoco arrivano molto dopo, chiamati da un passante | Attesa più lunga, circa 10 s |
 | `chiamata-incompleta` | L'operatore ripete la domanda rimasta senza risposta. Al punto di raccolta il mezzo arriva tardi e si ferma nel posto sbagliato | Attesa più lunga, circa 5 s |
-| `valutazione-sbagliata` | Mentre si esita le fiamme salgono e il fumo si abbassa | Subito dopo la scelta |
+| `valutazione-sbagliata` | Mentre si esita le fiamme salgono e il fumo si abbassa. Se si comincia un getto su un fuoco già troppo esteso, il getto sparisce tra le fiamme senza effetto | Subito dopo la scelta |
 | `estinguente-non-adatto` | CO2 sul cartone: le fiamme calano, restano braci rosse, poi il fuoco riparte. Schiuma o acqua sul quadro senza tensione: il liquido cola e il quadro continua a bruciare | Finché non si cambia mezzo |
 | `getto-non-alla-base` | Il getto attraversa le fiamme o muove il fumo, mentre la base brucia come prima | Finché non si corregge la mira |
 | `liquido-proiettato` | Gocce accese schizzano a terra e accendono piccoli fuochi intorno alla pozza | Restano da spegnere |
@@ -65,7 +65,7 @@ Troppo lontano, il getto cade prima del fuoco. A estintore scarico escono solo s
 | Passo | Cosa si vede |
 |---|---|
 | `segnalare-multipresa`, `segnalare-rifiuti`, `segnalare-porta-tagliafuoco`, `segnalare-estintore-coperto` | Il pericolo si risolve: spina staccata, rifiuti spariti, cuneo tolto e porta che si chiude, scatole spostate |
-| `dare-allarme` | Vetrino premuto, sirena, spie accese, il collega si volta |
+| `dare-allarme` | Vetrino premuto, sirena, spie accese, il collega si volta. Una voce o un testo conferma: «Allarme ricevuto, il gestore dell'emergenza è avvisato» |
 | `chiamare-soccorsi` | L'operatore conferma; al punto di raccolta i Vigili del Fuoco arrivano presto |
 | `valutare-incendio` | Se si evacua, si accendono le frecce verdi verso le uscite libere |
 | `togliere-tensione` | La spia del quadro si spegne, le scintille smettono, le luci della zona passano a quelle di sicurezza |

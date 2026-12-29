@@ -25,7 +25,7 @@ Uguale per tutti gli incendi. Chi gioca è l'addetto antincendio di turno e cerc
 |---|---|---|
 | Una multipresa sovraccarica sotto un banco | Si surriscalda | D1 |
 | Rifiuti sulla via di esodo | Bruciano e bloccano l'uscita | D1 |
-| Una porta tagliafuoco bloccata aperta con un cuneo | Non ferma più fumo e fuoco | D2 |
+| Una porta tagliafuoco bloccata aperta con un cuneo | Non ferma più fumo e fuoco | D2 (la porta deve chiudersi da sola); cuneo: N |
 | Un estintore nascosto dalla merce | Deve essere visibile e raggiungibile | D2 |
 
 L'incendio parte 5 secondi dopo il quarto pericolo trovato, oppure dopo 2 minuti (N). Con meno di due pericoli segnalati si prende un errore non grave (N). Durante il giro si possono leggere le schede del corso.
@@ -36,20 +36,20 @@ I pericoli del giro non sono nel punto in cui poi scoppia l'incendio.
 
 | Passo | Cosa fa chi gioca | Se sbaglia o lo salta | Fonte |
 |---|---|---|---|
-| Allarme | Preme il pulsante rosso più vicino | Errore, e il tentativo **non è superato**: l'allarme viene prima di tutto | D3 |
-| Soccorsi | Con il telefono chiama il 115 o il 112 e sceglie cosa dire: indirizzo e telefono, tipo di emergenza, persone, reparto, estensione, materiali | Chiamata incompleta o imprecisa: un errore solo per tutta la telefonata. Mai fatta: errore | D3; un errore solo: N |
+| Allarme | Preme il pulsante rosso più vicino: parte la sirena e viene avvisato il gestore dell'emergenza | Errore, e il tentativo **non è superato**: l'allarme viene prima di tutto | D3; non superato: N (per A è grave, non critico) |
+| Soccorsi | Con il telefono chiama il 115 o il 112 e sceglie cosa dire: indirizzo e telefono, tipo di emergenza, persone, reparto, estensione, materiali | Chiamata incompleta o imprecisa: un errore solo per tutta la telefonata. Mai fatta: errore | D3 (il corso cita solo il 115); 112 e un errore solo: N |
 | Decisione | Guarda il fuoco e sceglie se intervenire o evacuare | Voler intervenire su un fuoco troppo esteso: errore | D3 |
-| Spegnimento | Prende il mezzo, toglie la spina o apre la valvola, tiene l'uscita alle spalle, mira alla base muovendosi a ventaglio | Getto sulle fiamme o sul fumo: errore. Fiamme tra sé e l'uscita: **errore critico** | D3, D4 |
+| Spegnimento | Prende il mezzo, toglie la spina o apre la valvola, tiene l'uscita alle spalle, mira alla base muovendosi a ventaglio | Getto sulle fiamme o sul fumo: errore. Fiamme tra sé e l'uscita: **errore critico** | D3, D4; critico: A |
 | Verifica | Resta a guardare 3 secondi (A) che non ci siano braci | Errore se va via subito | D4 |
 | Collega | Lo calma e lo porta con sé | Metterlo nel panico: errore. Uscire senza di lui: **errore critico** | D3; critico: N |
 | Porta tagliafuoco | La chiude quando sono passati tutti e due | Errore se la lascia aperta | D3 |
-| Uscita | Cammina basso fino a un'uscita libera | Montacarichi: **errore critico** | D4; critico: A |
+| Uscita | Cammina basso fino a un'uscita libera | Montacarichi: **errore critico** | D4 + N per camminare basso (il corso lo dice per chi si avvicina al fuoco); critico: A |
 | Punto di raccolta | Fa l'appello | Appello sbagliato: errore. Rientrare: **errore critico** | D3; appello e critico: A |
 | Vigili del Fuoco | Descrive i luoghi | Non dire nulla o voler rientrare con loro: errore | D3 |
 
 L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono fare in ordine diverso, se non è pericoloso.
 
-**Quando il fuoco diventa troppo esteso** estintori e naspo non lo spengono più e l'obiettivo diventa uscire. Non è un fallimento: chi evacua bene supera la prova (D3, A). Continuare a combatterlo per più di 15 secondi (A) è un errore critico.
+**Quando il fuoco diventa troppo esteso** estintori e naspo non lo spengono più e l'obiettivo diventa uscire. Non è un fallimento: chi evacua bene supera la prova (D3, A). Se il fuoco diventa troppo esteso durante la partita, cominciare un nuovo getto è un errore non critico (N); tenere aperto il getto per più di 15 secondi di fila è un **errore critico** (A). Nella scaffalatura, già tutta in fiamme dall'inizio, l'errore critico scatta subito (N: l'Appendice A dice 15 secondi).
 
 ## 1. Ciabatta sovraccarica
 **Dove parte:** sotto uno dei tre banchi imballaggi. **Cosa brucia:** cartone, vicino a una ciabatta sotto tensione.
@@ -57,7 +57,7 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 1. Esce fumo dal banco: uno scatolone ha preso fuoco. Il collega è disorientato.
 2. Allarme e chiamata ai soccorsi.
 3. Decide di intervenire, perché il fuoco è piccolo.
-4. **Toglie tensione** dal quadro generale o dal quadro di zona QZ1 (D3).
+4. **Toglie tensione** dal quadro generale o dal quadro di zona QZ1 (D3; farlo prima di spegnere: A).
 5. Sceglie il mezzo:
 
 | Mezzo | Cosa succede | Fonte |
@@ -65,7 +65,7 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 | Polvere | Giusto: spegne il cartone e si può usare sugli impianti elettrici | D1, D2 |
 | Schiuma, a tensione tolta | Funziona, ma dà meno punti | A |
 | Naspo, a tensione tolta | Funziona, ma dà meno punti | D1; punti: N |
-| CO2 | Errore: le fiamme calano, le braci restano e il fuoco riparte | D2 |
+| CO2 | Errore: le fiamme calano, le braci restano e il fuoco riparte. L'Appendice A la accettava con 5 punti: abbiamo seguito la dispensa | D2 |
 | Schiuma o naspo **con la tensione** | **Errore critico**: rischio di scossa | D1, D2; critico: A |
 
 6. Spegne e controlla le braci. Porta in salvo il collega, chiude la porta tagliafuoco PT1 ed esce. Nella variante `banco-3` il collega è già oltre PT1: si chiude la porta e lo si accompagna all'uscita.
@@ -77,7 +77,7 @@ L'ordine tra allarme e soccorsi è quello del corso. Gli altri passi si possono 
 
 1. Il cumulo brucia e il fumo riempie l'uscita accanto.
 2. Allarme, soccorsi, decisione di intervenire. Non c'è tensione da togliere.
-3. **Prova con il naspo:** apre la valvola, srotola il tubo, apre la lancia e mira alla base (D2, D4).
+3. **Prova con il naspo:** apre la valvola, srotola il tubo, apre la lancia e mira alla base (D2 per i componenti; i gesti in quest'ordine: N; mira: D4).
 
 | Mezzo | Cosa succede | Fonte |
 |---|---|---|
@@ -98,7 +98,7 @@ Qui il passo «chiudere la porta tagliafuoco» non c'è: le porte sono lontane e
 3. Cammina basso, calma il collega, lo porta via e chiude la porta PT1.
 4. Il collega è nell'area imballaggi: si chiudono la porta alle spalle ed escono da lì, lontano dal fuoco.
 
-Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa davvero un estintore o il naspo è un **errore critico** (A).
+Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa davvero un estintore o il naspo è subito un **errore critico** (critico: A; subito: N).
 
 ## 4. Solvente versato
 **Dove parte:** una tanica perde nella zona merci MT1 o MT2 e la pozza prende fuoco. **Cosa brucia:** un liquido infiammabile, classe B.
@@ -142,7 +142,7 @@ Polvere, schiuma e naspo: da 3 a 6 metri. CO2: fino a 2 metri. Il corso indica 3
 ## Quando la prova è superata
 Servono tutte queste condizioni (RF-8, RF-14):
 - nessun errore critico;
-- al massimo 2 errori non critici;
+- al massimo 2 errori non critici (N);
 - allarme dato prima di spegnere o di uscire;
 - tempo entro 15 minuti (N; erano 10, ma ora c'è anche il giro di controllo).
 
@@ -163,6 +163,7 @@ I 7 errori critici: schiuma o acqua su un impianto sotto tensione, getto pieno d
 | 1 | Gas leggeri e pesanti, potere calorifico | Schede |
 | 1 | Altre formule, limiti di infiammabilità, conservazione dei gas, esplosioni, ustioni | Non sono nella simulazione: posto giusto, le lezioni del sito |
 | 2 | Porte tagliafuoco, REI, compartimenti | Scheda; giro di controllo; chiusura della porta |
+| 2 | Reazione al fuoco dei materiali | Scheda |
 | 2 | Vie di esodo e uscite | Giro di controllo; evacuazione |
 | 2 | Tipi di estintore ed etichetta | Scheda; scelta dell'estintore |
 | 2 | Posizione degli estintori | Giro di controllo |
@@ -171,14 +172,15 @@ I 7 errori critici: schiuma o acqua su un impianto sotto tensione, getto pieno d
 | 2 | Sprinkler, rivelatori, evacuatori di fumo | Citati in una scheda; i dettagli stanno meglio nelle lezioni del sito |
 | 2 | Allarme | Pulsante di allarme |
 | 2 | Cartelli e luci di sicurezza | Scheda; cartelli nel magazzino |
-| 3 | Piano di emergenza e gestore | Scheda |
+| 3 | Piano di emergenza, visitatori e ditte esterne | Scheda |
+| 3 | Gestore dell'emergenza | Scheda; avviso dopo il pulsante di allarme |
 | 3 | Cosa fare quando si scopre un incendio | Seconda parte di ogni partita |
 | 3 | Evacuazione | Terza parte di ogni partita |
 | 3 | Chiamata ai soccorsi | Scelta delle informazioni |
 | 3 | Vigili del Fuoco | Scelta finale |
 | 4 | Regole d'uso dell'estintore | Uso dell'estintore; scheda |
 | 4 | Due estintori insieme, vento | Scheda |
-| 4 | Verifica finale | Controllo delle braci |
+| 4 | Verifica finale | Controllo delle braci; scheda |
 | 4 | Dispositivi di protezione, maschere e autorespiratori | Scheda |
 | 4 | Stendimento della manichetta, ripartitore | Scheda; prova in presenza |
 | 4 | Focolari di prova degli estintori | Non sono nella simulazione |
