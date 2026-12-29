@@ -126,7 +126,7 @@ namespace QuestZero.Vr.EditorTools
             EditorUtility.SetDirty(m);
         }
 
-        static Material Mat(string nome) => Carica<Material>($"{Radice}/Materiali/{nome}.mat");
+        internal static Material Mat(string nome) => Carica<Material>($"{Radice}/Materiali/{nome}.mat");
         static AudioClip Suono(string nome) => Carica<AudioClip>($"{Radice}/Suoni/{nome}.wav");
 
         static T Carica<T>(string percorso) where T : Object
@@ -342,7 +342,7 @@ namespace QuestZero.Vr.EditorTools
         // --- Pezzi comuni ---
 
         /// <summary>Il modello 3D con questo nome, ovunque sia nel progetto; altrimenti un oggetto vuoto.</summary>
-        static GameObject Modello(string nome, out bool vero)
+        internal static GameObject Modello(string nome, out bool vero)
         {
             var percorso = AssetDatabase.FindAssets(nome + " t:Model", new[] { "Assets/QuestZero" })
                 .Select(AssetDatabase.GUIDToAssetPath)
@@ -355,6 +355,7 @@ namespace QuestZero.Vr.EditorTools
             }
             var padre = new GameObject(nome); // la radice resta a scala 1 qualunque sia l'importazione
             var m = (GameObject)PrefabUtility.InstantiatePrefab(Carica<GameObject>(percorso), padre.transform);
+            m.transform.localRotation = Quaternion.identity; // Unity importa il modello girato di 180°: qui il fronte è -Z
             PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             var cartella = Path.GetDirectoryName(percorso).Replace('\\', '/');
             foreach (var r in m.GetComponentsInChildren<Renderer>(true))
@@ -433,7 +434,7 @@ namespace QuestZero.Vr.EditorTools
             return r == null ? o.position : r.bounds.center;
         }
 
-        static Transform Vuoto(Transform padre, string nome, Vector3 posto)
+        internal static Transform Vuoto(Transform padre, string nome, Vector3 posto)
         {
             var o = new GameObject(nome).transform;
             o.SetParent(padre, false);
@@ -441,7 +442,7 @@ namespace QuestZero.Vr.EditorTools
             return o;
         }
 
-        static Transform Trova(Transform padre, string nome, bool facoltativo = false)
+        internal static Transform Trova(Transform padre, string nome, bool facoltativo = false)
         {
             // Blender può aggiungere .001 ai doppioni.
             var o = padre.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x != padre && x.name == nome)
@@ -457,7 +458,7 @@ namespace QuestZero.Vr.EditorTools
             return salvato;
         }
 
-        static void Imposta(Object su, string campo, object valore)
+        internal static void Imposta(Object su, string campo, object valore)
         {
             var dati = new SerializedObject(su);
             var p = dati.FindProperty(campo) ?? throw new ArgumentException($"{su.GetType().Name} non ha il campo {campo}");

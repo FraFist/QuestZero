@@ -74,7 +74,7 @@ namespace QuestZero.Vr
 
         const float DistanzaMassima = 2.2f; // come nella prova di Paola
 
-        enum Stato { Chiuso, Apertura, Aperto, Chiusura, Viaggio }
+        enum Stato { Chiuso, Apertura, Aperto, Chiusura, Viaggio, Blocco }
 
         Stato _stato;
         int _piano, _destinazione;
@@ -88,6 +88,10 @@ namespace QuestZero.Vr
         public event Action<string, bool> Cambiata;
         /// <summary>Il partecipante ha chiamato il montacarichi o ne ha premuto un pulsante.</summary>
         public event Action MontacarichiUsato;
+        /// <summary>Durante l'incendio la cabina non parte: true quando si blocca al buio, false quando riapre.</summary>
+        public event Action<bool> MontacarichiFermo;
+        /// <summary>Chi può impedire l'uso di una porta, per esempio finché il collega è dall'altra parte.</summary>
+        public Func<Oggetto, bool> PuoUsare;
 
         Vector3 Piedi => Giocatore.Attuale.Testa.position - Vector3.up * _origine.CameraInOriginSpaceHeight;
 
@@ -151,6 +155,7 @@ namespace QuestZero.Vr
         {
             if (_stato == Stato.Viaggio || Time.time - o.UltimoUso < 0.28f) return;
             o.UltimoUso = Time.time;
+            if (PuoUsare != null && !PuoUsare(o)) return;
             o.Aperto = !o.Aperto;
             if (o.movimenti.Length == 0) Applica(o, o.Aperto ? 1 : 0);
             Cambiata?.Invoke(o.nome, o.Aperto);
@@ -233,7 +238,14 @@ namespace QuestZero.Vr
 
         public void Chiama(int piano)
         {
-            if (_stato == Stato.Viaggio) return;
+            if (_stato == Stato.Viaggio || _stato == Stato.Blocco) return;
+            if (gestore.InCorso && gestore.Motore.Percorso != QuestZero.Scenario.MotoreScenario.Controllo)
+            {
+                _stato = Stato.Blocco;
+                _viaggio = 0;
+                MontacarichiFermo?.Invoke(true);
+                return;
+            }
             MontacarichiUsato?.Invoke();
             _destinazione = SullaSoglia() ? _piano : piano;
             _stato = _destinazione == _piano ? Stato.Apertura : Stato.Chiusura;
@@ -267,6 +279,13 @@ namespace QuestZero.Vr
                     _viaggio = 0;
                     _partenzaViaggio = cabina.localPosition.y;
                     _stato = Stato.Viaggio;
+                    break;
+                case Stato.Blocco: // si chiude, resta al buio con il fumo, poi riapre allo stesso piano
+                    _viaggio += Time.deltaTime;
+                    if (!SullaSoglia()) _apertura = Mathf.MoveTowards(_apertura, 0, Time.deltaTime / 1.1f);
+                    if (_viaggio < 5) break;
+                    _stato = Stato.Apertura;
+                    MontacarichiFermo?.Invoke(false);
                     break;
                 case Stato.Viaggio:
                     _viaggio = Mathf.MoveTowards(_viaggio, 1, Time.deltaTime / 4);

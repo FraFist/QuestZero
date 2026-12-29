@@ -192,8 +192,12 @@ namespace QuestZero.Vr
                 ingresso.CodiceRifiutato("Questa sessione usa uno scenario che non è su questo visore");
                 return false;
             }
-            _gestore.SceltaFatta += (_, opzione) =>
+            // Nella telefonata la conseguenza si legge sul suo pannello: un avviso a ogni risposta la interromperebbe.
+            _gestore.SceltaFatta += (scelta, opzione) =>
+            {
+                if (_gestore.Scenario.Scelte.First(s => s.Id == scelta).Multipla) return;
                 Avviso(opzione.Corretta ? "Scelta giusta" : "Scelta sbagliata", opzione.Conseguenza);
+            };
             // Gli errori delle scelte e delle zone hanno già il loro avviso.
             _gestore.ErroreCommesso += e =>
             {

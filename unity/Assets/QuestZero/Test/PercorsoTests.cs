@@ -24,29 +24,14 @@ namespace QuestZero.Vr.Tests
         {
             yield return new WaitForSeconds(0.7f);
             Foto("1-home");
-            yield return Comincia();
+            var p = new Partita(this, "banco-1", foto: true);
+            yield return p.Giro();
             Assert.IsNull(GameObject.Find(Ingresso));
-            Foto("inizio");
-            Usa("Pulsante allarme");
-            Usa("Estintore acqua");
-            StringAssert.Contains("conduce la corrente", Testi());
-            Premi("Ho capito");
-            Usa("Estintore co2");
-            Premi("Ho capito");
-            Assert.IsTrue(EstintoreInMano());
-            yield return null;
-            Premi("Alla base delle fiamme");
-            StringAssert.Contains("Scelta giusta", Testi());
-            Usa("Porta");
-            yield return null;
-            StringAssert.Contains("Superato", Testi());
-            StringAssert.Contains("Errori: 1", Testi());
-            StringAssert.Contains("Punti: 85", Testi());
+            yield return p.FinoAllaFine();
 
             Premi("Ripeti");
             yield return AttendiInizio();
             Assert.AreEqual(0, Gestore.Motore.Punti);
-            Assert.IsFalse(EstintoreInMano());
             Assert.IsNull(GameObject.Find(Ingresso), "La ripetizione non ripassa dal codice");
         }
 
@@ -58,7 +43,7 @@ namespace QuestZero.Vr.Tests
             Premi("Nuovo codice");
             yield return Attendi(() => Testi().Contains("Inserisci il codice"));
             Assert.IsNotNull(GameObject.Find(Ingresso));
-            Assert.IsNull(GameObject.Find("Pulsante allarme"));
+            Assert.IsNull(GameObject.Find("Pulsante allarme AL1"));
             Assert.AreEqual("Attesa", SceneManager.GetActiveScene().name);
             Premi("Indietro");
             yield return Comincia(); // si può ripartire
@@ -76,16 +61,18 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
-        public IEnumerator RF13_LaZonaDiFumoContaUnaVoltaPerIngresso()
+        public IEnumerator RF13_LUscitaPienaDiFumoContaUnaVoltaPerIngresso()
         {
-            yield return Comincia();
+            yield return new Partita(this, "banco-2-corsia").Giro(); // U5 invasa
+            yield return Attendi(() => Object.FindObjectsByType<FumoAmbiente>(FindObjectsSortMode.None).Any(f => f.name == "Fumo_Uscita" && f.Quantita > 0.4f), 20);
+            Foto("uscita-invasa-da-lontano");
             for (var volta = 1; volta <= 2; volta++)
             {
-                Vai(1.8f, -28, Vector3.left); // davanti al quadro di zona QZ1
+                Vai(10.8f, -1.2f, Vector3.forward);
                 for (var i = 0; i < 5; i++) yield return null;
                 Assert.AreEqual(volta, Gestore.Motore.Errori);
-                StringAssert.Contains("fumo denso", Testi());
-                Vai(5, -28, Vector3.left);
+                StringAssert.Contains("piena di fumo", Testi());
+                Vai(10.8f, -7, Vector3.forward);
                 for (var i = 0; i < 5; i++) yield return null;
             }
         }
@@ -93,9 +80,10 @@ namespace QuestZero.Vr.Tests
         [UnityTest]
         public IEnumerator RF13_DaLontanoUnOggettoNonSiUsa()
         {
-            yield return Comincia();
-            Usa("Porta", 4);
-            Assert.IsTrue(Gestore.InCorso);
+            yield return new Partita(this, "banco-1").Giro();
+            Vai(8.7f, -15, Vector3.forward);
+            Usa(Allarme("AL1"), 4);
+            Assert.IsFalse(Gestore.Motore.Completato("dare-allarme"));
             Assert.AreEqual(0, Gestore.Motore.Errori);
             StringAssert.Contains("Avvicinati", Testi());
         }
@@ -103,19 +91,15 @@ namespace QuestZero.Vr.Tests
         [UnityTest]
         public IEnumerator RF2_LaConseguenzaSiVedeAncheDavantiAlMuro()
         {
-            yield return Comincia();
-            Vai(1.4f, -11.1f, Vector3.left); // muro a 1,2 m
+            yield return new Partita(this, "banco-1").Giro();
+            Vai(1.3f, -18.5f, Vector3.left); // muro a poco più di un metro
             yield return new WaitForFixedUpdate();
-            Usa("Estintore acqua");
+            Gestore.SegnalaErrore("montacarichi-usato");
             yield return null;
             var pannello = GameObject.Find("Pannello principale").transform.position;
-            Assert.Greater(pannello.x, 0.6f, "Il pannello è finito dentro gli estintori o il muro");
+            Assert.Greater(pannello.x, 0.05f, "Il pannello è finito dentro il muro");
             Assert.Less(pannello.x, 1.2f);
         }
-
-        // Senza controller acceso la mano è spenta: si guarda l'oggetto, non se si vede.
-        static bool EstintoreInMano() =>
-            Giocatore.Attuale.ManoDestra.Find("Estintore in mano")?.gameObject.activeSelf == true;
 
         static void Digita(string codice)
         {
@@ -158,27 +142,20 @@ namespace QuestZero.Vr.Tests
             Foto("5-informativa");
             Premi("Accetto");
             Foto("6-trovata");
-            yield return Inizia();
-
+            var p = new Partita(this, "banco-1", conCodice: true);
             Server.Guasto = true; // rete assente durante lo scenario
-            Usa("Pulsante allarme");
-            Usa("Estintore acqua");
-            Usa("Estintore co2");
-            yield return null;
-            Premi("Alla base delle fiamme");
-            Usa("Porta");
-            StringAssert.Contains("Superato", Testi());
+            yield return p.Giro();
+            yield return p.FinoAllaFine();
             yield return Attendi(() => Server.Respinte > 0);
             Server.Guasto = false;
 
-            yield return Attendi(() => Server.Eventi.Any(e => (string)e["type"] == "scenario.ended"), 60);
-            CollectionAssert.AreEqual(Enumerable.Range(1, 11), Server.Eventi.Select(e => (int)e["seq"]));
-            CollectionAssert.AreEqual(new[]
-            {
-                "privacy.accepted", "scenario.started", "objective.completed", "choice.made", "error.committed",
-                "choice.made", "objective.completed", "choice.made", "objective.completed", "objective.completed",
-                "scenario.ended",
-            }, Server.Eventi.Select(e => (string)e["type"]));
+            yield return Attendi(() => Server.Eventi.Any(e => (string)e["type"] == "scenario.ended"), 90);
+            CollectionAssert.AreEqual(Enumerable.Range(1, Server.Eventi.Count), Server.Eventi.Select(e => (int)e["seq"]));
+            var tipi = Server.Eventi.Select(e => (string)e["type"]).ToArray();
+            CollectionAssert.AreEqual(new[] { "privacy.accepted", "scenario.started" }, tipi.Take(2));
+            Assert.AreEqual("scenario.ended", tipi.Last());
+            Assert.AreEqual(Partita.Passi + 4, tipi.Count(x => x == "objective.completed"), "4 pericoli e tutti i passi");
+            Assert.AreEqual(0, tipi.Count(x => x == "error.committed"));
 
             // Dopo un riavvio la sessione è ancora lì e non serve un nuovo codice.
             Object.Destroy(ClientQuestZero.Istanza.gameObject);

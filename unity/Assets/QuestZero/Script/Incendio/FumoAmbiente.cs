@@ -45,6 +45,9 @@ namespace QuestZero.Vr
 
         /// <summary>0 = aria pulita, 1 = fumo fino alla quota minima.</summary>
         public float Quantita { get; private set; }
+        /// <summary>Da quale zona arriva il fumo; null se il fuoco è qui.</summary>
+        public void ArrivaDa(FumoAmbiente altra) => da = altra;
+
         public bool PassaggioAperto { get => _aperto; set => _aperto = value; }
 
         float Terra => transform.TransformPoint(_area.center).y - _area.size.y / 2 * transform.lossyScale.y;
@@ -109,7 +112,13 @@ namespace QuestZero.Vr
             var velocita = invasa ? 1f / 8 : _spinta > 0 ? 0.25f : 1 / secondiPerRiempire;
             // Dopo lo spegnimento si dirada piano: il fumo non sparisce con le fiamme.
             Quantita = Mathf.MoveTowards(Quantita, arrivo, dt * (arrivo > Quantita ? velocita : 1f / 90));
-            if (zona != null) zona.Attiva = Quantita > 0 && Quota < Terra + 1.8f;
+            if (zona != null)
+            {
+                // Chi si abbassa sotto lo strato respira ancora: conta dove sono gli occhi. Il margine evita di contare
+                // più ingressi per un piccolo movimento della testa. Un'uscita invasa è sbagliata comunque.
+                var occhi = Giocatore.Attuale != null ? Giocatore.Attuale.Testa.position.y : Terra + 1.7f;
+                zona.Attiva = Quantita > 0.05f && (invasa ? Quantita > 0.3f : occhi > Quota + (zona.Attiva ? -0.25f : 0.05f));
+            }
             Disegna();
         }
 

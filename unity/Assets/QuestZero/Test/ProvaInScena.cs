@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace QuestZero.Vr.Tests
 {
     /// <summary>Base dei test sulle scene vere: server finto, cartella a parte e passi comuni del partecipante.</summary>
-    public abstract class ProvaInScena
+    public abstract partial class ProvaInScena
     {
         private protected ServerFinto Server;
         private protected GestoreScenario Gestore;
@@ -47,6 +47,8 @@ namespace QuestZero.Vr.Tests
             Object.Destroy(ClientQuestZero.Istanza.gameObject);
             yield return null;
             Server.Dispose();
+            Time.timeScale = 1;
+            GestoreScenario.VarianteDiProva = null;
             var cartella = ClientQuestZero.CartellaDiProva;
             ClientQuestZero.IndirizzoDiProva = ClientQuestZero.CartellaDiProva = null;
             if (Directory.Exists(cartella)) Directory.Delete(cartella, true);
@@ -71,11 +73,15 @@ namespace QuestZero.Vr.Tests
             b.onClick.Invoke();
         }
 
-        private protected static void Usa(string nome, float distanza = 0.5f)
+        private protected static void Usa(Azionabile o, float distanza = 0.5f)
         {
-            var o = GameObject.Find(nome).GetComponent<OggettoScenario>();
-            o.Usa(Vector3.MoveTowards(o.transform.position, new Vector3(17.4f, 1, -17.4f), distanza));
+            Assert.IsNotNull(o, "Oggetto non trovato o spento");
+            var c = o.GetComponent<Collider>().bounds;
+            o.Usa(c.center + (Giocatore.Attuale.Testa.position - c.center).normalized * (c.extents.magnitude + distanza));
         }
+
+        private protected static Azionabile Allarme(string sigla) =>
+            GameObject.Find("Pulsante allarme " + sigla).GetComponentInChildren<Azionabile>();
 
         /// <summary>Porta la testa in un punto, guardando verso una direzione.</summary>
         private protected static void Vai(float x, float z, Vector3 verso)
@@ -100,7 +106,7 @@ namespace QuestZero.Vr.Tests
             StringAssert.Contains(Gestore.Scenario.Nome, Testi());
             StringAssert.Contains(Gestore.Scenario.Apprendimento, Testi());
             StringAssert.Contains("Levetta sinistra", Testi());
-            Assert.IsNull(GameObject.Find("Pulsante allarme"), "Il magazzino non si vede prima di iniziare");
+            Assert.IsNull(GameObject.Find("Pulsante allarme AL1"), "Il magazzino non si vede prima di iniziare");
             Premi("Inizia");
             yield return AttendiInizio();
         }
