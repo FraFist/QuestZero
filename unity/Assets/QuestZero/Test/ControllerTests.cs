@@ -138,8 +138,8 @@ namespace QuestZero.Vr.Tests
             yield return Comincia();
             Collega(CommonUsages.RightHand);
             var pulsante = GameObject.Find("Pulsante allarme").transform.position;
-            Vai(4.2f, pulsante.z, Vector3.forward);
-            var mano = new Vector3(4.6f, 1.2f, pulsante.z);
+            Vai(pulsante.x + 1.65f, pulsante.z, Vector3.forward);
+            var mano = new Vector3(pulsante.x + 1.25f, 1.2f, pulsante.z);
             yield return Punta(mano, pulsante, 0, 0);
             Assert.IsFalse(Gestore.Motore.Completato("dare-allarme"), "Puntare non basta");
             yield return Punta(mano, pulsante, 1, 0);

@@ -74,7 +74,7 @@ namespace QuestZero.Vr.Tests
         private protected static void Usa(string nome, float distanza = 0.5f)
         {
             var o = GameObject.Find(nome).GetComponent<OggettoScenario>();
-            o.Usa(Vector3.MoveTowards(o.transform.position, new Vector3(0, 1, o.transform.position.z), distanza));
+            o.Usa(Vector3.MoveTowards(o.transform.position, new Vector3(17.4f, 1, -17.4f), distanza));
         }
 
         /// <summary>Porta la testa in un punto, guardando verso una direzione.</summary>
