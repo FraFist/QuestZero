@@ -70,6 +70,7 @@ namespace QuestZero.Scenario
         readonly Dictionary<string, double> _usati = new Dictionary<string, double>();
         readonly HashSet<(string, string)> _erogati = new HashSet<(string, string)>();
         readonly HashSet<string> _scelteConPunti = new HashSet<string>();
+        readonly Dictionary<string, List<Obiettivo>> _percorsi; // senza i passi tolti dalla variante
         readonly double[] _attesaRegole; // secondi da cui vale la condizione; NaN = già scattata
         readonly Queue<Action> _avvisi = new Queue<Action>();
         long _inizio;
@@ -96,7 +97,7 @@ namespace QuestZero.Scenario
         public int ObiettiviCompletati => _completati.Count;
         /// <summary>Obiettivi del percorso attivo più quelli già fatti in un altro percorso.</summary>
         public int ObiettiviTotali => _completati.Count + PercorsoAttivo.Count(o => !_completati.Contains(o.Id));
-        IReadOnlyList<Obiettivo> PercorsoAttivo => Situazione.Percorsi[Percorso];
+        IReadOnlyList<Obiettivo> PercorsoAttivo => _percorsi[Percorso];
 
         /// <summary>Obiettivi da mostrare: quelli del percorso attivo, con i testi adatti al momento.</summary>
         public IEnumerable<Obiettivo> ObiettiviAttivi => PercorsoAttivo.Select(o => o.Casi.Scegli(o, _stati));
@@ -130,6 +131,8 @@ namespace QuestZero.Scenario
             if (variante != null && !Situazione.Varianti.Contains(variante))
                 throw new ArgumentException("La variante non è di questa situazione: " + variante.Id);
             Variante = variante;
+            _percorsi = Situazione.Percorsi.ToDictionary(p => p.Key,
+                p => p.Value.Where(o => variante == null || !variante.Senza.Contains(o.Id)).ToList());
             Percorso = Situazione.PercorsoIniziale;
             _attesaRegole = new double[Situazione.Regole.Count];
             _stati.Add("situazione:" + Situazione.Id);

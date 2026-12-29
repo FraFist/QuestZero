@@ -160,7 +160,7 @@ namespace QuestZero.Scenario.Tests
                 Assert.IsTrue(e.Indicatori.SequenzaRispettata);
                 Assert.AreEqual(3, e.Livello, "punti " + e.Punti);
                 Assert.AreEqual(_motore.ObiettiviTotali, _motore.ObiettiviCompletati);
-                Assert.AreEqual(_scenario.TrovaSituazione(incendio).Percorsi["controllo"].Count, _motore.ObiettiviCompletati);
+                Assert.AreEqual(_scenario.TrovaSituazione(incendio).Percorsi["controllo"].Count - _motore.Variante.Senza.Count, _motore.ObiettiviCompletati);
                 Assert.AreEqual(_motore.Situazione.Varianti[v].Id, _registro.Eventi[0].Split(' ')[1]);
             }
         }
@@ -596,10 +596,11 @@ namespace QuestZero.Scenario.Tests
                 var caso = new Random(1);
                 string prima = null;
                 var viste = new HashSet<string>();
-                for (var i = 0; i < 60 * s.Varianti.Count; i++)
+                for (var i = 0; i < 100 * s.Varianti.Count; i++)
                 {
                     var v = s.Estrai(caso, prima);
-                    Assert.AreNotEqual(prima, v.Id, s.Id);
+                    if (prima != null)
+                        Assert.AreNotEqual(s.Varianti.First(x => x.Id == prima).Innesco, v.Innesco, s.Id);
                     viste.Add(prima = v.Id);
                 }
                 Assert.AreEqual(s.Varianti.Count, viste.Count, s.Id + ": escono tutte le varianti");
@@ -609,6 +610,44 @@ namespace QuestZero.Scenario.Tests
             }
             Assert.AreSame(_scenario.Situazioni[0], _scenario.TrovaSituazione(null));
             Assert.IsNull(_scenario.TrovaSituazione("inesistente"));
+        }
+
+        static DefinizioneScenario ConVarianti(string varianti)
+        {
+            var r = JObject.Parse(Regia);
+            r["situazioni"]["scaffalatura-estesa"]["varianti"] = JArray.Parse(varianti);
+            return DefinizioneScenario.Leggi(Catalogo, r.ToString());
+        }
+
+        [Test]
+        public void RF37_StessoPuntoSoloSeNonCeNeAltri()
+        {
+            var caso = new Random(3);
+            var s = ConVarianti("[{'id':'a','punti':{'innesco':'X'}},{'id':'b','punti':{'innesco':'X'}},{'id':'c','punti':{'innesco':'Y'}}]")
+                .TrovaSituazione("scaffalatura-estesa");
+            for (var i = 0; i < 50; i++) Assert.AreEqual("c", s.Estrai(caso, "a").Id);
+            s = ConVarianti("[{'id':'a','punti':{'innesco':'X'}},{'id':'b','punti':{'innesco':'X'}}]")
+                .TrovaSituazione("scaffalatura-estesa");
+            for (var i = 0; i < 50; i++) Assert.AreEqual("b", s.Estrai(caso, "a").Id);
+            s = ConVarianti("[{'id':'a'}]").TrovaSituazione("scaffalatura-estesa");
+            Assert.AreEqual("a", s.Estrai(caso, "a").Id);
+        }
+
+        [Test]
+        public void RF37_UnaVariantePuoTogliereUnPasso()
+        {
+            var scenario = ConVarianti("[{'id':'lontana','senza':['chiudere-porte']}]");
+            Nuovo("scaffalatura-estesa", 0, scenario);
+            Esegui("giro allarme chiamata evacuare");
+            Assert.IsFalse(_motore.ObiettiviAttivi.Any(o => o.Id == "chiudere-porte"));
+            Assert.IsFalse(_motore.CompletaObiettivo("chiudere-porte"));
+            Esegui("collega uscita appello vigili");
+            Assert.AreEqual(0, _motore.Errori);
+            Assert.IsTrue(_motore.Esito.Superato);
+            Assert.AreEqual(_motore.ObiettiviTotali, _motore.ObiettiviCompletati);
+            Assert.AreEqual(scenario.TrovaSituazione("scaffalatura-estesa").Percorsi["controllo"].Count - 1, _motore.ObiettiviTotali);
+            foreach (var passo in new[] { "informare-vigili-del-fuoco", "togliere-tensione", "inesistente" })
+                Assert.Throws<ArgumentException>(() => ConVarianti("[{'id':'x','senza':['" + passo + "']}]"), passo);
         }
 
         [Test]
