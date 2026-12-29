@@ -379,6 +379,11 @@ namespace QuestZero.Vr.EditorTools
             }
             _conTensione = new HashSet<Material>(schermi.Keys);
 
+            // Quello che non viene ancora dai modelli nuovi: da rifinire, con le misure.
+            Debug.Log("Da rifinire:\n" + string.Join("\n", disegni.Where(r => r.enabled && !r.sharedMaterials.Any(m => AssetDatabase.GetAssetPath(m).Contains("/Modelli/")))
+                .GroupBy(r => (r.transform.parent == null ? "" : r.transform.parent.name) + "/" + Regex.Replace(r.name, "[ _]?[0-9.x]+$", ""))
+                .Select(g => $"{g.Key} x{g.Count()} {g.First().bounds.size:0.00}").OrderBy(x => x)));
+
             var gruppi = new Dictionary<(Transform, Material, int), Gruppo>();
             foreach (var r in disegni)
             {

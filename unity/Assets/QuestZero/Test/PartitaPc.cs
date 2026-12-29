@@ -105,12 +105,33 @@ namespace QuestZero.Vr.Tests
                 /// <summary>Il codice della sessione dalla tastiera, con uno sbaglio corretto.</summary>
                 public IEnumerator Codice(string codice)
                 {
+                    yield return new WaitForSeconds(1.5f);
                     yield return SulPannello("Entra in una sessione");
                     yield return Attendi(() => Testi().Contains("Inserisci il codice"));
                     yield return Tasto(Key.Digit7);
                     yield return Tasto(Key.Backspace);
                     foreach (var c in codice) yield return Tasto(c == '0' ? Key.Digit0 : Key.Digit1 + (c - '1'));
                     yield return Attendi(() => !Testi().Contains("Inserisci il codice"));
+                }
+
+                /// <summary>P interrompe subito (RNF-16); il tasto F preme il pulsante del polso.</summary>
+                public IEnumerator Interrompi()
+                {
+                    yield return new WaitForSeconds(1.5f);
+                    yield return SulPannello("Prova senza codice (sviluppo)");
+                    yield return Attendi(() => Testi().Contains("Sessione trovata"));
+                    StringAssert.DoesNotContain("Levetta", Testi());
+                    _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
+                    yield return new WaitForSeconds(0.5f);
+                    yield return SulPannello("Con la guida");
+                    yield return Attendi(() => _q.G.Pratica != null);
+                    yield return new WaitForSeconds(1);
+                    StringAssert.Contains("W A S D", Testi());
+                    Foto("pc-12-guida");
+                    yield return Tasto(Key.F);
+                    yield return Attendi(() => _q.G.InCorso);
+                    yield return Tasto(Key.P);
+                    yield return Attendi(() => !_q.G.InCorso);
                 }
 
                 public IEnumerator Gioca()
@@ -122,7 +143,7 @@ namespace QuestZero.Vr.Tests
                     _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                     yield return Tasto(Key.Digit2);
                     Assert.AreEqual(_q.G.Scenario.Situazioni[1].Id, _q.G.Situazione.Id, "Il tasto 2 sceglie il secondo incendio");
-                    yield return Tasto(Key.Digit1);
+                    if (!_q.ConNaspo) yield return Tasto(Key.Digit1);
                     yield return SulPannello("Inizia");
                     yield return _q._p.AttendiInizio();
 
@@ -181,6 +202,13 @@ namespace QuestZero.Vr.Tests
                     Assert.IsFalse(_q.G.Stato("tensione"), "Secondo clic abbassa la leva");
                     Foto("pc-05-quadro");
 
+                    if (_q.ConNaspo) yield return Naspo();
+                    else yield return Estintore();
+                    yield return DopoIlFuoco();
+                }
+
+                IEnumerator Estintore()
+                {
                     var estintore = GameObject.Find("Estintore_Polvere " + _q.Punto("estintori"));
                     _q.Davanti(estintore.transform.position, 1.6f);
                     yield return ClicSu(Centro(estintore.GetComponent<PresaVicina>()));
@@ -204,7 +232,67 @@ namespace QuestZero.Vr.Tests
                     _pc.Guarda(_q.Fuoco);
                     yield return Attendi(() => Fatto("verificare-spegnimento"), 12);
                     if (_pc.InMano) yield return Clic();
+                }
 
+                /// <summary>Lancia, valvola e poi si cammina davvero fino al fuoco, con il tubo dietro.</summary>
+                IEnumerator Naspo()
+                {
+                    var n = GameObject.Find("Naspo " + _q.Punto("naspo")).GetComponent<NaspoVr>();
+                    _q.Davanti(new Vector3(n.transform.position.x, 0, n.transform.position.z), 1.5f, 1.2f);
+                    for (var i = 0; i < 3 && !n.InMano; i++)
+                    {
+                        yield return ClicSu(n.GetComponentInChildren<PresaVicina>().attachTransform.position);
+                        yield return new WaitForSeconds(0.5f);
+                    }
+                    Assert.IsTrue(n.InMano, "Clic prende la lancia");
+                    for (var i = 0; i < 3 && !n.ValvolaAperta; i++)
+                    {
+                        yield return ClicSu(n.Valvola.position);
+                        yield return new WaitForSeconds(0.4f);
+                    }
+                    Assert.IsTrue(n.ValvolaAperta, "Clic apre la valvola");
+                    Foto("pc-05-naspo");
+                    var fuoco = new Vector3(_q.Fuoco.x, 0, _q.Fuoco.z);
+                    var angoli = new Vector3[64];
+                    var qui = Giocatore.Attuale.transform.position;
+                    var quanti = Object.FindFirstObjectByType<PercorsiFuga>().Cerca(new Vector3(Testa.x, 0, Testa.z), fuoco, angoli);
+                    Assert.Greater(quanti, 1, "Dal naspo si arriva al fuoco");
+                    var arrivati = false;
+                    for (var i = 1; i < quanti && !arrivati; i++)
+                    {
+                        var fino = Time.time + 20;
+                        while (!arrivati && Time.time < fino)
+                        {
+                            qui = new Vector3(Testa.x, 0, Testa.z);
+                            if (Vector3.Distance(qui, angoli[i]) < 0.35f) break;
+                            _pc.Guarda(new Vector3(angoli[i].x, Testa.y, angoli[i].z));
+                            InputSystem.QueueStateEvent(_tasti, new KeyboardState(Key.W));
+                            yield return null;
+                            arrivati = Vector3.Distance(qui, fuoco) < 5.2f && GettoLibero(Testa, _q.Fuoco);
+                        }
+                    }
+                    InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                    yield return null;
+                    Assert.IsTrue(arrivati, $"A piedi si arriva a tiro: fermo a {qui}, fuoco {fuoco}");
+                    Assert.IsTrue(n.InMano, $"Il tubo arriva ({n.Srotolato:0} m)");
+                    _pc.Guarda(_q.Fuoco + Vector3.up * 0.1f);
+                    InputSystem.QueueStateEvent(_mouse, new MouseState().WithButton(MouseButton.Right));
+                    yield return new WaitForSeconds(1);
+                    Foto("pc-06-getto-naspo");
+                    var limite = Time.realtimeSinceStartup + 20;
+                    while (_q.G.FuocoAcceso && Time.realtimeSinceStartup < limite) yield return null;
+                    InputSystem.QueueStateEvent(_mouse, new MouseState());
+                    yield return null;
+                    Assert.IsFalse(_q.G.FuocoAcceso, $"Fuoco {_q.M.Fuoco:0.00}, getto su {Erogatore.Attivo?.Bersaglio ?? "niente"}");
+                    yield return Clic();
+                    _q.Davanti(_q.Fuoco, 3);
+                    _pc.Guarda(_q.Fuoco);
+                    yield return Attendi(() => Fatto("verificare-spegnimento"), 12);
+                    if (_pc.InMano) yield return Clic();
+                }
+
+                IEnumerator DopoIlFuoco()
+                {
                     _q.Davanti(_q.Collega.transform.position, 1.2f, 1.3f);
                     yield return ClicSu(_q.Collega.transform.position + Vector3.up * 1.2f);
                     yield return new WaitForSeconds(1.5f);
@@ -246,10 +334,16 @@ namespace QuestZero.Vr.Tests
     {
         /// <summary>Tutti i gesti riescono con mouse e tastiera, senza visore.</summary>
         [UnityEngine.TestTools.UnityTest]
-        public IEnumerator SiGiocaConMouseETastiera([Values("banco-1", "etichette-corsia")] string variante)
+        public IEnumerator SiGiocaConMouseETastiera([Values("banco-1", "etichette-corsia", "uscita-sud")] string variante)
         {
             var p = new Partita(this, variante);
             using (var pc = new Partita.Pc(p)) yield return pc.Gioca();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RNF16_PInterrompeEFSalta()
+        {
+            using (var pc = new Partita.Pc(new Partita(this, "banco-1"))) yield return pc.Interrompi();
         }
 
         [UnityEngine.TestTools.UnityTest]

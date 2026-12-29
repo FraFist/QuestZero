@@ -58,6 +58,39 @@ namespace QuestZero.Vr
 
         /// <summary>«Fallo per me»: la valvola si apre da sola.</summary>
         public void ApriDaSolo() => _aperta = true;
+
+        /// <summary>«Fallo per me»: il tubo steso lungo la strada, la lancia a terra dove finisce, da raccogliere.</summary>
+        public void Stendi(Vector3[] strada, int quanti)
+        {
+            if (_mano != null) return;
+            Comincia();
+            var fine = strada[quanti - 1];
+            var restano = lunghezzaTubo * 0.8f; // un po' di tubo resta per muoversi
+            for (var i = 1; i < quanti; i++)
+                for (var m = Passo; m < Vector3.Distance(strada[i - 1], strada[i]) && restano > 0 && _posati < _terra.Length - 1; m += Passo, restano -= Passo)
+                {
+                    fine = Vector3.MoveTowards(strada[i - 1], strada[i], m);
+                    fine.y = _pavimento;
+                    if ((fine - _terra[1]).sqrMagnitude > Passo * Passo) _terra[_posati++] = fine;
+                }
+            _corpo.isKinematic = true;
+            var verso = fine - _terra[_posati - 2];
+            verso.y = 0;
+            presaLancia.transform.SetPositionAndRotation(fine + Vector3.up * 0.06f, verso.sqrMagnitude > 0.001f ? Quaternion.LookRotation(verso) : transform.rotation);
+        }
+
+        /// <summary>I primi due punti del tubo: l'uscita dalla cassetta e il pavimento sotto.</summary>
+        void Comincia()
+        {
+            _sportelloSu = true;
+            if (_posati > 0) return;
+            foreach (var t in tuboFermo) t.SetActive(false);
+            var giu = uscitaTubo.position - transform.forward * 0.45f; // oltre il bordo della cassetta
+            _pavimento = Pavimento(giu, transform.position.y - 1.2f);
+            _terra[_posati++] = uscitaTubo.position;
+            _terra[_posati++] = new Vector3(giu.x, _pavimento, giu.z);
+        }
+
         /// <summary>Metri di tubo fuori dalla bobina.</summary>
         public float Srotolato { get; private set; }
 
@@ -117,15 +150,7 @@ namespace QuestZero.Vr
         {
             _mano = a.interactorObject;
             Prese.NonSpinge(presaLancia);
-            _sportelloSu = true;
-            if (_posati == 0)
-            {
-                foreach (var t in tuboFermo) t.SetActive(false);
-                var giu = uscitaTubo.position - transform.forward * 0.45f; // oltre il bordo della cassetta
-                _pavimento = Pavimento(giu, transform.position.y - 1.2f);
-                _terra[_posati++] = uscitaTubo.position;
-                _terra[_posati++] = new Vector3(giu.x, _pavimento, giu.z);
-            }
+            Comincia();
             Incendio.Completa("raggiungere-estintore");
         }
 

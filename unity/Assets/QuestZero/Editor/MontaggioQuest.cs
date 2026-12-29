@@ -122,6 +122,7 @@ namespace QuestZero.Vr.EditorTools
             // Punto di raccolta
             Cartello(fermi, "raccolta", new Vector3(-10.5f, 2.49f, 8.5f), -45, 1.4f, 0.7f);
             Esterno(magazzino);
+            Superfici(magazzino, fermi);
         }
 
         /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
@@ -354,6 +355,118 @@ namespace QuestZero.Vr.EditorTools
             else f.sharedMesh = m;
         }
 
+        const string CartellaSuperfici = Radice + "/Modelli/Superfici";
+        static Material Superficie(string nome, bool ritagliata = false)
+        {
+            var m = IncendioEditor.MaterialeModello(CartellaSuperfici, nome);
+            if (!ritagliata || m.IsKeywordEnabled("_ALPHATEST_ON")) return m;
+            m.SetFloat("_AlphaClip", 1);
+            m.SetFloat("_Cutoff", 0.5f);
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Cemento, pannelli e strisce gialle ai lati dei percorsi; il verde resta davanti alle uscite e sulla corsia dei carrelli (LUCI-E-MATERIALI.md).</summary>
+        static void Superfici(Transform magazzino, Transform fermi)
+        {
+            var o = Figlio(fermi, "Superfici");
+            var tutti = magazzino.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.activeInHierarchy).ToArray();
+            foreach (var r in tutti.Where(r => r.name.StartsWith("Pavimento_34"))) Riveste(o, r, Superficie("Pavimento_Cemento"), 5.8f);
+            var muri = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Parete|Architrave)_") && r.bounds.max.y > 6).ToArray();
+            foreach (var r in muri) Riveste(o, r, Superficie("Muro_Pannelli"), 2);
+
+            var segni = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Pedoni_[1-8]|Asse_carrelli|Attraversamento_[1-9]|Passaggio soppalco)$")).ToArray();
+            Debug.Log($"Superfici: {muri.Length} muri, segni {string.Join(", ", segni.Select(r => r.name))}");
+            foreach (var r in segni) Object.DestroyImmediate(r);
+            var striscia = Superficie("Striscia_Gialla", true);
+            var verde = Superficie("Passaggio_Verde", true);
+            var percorsi = new[]
+            {
+                new Rect(0, 13, 34.8f, 1.8f), new Rect(3, 10.2f, 1.7f, 24.6f), new Rect(30.5f, 10.2f, 1.7f, 24.6f),
+                new Rect(10, 9, 1.6f, 4), new Rect(3, 31.4f, 13.4f, 1.6f), new Rect(15.85f, 13, 1.55f, 20),
+            };
+            Bordi(o, percorsi, 0.012f, striscia);
+            Bordi(o, new[] { new Rect(21.5f, 14.9f, 4.5f, 19.9f) }, 0.012f, striscia);
+            Bordi(o, new[] { new Rect(0.25f, 10.45f, 34.2f, 1.7f) }, 4.092f, striscia);
+            // Il verde: lungo 2,4 m, largo quanto il percorso.
+            foreach (var x in new[] { 1.25f, 33.55f, 22.7f, 24.8f }) Steso(o, new Rect(x - 1.05f, 13.12f, 2.1f, 1.56f), 0.014f, verde, new Vector2(1, 1), false);
+            foreach (var x in new[] { 3.85f, 31.35f }) Steso(o, new Rect(x - 0.73f, 32.35f, 1.46f, 2.2f), 0.014f, verde, new Vector2(1, 1), true);
+        }
+
+        /// <summary>Strisce sul bordo dell'unione dei rettangoli: niente righe dove due percorsi si incontrano né lungo i muri.</summary>
+        static void Bordi(Transform padre, Rect[] aree, float quota, Material m)
+        {
+            const float largo = 0.1f;
+            foreach (var a in aree)
+                for (var lato = 0; lato < 4; lato++)
+                {
+                    var lungoX = lato < 2;
+                    var fisso = lato == 0 ? a.yMin : lato == 1 ? a.yMax : lato == 2 ? a.xMin : a.xMax;
+                    if (fisso < 0.2f || fisso > 34.6f) continue;
+                    var tratti = new List<Vector2> { lungoX ? new Vector2(a.xMin, a.xMax) : new Vector2(a.yMin, a.yMax) };
+                    foreach (var b in aree)
+                    {
+                        if (b == a) continue;
+                        if (fisso < (lungoX ? b.yMin : b.xMin) - 0.01f || fisso > (lungoX ? b.yMax : b.xMax) + 0.01f) continue;
+                        float da = lungoX ? b.xMin : b.yMin, fino = lungoX ? b.xMax : b.yMax;
+                        tratti = tratti.SelectMany(t => new[] { new Vector2(t.x, Mathf.Min(t.y, da)), new Vector2(Mathf.Max(t.x, fino), t.y) }).Where(t => t.y - t.x > 0.05f).Distinct().ToList();
+                    }
+                    var dentro = lato % 2 == 0 ? fisso : fisso - largo;
+                    foreach (var t in tratti)
+                        Steso(padre, lungoX ? new Rect(t.x, dentro, t.y - t.x, largo) : new Rect(dentro, t.x, largo, t.y - t.x), quota, m, new Vector2((t.y - t.x) / 4, 1), !lungoX);
+                }
+        }
+
+        /// <summary>Un foglio steso a terra, in coordinate di pianta; girato = la texture corre lungo d.</summary>
+        static void Steso(Transform padre, Rect r, float quota, Material m, Vector2 ripeti, bool girato)
+        {
+            var mesh = new Mesh { name = "Steso" };
+            mesh.vertices = new[] { new Vector3(r.xMin, quota, -r.yMin), new Vector3(r.xMax, quota, -r.yMin), new Vector3(r.xMax, quota, -r.yMax), new Vector3(r.xMin, quota, -r.yMax) };
+            mesh.normals = Enumerable.Repeat(Vector3.up, 4).ToArray();
+            mesh.uv = girato ? new[] { Vector2.zero, new Vector2(0, ripeti.y), ripeti, new Vector2(ripeti.x, 0) }
+                : new[] { Vector2.zero, new Vector2(ripeti.x, 0), ripeti, new Vector2(0, ripeti.y) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            var o = Figlio(padre, "Segno a terra");
+            o.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            o.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
+
+        /// <summary>Al posto di un blocco liscio, lo stesso blocco con la superficie vera alla misura giusta.</summary>
+        static void Riveste(Transform padre, MeshRenderer vecchio, Material m, float metri)
+        {
+            var b = vecchio.bounds;
+            Object.DestroyImmediate(vecchio);
+            var v = new List<Vector3>();
+            var n = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var t = new List<int>();
+            foreach (var verso in new[] { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
+            {
+                var su = verso.y != 0 ? Vector3.forward : Vector3.up;
+                var destra = Vector3.Cross(su, verso);
+                var i = v.Count;
+                foreach (var (x, y) in new[] { (-1, -1), (-1, 1), (1, 1), (1, -1) })
+                {
+                    var p = b.center + Vector3.Scale(b.extents, verso + destra * x + su * y);
+                    v.Add(p);
+                    n.Add(verso);
+                    uv.Add((verso.y != 0 ? new Vector2(p.x, p.z) : verso.x != 0 ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / metri);
+                }
+                var giusto = Vector3.Dot(Vector3.Cross(v[i + 1] - v[i], v[i + 2] - v[i]), verso) > 0;
+                t.AddRange(giusto ? new[] { i, i + 1, i + 2, i, i + 2, i + 3 } : new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+            }
+            var mesh = new Mesh { name = "Rivestito" };
+            mesh.SetVertices(v);
+            mesh.SetNormals(n);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(t, 0);
+            var o = Figlio(padre, "Rivestito");
+            o.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            o.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m;
+        }
+
         /// <summary>Piazzale, facciata, recinzione e dintorni (ESTERNO.md) al posto della lastra provvisoria, che resta come pavimento.</summary>
         static void Esterno(Transform magazzino)
         {
@@ -388,10 +501,8 @@ namespace QuestZero.Vr.EditorTools
                     return y;
                 }).ToArray();
                 if (!r.sharedMaterials.Any(x => x.name == "Rete_Recinzione")) continue;
-                // Un muro invisibile lungo ogni pezzo di rete.
-                var c = Figlio(o, "Recinzione").gameObject.AddComponent<BoxCollider>();
-                c.center = r.bounds.center;
-                c.size = Vector3.Max(r.bounds.size, new Vector3(0.2f, 2.5f, 0.2f));
+                // Un pezzo solo può fare il giro del piazzale: si ferma sulla sua forma, non sul suo ingombro.
+                r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh;
                 rete.Encapsulate(r.bounds);
             }
             foreach (var l in magazzino.GetComponentsInChildren<Light>(true).Where(l => l.type == LightType.Directional)) l.transform.rotation = Quaternion.Euler(44, 235, 0);

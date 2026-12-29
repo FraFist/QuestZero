@@ -53,7 +53,7 @@ namespace QuestZero.Vr.Tests
             yield return new UnityEngine.WaitForSeconds(1);
             Foto("innesco-" + variante, p.Fuoco + UnityEngine.Vector3.up * 0.5f);
             yield return p.FinoAllaFine(conNaspo);
-            Assert.AreEqual(0, Gestore.Motore.Errori);
+            Assert.AreEqual(0, Gestore.Motore.Errori, string.Join(", ", System.Linq.Enumerable.Select(Gestore.Motore.Esito.Errori, e => $"{e.Codice} a {e.Ms} ms")));
             Assert.IsTrue(Gestore.Motore.Esito.Superato);
         }
     }

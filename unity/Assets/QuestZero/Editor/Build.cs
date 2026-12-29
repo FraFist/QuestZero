@@ -22,7 +22,7 @@ namespace QuestZero.Vr.EditorTools
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = "Build/PC/QuestZero.exe",
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.Development, // serve per entrare senza codice
+                options = BuildOptions.None, // dal PC si entra comunque senza codice
             });
             Debug.Log($"PC: {r.summary.result}, {r.summary.totalErrors} errori, {r.summary.totalSize / 1000000} MB");
             if (Application.isBatchMode && r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
