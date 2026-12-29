@@ -16,7 +16,7 @@ def adesivo(a, nodo, file, w, h, pos, giro=0, inclina=0, peso=2.0, ruvido=.4):
 
 
 def ruota(a, nodo, x, y, z, r, larg, gomma, mozzo, peso=.7):
-    a.add(nodo, tornio([(r * .55, 0), (r - .010, 0), (r - .003, .003), (r, .010), (r, larg - .010), (r - .003, larg - .003), (r - .010, larg), (r * .55, larg)], (x - larg / 2, y, z), "x", 24), gomma, peso)
+    a.add(nodo, tornio([(r * .55, .012), (r * .55, 0), (r - .010, 0), (r - .003, .003), (r, .010), (r, larg - .010), (r - .003, larg - .003), (r - .010, larg), (r * .55, larg), (r * .55, larg - .012)], (x - larg / 2, y, z), "x", 24), gomma, peso)
     a.add(nodo, tornio([(0, 0), (r * .22, 0), (r * .25, .004), (r * .55, .007), (r * .55, larg - .007), (r * .25, larg - .004), (r * .22, larg), (0, larg)], (x - larg / 2 - .002, y, z), "x", 18), mozzo, peso)
 
 
@@ -213,6 +213,7 @@ def avvolto(k=0):
     for j in range(nz):
         for i in range(n):
             q = (i + 1) % n; s0, s1 = L[-1] * i / n, L[-1] * (i + 1) / n; z0, z1 = H * j / nz, H * (j + 1) / nz; faccia((G[j][i], G[j][q], G[j + 1][q], G[j + 1][i]), ((s0, z0), (s1, z0), (s1, z1), (s0, z1)))
+    faccia(G[0][::-1], [(v.co.x + 12, v.co.y) for v in G[0][::-1]])   # fondo chiuso: dagli scaffali alti si vede fra le assi
     pr = G[-1]   # sopra: il film copre il bordo e lascia vedere il cartone al centro
     for q, dz in ((.93, .006), (.62, .001), (.58, -.004)):
         nu = [bm.verts.new((v.co.x * q / 1 if q > .9 else per_[0] * q, v.co.y * q if q > .9 else per_[1] * q, .120 + H + dz + R.uniform(-.004, .004))) for v, per_ in zip(G[-1], [su(L[-1] * i / n) for i in range(n)])]
