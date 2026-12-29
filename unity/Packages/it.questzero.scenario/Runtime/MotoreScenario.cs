@@ -15,6 +15,23 @@ namespace QuestZero.Scenario
         public int Livello;
         /// <summary>Errori e zone del tentativo, in ordine, per la revisione finale.</summary>
         public IReadOnlyList<ErroreAvvenuto> Errori;
+        /// <summary>Tutti i passi della partita, fatti e no, in ordine di percorso.</summary>
+        public IReadOnlyList<PassoRiepilogo> Passi;
+        /// <summary>Perché non è superato, in parole; vuoto se superato o interrotto.</summary>
+        public IReadOnlyList<string> Motivi;
+        /// <summary>Etichetta dell'incendio giocato.</summary>
+        public string Situazione;
+    }
+
+    public sealed class PassoRiepilogo
+    {
+        public string Id;
+        public string Etichetta;
+        public bool Fatto;
+        /// <summary>Fatto prima di un passo che doveva precederlo.</summary>
+        public bool FuoriSequenza;
+        /// <summary>Millisecondi dall'inizio; 0 se non fatto.</summary>
+        public int Ms;
     }
 
     public sealed class ErroreAvvenuto
@@ -28,6 +45,8 @@ namespace QuestZero.Scenario
         public string Scelta;
         /// <summary>Estinguente che stava uscendo in quel momento; null se nessuno.</summary>
         public string Agente;
+        /// <summary>Millisecondi dall'inizio.</summary>
+        public int Ms;
     }
 
     /// <summary>
@@ -66,6 +85,7 @@ namespace QuestZero.Scenario
         readonly HashSet<string> _saltati = new HashSet<string>();
         readonly HashSet<string> _scelteFatte = new HashSet<string>();
         readonly HashSet<(string, string)> _opzioniPrese = new HashSet<(string, string)>();
+        readonly Dictionary<string, PassoRiepilogo> _passi = new Dictionary<string, PassoRiepilogo>();
         readonly List<ErroreAvvenuto> _errori = new List<ErroreAvvenuto>();
         readonly Dictionary<string, double> _usati = new Dictionary<string, double>();
         readonly HashSet<(string, string)> _erogati = new HashSet<(string, string)>();
@@ -385,6 +405,10 @@ namespace QuestZero.Scenario
             foreach (var codice in nuoviSaltati.Select(o => o.SeSaltato).Distinct()) Sbaglia(_scenario.TrovaErrore(codice));
 
             _completati.Add(id);
+            _passi[id] = new PassoRiepilogo
+            {
+                Id = id, Etichetta = obiettivo.Etichetta, Fatto = true, FuoriSequenza = nuoviSaltati.Count > 0, Ms = Trascorsi(),
+            };
             // Un'azione fuori sequenza non è corretta: niente punti (RF-6).
             var punti = nuoviSaltati.Count > 0 ? 0 : obiettivo.Punti;
             Punti += punti;
@@ -451,7 +475,7 @@ namespace QuestZero.Scenario
             var errore = new ErroreAvvenuto
             {
                 Codice = codice, Etichetta = etichetta, Conseguenza = conseguenza, Critico = critico, Scelta = scelta,
-                Agente = Stato(GettoAttivo) ? _agente : null,
+                Ms = Trascorsi(), Agente = Stato(GettoAttivo) ? _agente : null,
             };
             _errori.Add(errore);
             Annuncia(() => ErroreCommesso?.Invoke(errore));
@@ -598,14 +622,35 @@ namespace QuestZero.Scenario
             var i = Misura();
             Esito = Riepilogo(i);
             Esito.Superato = Superato(_scenario, i);
+            Esito.Motivi = Motivi(i);
             _registro.ScenarioCompletato(i, Esito.Superato, Punti, Livello, ObiettiviCompletati, ObiettiviTotali);
             Annuncia(() => Finito?.Invoke(Esito));
         }
 
         Risultato Riepilogo(Indicatori i) =>
-            new Risultato { Indicatori = i, Punti = Punti, Livello = Livello, Errori = _errori.ToList() };
+            new Risultato
+            {
+                Indicatori = i, Punti = Punti, Livello = Livello, Errori = _errori.ToList(),
+                Situazione = Situazione.Etichetta, Motivi = Array.Empty<string>(),
+                Passi = _scenario.Obiettivi.Where(o => _completati.Contains(o.Id) || PercorsoAttivo.Any(x => x.Id == o.Id))
+                    .Select(o => _passi.TryGetValue(o.Id, out var p) ? p : new PassoRiepilogo { Id = o.Id, Etichetta = o.Etichetta })
+                    .ToList(),
+            };
 
-        Indicatori Misura() => new Indicatori(Errori, (int)Math.Min(int.MaxValue, _millisecondi() - _inizio),
+        IReadOnlyList<string> Motivi(Indicatori i)
+        {
+            var motivi = new List<string>();
+            if (i.ErroriCritici > _scenario.ErroriCriticiMassimi) motivi.Add("Hai fatto un errore che mette in pericolo la vita.");
+            if (i.Errori > _scenario.ErroriMassimi) motivi.Add($"Troppi errori: se ne possono fare al massimo {_scenario.ErroriMassimi}.");
+            if (i.TempoMs > _scenario.TempoMassimoMs) motivi.Add($"Troppo tempo: il massimo è {SchedaFinale.Tempo(_scenario.TempoMassimoMs)}.");
+            if (!i.SequenzaRispettata && _scenario.SequenzaObbligatoria) motivi.Add("Non hai rispettato l'ordine di sicurezza.");
+            return motivi;
+        }
+
+        int Trascorsi() => (int)Math.Min(int.MaxValue, _millisecondi() - _inizio);
+
+
+        Indicatori Misura() => new Indicatori(Errori, Trascorsi(),
             SequenzaRispettata, ErroriCritici);
 
         /// <summary>Esito dai soli indicatori e criteri del catalogo (RF-8, RF-14, RNF-15).</summary>
