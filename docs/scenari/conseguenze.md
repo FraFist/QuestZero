@@ -27,7 +27,7 @@ Ogni azione cambia qualcosa **nella scena**, entro un secondo (RF-2, RNF-3). Son
 | `allarme-non-dato` | Nessuna sirena, le spie d'allarme restano spente e il collega non si accorge di nulla | Finché l'allarme non viene dato |
 | `alimentazione-non-intercettata` | La spia del quadro è ancora accesa e la ciabatta continua a fare scintille anche a fiamme spente | Finché non si toglie tensione |
 | `soccorsi-non-chiamati` | Al punto di raccolta non c'è nessuno: i Vigili del Fuoco arrivano molto dopo, chiamati da un passante | Attesa più lunga, circa 10 s |
-| `chiamata-incompleta` | Chi gioca ha riagganciato prima di dare tutti i dati: si sente la linea che cade. Al punto di raccolta il mezzo arriva tardi e si ferma nel posto sbagliato | Attesa più lunga, circa 5 s |
+| `chiamata-incompleta` | Chi gioca ha riagganciato, o è uscito, prima di dare tutti i dati: si sente la linea che cade. Al punto di raccolta il mezzo arriva tardi e si ferma nel posto sbagliato | Attesa più lunga, circa 5 s |
 | `valutazione-sbagliata` | Il getto sparisce tra le fiamme senza effetto e il fumo si abbassa | Finché si spruzza |
 | `estinguente-non-adatto` | CO2 sul cartone: le fiamme calano, restano braci rosse, poi il fuoco riparte. Schiuma o acqua sul quadro senza tensione: il liquido cola e il quadro continua a bruciare | Finché non si cambia mezzo |
 | `getto-non-alla-base` | Il getto attraversa le fiamme o muove il fumo, mentre la base brucia come prima | Finché non si corregge la mira |
@@ -37,7 +37,7 @@ Ogni azione cambia qualcosa **nella scena**, entro un secondo (RF-2, RNF-3). Son
 | `porte-non-chiuse` | Il fumo passa dalla porta aperta e riempie la zona accanto | Fino alla fine |
 | `appello-sbagliato` | Il nome segnato resta sul tabellone ma il posto della persona è vuoto e gli altri si guardano intorno. Se l'appello non si fa, il tabellone resta in bianco | Fino alla fine |
 | `vigili-non-informati` | I Vigili del Fuoco si fermano, si guardano intorno e non sanno da che parte entrare. Poi vanno da soli a prendere la planimetria | Circa 5 s, poi la partita finisce |
-| `pericoli-non-segnalati` | I pericoli non sistemati restano dov'erano: porta tagliafuoco aperta e fumo che passa, estintore ancora coperto, rifiuti sull'uscita, multipresa che fuma | Per tutta la partita |
+| `pericoli-non-segnalati` | I pericoli non sistemati restano dov'erano: porta tagliafuoco che non si può chiudere, estintore ancora coperto, rifiuti sull'uscita, multipresa che fuma | Per tutta la partita |
 | `sequenza-saltata` | Si vede l'effetto del passo saltato. Nient'altro | Come il passo saltato |
 
 ## Zone
@@ -65,7 +65,7 @@ Troppo lontano, il getto cade prima del fuoco. A estintore scarico escono solo s
 
 | Passo | Cosa si vede |
 |---|---|
-| `segnalare-multipresa`, `segnalare-rifiuti`, `segnalare-porta-tagliafuoco`, `segnalare-estintore-coperto` | Il pericolo è sistemato con le mani: spina staccata e spia della ciabatta spenta, rifiuti fuori dal passaggio, cuneo tolto e porta che si chiude da sola, scatole spostate |
+| `segnalare-multipresa`, `segnalare-rifiuti`, `segnalare-porta-tagliafuoco`, `segnalare-estintore-coperto` | Il pericolo è sistemato con le mani: spina staccata e spia della ciabatta spenta, rifiuti fuori dal passaggio, cuneo tolto e porta di nuovo libera di chiudersi, scatole spostate |
 | `dare-allarme` | Vetrino premuto, sirena, spie accese, il collega si volta. Una voce dagli altoparlanti conferma: «Allarme ricevuto, il gestore dell'emergenza è avvisato» |
 | `chiamare-soccorsi` | L'operatore ringrazia e chiude, uguale con tutti i dati detti in qualsiasi ordine; al punto di raccolta i Vigili del Fuoco arrivano presto |
 | `togliere-tensione` | La spia del quadro si spegne, le scintille smettono, le luci della zona passano a quelle di sicurezza |

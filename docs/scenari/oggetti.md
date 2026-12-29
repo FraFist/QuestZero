@@ -13,7 +13,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
 | Telefono aziendale con tastiera a numeri, tasto verde e tasto rosso | Tasti; dopo la risposta lo schermo mostra le sei frasi del corso | Alla cintura; si tiene in una mano o si mette in vivavoce e si riaggancia alla cintura | `chiamare-soccorsi` | 1 |
-| Porta tagliafuoco | Anta, maniglione, cuneo che la blocca | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
+| Porta tagliafuoco | Anta, maniglione, fermo a parete che la tiene aperta, cuneo che la blocca (solo in `portaBloccata`) | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
 | Naspo in cassetta rossa | Sportello, valvola, bobina che gira, tubo, lancia | N1, N2 | `preparare-mezzo`, opzione `naspo` | 2 |
 | Montacarichi | Porte, pulsante | MC | errore `montacarichi-usato` | 2 |
@@ -182,14 +182,14 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 | Dare l'allarme | Il vetrino è premuto a fondo | passo `dare-allarme` |
 | Telefonare | Composto 115 o 112 e tasto verde. Con un altro numero si sente «numero inesistente» e si ricompone: non è un errore | nessuna |
 | Dire una frase | Si tocca la frase sullo schermo: chi gioca la dice a voce e la frase resta segnata come detta. L'operatore risponde solo «Sì» o «Va bene». Dopo 6 secondi di silenzio può chiedere «Mi dica altro» | scelta `informazioni-chiamata`, opzione toccata |
-| Riagganciare | Tasto rosso, quando si vuole. Con tutte le frasi dette riaggancia l'operatore | `Conferma("informazioni-chiamata")` |
+| Riagganciare | Tasto rosso, quando si vuole. Con tutte e sei le frasi dette l'operatore saluta e la chiamata si chiude da sola. Se chi gioca esce con la linea ancora aperta, la linea cade | `Conferma("informazioni-chiamata")` quando si riaggancia o la chiamata si chiude. All'uscita con la linea aperta non serve nulla: ci pensa il motore (sei frasi nessun errore, da una a cinque `chiamata-incompleta`, nessuna `soccorsi-non-chiamati`) |
 | Togliere la corrente | La leva dell'interruttore è abbassata | passo `togliere-tensione` |
 | Prendere il mezzo | Estintore staccato dal supporto, o lancia del naspo in mano | passo `raggiungere-estintore`. Nessun errore se poi si rimette giù |
 | Preparare il mezzo | Spina tolta, oppure valvola aperta e tubo srotolato | passo `preparare-mezzo` |
 | Spruzzare | Leva premuta con il mezzo pronto. Da qui il motore capisce che si è deciso di intervenire e con quale mezzo | `Eroga`, che registra `tipo-estintore` e `direzione-getto` |
 | Controllare le braci | 3 secondi entro 4 m dal punto spento, guardandolo | passo `verificare-spegnimento` |
 | Aiutare il collega | Mano a meno di 15 cm da spalla o braccio per mezzo secondo: si calma e segue. Se chi gioca si allontana più di 8 m, lo aspetta | passo `assistere-collega` solo quando è in salvo, vedi sotto |
-| Chiudere la porta | Anta chiusa | passo `chiudere-porte` |
+| Chiudere la porta | Anta in `punti.porta` chiusa, con chi gioca e il collega già passati | passo `chiudere-porte`, vedi sotto |
 | Uscire | Chi gioca è fuori da un'uscita libera. Da qui il motore capisce che si è deciso di evacuare | passo `raggiungere-uscita` |
 | Fare l'appello | Si tocca il nome di ogni persona presente. Un secondo tocco toglie il segno. Completo quando tutti i presenti sono segnati | passo `fare-appello` |
 | Segnare un assente | Il nome del collega rimasto dentro resta segnato per 2 secondi | errore `appello-sbagliato` |
@@ -208,8 +208,18 @@ I Vigili del Fuoco arrivano quando l'appello è completo, o comunque entro 30 se
   - In tutte le altre varianti: quando, calmato, arriva con chi gioca a un'uscita sicura.
 
   In ogni caso il passo va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
-- **La porta tagliafuoco** da chiudere è solo quella in `punti.porta`. Se manca, il passo non c'è (la variante ha `"senza": ["chiudere-porte"]`). Non si può chiudere finché il collega è dalla parte del fuoco. Se il collega è già dall'altra parte, si chiude appena chi gioca è passato. Quando il fuoco è nel magazzino e il collega negli imballaggi (PT1) o nella ricarica (PT2), si chiude con tutti e due al riparo e si esce da lì.
+- **Le porte tagliafuoco** PT1 e PT2 funzionano allo stesso modo. All'inizio sono aperte tutte e due, tenute da un fermo a parete, perché ci passano carrelli e merci. Basta una spinta: l'anta si sgancia e finisce di chiudersi da sola. Si riaprono con il maniglione e, spinte fino in fondo, restano sul fermo. Il fermo non si sgancia con l'allarme (N: in molti edifici succede).
+  - **Il cuneo** del giro sta sotto quella in `punti.portaBloccata`: finché c'è, l'anta non si muove nemmeno spingendola. Tolto il cuneo il passo del giro è fatto e la porta resta aperta sul fermo, come l'altra. Non è mai la porta da chiudere durante l'incendio.
+  - **Da chiudere** è solo quella in `punti.porta`. Se manca, il passo non c'è (la variante ha `"senza": ["chiudere-porte"]`).
+  - **Si può chiudere in qualsiasi momento**, anche con il collega ancora dalla parte del fuoco: il collega la riapre per passare e la lascia aperta. Il passo vale quando la porta è chiusa e chi gioca e il collega sono tutti e due fuori dalla parte del fuoco: si controlla ogni volta che la porta si chiude o uno dei due passa, e ancora una volta all'uscita, dopo `assistere-collega` e **prima** di `raggiungere-uscita`.
+  - **Chiusa durante il giro**, resta chiusa quando scoppia l'incendio. Chi deve passare la riapre e poi la richiude; se non serve passarci, vale già chiusa con la regola qui sopra.
+  - **Se il collega resta dentro**, all'uscita una porta chiusa vale lo stesso: l'errore è `collega-abbandonato`, non anche `porte-non-chiuse`.
+  - Quando il fuoco è nel magazzino e il collega negli imballaggi (PT1) o nella ricarica (PT2), si chiude con tutti e due al riparo e si esce da lì.
 - **Tensione:** nella ciabatta la toglie sia QG sia il quadro in `punti.quadro`; nel quadro elettrico solo QG.
 - **Spina e valvola:** la scena non chiama `Eroga` prima di `preparare-mezzo`. Senza spina tolta l'estintore non spara, senza valvola aperta il naspo non dà acqua.
 - **Naspo:** tubo di almeno 25 m. Nella variante `uscita-sud` da N1 al fuoco ci sono circa 27 m a piedi e il getto arriva a 6.
-- Il fuoco si accende quando finisce il percorso `controllo`; prima, allarme, quadri e uscite non fanno partire nulla.
+- **Durante il giro** il fuoco non c'è ancora: si accende quando finisce il percorso `controllo`. Toccare prima le altre cose non fa partire nulla e non impedisce di usarle dopo:
+  - il pulsante di allarme torna su da solo, senza sirena; la leva dei quadri torna su da sola;
+  - il telefono dà linea occupata. Si riaggancia e si può richiamare. Se il fuoco scoppia a telefono in mano, si ricompone il numero;
+  - un estintore preso resta in mano: `raggiungere-estintore` e, se la spina è già tolta, `preparare-mezzo` si segnalano appena scoppia il fuoco;
+  - le uscite si aprono, ma `raggiungere-uscita` vale solo passando da dentro a fuori dopo lo scoppio. Chi in quel momento è fuori può rientrare: `rientro-prima-cessato-allarme` vale solo dopo `raggiungere-uscita`.
