@@ -456,7 +456,7 @@ function Testa({
   if (stato === 'in') {
     return (
       <>
-        <h2 className="f-stato">Interrotta</h2>
+        <h2 className="f-stato">{attempt?.guided ? 'Con la guida, interrotta' : 'Interrotta'}</h2>
         <p className="f-sotto">{closedText ?? 'La prova si è fermata prima della fine.'}</p>
       </>
     )
