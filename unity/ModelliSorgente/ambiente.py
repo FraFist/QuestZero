@@ -111,11 +111,18 @@ def cartelli():
 def telefono():
     pulisci(); a = Asset("Telefono_Aziendale", 512)
     m = mat_comuni(); sch = Mat("schermo", "#ffffff", 0, .1, var=0, sporco=0, decal=[]); giallo = Mat("gomma", "#d2a312", 0, .6, var=.05, sporco=.3, grana=.15, scala_grana=1500)
-    a.nodo("Telefono", (0, 0, 0)); a.nodo("Schermo", (0, -.0062, .004), extra=None)
+    a.nodo("Telefono", (0, 0, 0)); a.nodo("Schermo", (0, -.0046, 0), extra=None)
     a.add("Telefono", lastra(rett(.076, .156, .012, 5), .0095, (0, .005, 0), r=.0022, seg=2), m["nero"])
     for s in (-1, 1):
-        for t in (-1, 1): a.add("Telefono", lastra(rett(.020, .024, .010, 4, (s * .0305, t * .068)), .0125, (0, .0065, 0), r=.002, seg=2), giallo)
-    q = box((.066, .0006, .130), (0, -.0062, .002), 0); a.add("Schermo", q, sch, 2.0); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
+        for t in (-1, 1):   # paracolpi: una L attorno allo schermo davanti, una piastrina dietro
+            arco = [(.0260 + .0135 * math.cos(k * math.pi / 12), .0660 + .0135 * math.sin(k * math.pi / 12)) for k in range(7)]
+            elle = [(.0395, .0520)] + arco + [(.0140, .0795), (.0140, .0690), (.0345, .0690), (.0345, .0520)]
+            dietro = [(.0395, .0520)] + arco + [(.0140, .0795), (.0140, .0580), (.0200, .0520)]
+            for con, sp, y in ((elle, .0112, .0052), (dietro, .0016, .0065)):
+                c = [(s * x, t * z) for x, z in con]
+                if s * t < 0: c.reverse()
+                a.add("Telefono", lastra(c, sp, (0, y, 0), r=.0006, seg=2), giallo)
+    q = box((.066, .0006, .130), (0, -.0046, .0), 0); a.add("Schermo", q, sch, 2.0); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
     a.add("Telefono", cil(.0055, .0012, (-.022, .0050, .055), "y", 14), m["acc"]); a.add("Telefono", cil(.0055, .0012, (-.008, .0050, .055), "y", 14), m["acc"])
     a.punto("Presa", (0, 0, -.03), (0, -1, 0), "Telefono"); a.tutto(ao_dist=.02, viste=[dict(az=-22, el=10), dict(az=160, el=12)])
 
@@ -202,10 +209,10 @@ def cumulo(g="Grande", bruc=False):
 def tanica_pezzi(a, nodo, M, mat, tappo, et, peso=1.0):
     """Tanica omologata da 20 l: 29 x 25 x 37 cm."""
     w, d, h = .285, .235, .335
-    pz = [(box((w, d, h), (0, 0, h / 2 + .002), .022, 4), mat)]
+    pz = [(box((w, d, h), (0, 0, h / 2 + .002), .022, 3), mat)]
     pz += [(box((w - .05, .006, .20), (0, s * d / 2, .16), .003, 1), mat) for s in (-1, 1)]
-    pz.append((tubo([(-.095, 0, h - .012), (-.088, 0, h + .024), (-.055, 0, h + .036), (.012, 0, h + .036), (.030, 0, h + .020), (.034, 0, h - .012)], .0135, 10, 18), mat))
-    pz.append((cil(.030, .020, (.085, 0, h - .004), "z", 20), mat)); pz.append((tornio([(0, 0), (.031, 0), (.031, .020), (.029, .023), (0, .023)], (.085, 0, h + .010), "z", 24), tappo))
+    pz.append((tubo([(-.095, 0, h - .012), (-.088, 0, h + .024), (-.055, 0, h + .036), (.012, 0, h + .036), (.030, 0, h + .020), (.034, 0, h - .012)], .0135, 8, 9), mat))
+    pz.append((cil(.030, .020, (.085, 0, h - .004), "z", 14), mat)); pz.append((tornio([(0, 0), (.031, 0), (.031, .020), (.029, .023), (0, .023)], (.085, 0, h + .010), "z", 14), tappo))
     for o, q in pz: a.add(nodo, trasforma(o, M), q, peso)
     q = box((.19, .0008, .15), (0, 0, 0), 0); q.data.transform(M @ Matrix.Translation((0, -d / 2 - .0036, .165))); a.add(nodo, q, et, peso * 1.4); etichetta_uv(a.nodi[nodo]["pezzi"][-1], et, "solvente", .19, .15)
 
