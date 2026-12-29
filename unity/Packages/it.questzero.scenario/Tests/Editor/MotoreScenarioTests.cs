@@ -12,7 +12,7 @@ namespace QuestZero.Scenario.Tests
     {
         public readonly List<string> Eventi = new List<string>();
 
-        public void ScenarioIniziato() => Eventi.Add("inizio");
+        public void ScenarioIniziato(string variantId = null) => Eventi.Add("inizio");
         public void ObiettivoCompletato(string id, int n, int totali, int punti, int puntiTotali) =>
             Eventi.Add($"obiettivo {id} {n}/{totali} +{punti}={puntiTotali}");
         public void SceltaEffettuata(string scelta, string opzione, bool corretta, int punti, int puntiTotali) =>
