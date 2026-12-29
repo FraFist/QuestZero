@@ -68,7 +68,7 @@ def superfici():
     for x in xs[1:-1]: lin((x, .02), (x, 2.0))
     for x in (2.94, 4.76, 30.44, 32.26): lin((x, -34.86), (x, -36.8))
     # quadrato del punto di raccolta
-    for p, q in (((-11, 9), (-5, 9)), ((-11, 3), (-11, 9)), ((-11, 3), (-5, 3)), ((-5, 7.06), (-5, 9)), ((-5, 3), (-5, 4))): u = (Vector(q) - Vector(p)).normalized() * .075; lin(Vector(p) - u, Vector(q) + u, .15, zb + .002)
+    for p, q in (((-11, 9), (-5, 9)), ((-11, 3), (-11, 9)), ((-11, 3), (-5, 3)), ((-5, 7.06), (-5, 9)), ((-5, 3), (-5, 4))): u = (Vector(q) - Vector(p)).normalized() * .075; lin(Vector(p) - u, Vector(q) + u, .15, zb + (.002 if p[1] == q[1] else .003))
     # frecce verso il punto di raccolta
     def freccia(x, y, a, L=1.1):
         c_, s_ = math.cos(a), math.sin(a); P = [(-L / 2, -.09), (.05, -.09), (.05, -.30), (L / 2, 0), (.05, .30), (.05, .09), (-L / 2, .09)]; P = [(x + p * c_ - q * s_, y + p * s_ + q * c_) for p, q in P]; b.quad([(p, q, zb + .001) for p, q in (P[0], P[1], P[5], P[6])], [P[0], P[1], P[5], P[6]]); b.quad([(p, q, zb + .001) for p, q in (P[2], P[3], P[4])], [P[2], P[3], P[4]])
@@ -102,7 +102,7 @@ def superfici():
     for l, p in lati.items():
         t0, t1 = est[l]; t0 -= o_; t1 += o_; tg = [(t0, t0, 0)] + VUOTI[l] + [(t1, t1, 0)]
         for (a0, a1, ha), (b0, b1, hb) in zip(tg, tg[1:]):
-            c.muro(p(a1, o_ + .025), p(b0, o_ + .025), 0, .45, nor[l]); q0, q1 = p(a1, o_), p(b0, o_ + .025); w.muro(p(a1, o_), p(b0, o_), .45, H + .28, nor[l]); xs_ = sorted((p(a1, 0)[0], p(b0, o_ + .025)[0])); ys_ = sorted((p(a1, 0)[1], p(b0, o_ + .025)[1])); c.terra(xs_[0], ys_[0], xs_[1], ys_[1], .45)
+            c.muro(p(a1 - (0 if ha else .025), o_ + .025), p(b0 + (0 if hb else .025), o_ + .025), 0, .45, nor[l]); q0, q1 = p(a1, o_), p(b0, o_ + .025); w.muro(p(a1, o_), p(b0, o_), .45, H + .28, nor[l]); xs_ = sorted((p(a1, 0)[0], p(b0, o_ + .025)[0])); ys_ = sorted((p(a1, 0)[1], p(b0, o_ + .025)[1])); c.terra(xs_[0], ys_[0], xs_[1], ys_[1], .45)
             for t, (vh, sg) in ((a1, (ha, 1)), (b0, (hb, -1))):          # spallette
                 if vh:
                     n_ = (0, -sg) if l in "OE" else (-sg, 0); (w.muro(p(t, 0), p(t, o_), .45, vh, n_), c.muro(p(t, 0), p(t, o_ + .025), 0, .45, n_))
@@ -184,6 +184,21 @@ def monta(a, F, P):
     return r, ob, conta
 
 
+def esporta(objs, p):
+    """Come qz.esporta, ma i pezzi condividono la mesh (convertita una volta sola) e hanno un giro proprio."""
+    from types import SimpleNamespace
+    from io_scene_fbx import export_fbx_bin
+    C = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1))); me = {o.data for o in objs if o.type == "MESH"}; ang = {o: o.rotation_euler.z for o in objs}
+    def gira(va):
+        for m in me: m.transform(C)
+        for o in objs: o.location = C @ o.location; o.rotation_euler = (0, ang[o], 0) if va else (0, 0, ang[o])
+        bpy.context.view_layer.update()
+    gira(True); bpy.ops.object.select_all(action="DESELECT")
+    for o in objs: o.select_set(True)
+    export_fbx_bin.save(SimpleNamespace(report=lambda *a: print(*a)), bpy.context, filepath=p, use_selection=True, axis_forward="Z", axis_up="Y", global_matrix=Matrix(), bake_space_transform=False, apply_unit_scale=True, apply_scale_options="FBX_SCALE_UNITS", mesh_smooth_type="OFF", use_tspace=False, add_leaf_bones=False, bake_anim=False, path_mode="STRIP", object_types={"EMPTY", "MESH"}, use_custom_props=False)
+    gira(False)
+
+
 def finta_scena():
     """Muri e tetto semplici, solo per le foto."""
     F = Foglio("prova", "Cemento_Esterno"); F.scatola(X0 + .02, Y1 + .02, X1 - .02, Y0 - .02, 0, H + .1); o = F.oggetto(); return o
@@ -196,7 +211,7 @@ if __name__ == "__main__":
     else: a.dir = D_; a.cuoci(ao_dist=.4)
     P = posti(); r, ob, conta = monta(a, F, P); t = {o.name: len(o.data.polygons) * 2 for o in ob if o.data.materials and o.data.materials[0].name in PASSO}; print("superfici", t); print("arredi", conta, sum(x * y for x, y in conta.values()) + sum(t.values()))
     if not bozza:
-        a.dir = D_; s = a.esporta("Esterno", [r] + ob); d = {}
+        a.dir = D_; esporta([r] + ob, D_ + "/Esterno.fbx"); d = {}
         json.dump(dict(modello="Esterno", origine="angolo nord-ovest dell'edificio, come la pianta Rev07", triangoli=sum(x * y for x, y in conta.values()) + sum(t.values()), materiali=list(PASSO) + ["Arredi_Esterni"], pezzi={n: [dict(x=round(x, 3), y=round(z, 3), z=round(y, 3), giro_y=-g) for x, y, z, g in v] for n, v in P.items() if n[0] != "_"}), open(D_ + "/Esterno.json", "w"), indent=1, ensure_ascii=False)
         bpy.ops.wm.save_as_mainfile(filepath="/home/user/lav/out/esterno.blend")
     import foto_mie; finta_scena(); foto_mie.esterno(D_ + "/Esterno", sys.argv)

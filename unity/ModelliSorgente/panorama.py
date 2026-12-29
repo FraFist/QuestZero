@@ -48,10 +48,17 @@ for r0, h, c1, c2 in ((1500, 60, (.07, .11, .04), (.14, .16, .07)), (2600, 150, 
 # alberi: chiome fatte di foglie sparse, copiate
 fo = [mat("f%d" % i, a, b, 1.4) for i, (a, b) in enumerate((((.045, .085, .02), (.10, .15, .035)), ((.06, .09, .03), (.15, .16, .05)), ((.03, .06, .025), (.06, .10, .04))))]; tr = mat("tronco", (.08, .06, .045), (.14, .11, .08), 3)
 def albero(i, h, larg, pioppo=False):
-    v, f = [], []; g = random.Random(i); blob = [(g.uniform(-.55, .55) * larg, g.uniform(-.55, .55) * larg, h * g.uniform(.42, .86), g.uniform(.28, .50) * larg) for _ in range(9)] if not pioppo else [(g.uniform(-.1, .1) * larg, g.uniform(-.1, .1) * larg, h * (.22 + .075 * q), larg * (.42 - .025 * q)) for q in range(10)]
-    for bx, by, bz, br in blob:
-        for _ in range(420):
-            d_ = Vector((g.gauss(0, 1), g.gauss(0, 1), g.gauss(0, 1))).normalized(); p = Vector((bx, by, bz)) + d_ * br * g.uniform(.72, 1.05); t = d_.cross(Vector((g.random(), g.random(), g.random()))).normalized() * .24; u_ = d_.cross(t).normalized() * .24; n0 = len(v); v += [p - t - u_, p + t - u_, p + t + u_, p - t + u_]; f.append((n0, n0 + 1, n0 + 2, n0 + 3))
+    v, f = [], []; g = random.Random(i); P_ = []
+    if pioppo:
+        for _ in range(5200):
+            t_ = g.random() ** .85; a_ = g.uniform(0, 6.283); rr = larg * .46 * (math.sin(math.pi * min(1, t_ * .93 + .07)) ** .6) * (.75 + .5 * noise.noise(Vector((math.cos(a_) * 1.5, math.sin(a_) * 1.5, t_ * 9 + i * 7)))) * g.uniform(.6, 1.05); P_.append((Vector((math.cos(a_) * rr, math.sin(a_) * rr, h * (.10 + .90 * t_))), Vector((math.cos(a_), math.sin(a_), g.uniform(-.3, .6))), .17))
+    else:
+        for _ in range(26):
+            a_ = g.uniform(0, 6.283); t_ = g.random(); R_ = larg * .62 * math.sin(math.pi * (.18 + .74 * t_)) * g.uniform(.35, 1.); bx, by, bz, br = math.cos(a_) * R_, math.sin(a_) * R_, h * (.34 + .58 * t_), larg * g.uniform(.13, .25)
+            for _ in range(260):
+                d_ = Vector((g.gauss(0, 1), g.gauss(0, 1), g.gauss(0, .8))).normalized(); P_.append((Vector((bx, by, bz)) + d_ * br * g.uniform(.45, 1.25), d_, .17))
+    for p, d_, q_ in P_:
+        d_ = (d_.normalized() + Vector((g.uniform(-.7, .7), g.uniform(-.7, .7), g.uniform(-.7, .7)))).normalized(); t = d_.cross(Vector((g.random(), g.random(), g.random()))).normalized() * q_; u_ = d_.cross(t).normalized() * q_; n0 = len(v); v += [p - t - u_, p + t - u_, p + t + u_, p - t + u_]; f.append((n0, n0 + 1, n0 + 2, n0 + 3))
     o = ogg("alb", v, f, fo[i % 3]); me = o.data; bpy.context.collection.objects.unlink(o)
     a = [(math.cos(q) * .16, math.sin(q) * .16) for q in [2 * math.pi * j / 7 for j in range(7)]]; T = ogg("tr", [(x, y, 0) for x, y in a] + [(x * .5, y * .5, h * .6) for x, y in a], [(j, (j + 1) % 7, 7 + (j + 1) % 7, 7 + j) for j in range(7)], tr); tm = T.data; bpy.context.collection.objects.unlink(T); return me, tm
 AL = [albero(i, 7 + i % 3, 5.5 + i % 2) for i in range(5)]; PI = [albero(10 + i, 14 + i, 3.2, True) for i in range(3)]
