@@ -15,6 +15,9 @@ const attempt = (n: number, over: Partial<AttemptOverview> = {}): AttemptOvervie
   attempt_id: `a${n}`,
   class_id: null,
   attempt_number: n,
+  critical_errors: null,
+  situation_id: null,
+  situation_label: null,
   completion_time_ms: 412_300,
   end_reason: 'completed',
   ended_at: '2026-11-25T13:10:00Z',
@@ -37,7 +40,7 @@ const attempt = (n: number, over: Partial<AttemptOverview> = {}): AttemptOvervie
 })
 
 const errors = new Map<string, ErrorItem[]>([
-  ['a1', [{ key: 'e1', text: 'Zona di fumo denso', kind: 'zona', at: '2026-11-25T13:05:10Z' }]],
+  ['a1', [{ key: 'e1', text: 'Zona di fumo denso', kind: 'zona', critical: false, at: '2026-11-25T13:05:10Z' }]],
 ])
 
 describe('buildReport (RF-19)', () => {
@@ -76,5 +79,19 @@ describe('buildReport (RF-19)', () => {
     expect(buildReport({ ...session, participantCode: 'P/00 1' }, [], new Map(), '2026-11-25T14:00:00Z').fileName).toBe(
       'report-P001-2026-11-25.pdf',
     )
+  })
+})
+
+describe('errori critici e scenario giocato nel report (RF-14, RF-37)', () => {
+  const r = buildReport(
+    session,
+    [attempt(1, { outcome: 'failed', errors_total: 3, critical_errors: 1, situation_label: 'Quadro elettrico in fiamme' })],
+    new Map([['a1', [{ key: 'e1', text: 'Schiuma sotto tensione', kind: 'errore', critical: true, at: '2026-11-25T13:05:10Z' }]]]),
+    '2026-11-25T14:00:00Z',
+  )
+  it('dice quanti sono critici, quali, e quale scenario si è giocato', () => {
+    expect(r.attempts[0].indicators).toContainEqual(['Errori', '3, di cui 1 critico'])
+    expect(r.attempts[0].indicators).toContainEqual(['Scenario giocato', 'Quadro elettrico in fiamme'])
+    expect(r.attempts[0].errors[0].kind).toBe('Errore, critico')
   })
 })

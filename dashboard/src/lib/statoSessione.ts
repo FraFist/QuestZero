@@ -1,6 +1,6 @@
 // A che punto è una sessione, per la pagina della sessione del formatore (RF-11, RF-16, RF-23,
 // punto 11 di docs/da-fare.md). Funzioni pure, testate in statoSessione.test.ts.
-import type { LiveAttempt } from './live'
+import type { Catalog, LiveAttempt } from './live'
 
 export type Stato = 'codice' | 'collegato' | 'viva' | 'ok' | 'ko' | 'in' | 'annullata'
 
@@ -33,16 +33,27 @@ export function maxErrorsOf(catalog: unknown): number | null {
   return typeof m === 'number' ? m : null
 }
 
-/** Obiettivi dello scenario nell'ordine del catalogo, con quelli raggiunti nel tentativo. */
+/**
+ * Obiettivi con quelli raggiunti nel tentativo. Se il catalogo elenca quelli della situazione
+ * giocata valgono quelli, nel loro ordine, altrimenti tutti. `total` è il totale mandato dal
+ * visore a prova finita: se li ha fatti tutti, quelli rimasti non erano richiesti (per esempio
+ * chi evacua subito non deve spegnere) e non si mostrano come mancanti.
+ */
 export function obiettivi(
-  catalogObjectives: Map<string, string>,
+  catalog: Pick<Catalog, 'objectives' | 'situationObjectives'>,
   done: Set<string>,
+  situationId: string | null = null,
+  total: number | null = null,
 ): { id: string; label: string; done: boolean }[] {
-  return [...catalogObjectives.entries()].map(([id, label]) => ({ id, label, done: done.has(id) }))
+  const previsti = (situationId && catalog.situationObjectives.get(situationId)) || [...catalog.objectives.keys()]
+  const ids = [...previsti, ...[...done].filter((id) => !previsti.includes(id))]
+  const list = ids.map((id) => ({ id, label: catalog.objectives.get(id) ?? id, done: done.has(id) }))
+  return total !== null && total > 0 && done.size >= total ? list.filter((o) => o.done) : list
 }
 
-/** "3 errori, il massimo è 2." */
-export function frasErrori(errors: number, max: number | null): string {
+/** "3 errori, il massimo è 2." Un errore critico basta da solo (RF-14), quindi si dice per primo. */
+export function frasErrori(errors: number, max: number | null, critical: number | null = null): string {
+  if (critical) return critical === 1 ? 'Un errore critico: basta quello per ripetere la prova.' : `${critical} errori critici: ne basta uno per ripetere la prova.`
   const n = `${errors} ${errors === 1 ? 'errore' : 'errori'}`
   return max === null ? `${n}.` : `${n}, il massimo è ${max}.`
 }

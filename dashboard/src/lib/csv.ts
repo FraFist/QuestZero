@@ -29,6 +29,8 @@ export const CSV_HEADER = [
   'obiettivi_totali',
   'punti',
   'livello',
+  'errori_critici',
+  'scenario_giocato',
 ] as const
 
 /** Un valore in una cella: tra virgolette se contiene ; " o a capo. */
@@ -67,6 +69,8 @@ export function attemptsCsv(attempts: AttemptOverview[], people: Map<string, Per
       a.objectives_total,
       a.points_total,
       a.level,
+      a.critical_errors,
+      a.situation_label,
     ]
   })
   return toCsv([[...CSV_HEADER], ...rows])

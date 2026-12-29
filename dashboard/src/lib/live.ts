@@ -9,6 +9,12 @@ export interface Catalog {
   zones: Map<string, string>
   /** Situazioni dello scenario (RF-37), da "situations" del catalogo. */
   situations: Map<string, string>
+  /** Etichette delle opzioni, chiave "scelta/opzione"; un'opzione senza etichetta si mostra col suo codice. */
+  options: Map<string, string>
+  /** Errori e zone critici: da soli fanno ripetere la prova (RF-14). */
+  critical: { errors: Set<string>; zones: Set<string> }
+  /** Obiettivi previsti da ogni situazione, se il catalogo li elenca ("situations[].objectives"). */
+  situationObjectives: Map<string, string[]>
 }
 
 type Json = unknown
@@ -26,6 +32,36 @@ function labelMap(list: Json, key: 'id' | 'code'): Map<string, string> {
   return map
 }
 
+type Voce = Record<string, unknown>
+const voci = (list: Json): Voce[] =>
+  Array.isArray(list) ? list.filter((x): x is Voce => Boolean(x) && typeof x === 'object') : []
+
+/** Codici con "critical": true. */
+function criticalSet(list: Json, key: 'id' | 'code'): Set<string> {
+  return new Set(voci(list).flatMap((v) => (v.critical === true && typeof v[key] === 'string' ? [v[key]] : [])))
+}
+
+/** Un'opzione è un codice, oppure { id, label }. */
+function optionLabels(choices: Json): Map<string, string> {
+  const map = new Map<string, string>()
+  for (const c of voci(choices)) {
+    for (const o of voci(c.options)) {
+      if (typeof o.id === 'string' && typeof o.label === 'string') map.set(`${String(c.id)}/${o.id}`, o.label)
+    }
+  }
+  return map
+}
+
+function objectivesBySituation(situations: Json): Map<string, string[]> {
+  return new Map(
+    voci(situations).flatMap((s) =>
+      typeof s.id === 'string' && Array.isArray(s.objectives)
+        ? [[s.id, s.objectives.filter((x): x is string => typeof x === 'string')] as const]
+        : [],
+    ),
+  )
+}
+
 /** Catalogo JSON (tabella scenarios) → mappe codice → etichetta. Tollera campi mancanti. */
 export function buildCatalog(catalog: Json): Catalog {
   const c = (catalog && typeof catalog === 'object' ? catalog : {}) as Record<string, Json>
@@ -35,6 +71,9 @@ export function buildCatalog(catalog: Json): Catalog {
     errors: labelMap(c.errors, 'code'),
     zones: labelMap(c.zones, 'id'),
     situations: labelMap(c.situations, 'id'),
+    options: optionLabels(c.choices),
+    critical: { errors: criticalSet(c.errors, 'code'), zones: criticalSet(c.zones, 'id') },
+    situationObjectives: objectivesBySituation(c.situations),
   }
 }
 
@@ -56,6 +95,8 @@ export interface EventDescription {
   tone: EventTone
   /** Punti guadagnati con questo evento, se ce ne sono. */
   points?: number
+  /** Errore critico: da solo fa ripetere la prova (RF-14). */
+  critical?: boolean
 }
 
 function str(payload: Json, key: string): string | undefined {
@@ -96,17 +137,28 @@ export function describeEvent(e: LiveEvent, catalog: Catalog): EventDescription 
     }
     case 'choice.made': {
       const correct = (p as Record<string, unknown> | null)?.correct === true
-      const option = str(p, 'optionId')
+      const optionId = str(p, 'optionId')
+      const option = optionId && (catalog.options.get(`${str(p, 'choiceId') ?? ''}/${optionId}`) ?? optionId)
       return {
         text: `${correct ? 'Scelta corretta' : 'Scelta sbagliata'}: ${label(catalog.choices, str(p, 'choiceId'))}${option ? `, ${option}` : ''}`,
         tone: correct ? 'ok' : 'errore',
         points: correct ? num(p, 'pointsAwarded') : undefined,
       }
     }
-    case 'error.committed':
-      return { text: `Errore: ${label(catalog.errors, str(p, 'errorCode'))}`, tone: 'errore' }
-    case 'safety_distance.violated':
-      return { text: `Entrato in zona di pericolo: ${label(catalog.zones, str(p, 'zoneId'))}`, tone: 'errore' }
+    case 'error.committed': {
+      const code = str(p, 'errorCode')
+      const critical = code !== undefined && catalog.critical.errors.has(code)
+      return { text: `${critical ? 'Errore critico' : 'Errore'}: ${label(catalog.errors, code)}`, tone: 'errore', critical }
+    }
+    case 'safety_distance.violated': {
+      const zone = str(p, 'zoneId')
+      const critical = zone !== undefined && catalog.critical.zones.has(zone)
+      return {
+        text: `${critical ? 'Errore critico, entrato' : 'Entrato'} in zona di pericolo: ${label(catalog.zones, zone)}`,
+        tone: 'errore',
+        critical,
+      }
+    }
     case 'scenario.ended': {
       const reason = str(p, 'reason')
       if (reason === 'aborted_by_participant') return { text: 'Scenario interrotto dallo studente', tone: 'info' }

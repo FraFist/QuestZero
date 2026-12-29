@@ -9,7 +9,7 @@ function attempt(over: Partial<AttemptOverview>): AttemptOverview {
     attempt_number: 1, scenario_id: 'incendio', scenario_version: '1.0.0', scenario_name: 'Incendio; magazzino',
     started_at: '2026-12-10T09:00:00Z', ended_at: '2026-12-10T09:05:00Z', end_reason: 'completed', outcome: 'passed',
     errors_total: 1, points_total: 30, level: 2, completion_time_ms: 125400, sequence_respected: true,
-    objectives_completed: 2, objectives_total: 2,
+    objectives_completed: 2, objectives_total: 2, critical_errors: 1, situation_label: 'Cartone in fiamme',
     ...over,
   } as AttemptOverview
 }
@@ -34,7 +34,7 @@ describe('attemptsCsv (RF-29)', () => {
     expect(csv.startsWith('﻿')).toBe(true)
     expect(lines[0]).toBe(CSV_HEADER.join(';'))
     expect(lines).toHaveLength(3)
-    expect(lines[1]).toBe('P-001;Anna;Neri;"Incendio; magazzino";1.0.0;1;2026-12-10T09:00:00Z;2026-12-10T09:05:00Z;superato;1;125;si;2;2;30;2')
+    expect(lines[1]).toBe('P-001;Anna;Neri;"Incendio; magazzino";1.0.0;1;2026-12-10T09:00:00Z;2026-12-10T09:05:00Z;superato;1;125;si;2;2;30;2;1;Cartone in fiamme')
     expect(lines[2]).toContain(';interrotto;')
   })
 

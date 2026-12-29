@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "attempts": {
                   Row: {
-                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"started_at": string,"variant_id": string | null
+                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"critical_errors": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"started_at": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"situation_id"?: string | null,"started_at": string,"variant_id"?: string | null
+                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"critical_errors"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"situation_id"?: string | null,"started_at": string,"variant_id"?: string | null
                   }
                   Update: {
-                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"situation_id"?: string | null,"started_at"?: string,"variant_id"?: string | null
+                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"critical_errors"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"situation_id"?: string | null,"started_at"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -506,7 +506,7 @@ isOneToOne: false
           Views: {
             "attempt_errors": {
                   Row: {
-                    "attempt_id": string | null,"code": string | null,"event_id": string,"kind": string | null,"label": string | null,"occurred_at": string,"related_choice_id": string | null,"session_id": string
+                    "attempt_id": string | null,"code": string | null,"critical": boolean | null,"event_id": string,"kind": string | null,"label": string | null,"occurred_at": string,"related_choice_id": string | null,"session_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -520,7 +520,7 @@ isOneToOne: false
                   ]
                 },"attempt_overview": {
                   Row: {
-                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string | null,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"started_at": string,"trainer_id": string
+                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"critical_errors": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string | null,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"situation_label": string | null,"started_at": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -585,6 +585,9 @@ isOneToOne: false
                            },
 "can_train_in_browser":
 { Args: { "p_scenario_id": string }; Returns: boolean
+                           },
+"catalog_critical":
+{ Args: { "p_code": string,"p_kind": string,"p_scenario_id": string,"p_version": string }; Returns: boolean
                            },
 "catalog_label":
 { Args: { "p_code": string,"p_kind": string,"p_scenario_id": string,"p_version": string }; Returns: string

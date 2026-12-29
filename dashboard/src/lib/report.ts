@@ -74,9 +74,10 @@ export function buildReport(
           outcome,
           indicators: [
             ['Esito', outcome],
+            ...(a.situation_label ? [['Scenario giocato', a.situation_label] as [string, string]] : []),
             ['Punti', String(a.points_total)],
             ['Livello', a.level !== null ? String(a.level) : '—'],
-            ['Errori', String(a.errors_total)],
+            ['Errori', a.critical_errors ? `${a.errors_total}, di cui ${a.critical_errors} ${a.critical_errors === 1 ? 'critico' : 'critici'}` : String(a.errors_total)],
             ['Tempo', a.completion_time_ms !== null ? formatDuration(a.completion_time_ms) : '—'],
             ['Sequenza rispettata', yesNo(a.sequence_respected)],
             [
@@ -87,7 +88,7 @@ export function buildReport(
           ],
           errors: (errors.get(a.attempt_id) ?? []).map((e) => ({
             time: timeOnly.format(new Date(e.at)),
-            kind: e.kind === 'zona' ? 'Zona di pericolo' : 'Errore',
+            kind: `${e.kind === 'zona' ? 'Zona di pericolo' : 'Errore'}${e.critical ? ', critico' : ''}`,
             text: e.text,
           })),
         }

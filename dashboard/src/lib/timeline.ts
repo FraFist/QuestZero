@@ -10,6 +10,7 @@ export interface TimelineItem {
   text: string
   tone: EventTone
   points?: number
+  critical?: boolean
   /** Posizione sulla barra, da 0 a 100. */
   position: number
 }
@@ -18,6 +19,8 @@ export interface Timeline {
   items: TimelineItem[]
   durationMs: number
   errors: number
+  /** Quanti di questi sono critici secondo il catalogo. */
+  criticalErrors: number
   /** Momento del primo errore, null se non ce ne sono. */
   firstErrorMs: number | null
 }
@@ -38,6 +41,7 @@ export function buildTimeline(events: LiveEvent[], catalog: Catalog, startedAt: 
       text: d.text,
       tone: d.tone,
       points: d.points,
+      critical: d.critical,
       position: durationMs > 0 ? Math.round((offsets[i] / durationMs) * 1000) / 10 : 0,
     }
   })
@@ -48,6 +52,7 @@ export function buildTimeline(events: LiveEvent[], catalog: Catalog, startedAt: 
     items,
     durationMs,
     errors: errorItems.length,
+    criticalErrors: errorItems.filter((i) => i.critical).length,
     firstErrorMs: errorItems.length ? errorItems[0].offsetMs : null,
   }
 }

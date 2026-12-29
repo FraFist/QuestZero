@@ -1431,6 +1431,9 @@ select.f-campo {
   color: #b3201f;
   font-weight: 600;
 }
+.f-ev .f-crit {
+  background: #fdecea;
+}
 .f-ev .f-ok span {
   font-weight: 600;
 }
