@@ -113,6 +113,7 @@ namespace QuestZero.Vr
 
         public void Pulisci()
         {
+            if (_getto == null) return; // chiamato prima del nostro Awake: non c'è ancora niente
             _getto.Clear();
             if (_depositi != null) _depositi.Clear();
             if (_vapore != null) _vapore.Clear();

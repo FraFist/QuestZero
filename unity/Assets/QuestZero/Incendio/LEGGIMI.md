@@ -5,8 +5,9 @@ Il motore dello scenario decide quanto cresce il fuoco e che cosa è un errore. 
 ## Montaggio
 1. Menu **QuestZero > Incendio > Crea materiali e prefab** (o `-executeMethod QuestZero.Vr.EditorTools.IncendioEditor.Crea`). Crea `Incendio/Materiali` e `Incendio/Prefab`. Se nel progetto ci sono i modelli `Estintore_Polvere`, `Estintore_CO2`, `Estintore_Schiuma` e `Naspo` usa quelli, altrimenti forme provvisorie. Si rilancia quando arrivano i modelli: i prefab già in scena si aggiornano.
 2. Sotto l'oggetto `ambiente` del gestore metti **un** `Effetti_Incendio`: contiene i cinque fuochi, l'arco elettrico, il velo sulla vista e le conseguenze degli errori.
-   - `SceltaFuoco > punti`: il padre degli oggetti vuoti chiamati con le sigle (`BI1`, `RF1`, `SA5`, `MT1`, `QZ1`…), figli diretti. A ogni tentativo il fuoco giusto va sul punto `innesco` della variante. Il punto sta a terra; per `QZ1` e `QZ2` sul bordo basso del quadro.
-   - `ConseguenzeIncendio > uscite`: oggetti vuoti chiamati `U1`…`U7`. Senza, l'errore `via-di-fuga-non-garantita` non scatta.
+   - `SceltaFuoco > punti`: il padre degli oggetti vuoti chiamati con le sigle (`BI1`, `OP`, `RF4`, `MT3`, `SA1`…), figli diretti. L'elenco con le coordinate è in `rush-vr/scenari/punti.json`: servono tutti quelli usati come `innesco`, altrimenti la console segnala quello che manca. A ogni tentativo il fuoco giusto va sul punto `innesco` della variante. Il punto sta a terra; per `QZ1` e `QZ2` sul bordo basso del quadro.
+   - `ConseguenzeIncendio > uscite`: oggetti vuoti a terra chiamati `U1`…`U7`, appena dentro la porta. Senza, l'errore `via-di-fuga-non-garantita` non scatta.
+   - `PercorsiFuga`: calcola da solo i percorsi a piedi dai collider. `zona` deve comprendere tutto il magazzino; in `apribili` vanno le porte e ciò che si sposta, altrimenti da chiuse bloccano il percorso. Muri e scaffali devono avere un collider.
    - `ConseguenzeIncendio > fumo`: il `Fumo_Zona` della zona dove brucia.
 3. **Fumo**: `Fumo_Zona` nella zona dell'incendio, regolando il BoxCollider (il lato alto è il soffitto). Per la zona oltre la porta tagliafuoco un secondo `Fumo_Zona` con `da` = il primo: il fumo passa finché non si completa `chiudere-porte`. `Fumo_Uscita` sull'uscita invasa. In `zona` si può mettere la `ZonaPericolo`: si accende quando il fumo arriva ad altezza d'uomo.
 4. **Estintori** e **Naspo**: nelle postazioni, fronte -Z verso la stanza. Il naspo ha l'origine sul muro, l'estintore alla base.
@@ -36,6 +37,10 @@ La nebbia di Unity viene accesa solo quando c'è fumo. In `GraphicsSettings` res
 | `getto-su-persona` | Segnalato quando il getto tocca il collega |
 | `chiudere-porte` | Il fumo non passa più |
 | `spegnere-incendio`, `verificare-spegnimento` | Fumo chiaro e braci; dopo 3 s a guardarle si spengono e il passo è fatto |
+
+**Non sono coperti qui e li deve mostrare la scena:** `allarme-non-dato`, `soccorsi-non-chiamati`, `chiamata-incompleta`, `panico-trasmesso`, `collega-abbandonato`, `montacarichi-usato`, `appello-sbagliato`, `vigili-non-informati`, `pericoli-non-segnalati`, `sequenza-saltata`, la spia del quadro per `alimentazione-non-intercettata`, l'anta della porta per `porte-non-chiuse` (qui passa solo il fumo) e il collega che si copre il viso per `getto-su-persona`. Manca anche il suono della tosse.
+
+**Via di fuga:** l'errore scatta quando, per 2 secondi mentre si spruzza, le fiamme stanno sul percorso a piedi verso l'uscita libera più vicina (Appendice A). L'uscita invasa dal fumo non conta.
 
 ## Peso e sicurezza
 - Particelle al massimo: fuoco 152 (36 fiamme, 36 fumo, 40 braci, 40 scintille); ogni mezzo 60 in volo, 40 depositate, 16 di vapore. Un fuoco e un getto insieme: 268.
