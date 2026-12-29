@@ -348,7 +348,7 @@ insert into public.scenarios (scenario_id, version, catalog) values
     {
       "id": "ciabatta-imballaggi",
       "label": "Ciabatta sovraccarica sotto il banco",
-      "description": "Una ciabatta surriscaldata incendia uno scatolone nell'area imballaggi.",
+      "description": "Una ciabatta surriscaldata incendia uno scatolone, ogni volta in un punto diverso del magazzino.",
       "objectives": [
         "segnalare-multipresa",
         "segnalare-rifiuti",

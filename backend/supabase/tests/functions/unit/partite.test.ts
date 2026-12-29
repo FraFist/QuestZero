@@ -128,3 +128,12 @@ Deno.test("scenario vero: ogni incendio si supera e ogni errore dà l'esito dei 
     });
   }
 });
+
+Deno.test("RF-37: i passi in \"senza\" non ci sono e la prova si completa lo stesso", () => {
+  const senza = structuredClone(regia) as unknown as { situazioni: { presa: { varianti: unknown[] } } };
+  senza.situazioni.presa.varianti.push({ id: "banco-3", stati: ["tensione"], senza: ["corrente"] });
+  const p = partita(catalogo, senza, "presa", { variante: "banco-3" });
+  assert(!obiettivi(p).includes("corrente"));
+  const fine = p.eventi.at(-1)!.payload;
+  assertEquals([p.outcome, fine.objectivesCompleted, fine.objectivesTotal], ["passed", 4, 4]);
+});

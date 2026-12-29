@@ -105,6 +105,15 @@ Deno.test({
         });
       }
 
+      await t.step("RF-37: una variante con meno passi si completa con il suo totale", async () => {
+        const [id, x] = Object.entries(regia.situazioni as Record<string, { varianti: { id: string; senza?: string[] }[] }>)
+          .find(([, y]) => y.varianti.some((v) => v.senza?.length))!;
+        const v = x.varianti.find((y) => y.senza?.length)!;
+        const { p, a } = await gioca(id, { variante: v.id });
+        assert(!v.senza!.some((o) => p.obiettivi.includes(o)));
+        assertEquals([a.outcome, a.objectives_completed, a.objectives_total], ["passed", p.obiettivi.length, p.obiettivi.length]);
+      });
+
       await t.step("un errore non critico resta tale e la prova si supera", async () => {
         const { a, errori } = await gioca("ciabatta-imballaggi", { errori: ["panico-trasmesso"] });
         assertEquals([a.outcome, a.errors_total, a.critical_errors], ["passed", 1, 0]);
