@@ -41,6 +41,10 @@ for s,y in varianti(g['passi']['raggiungere-estintore'][0]):
             if q['se']==['situazione:'+s]: return q['punti'] if q['corretta'] else 0
         return o['punti'] if o['corretta'] else 0
     assert y['mezzo'] in presenti and punti(y['mezzo'])==max(map(punti,tipi)),(s,y['mezzo'])
+    # In ogni variante la postazione più vicina indicata ha proprio il mezzo nominato dal cartello.
+    for v in r['situazioni'][s]['varianti']:
+        q=v['punti'].get('naspo' if y['mezzo']=='naspo' else 'estintori')
+        assert q and y['mezzo'] in r['postazioni'][q],(s,v['id'],q,y['mezzo'])
 # Ogni errore e zona: o si ferma, o si spiega, o nella guidata non può capitare. I critici si fermano sempre.
 F,S,N=set(g['fermati'])-{'uscita-anticipata'},set(g['spiegati']),set(g['nonPossibili'])
 assert not F&S and not F&N and not S&N and F|S|N==set(E)|Z,(F|S|N)^(set(E)|Z)

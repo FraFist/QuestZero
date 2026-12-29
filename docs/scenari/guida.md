@@ -24,7 +24,7 @@ Ogni partita, guidata o no, è un tentativo a sé nella stessa sessione. «Prova
 |---|---|
 | `multipresa`, `rifiuti`, `portaBloccata`, `estintoreCoperto`, `quadro`, `porta`, `collega` | Quello indicato in `punti` della variante |
 | `quadro-generale` | QG |
-| `mezzo` | L'estintore o il naspo del tipo `mezzo`, nella postazione più vicina a piedi che ce l'ha. Si legge da `postazioni` della regia: `punti.estintori` può non avere quel tipo |
+| `mezzo` | L'estintore del tipo `mezzo` nella postazione `punti.estintori`, o il naspo in `punti.naspo`: è la più vicina che ce l'ha |
 | `spina`, `valvola` | Del mezzo che si ha in mano, o del naspo scelto |
 | `base-fuoco` | Base dell'incendio, più un cerchio a terra dove mettersi: dentro `portata` del mezzo in mano, con l'uscita libera alle spalle. Con il solvente mai a meno di 3 metri, salvo la CO2 |
 | `uscita` | L'uscita libera più vicina, come `FrecceEsodo` |
@@ -122,4 +122,4 @@ Da aggiungere a `docs/requisiti.md` nel ramo del sito, che ha la versione più r
 - Nomi degli aiuti: «Spiegazione più semplice», «Gesto mostrato», «Passo fatto dalla guida», «Sbaglio spiegato», «Gesto pericoloso fermato».
 
 ## Controllo
-`python docs/scenari/valida_guida.py unity/Assets/QuestZero/Scenari` controlla che ogni passo abbia i suoi cartelli, che i testi siano corti e senza esito, che il mezzo consigliato sia il migliore della regia e presente nel magazzino, e che ogni errore sia fermato, spiegato o dichiarato non possibile. Va rilanciato quando cambiano catalogo, regia o postazioni.
+`python docs/scenari/valida_guida.py unity/Assets/QuestZero/Scenari` controlla che ogni passo abbia i suoi cartelli, che i testi siano corti e senza esito, che il mezzo nominato sia il migliore della regia e si trovi davvero nella postazione vicina di ogni variante, e che ogni errore sia fermato, spiegato o dichiarato non possibile. Va rilanciato quando cambiano catalogo, regia o postazioni.
