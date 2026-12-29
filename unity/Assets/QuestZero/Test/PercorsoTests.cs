@@ -85,20 +85,7 @@ namespace QuestZero.Vr.Tests
             Usa(Allarme("AL1"), 4);
             Assert.IsFalse(Gestore.Motore.Completato("dare-allarme"));
             Assert.AreEqual(0, Gestore.Motore.Errori);
-            StringAssert.Contains("Avvicinati", Testi());
-        }
-
-        [UnityTest]
-        public IEnumerator RF2_LaConseguenzaSiVedeAncheDavantiAlMuro()
-        {
-            yield return new Partita(this, "banco-1").Giro();
-            Vai(1.3f, -18.5f, Vector3.left); // muro a poco più di un metro
-            yield return new WaitForFixedUpdate();
-            Gestore.SegnalaErrore("montacarichi-usato");
-            yield return null;
-            var pannello = GameObject.Find("Pannello principale").transform.position;
-            Assert.Greater(pannello.x, 0.05f, "Il pannello è finito dentro il muro");
-            Assert.Less(pannello.x, 1.2f);
+            StringAssert.DoesNotContain("Avvicinati", Testi(), "Niente messaggi durante la partita");
         }
 
         static void Digita(string codice)

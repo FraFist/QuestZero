@@ -34,7 +34,7 @@ namespace QuestZero.Vr.Tests
         public IEnumerator LePorteSiMuovonoEAllaRipetizioneTornanoComPrima()
         {
             yield return Entra();
-            var porte = _magazzino.oggetti.Where(o => o.movimenti.Length > 0).ToArray();
+            var porte = _magazzino.oggetti.Where(o => o.movimenti.Length > 0 && _magazzino.PuoUsare(o)).ToArray(); // una è bloccata: è un pericolo del giro
             Assert.Greater(porte.Length, 5);
             foreach (var p in porte) _magazzino.Usa(p);
             yield return new WaitForSeconds(porte.Max(p => p.secondi) + 0.5f);
