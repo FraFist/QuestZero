@@ -140,6 +140,12 @@ namespace QuestZero.Vr
                 forte = d;
                 tinta = z.colore;
             }
+            var polvere = NuvolaPolvere.AgliOcchi(occhi.position);
+            if (polvere > 0)
+            {
+                tinta = Color.Lerp(tinta, NuvolaPolvere.Colore, polvere / (polvere + forte));
+                forte = Mira.SommaNebbia(forte, polvere);
+            }
             Nebbia(forte, tinta);
         }
 

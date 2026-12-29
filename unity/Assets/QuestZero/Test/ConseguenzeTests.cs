@@ -44,6 +44,29 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
+        public IEnumerator RF2_ToltaLaTensioneSiPassaAlleLuciDiSicurezza()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Giro();
+            var prima = LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray();
+            yield return p.Tensione();
+            var luci = Object.FindFirstObjectByType<LuciSicurezza>();
+            Assert.IsTrue(luci.Spento("QZ1"));
+            Assert.IsFalse(luci.Spento("QZ2"), "Il resto del magazzino resta acceso");
+            Vai(17.4f, -13.9f, Vector3.left);
+            yield return null;
+            Foto("c-zona-ovest-spenta");
+            Vai(17.4f, -13.9f, Vector3.right);
+            yield return null;
+            Foto("c-zona-est-accesa");
+            Gestore.Interrompi();
+            Premi("Ripeti");
+            yield return AttendiInizio();
+            Assert.IsFalse(luci.Spento("QZ1"));
+            CollectionAssert.AreEqual(prima, LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray(), "Alla ripetizione torna la luce");
+        }
+
+        [UnityTest]
         public IEnumerator RF2_IlQuadroSbagliatoNonTogliaTensione()
         {
             var p = new Partita(this, "banco-1");
@@ -54,8 +77,27 @@ namespace QuestZero.Vr.Tests
             var quadri = Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None);
             Assert.IsTrue(quadri.All(q => q.SpiaAccesa == (q.Sigla != "QZ2")), "Si spegne solo la sua zona");
             Assert.IsFalse(Gestore.Motore.Completato("togliere-tensione"));
+            p.Davanti(p.Fuoco, 2.6f);
+            yield return new WaitForSeconds(0.5f);
+            Foto("c-quadro-sbagliato-scintille");
+            var luci = Object.FindFirstObjectByType<LuciSicurezza>();
+            Assert.IsTrue(luci.Spento("QZ2"));
+            Assert.IsFalse(luci.Spento("QZ1"));
+            var mappe = LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray();
             yield return p.Tensione("QG");
             Assert.IsFalse(Gestore.Stato("tensione"));
+            Assert.IsTrue(luci.Spento("QZ1"));
+            CollectionAssert.AreNotEqual(mappe, LightmapSettings.lightmaps.Select(m => m.lightmapColor).ToArray(), "Restano solo le luci di sicurezza");
+            Assert.IsFalse(Magazzino.oggetti.Any(o => o.schermo != null && o.Aperto), "Schermi e luci dell'ufficio si spengono");
+            p.Davanti(p.Fuoco, 2.6f);
+            yield return new WaitForSeconds(0.5f);
+            Foto("c-senza-tensione-banco");
+            Vai(3.9f, -13.9f, Vector3.right);
+            yield return null;
+            Foto("c-senza-tensione-magazzino");
+            Vai(11, -24, Vector3.forward);
+            yield return null;
+            Foto("c-senza-tensione-corsia");
             Assert.IsFalse(quadri.Any(q => q.SpiaAccesa), "Il generale spegne tutto");
         }
 
@@ -163,6 +205,28 @@ namespace QuestZero.Vr.Tests
             yield return new WaitForSeconds(8);
             Assert.IsTrue(ante.All(a => !a.Aperto), "Si chiude da sola, tardi");
             Assert.IsFalse(Gestore.Motore.Completato("chiudere-porte"));
+        }
+
+        [UnityTest]
+        public IEnumerator RF2_OgniPostazioneDiEstintoriSiRaggiungeEHaIlSuo()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Giro();
+            var percorsi = Object.FindFirstObjectByType<PercorsiFuga>();
+            foreach (var posto in Gestore.Scenario.Postazioni.Where(x => x.Key.StartsWith("PE")))
+            {
+                Assert.LessOrEqual(posto.Value.Count, 2, posto.Key);
+                foreach (var a in posto.Value)
+                    Assert.IsNotNull(GameObject.Find($"Estintore_{(a == "co2" ? "CO2" : a == "polvere" ? "Polvere" : "Schiuma")} {posto.Key}"), posto.Key + " " + a);
+                var e = GameObject.Find("Estintore_Polvere " + posto.Key).transform;
+                var davanti = e.position - e.forward * 1.1f;
+                if (davanti.y < 2) Assert.Greater(percorsi.Cerca(new Vector3(10.8f, 0, -11.5f), new Vector3(davanti.x, 0, davanti.z), new Vector3[64]), 1, posto.Key + " non si raggiunge");
+                Vai(e.position.x - e.forward.x * 2.2f, e.position.z - e.forward.z * 2.2f, e.forward);
+                if (davanti.y < 2) Foto("estintori-" + posto.Key);
+            }
+            var fuori = new Vector3(10.8f, 0, -12.4f);
+            Vai(fuori.x, fuori.z, Vector3.forward);
+            Foto("porta-aperta");
         }
 
         [UnityTest]

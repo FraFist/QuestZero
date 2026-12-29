@@ -5,6 +5,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -58,6 +59,10 @@ namespace QuestZero.Vr.Tests
         public void Prepara()
         {
             LogAssert.ignoreFailingMessages = true; // OpenXR senza visore
+            // Le prove della partita lasciano aperte le loro scene, con un altro fuoco e altre mani.
+            for (var i = 0; i < SceneManager.sceneCount; i++)
+                foreach (var radice in SceneManager.GetSceneAt(i).GetRootGameObjects())
+                    if (radice.GetComponent("PlaymodeTestsController") == null) Object.DestroyImmediate(radice);
             _mondo = new GameObject("Mondo");
             _logica = _mondo.AddComponent<LogicaFinta>();
             _regista = _mondo.AddComponent<XRInteractionManager>();
@@ -82,6 +87,8 @@ namespace QuestZero.Vr.Tests
             // Ciò che è in mano sta fuori dalla gerarchia: senza questo resterebbe acceso nella prova dopo.
             foreach (var p in Object.FindObjectsByType<PresaVicina>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Object.DestroyImmediate(p.gameObject);
+            foreach (var n in Object.FindObjectsByType<NuvolaPolvere>(FindObjectsSortMode.None))
+                Object.DestroyImmediate(n.gameObject);
             Object.DestroyImmediate(_mondo);
         }
 
@@ -89,7 +96,10 @@ namespace QuestZero.Vr.Tests
         {
             var p = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/QuestZero/Incendio/Prefab/{nome}.prefab");
             Assert.IsNotNull(p, "Lanciare prima QuestZero/Incendio/Crea materiali e prefab");
-            return Object.Instantiate(p, dove, Quaternion.identity, _mondo.transform);
+            var o = Object.Instantiate(p, dove, Quaternion.identity, _mondo.transform);
+            // Dopo altre prove può esserci un secondo regista: contano solo le mani di questa.
+            foreach (var i in o.GetComponentsInChildren<XRBaseInteractable>(true)) i.interactionManager = _regista;
+            return o;
         }
 
         XRDirectInteractor Mano(Vector3 dove)
@@ -98,7 +108,9 @@ namespace QuestZero.Vr.Tests
             o.transform.SetParent(_mondo.transform);
             o.transform.position = dove;
             o.AddComponent<SphereCollider>().isTrigger = true;
-            return o.AddComponent<XRDirectInteractor>();
+            var mano = o.AddComponent<XRDirectInteractor>();
+            mano.interactionManager = _regista;
+            return mano;
         }
 
         void Prendi(XRBaseInputInteractor mano, XRBaseInteractable oggetto) =>
@@ -179,6 +191,44 @@ namespace QuestZero.Vr.Tests
             yield return null;
             Assert.IsFalse(o.GetComponent<Erogatore>().StaErogando, "scarico ma eroga ancora");
             Assert.AreEqual(1, _logica.Fermate);
+        }
+
+        [UnityTest]
+        public IEnumerator SoloLaPolvereAlzaUnaNuvolaCheSiDirada([Values("Polvere", "CO2", "Schiuma")] string tipo)
+        {
+            _logica.Intensita = 0.2f;
+            Metti("Fuoco_Ciabatta", new Vector3(0, 0, 2));
+            Metti("Fumo_Zona", Vector3.zero);
+            _camera.tag = "MainCamera"; // senza giocatore la nebbia segue la camera
+            _camera.transform.position = new Vector3(0.4f, 1.6f, -1);
+            _camera.transform.LookAt(new Vector3(0, 0.6f, 2));
+            var o = Metti("Estintore_" + tipo, Vector3.zero);
+            var destra = Mano(new Vector3(0, 0.95f, tipo == "CO2" ? 0.6f : -0.5f));
+            destra.transform.LookAt(new Vector3(0, 0.15f, 2));
+            var presa = o.GetComponent<PresaVicina>();
+            yield return null;
+            Prendi(destra, presa);
+            yield return new WaitForSeconds(0.3f); // arriva in mano: solo allora la spina è vicina
+            foreach (var p in o.GetComponentsInChildren<PresaFissa>())
+                if (p.name == "Spina") Prendi(Mano(destra.transform.position), p);
+            yield return null;
+            Grilletto(presa, true);
+            yield return new WaitForSeconds(1.2f);
+            if (tipo != "Polvere")
+            {
+                Assert.AreEqual(0, NuvolaPolvere.Quantita);
+                yield break;
+            }
+            yield return Foto("nuvola-1-getto");
+            Assert.Greater(NuvolaPolvere.Quantita, 0.9f);
+            Assert.Greater(RenderSettings.fogDensity, 0.1f, "la vista non si riduce");
+            Grilletto(presa, false);
+            yield return new WaitForSeconds(3);
+            yield return Foto("nuvola-2-dopo-3-s");
+            yield return new WaitForSeconds(4);
+            yield return Foto("nuvola-3-dopo-7-s");
+            Assert.AreEqual(0, NuvolaPolvere.Quantita);
+            Assert.Less(RenderSettings.fogDensity, 0.06f, "la polvere non si è diradata");
         }
 
         [UnityTest]

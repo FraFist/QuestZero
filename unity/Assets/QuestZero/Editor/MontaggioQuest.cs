@@ -58,6 +58,9 @@ namespace QuestZero.Vr.EditorTools
 
         static readonly Dictionary<string, (Vector3 Posto, float Gradi)> PostiEstintori = new Dictionary<string, (Vector3, float)>();
 
+        // Postazioni che nella pianta di Paola non ci sono, con il verso: la parete sta alle spalle.
+        static readonly Dictionary<string, float> EstintoriNuovi = new Dictionary<string, float> { ["PE8"] = 180, ["PE9"] = 90, ["PE10"] = 270 };
+
         static JObject LeggiPunti() => JObject.Parse(File.ReadAllText("../docs/scenari/punti.json"));
 
         static Vector3 Posto(JToken p, float quota = 0) => new Vector3((float)p["x"], quota, -(float)p["d"]);
@@ -79,6 +82,11 @@ namespace QuestZero.Vr.EditorTools
                 foreach (var c in t.GetComponents<Component>().Where(c => !(c is Transform)).ToArray()) Object.DestroyImmediate(c);
             }
 
+            foreach (var p in EstintoriNuovi) PostiEstintori[p.Key] = (Posto(punti[p.Key]), p.Value);
+            // La pianta e punti.json devono dire la stessa cosa.
+            foreach (var p in PostiEstintori.Where(p => punti[p.Key] != null && Vector3.Distance(p.Value.Posto, Posto(punti[p.Key], p.Value.Posto.y)) > 0.05f))
+                Debug.LogWarning($"{p.Key} in scena è in {p.Value.Posto}, in punti.json in {Posto(punti[p.Key])}");
+
             var fermi = Figlio(magazzino, "Arredi dello scenario");
             Banco(magazzino, fermi, "BE", punti["BE"]);
             Banco(magazzino, fermi, "BR", punti["BR"]);
@@ -98,10 +106,37 @@ namespace QuestZero.Vr.EditorTools
             foreach (var p in Quadri) Cartello(fermi, "iso_W012", p.Posto + Vector3.up * 2.05f, p.Gradi, 0.2f, 0.2f);
             foreach (var u in Uscite(magazzino))
                 Cartello(fermi, "uscita_luminosa", u.position + Vector3.up * 2.62f + u.forward * 0.42f, u.eulerAngles.y, 0.9f, 0.45f);
+            // Lampade di sicurezza, con la loro batteria: sopra le uscite e ai lati delle porte tagliafuoco.
+            foreach (var u in Uscite(magazzino)) Sicurezza(fermi, u.position + Vector3.up * 3.05f + u.forward * 0.4f, u.eulerAngles.y);
+            Sicurezza(fermi, new Vector3(9.2f, 2.75f, -9.2f), 180);
+            Sicurezza(fermi, new Vector3(9.2f, 2.75f, -8.9f), 0);
+            Sicurezza(fermi, new Vector3(20.6f, 2.75f, -7.2f), 180);
+            Sicurezza(fermi, new Vector3(20.6f, 2.75f, -6.9f), 0);
+            foreach (var d in new[] { 14f, 24.5f })
+            {
+                Sicurezza(fermi, new Vector3(0.06f, 3, -d), 270);
+                Sicurezza(fermi, new Vector3(34.74f, 3, -d), 90);
+            }
             // Punto di raccolta
             var palo = Forma(fermi, PrimitiveType.Cylinder, new Vector3(-8, 1.25f, 8.9f), new Vector3(0.07f, 1.25f, 0.07f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
             palo.gameObject.AddComponent<CapsuleCollider>();
             Cartello(fermi, "raccolta", new Vector3(-8, 2.2f, 8.85f), 0, 1.4f, 0.7f);
+        }
+
+        /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
+        static void Sicurezza(Transform padre, Vector3 posto, float gradi)
+        {
+            var o = Figlio(padre, "Lampada di sicurezza");
+            o.SetPositionAndRotation(posto, Quaternion.Euler(0, gradi, 0));
+            Forma(o, PrimitiveType.Cube, Vector3.zero, new Vector3(0.36f, 0.13f, 0.06f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
+            Forma(o, PrimitiveType.Cube, new Vector3(0, -0.01f, -0.035f), new Vector3(0.31f, 0.09f, 0.03f), "Lampada di sicurezza", new Color(0.92f, 0.97f, 0.9f), 1.2f);
+            var l = Figlio(o, MagazzinoQuest.LuceSicurezza).gameObject.AddComponent<Light>();
+            l.transform.localPosition = new Vector3(0, -0.25f, -0.95f);
+            l.type = LightType.Point;
+            l.color = new Color(0.9f, 1, 0.92f);
+            l.intensity = 1.5f;
+            l.range = 11;
+            l.enabled = false;
         }
 
         // Una ciabatta e delle scatole diverse per posto, come consiglia la nota dei modelli.
@@ -120,7 +155,7 @@ namespace QuestZero.Vr.EditorTools
             var scala = stretto ? 0.62f : 0.78f;
             var intero = Figlio(o, "Intero");
             var tipo = Tipo[sigla];
-            var scatole = "Scatoloni_" + (tipo == "D" ? "B" : tipo); // le D bruciate non ci sono
+            var scatole = "Scatoloni_" + tipo;
             var ciabatta = Pezzo(intero, "Ciabatta_" + tipo, Vector3.zero, 0, 1);
             Pezzo(intero, scatole, posto, 0, scala);
             var bruciato = Figlio(o, "Bruciato");
@@ -157,7 +192,7 @@ namespace QuestZero.Vr.EditorTools
         {
             var o = Figlio(padre, "Postazione " + sigla);
             o.SetPositionAndRotation(posto, Quaternion.Euler(0, gradi, 0));
-            var largo = sigla == "PE1" || sigla == "PE6" || sigla == "PE7" ? 0.84f : 1.2f;
+            const float largo = 0.84f; // al massimo due estintori
             var rosso = new Color(0.62f, 0.05f, 0.05f);
             Ingombro(o, Forma(o, PrimitiveType.Cube, new Vector3(0, 0.05f, -0.05f), new Vector3(largo, 0.1f, 0.36f), "Rosso antincendio", rosso));
             Ingombro(o, Forma(o, PrimitiveType.Cube, new Vector3(0, 0.8f, 0.14f), new Vector3(largo, 1.4f, 0.03f), "Rosso antincendio", rosso));
@@ -265,6 +300,11 @@ namespace QuestZero.Vr.EditorTools
             Porta(porte.GetArrayElementAtIndex(1), "PT2", new[] { Indice(vivo, new Vector3(23.75f, 1, -7.06f)) }, new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f),
                 PulsantePorta(gioco, "PT2", 21.1f, -7.06f));
             vivo.oggetti[Indice(vivo, new Vector3(23.75f, 1, -7.06f))].secondi = 3; // la serranda scende piano
+            var spie = porte.GetArrayElementAtIndex(0).FindPropertyRelative("spie");
+            spie.arraySize = 2;
+            for (var i = 0; i < 2; i++)
+                spie.GetArrayElementAtIndex(i).objectReferenceValue = IncendioEditor.Trova(gioco.Find(NomePT1).Find(i == 0 ? "Magnete destro" : "Magnete sinistro"), "Spia").GetComponent<Renderer>();
+            dati.FindProperty("spiaSpenta").objectReferenceValue = Materiale("Spia verde spenta", new Color(0.02f, 0.12f, 0.05f));
             dati.ApplyModifiedPropertiesWithoutUndo();
 
             var chiamata = vivo.piani[0].chiamata.bounds.center;
@@ -322,6 +362,11 @@ namespace QuestZero.Vr.EditorTools
             // Il maniglione guarda gli imballaggi: si spinge e le ante si aprono verso il magazzino, nel verso della fuga.
             o.SetPositionAndRotation(new Vector3(10.8f, 0, -9.06f), Quaternion.Euler(0, 180, 0));
             foreach (var n in nuove) n.movimenti[0].parte.localRotation = Quaternion.Euler(n.movimenti[0].rotAperta);
+            foreach (var (nome, x) in new[] { ("Magnete destro", 0.81f), ("Magnete sinistro", -0.81f) })
+            {
+                var m = Pezzo(o, "Elettromagnete_Porta", new Vector3(x, 0, 0.69f), x > 0 ? 90 : 270, 1);
+                m.name = nome;
+            }
             a.oggetti[prima] = nuove[0];
             a.oggetti = a.oggetti.Append(nuove[1]).ToArray();
             EditorUtility.SetDirty(a);
@@ -544,7 +589,7 @@ namespace QuestZero.Vr.EditorTools
                         }),
                 });
             }
-            foreach (var p in PostiEstintori.Where(p => string.CompareOrdinal(p.Key, "PE5") <= 0))
+            foreach (var p in PostiEstintori.Where(p => new[] { "PE1", "PE2", "PE3", "PE4", "PE5" }.Contains(p.Key)))
                 yield return Nuovo("estintoreCoperto", p.Key, "segnalare-estintore-coperto", p.Value.Posto + Quaternion.Euler(0, p.Value.Gradi, 0) * Vector3.back * 0.62f, p.Value.Gradi, 0,
                     new Bounds(new Vector3(0, 1, 0.05f), new Vector3(1.4f, 2.4f, 1)), t => new[]
                     {

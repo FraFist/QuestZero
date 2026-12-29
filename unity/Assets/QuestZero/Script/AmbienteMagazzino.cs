@@ -156,13 +156,29 @@ namespace QuestZero.Vr
             if (_stato == Stato.Viaggio || Time.time - o.UltimoUso < 0.28f) return;
             o.UltimoUso = Time.time;
             if (PuoUsare != null && !PuoUsare(o)) return;
+            if (o.schermo != null && _spento != null && _spento(o.schermo.bounds.center)) return;
             o.Aperto = !o.Aperto;
             if (o.movimenti.Length == 0) Applica(o, o.Aperto ? 1 : 0);
             Cambiata?.Invoke(o.nome, o.Aperto);
         }
 
+        /// <summary>Schermi e luci accesi con un tasto: senza tensione si spengono e non si riaccendono.</summary>
+        public void TogliTensione(Func<Vector3, bool> spento)
+        {
+            _spento = spento;
+            foreach (var o in oggetti)
+                if (o.schermo != null && o.Aperto && spento(o.schermo.bounds.center))
+                {
+                    o.Aperto = false;
+                    Applica(o, 0);
+                }
+        }
+
+        Func<Vector3, bool> _spento;
+
         void Ripristina()
         {
+            _spento = null;
             foreach (var o in oggetti)
             {
                 o.Aperto = o.iniziale;
