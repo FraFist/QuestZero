@@ -161,10 +161,20 @@ namespace QuestZero.Vr
         void LateUpdate() // dopo che le mani si sono mosse
         {
             CadutaSpina();
+            Riferisci();
             erogatore.Aperto = _premuta && _mano != null && _spinaTolta;
             if (erogatore.StaErogando) Prese.Vibra(_mano, 0.15f, 0.05f);
             PuntaLancia();
             Disegna();
+        }
+
+        /// <summary>Preso durante il giro: il motore lo sa appena scoppia l'incendio.</summary>
+        void Riferisci()
+        {
+            var m = Incendio.Gestore != null ? Incendio.Gestore.Motore : null;
+            if (_mano == null || m == null || !Incendio.Gestore.InCorso || m.Percorso == Scenario.MotoreScenario.Controllo) return;
+            if (!m.Completato("raggiungere-estintore")) Incendio.Completa("raggiungere-estintore");
+            if (_spinaTolta && !m.Completato("preparare-mezzo")) Incendio.Completa("preparare-mezzo");
         }
 
         void CadutaSpina()

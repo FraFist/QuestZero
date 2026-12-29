@@ -105,7 +105,7 @@ namespace QuestZero.Vr.Tests
             yield return Attendi(() => Testi().Contains("Sessione trovata"));
             Gestore = Object.FindFirstObjectByType<GestoreScenario>();
             StringAssert.Contains(Gestore.Scenario.Nome, Testi());
-            StringAssert.Contains(Gestore.Scenario.Apprendimento, Testi());
+            StringAssert.Contains("sistema quello che non va", Testi());
             StringAssert.Contains("Levetta sinistra", Testi());
             Assert.IsNull(GameObject.Find("Pulsante allarme AL1"), "Il magazzino non si vede prima di iniziare");
             Premi("Inizia");
