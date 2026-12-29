@@ -18,14 +18,16 @@ Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nom
 | Quadro_Generale | QG, centro a 1,40 m | `Sportello` da 0 a +112° su Y. `InterruttoreGenerale` (leva): -66° su X per togliere tensione | `Spia` accesa |
 | Quadro_Zona | QZ1, QZ2, QR, QM, centro a 1,40 m | `Sportello` come sopra. `InterruttoreGenerale` (manopola): 90° su Z | `Spia` accesa |
 | Ciabatta_A, B, C, D | Una diversa per punto: BI1 A, BI2 B, BI3 C, OP D, BE B, BR C, CR D | `Interruttore` (solo A e B): si spegne quando si toglie tensione | Accesa |
-| Ciabatta_A_Sovraccarica | Pericolo `multipresa` del giro | Nessuno | Accesa |
+| Ciabatta_A_Sovraccarica | Pericolo `multipresa` del giro | **Nel giro si stacca `Adattatore`**, verso l'alto, con le tre spine in cascata: è il pericolo. Anche `Spina` è un pezzo a parte | Accesa |
 | Ciabatta_…_Bruciata | Prende il posto di quella intera dopo l'incendio | Nessuno | `Interruttore` spento |
 | Scatoloni_A, B, C, D | Accanto ai banchi, alternati come le ciabatte | Nessuno | Interi |
 | Scatoloni_…_Bruciati | Prendono il posto di quelli interi | Nessuno | |
 | Banco_Imballaggi | BI1–BI3 e OP | La ciabatta va su `PostoCiabatta` | |
 | Banco_Etichette, Banco_Ricevimento | BE, BR (1,60 x 0,80 m; BR girato di 90°, contro il muro est) | Come sopra | |
-| Telefono_Aziendale | In mano, punto `Presa` | `Schermo` è a parte: si può sostituire con un pannello vivo | |
-| Porta_Tagliafuoco | PT1, vano 1,60 x 2,10 m | `Anta_Destra` da 0 a +90° su Y, `Anta_Sinistra` da 0 a -90°. `Maniglione_…` scende di circa 15 mm | `Cuneo` acceso solo dove è il pericolo `portaBloccata` |
+| Telefono_Aziendale | In mano, punto `Presa` | Si compone il numero: `Tasto_0`…`Tasto_9`, `Tasto_Asterisco`, `Tasto_Cancelletto`, `Tasto_Chiama` (verde), `Tasto_Chiudi` (rosso). Le cifre le scrive la scena nel punto `Numero`, bianche, alte 8 mm | Nessun numero |
+| Porta_Tagliafuoco | PT1, vano 1,60 x 2,10 m | `Anta_Destra` da 0 a +90° su Y, `Anta_Sinistra` da 0 a -90°. `Maniglione_…` scende di circa 15 mm | **Aperta a 90° sui magneti.** `Cuneo` acceso solo dove è il pericolo `portaBloccata` |
+| Elettromagnete_Porta | Due, a terra ai lati di PT1. Con l'anta aperta a 90°, `Contatto` tocca `Ancora_Destra` o `Ancora_Sinistra`: rispetto all'origine della porta, x ±0,81 m, z 0,69 m, girati verso l'anta | `Spia` verde quando tiene | Acceso |
+| Pulsante_Chiusura_Porta | Al muro accanto a PT1, centro a 1,20 m | `Tasto` rientra di 4 mm verso +Z e sgancia tutte e due le ante | |
 | Uscita_Emergenza | U1–U7, larga 1,70 m: scala X 1,06 per U1 e U2 (1,80 m), 0,94 per U5–U7 (1,60 m) | Come sopra | |
 | Cartelli | Un solo file: si usa il singolo oggetto `Cartello_…`, origine sul muro. Estintore, naspo e allarme sopra ogni postazione, con il centro tra 2,0 e 2,3 m | Nessuno | |
 
@@ -43,12 +45,12 @@ Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nom
 | Pannello_Allarme_Incendio | Sopra le uscite, verso l'interno | `Scritta`: si accende usando `_Colore` anche come emissione | Spento |
 | Luce_Emergenza | Vicino alle uscite e lungo le corsie, 2,5 m o più | `Luce`, `Spia` | `Luce` spenta, `Spia` verde accesa. `Luce` si accende quando si toglie tensione |
 | Uscita_Luminosa | Sopra le porte U1–U7; origine in alto, due facce | `Pannello` con emissione, come sopra | Accesa |
-| Tabellone_Appello | PR, all'aperto | Una targhetta da toccare per persona: `Nome_Rossi`, `Nome_Bianchi`, `Nome_Ferrari`, `Nome_Conti` (il collega da aiutare), `Nome_Tu`. Ognuna ha due figli, `Presente_…` (spunta verde) e `Assente_…` (croce rossa) | Spunte e croci spente: si accendono toccando il nome |
+| Tabellone_Appello | PR, all'aperto | Una targhetta da toccare per persona: `Nome_Rossi`, `Nome_Bianchi`, `Nome_Ferrari`, `Nome_Conti` (il collega da aiutare), `Nome_Tu`. Ognuna ha un figlio `Presente_…` (spunta verde): un tocco la mostra, il secondo la toglie | Spunte spente |
 | Planimetria | Appesa al tabellone, punto `PostoPlanimetria` | Si stacca e si consegna ai Vigili del Fuoco. Prese ai lati: `Presa_Destra`, `Presa_Sinistra` | Appesa |
 | Telefono_Fisso | Al muro o sui banchi (girato di 90° su X) | `Cornetta` si stacca (`Presa`, `Orecchio`); `Tasto_0`…`Tasto_9`, `Tasto_Asterisco`, `Tasto_Cancelletto` rientrano di 3 mm verso +Z; `Gancio`; `Display`. Con la cornetta in mano si nasconde `Cavo_a_riposo` e si tende un cavo fra `AttaccoCavoBase` e `AttaccoCavoCornetta` | Cornetta agganciata |
 | Presa_Parete | Vicino a ogni ciabatta, origine a 0,30 m da terra | `Spina` si tira verso -Z con il suo cavo; il punto `Cavo` sta a terra e va unito al punto `Cavo` della ciabatta | Spina inserita |
 | Scatola_A, Scatola_B | Davanti a un estintore (`segnalare-estintore-coperto`) o in giro | Chiuse, si prendono ai lati e si spostano | |
-| Serranda_PT2 | PT2, stesse misure e stessa origine di `PT2_avvolgibile` | `Lamella` va ripetuta 22 volte ogni 0,151 m, `Barra_Finale` sotto la prima. `Tasto` sul `Comando` | Aperta |
+| Serranda_PT2 | PT2, stesse misure e stessa origine di `PT2_avvolgibile` | `Lamella` va ripetuta 22 volte ogni 0,151 m, `Barra_Finale` sotto la prima. `Tasto` sul `Comando`: scende in circa 3 secondi, un secondo tocco la rialza | Aperta |
 | Bacheca_Corso | Al muro vicino a PE2, centro a 1,50 m | `Scheda` è libera per il testo della scena | |
 | Colonnina_Estintore, Colonnina_Pulsante | Dove non c'è un muro | Punti `PostoEstintore`, `PostoPulsante` | |
 

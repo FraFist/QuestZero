@@ -24,7 +24,7 @@ def porta(tipo="tagliafuoco", stato=""):
     W, H = (1.60, 2.10) if tf else (1.70, 2.35)
     pulisci(); a = Asset("Porta_Tagliafuoco" if tf else "Uscita_Emergenza", 2048)
     m = mat_comuni(); rosso = Mat("rosso", "#a3170f", 0, .32, var=.03, usura=(.3, "#5a1410", 0, .5), sporco=.3)
-    col = "#5f7f86" if tf else "#c3c8c6"; dec = lambda x: ([dict(file="rei_targa", pos=(x + .22, 0, H - .13), dim=(.12, .06)), dict(file="porta_chiusa", pos=(x, 0, 1.235), dim=(.17, .221), ruvido=.4), dict(file="porta_chiusa", pos=(x, 0, 1.235), dim=(.17, .221), faccia="y", ruvido=.4)] if tf else
+    col = "#5f7f86" if tf else "#c3c8c6"; dec = lambda x: ([dict(file="rei_targa", pos=(x + .22, 0, H - .13), dim=(.12, .06))] if tf else
                                                                [dict(file="spingere", pos=(x, 0, 1.24), dim=(.26, .10), faccia="-y", ruvido=.4), dict(file="lascia_libero", pos=(x, 0, 1.45), dim=(.30, .20), faccia="y", ruvido=.4)])
     tel = ral("telaio", "#4a666d" if tf else "#2f7a52"); zoc = Mat("zoccolo", "#8f9496", 1, .38, var=.1, sporco=.5)
     guar = Mat("guarnizione", "#111214", 0, .75, sporco=.2)
@@ -60,8 +60,15 @@ def porta(tipo="tagliafuoco", stato=""):
     if tf:
         a.nodo("Cuneo", (W / 2 - .13, .66, 0), scosta=(0, 1.0, 0))  # il cuneo che la blocca aperta: da spegnere se non serve
         c = lastra([(-.075, 0), (.075, 0), (.075, .042), (-.075, .004)], .045, (0, .0225, 0), r=.002); c.data.transform(Matrix.Translation((W / 2 - .13, .66, 0)) @ Matrix.Rotation(0, 4, "Z")); a.add("Cuneo", c, Mat("legno", "#b08a56", 0, .7, venature=((40, 6, 40), "#7a572e", .5), sporco=.4))
+        for s, n in ((-1, "Sinistra"), (1, "Destra")):   # ancora dell'elettromagnete, in basso sul lato che si apre
+            for v in (-1, 1):   # adesivo su tutte e due le facce, pezzo a parte per avere il testo nitido
+                et = Mat("adesivo%s%d" % (n, v), "#ffffff", 0, .4, var=.01, sporco=.05); q = box((.20, .0008, .26), (0, 0, 0), 0)
+                etichetta_uv(q, et, "porta_chiusa", .20, .26)
+                q.data.transform(Matrix.Translation((s * .397, .030 - .030 + v * .0305 , 1.225)) @ Matrix.Rotation(0 if v < 0 else math.pi, 4, "Z")); a.add("Anta_" + n, q, et, 3.0)
+            xm = s * .124; a.add("Anta_" + n, tornio([(0, 0), (.030, 0), (.030, .008), (.027, .010), (0, .010)], (xm, .030, .35), "y", 24), m["acc"], .9)
+            a.punto("Ancora_" + n, (xm, .040, .35), (0, 1, 0), "Anta_" + n)
     a.punto("Soglia", (0, 0, 0), (0, 1, 0), "Telaio")
-    a.tutto(lontano=.35, ao_dist=.12, viste=[dict(az=-24, el=6), dict(az=24, el=8, posa={"Anta_Destra": ("z", -80), "Anta_Sinistra": ("z", 65)}), dict(az=-18, el=8, su=(.35, 0, 1.25), r=.55), dict(az=160, el=8)])
+    a.tutto(ao_dist=.12, viste=[dict(az=-24, el=6), dict(az=24, el=8, posa={"Anta_Destra": ("z", -80), "Anta_Sinistra": ("z", 65)}), dict(az=-18, el=8, su=(.35, 0, 1.25), r=.55), dict(az=160, el=8)])
 
 
 # ---------------------------------------------------------------- postazioni e cartelli
@@ -122,7 +129,12 @@ def telefono():
                 c = [(s * x, t * z) for x, z in con]
                 if s * t < 0: c.reverse()
                 a.add("Telefono", lastra(c, sp, (0, y, 0), r=.0006, seg=2), giallo)
-    q = box((.066, .0006, .130), (0, -.0046, .0), 0); a.add("Schermo", q, sch, 2.0); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
+    q = box((.066, .0006, .130), (0, -.0046, .0), 0); a.add("Schermo", q, sch, 1.6); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
+    a.punto("Numero", (0, -.0052, .046), (0, -1, 0), "Schermo")   # qui la scena scrive le cifre composte
+    tasti = [("Tasto_%s" % t, i, i % 3 - 1, i // 3) for i, t in enumerate(["1", "2", "3", "4", "5", "6", "7", "8", "9", "Asterisco", "0", "Cancelletto"])] + [("Tasto_Chiama", "chiama", -.5, 4), ("Tasto_Chiudi", "chiudi", .5, 4)]
+    for n, f, cx, r in tasti:
+        x, z = cx * .0200, .0265 - r * .0186; a.nodo(n, (x, -.0050, z), "Schermo"); t = Mat(n, "#ffffff", 0, .1, var=0, sporco=0)
+        q = box((.0190, .0004, .0160), (x, -.0050, z), 0); a.add(n, q, t, 2.4); etichetta_uv(a.nodi[n]["pezzi"][-1], t, "cell_%s" % f, .0190, .0160)
     a.add("Telefono", cil(.0055, .0012, (-.0068, .0050, .058), "y", 14), m["acc"]); a.add("Telefono", cil(.0055, .0012, (.0068, .0050, .058), "y", 14), m["acc"])
     a.punto("Presa", (0, 0, -.03), (0, -1, 0), "Telefono"); a.tutto(ao_dist=.02, viste=[dict(az=-22, el=10), dict(az=160, el=12)])
 
