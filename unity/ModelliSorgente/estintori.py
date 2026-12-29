@@ -36,7 +36,7 @@ def estintore(tipo):
     else:
         salda = [(R, H - .012), (R + .0012, H - .010), (R + .0012, H - .004), (R, H - .002)]
         a.add("Corpo", tornio(base + salda + arco + collo, n=n, r_uv=R), rosso, 1.25)
-    a.add("Corpo", tornio([(R - .010, 0), (R - .001, 0), (R + .0022, .003), (R + .0022, .030), (R + .0002, .034), (R - .004, .034)], n=n), nero, .7)
+    a.add("Corpo", tornio([(R - .010, .0135), (R - .010, 0), (R - .001, 0), (R + .0022, .003), (R + .0022, .030), (R + .0002, .034), (R - .004, .034)], n=n), nero, .7)
     # fascetta con la molletta che tiene la lancia
     zf = .105 if not co2 else .20
     if not co2:
