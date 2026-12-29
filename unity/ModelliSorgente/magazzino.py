@@ -56,14 +56,14 @@ def stoccatore():
     a.add("Corpo", lastra(prof, .72, (-.36, 0, 0), "x", r=.035, seg=4), gial, 1.0)
     a.add("Corpo", box((.60, .012, .012), (0, -.758, .53), .003, 1), scu)                       # fuga del cofano
     for s in (-1, 1):                                                                          # feritoie laterali
-        for i in range(6): a.add("Corpo", box((.006, .20, .010), (s * .3602, -.30, .34 + i * .030), .002, 1, ("x", 0)), scu, .8)
+        for i in range(6): a.add("Corpo", box((.006, .20, .010), (s * .3602, -.30, .34 + i * .030), .002, 1, None), scu, .8)
         a.add("Corpo", box((.008, .60, .030), (s * .360, -.36, .245), .003, 1), scu, .6)
     # plancia
     a.add("Corpo", lastra([(-.63, .822), (-.12, .822), (-.12, .880), (-.20, .892), (-.60, .846)], .50, (-.25, 0, 0), "x", r=.012, seg=3), plast, .9)
     a.add("Corpo", cil(.024, .012, (.17, -.30, .876), (0, -.11, 1), 24, .002), gial); a.nodo("Emergenza", (.17, -.30, .890), "Corpo")
     a.add("Emergenza", tornio([(0, 0), (.012, 0), (.012, .016), (.026, .018), (.028, .024), (.026, .033), (.016, .040), (0, .042)], (.17, -.30, .886), (0, -.11, 1), 26), ros)
     a.add("Corpo", cil(.013, .008, (.08, -.30, .878), (0, -.11, 1), 20, .002), m["acc"]); a.add("Corpo", box((.004, .020, .026), (.08, -.301, .897), .002, 1), m["nero"])
-    a.add("Corpo", box((.150, .090, .006), (-.10, -.32, .8785), .003, 1, ("x", 6.3)), m["nero"]); adesivo(a, "Corpo", "carica_display", .13, .078, (-.10, -.321, .8825), inclina=-83.7, peso=2.2, ruvido=.12)
+    a.add("Corpo", box((.150, .090, .006), (-.10, -.32, .8785), .003, 1, ("X", 6.3)), m["nero"]); adesivo(a, "Corpo", "carica_display", .13, .078, (-.10, -.321, .8825), inclina=-83.7, peso=2.2, ruvido=.12)
     adesivo(a, "Corpo", "mezzo_n", .15, .084, (.20, -.7665, .37), inclina=5.5 - 4, peso=1.8); adesivo(a, "Corpo", "mezzo_portata", .20, .14, (-.18, -.7655, .385), inclina=2, peso=2.2)
     # ruota motrice sotto il timone, ruotini laterali
     ruota(a, "Corpo", 0, -.60, .115, .115, .075, gom, scu)
@@ -188,7 +188,7 @@ def avvolto(k=0):
     """Pallet avvolto nel film estensibile: nero o chiaro. Le pieghe sono in rilievo."""
     pulisci(); a = Asset("Pallet_Film_" + ("Nero", "Chiaro")[k], 1024); a.nodo("Pallet"); pallet_pezzi(a, "Pallet", 0, 0); H = (1.22, 1.02)[k]; R = random.Random(k + 1)
     film = Mat("film", ("#101114", "#a9a596")[k], 0, (.20, .24)[k], var=(.10, .16)[k], scala_var=5, sporco=.25, grana=.10, scala_grana=30)
-    n, nz = 120, 46; per = rett(1.17, .77, .045, 6); L = [0]
+    n, nz = 84, 32; per = rett(1.17, .77, .045, 6); L = [0]
     for i in range(len(per)): L.append(L[-1] + math.dist(per[i], per[(i + 1) % len(per)]))
     def su(t):
         t = t % L[-1]; i = max(j for j in range(len(per)) if L[j] <= t); q = (t - L[i]) / max(L[i + 1] - L[i], 1e-9); A, B = per[i], per[(i + 1) % len(per)]; return A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q
