@@ -74,7 +74,7 @@ namespace QuestZero.Vr.EditorTools
             vivo.oggetti = vivo.oggetti.Where(o => o.nome != "Apri / chiudi cassonetto").ToArray();
             foreach (var t in magazzino.GetComponentsInChildren<Transform>(true).Where(t => t.name == "01_Cassonetti" || t.name == "05_Contenitori_rifiuti").ToArray())
                 Object.DestroyImmediate(t.gameObject);
-            MontaggioQuest.Arreda(magazzino.transform);
+            MontaggioQuest.Arreda(magazzino.transform, vivo);
             Pulisci(magazzino.transform);
             Unisci(magazzino.transform, vivo);
             Luci(magazzino.transform);

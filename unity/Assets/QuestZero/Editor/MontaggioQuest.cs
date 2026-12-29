@@ -69,7 +69,7 @@ namespace QuestZero.Vr.EditorTools
 
         // --- Ciò che sta fermo ---
 
-        public static void Arreda(Transform magazzino)
+        public static void Arreda(Transform magazzino, AmbienteMagazzino vivo)
         {
             Directory.CreateDirectory(Materiali);
             var punti = LeggiPunti();
@@ -124,7 +124,10 @@ namespace QuestZero.Vr.EditorTools
             Esterno(magazzino);
             Superfici(magazzino, fermi);
             Macchine(magazzino, fermi);
-            Banchi(magazzino, fermi);
+            Banchi(magazzino, fermi, vivo);
+            Uffici(magazzino, fermi, vivo);
+            Metallo(magazzino, fermi);
+            Montacarichi(fermi, vivo);
         }
 
         /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
@@ -380,7 +383,7 @@ namespace QuestZero.Vr.EditorTools
         }
 
         /// <summary>I banchi veri hanno già sopra monitor, nastro e scatole: via piano, gambe e attrezzi a blocchi. Restano i collider.</summary>
-        static void Banchi(Transform magazzino, Transform fermi)
+        static void Banchi(Transform magazzino, Transform fermi, AmbienteMagazzino vivo)
         {
             var o = Figlio(fermi, "Banchi veri");
             foreach (var sigla in new[] { "BI1", "BI2", "BI3", "OP" })
@@ -390,8 +393,9 @@ namespace QuestZero.Vr.EditorTools
                 var piano = pezzi.FirstOrDefault(r => r.name == "Piano" && r.transform.parent.name == sigla);
                 if (piano == null) throw new System.InvalidOperationException("Banco non trovato: " + sigla);
                 var b = piano.bounds;
-                foreach (var r in pezzi) Object.DestroyImmediate(r);
                 var m = Pezzo(o, "Banco_Imballaggi", new Vector3(b.center.x, 0, b.center.z), 0, 1);
+                Schermo(vivo, m, "Banco_Imballaggi", pezzi.FirstOrDefault(r => r.name == "Schermo"));
+                foreach (var r in pezzi) Object.DestroyImmediate(r);
                 m.localScale = new Vector3(b.size.x / 2.1f, 1, b.size.z);
                 Debug.Log($"Banco {sigla}: {b.center}, {b.size}, {pezzi.Length} pezzi tolti");
             }
@@ -435,6 +439,179 @@ namespace QuestZero.Vr.EditorTools
                 Debug.Log($"Porta {sigla}: la vecchia era a {lontana:0.0} m, all'inizio aperta {vecchia.iniziale}");
             }
             EditorUtility.SetDirty(a);
+        }
+
+        /// <summary>Lo schermo del modello prende il posto di quello vecchio: acceso è luminoso, senza corrente è nero.</summary>
+        static void Schermo(AmbienteMagazzino vivo, Transform modello, string nome, MeshRenderer vecchio)
+        {
+            var nuovo = IncendioEditor.Trova(modello, "Schermo").GetComponent<MeshRenderer>();
+            Material Tinta(string quale, System.Action<Material> cambia)
+            {
+                var file = $"{Materiali}/{nome} {quale}.mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(file);
+                if (m != null) return m;
+                m = new Material(nuovo.sharedMaterial);
+                cambia(m);
+                AssetDatabase.CreateAsset(m, file);
+                return m;
+            }
+            // «Led» nel nome: gli schermi che nessuno accende a mano si spengono insieme alle lampade della zona.
+            var acceso = Tinta("schermo Led", m =>
+            {
+                m.EnableKeyword("_EMISSION");
+                m.SetTexture("_EmissionMap", m.GetTexture("_BaseMap"));
+                m.SetColor("_EmissionColor", Color.white * 0.8f);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            });
+            var spento = Tinta("schermo spento", m => m.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.025f)));
+            nuovo.sharedMaterial = acceso;
+            if (vivo == null || vecchio == null) return;
+            foreach (var s in vivo.oggetti.Where(s => s.schermo == vecchio))
+            {
+                s.schermo = nuovo;
+                s.acceso = acceso;
+                s.spento = spento;
+                nuovo.sharedMaterial = s.iniziale ? acceso : spento;
+            }
+            EditorUtility.SetDirty(vivo);
+        }
+
+        static Bounds Misure(IEnumerable<MeshRenderer> pezzi)
+        {
+            var b = pezzi.First().bounds;
+            foreach (var r in pezzi) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        /// <summary>Verso del fronte: dal centro di tutto al centro dei pezzi che stanno davanti, a quarti di giro.</summary>
+        static float Fronte(Bounds tutto, Bounds davanti)
+        {
+            var v = tutto.center - davanti.center; // il fronte dei modelli è -Z
+            return Mathf.Round(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg / 90) * 90;
+        }
+
+        /// <summary>Computer, sedie, armadi, minuteria e lavaocchi: via i blocchi, restano i collider e i comandi.</summary>
+        static void Uffici(Transform magazzino, Transform fermi, AmbienteMagazzino vivo)
+        {
+            var o = Figlio(fermi, "Uffici veri");
+            MeshRenderer[] Pezzi(Transform t) => t.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && r.GetComponent<TextMesh>() == null).ToArray();
+            var sedie = 0;
+            foreach (var t in magazzino.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == null) continue;
+                var computer = t.name.EndsWith("_Computer");
+                var sedia = t.name.EndsWith("_Seduta");
+                if (!computer && !sedia && t.name != "Armadio manutenzione" && t.name != "Archivio_ante_scorrevoli" && t.name != "Minuteria_dettagliata" && t.name != "Lavaocchi") continue;
+                var pezzi = Pezzi(t);
+                if (pezzi.Length < 2) continue;
+                var b = Misure(pezzi);
+                var terra = new Vector3(b.center.x, b.min.y, b.center.z);
+                if (computer)
+                {
+                    var m = Pezzo(o, "Postazione_Computer", Vector3.zero, 0, 1);
+                    m.SetPositionAndRotation(t.TransformPoint(new Vector3(0, 0, 0.06f)), t.rotation);
+                    Schermo(vivo, m, "Postazione_Computer", pezzi.FirstOrDefault(r => r.name == "Schermo"));
+                }
+                else if (sedia)
+                {
+                    var s = Pezzo(o, "Sedia_Ufficio", terra, t.eulerAngles.y + 180, 1);
+                    IncendioEditor.Trova(s, "Seduta").localRotation = Quaternion.Euler(0, new[] { 14, -11, 18 }[sedie++ % 3], 0);
+                }
+                else if (t.name == "Armadio manutenzione")
+                    Pezzo(o, "Armadio_Metallico", terra, Fronte(b, Misure(pezzi.Where(r => r.name == "Anta"))), 1);
+                else if (t.name == "Archivio_ante_scorrevoli")
+                    Pezzo(o, "Armadio_Archivio", terra, 90, 1);
+                else if (t.name == "Lavaocchi")
+                {
+                    var palo = pezzi.First(r => r.name == "Supporto").bounds;
+                    Pezzo(o, "Lavaocchi", new Vector3(palo.center.x, b.min.y, palo.center.z), Fronte(palo, pezzi.First(r => r.name == "Vasca").bounds), 1);
+                }
+                else
+                    foreach (var scaffale in pezzi.Where(r => r.name.StartsWith("Ripiano")).GroupBy(r => (Mathf.RoundToInt(r.bounds.center.x * 4), Mathf.RoundToInt(r.bounds.center.z * 4))))
+                    {
+                        var c = Misure(scaffale);
+                        var etichetta = pezzi.Where(r => r.name.StartsWith("Etichetta")).OrderBy(r => Vector3.Distance(r.bounds.center, c.center)).First().bounds;
+                        etichetta.center = new Vector3(c.center.x, 0, etichetta.center.z);
+                        Pezzo(o, "Scaffaletto_Minuteria", new Vector3(c.center.x, b.min.y, c.center.z), Fronte(c, etichetta), 1);
+                    }
+                Debug.Log($"Arredo vero {t.name}: {b.center}, {b.size}, {pezzi.Length} pezzi tolti");
+                foreach (var r in pezzi) Object.DestroyImmediate(r);
+            }
+        }
+
+        /// <summary>Gradini di lamiera con i fianchi, parapetti gialli a moduli.</summary>
+        static void Metallo(Transform magazzino, Transform fermi)
+        {
+            var o = Figlio(fermi, "Scale e parapetti");
+            var tutti = magazzino.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).ToArray();
+            var ferro = new Color(0.3f, 0.33f, 0.35f);
+            var gradino = Pezzo(o, "Gradino_Metallo", Vector3.zero, 0, 1);
+            foreach (var rampa in tutti.Where(r => r.name.StartsWith("Rampa")).GroupBy(r => (r.transform.parent, r.name.Substring(0, 6))).ToArray())
+            {
+                var passi = rampa.OrderBy(r => r.bounds.max.y).ToArray();
+                foreach (var r in passi)
+                    Object.Instantiate(gradino, new Vector3(r.bounds.center.x, r.bounds.max.y - 0.17f, r.bounds.center.z), Quaternion.identity, o).name = "Gradino";
+                Vector3 giu = passi[0].bounds.center, su = passi[^1].bounds.center;
+                giu.y = passi[0].bounds.max.y;
+                su.y = passi[^1].bounds.max.y;
+                foreach (var lato in new[] { -1, 1 })
+                {
+                    var f = Forma(o, PrimitiveType.Cube, Vector3.zero, new Vector3(0.04f, 0.28f, Vector3.Distance(giu, su) + 0.3f), "Ferro scala", ferro);
+                    f.transform.SetPositionAndRotation((giu + su) / 2 + new Vector3(lato * (passi[0].bounds.extents.x + 0.005f), -0.14f, 0), Quaternion.LookRotation(su - giu));
+                }
+                foreach (var r in passi) Object.DestroyImmediate(r);
+            }
+            Object.DestroyImmediate(gradino.gameObject);
+
+            var modulo = Pezzo(o, "Parapetto_Modulo", Vector3.zero, 0, 1);
+            var tratti = 0;
+            foreach (var sopra in tutti.Where(r => r != null && r.name == "Corrente superiore" && System.Text.RegularExpressions.Regex.IsMatch(r.transform.parent.name, "^(Bordo|Foro|Vuoto)")).ToArray())
+            {
+                var b = sopra.bounds;
+                var lungoX = b.size.x > b.size.z;
+                var lungo = lungoX ? b.size.x : b.size.z;
+                var quanti = Mathf.Max(1, Mathf.RoundToInt(lungo / 1.15f));
+                var verso = lungoX ? Vector3.right : Vector3.back; // +X del modello, girato di 90°
+                for (var i = 0; i < quanti; i++)
+                {
+                    var p = Object.Instantiate(modulo, o);
+                    p.name = "Parapetto";
+                    p.localScale = new Vector3(lungo / quanti / 1.15f, 1, 1);
+                    p.SetPositionAndRotation(b.center + verso * ((i + 0.5f) * lungo / quanti - lungo / 2) + Vector3.up * (b.max.y - b.center.y - 1.1f), Quaternion.Euler(0, lungoX ? 0 : 90, 0));
+                    if (i < quanti - 1) Object.DestroyImmediate(IncendioEditor.Trova(p, "Montante_Finale").gameObject);
+                    tratti++;
+                }
+                var padre = sopra.transform.parent;
+                foreach (var r in padre.GetComponentsInChildren<MeshRenderer>(true).Where(r => System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Corrente|Fermapiede|Montante)")
+                    && b.SqrDistance(new Vector3(r.bounds.center.x, b.center.y, r.bounds.center.z)) < 0.03f).ToArray()) Object.DestroyImmediate(r);
+            }
+            Object.DestroyImmediate(modulo.gameObject);
+            Debug.Log($"Parapetti: {tratti} moduli");
+        }
+
+        /// <summary>Cabina e ante d'acciaio: si muovono con i pezzi di prima, che tengono collider e comandi.</summary>
+        static void Montacarichi(Transform fermi, AmbienteMagazzino vivo)
+        {
+            var dentro = vivo.cabina.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).ToArray();
+            var suolo = dentro.First(r => r.name == "Pavimento").bounds;
+            var cabina = Pezzo(fermi, "Montacarichi_Cabina", Vector3.zero, 0, 1);
+            cabina.SetPositionAndRotation(new Vector3(suolo.center.x, suolo.max.y, suolo.center.z), Quaternion.Euler(0, 90, 0));
+            cabina.SetParent(vivo.cabina, true);
+            var via = dentro.Where(r => System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Parete|Soffitto|Pavimento|Lampada|Giunto|Lamiera|Paracolpi|Profilo|Scanalatura|Zoccolo)")).ToArray();
+            foreach (var r in via) Object.DestroyImmediate(r);
+            var ante = vivo.anteCabina.Concat(vivo.piani.SelectMany(p => p.ante)).Select(a => a.parte).Distinct().ToArray();
+            var fatte = 0;
+            foreach (var parte in ante)
+                foreach (var r in parte.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("Anta telescopica")).ToArray())
+                {
+                    var b = r.bounds;
+                    var a = Pezzo(fermi, "Montacarichi_Anta", Vector3.zero, 0, 1);
+                    a.SetPositionAndRotation(new Vector3(b.center.x, b.min.y, b.center.z), Quaternion.Euler(0, 90, 0));
+                    a.SetParent(parte, true);
+                    Object.DestroyImmediate(r);
+                    fatte++;
+                }
+            Debug.Log($"Montacarichi: {via.Length} pezzi della cabina tolti, {fatte} ante vere su {ante.Length}");
         }
 
         const string CartellaSuperfici = Radice + "/Modelli/Superfici";
@@ -567,7 +744,12 @@ namespace QuestZero.Vr.EditorTools
             var o = Figlio(magazzino, "Esterno");
             var m = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(cartella + "/Esterno.fbx"), o);
             PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            var rete = new Bounds();
+            // Unity gira di mezzo giro i modelli importati: il piazzale deve stare attorno all'edificio (x e -z positivi).
+            m.transform.localRotation = Quaternion.identity;
+            if (Misure(m.GetComponentsInChildren<MeshRenderer>(true)).center.x < 0) m.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            var centro = Misure(m.GetComponentsInChildren<MeshRenderer>(true)).center;
+            if (centro.x < 5 || centro.z > -5) throw new System.InvalidOperationException("Esterno fuori posto: " + centro);
+            Bounds rete = default;
             foreach (var r in m.GetComponentsInChildren<MeshRenderer>(true))
             {
                 r.sharedMaterials = r.sharedMaterials.Select(x =>
@@ -592,6 +774,7 @@ namespace QuestZero.Vr.EditorTools
                 if (!r.sharedMaterials.Any(x => x.name == "Rete_Recinzione")) continue;
                 // Un pezzo solo può fare il giro del piazzale: si ferma sulla sua forma, non sul suo ingombro.
                 r.gameObject.AddComponent<MeshCollider>().sharedMesh = r.GetComponent<MeshFilter>().sharedMesh;
+                if (rete.size == Vector3.zero) rete = r.bounds;
                 rete.Encapsulate(r.bounds);
             }
             foreach (var l in magazzino.GetComponentsInChildren<Light>(true).Where(l => l.type == LightType.Directional)) l.transform.rotation = Quaternion.Euler(44, 235, 0);
@@ -652,7 +835,8 @@ namespace QuestZero.Vr.EditorTools
         {
             var o = Figlio(padre, "Banco " + sigla);
             o.position = new Vector3(7.75f, 0, -4.5f);
-            Pezzo(o, sigla == "BR" ? "Banco_Ricevimento" : "Banco_Etichette", new Vector3(0, 0, 0), 0, 1);
+            var modello = Pezzo(o, sigla == "BR" ? "Banco_Ricevimento" : "Banco_Etichette", Vector3.zero, 0, 1);
+            if (sigla == "BR") Schermo(null, modello, "Banco_Ricevimento", null);
             var c = o.gameObject.AddComponent<BoxCollider>();
             c.center = new Vector3(0, 0.42f, 0);
             c.size = new Vector3(1.6f, 0.86f, 0.8f);

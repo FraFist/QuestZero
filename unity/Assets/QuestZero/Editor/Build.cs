@@ -24,6 +24,7 @@ namespace QuestZero.Vr.EditorTools
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None, // dal PC si entra comunque senza codice
             });
+            foreach (var f in new[] { "CREDITI.txt", "COME-SI-GIOCA.txt" }) System.IO.File.Copy(f, "Build/PC/" + f, true);
             Debug.Log($"PC: {r.summary.result}, {r.summary.totalErrors} errori, {r.summary.totalSize / 1000000} MB");
             if (Application.isBatchMode && r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
         }

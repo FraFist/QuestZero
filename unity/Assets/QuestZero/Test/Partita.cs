@@ -368,6 +368,19 @@ namespace QuestZero.Vr.Tests
                 Assert.IsTrue(Collega.Calmo);
             }
 
+            /// <summary>Dove si interrompe la strada e che cosa c'è lì, per i messaggi delle prove.</summary>
+            static string Perche(Vector3 da, Vector3 a)
+            {
+                var p = new UnityEngine.AI.NavMeshPath();
+                var su = UnityEngine.AI.NavMesh.SamplePosition(da, out var qui, 1.5f, -1);
+                var giu = UnityEngine.AI.NavMesh.SamplePosition(a, out var la, 2, -1);
+                if (!su || !giu) return $"mappa sotto i piedi {su}, all'arrivo {giu}";
+                UnityEngine.AI.NavMesh.CalculatePath(qui.position, la.position, -1, p);
+                var fine = p.corners.Length == 0 ? qui.position : p.corners[p.corners.Length - 1];
+                return $"Da {qui.position} a {la.position}: {p.status}, si ferma in {fine} vicino a " + string.Join(", ",
+                    Physics.OverlapSphere(fine + Vector3.up * 0.9f, 1.2f, ~0, QueryTriggerInteraction.Collide).Select(c => $"{c.transform.parent?.name}/{c.name} {c.bounds.center:0.0} {c.bounds.size:0.0} {c.isTrigger}"));
+            }
+
             /// <summary>Cammina davanti al collega a tratti brevi: se ci si allontana troppo si ferma ad aspettare.</summary>
             IEnumerator Accompagna(Vector3 arrivo)
             {
@@ -377,7 +390,7 @@ namespace QuestZero.Vr.Tests
                 {
                     var da = Collega.transform.position;
                     var n = percorsi.Cerca(da, arrivo, angoli);
-                    Assert.Greater(n, 1, $"{_variante}: il collega in {da} non arriva a {arrivo}");
+                    Assert.Greater(n, 1, $"{_variante}: il collega in {da} non arriva a {arrivo}. {Perche(da, arrivo)}");
                     var resto = 5f;
                     var meta = angoli[n - 1];
                     for (var i = 1; i < n; i++)
@@ -501,7 +514,7 @@ namespace QuestZero.Vr.Tests
                 yield return Consegna();
                 Scatta("fine");
                 Assert.IsFalse(G.InCorso, "Dovrebbe essere finito");
-                Assert.AreEqual(0, M.Errori, string.Join(", ", G.Scenario.Errori.Where(e => G.HaCommesso(e.Codice)).Select(e => e.Codice)));
+                Assert.AreEqual(0, M.Errori, string.Join(", ", M.Esito.Errori.Select(e => $"{e.Codice} a {e.Ms} ms")));
                 if (!_guidata) StringAssert.Contains("Superato", Testi());
             }
         }
