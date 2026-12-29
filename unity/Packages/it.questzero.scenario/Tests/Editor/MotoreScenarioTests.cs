@@ -160,7 +160,7 @@ namespace QuestZero.Scenario.Tests
                 Assert.IsTrue(e.Indicatori.SequenzaRispettata);
                 Assert.AreEqual(3, e.Livello, "punti " + e.Punti);
                 Assert.AreEqual(_motore.ObiettiviTotali, _motore.ObiettiviCompletati);
-                Assert.AreEqual(_scenario.TrovaSituazione(incendio).Percorsi["controllo"].Count, _motore.ObiettiviCompletati);
+                Assert.AreEqual(_scenario.TrovaSituazione(incendio).Percorsi["controllo"].Count - _motore.Variante.Senza.Count, _motore.ObiettiviCompletati);
                 Assert.AreEqual(_motore.Situazione.Varianti[v].Id, _registro.Eventi[0].Split(' ')[1]);
             }
         }
@@ -307,8 +307,38 @@ namespace QuestZero.Scenario.Tests
             for (var i = 0; i < 140; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
             Assert.IsTrue(_motore.Stato(MotoreScenario.FuocoGeneralizzato));
             Assert.AreEqual(prima, _motore.Errori);
-            for (var i = 0; i < 100; i++) { _motore.Getto("naspo", null, 0.1); Tempo(0.1); }
+            // Il tempo corre anche nelle pause: a raffiche brevi non si aggira.
+            _motore.FermaGetto();
+            Tempo(10);
+            Assert.AreEqual(prima, _motore.Errori, "chi ha smesso in tempo non sbaglia");
+            _motore.Getto("naspo", null, 0.02);
             Assert.AreEqual(prima + 1, _motore.Errori);
+            Assert.AreEqual(1, _motore.ErroriCritici);
+        }
+
+        // Incendio, azioni, errori attesi, di cui critici. Casi trovati dal controllo qualità.
+        static readonly object[][] CasiLimite =
+        {
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:naspo:base:3 attesa:2 getto:naspo:base:3 attesa:2 getto:naspo:base:3 attesa:2 getto:naspo:base:3", 2, 1 },
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:polvere:base:10 attesa:60", 1, 0 },
+            new object[] { "ciabatta-imballaggi", Prima + "attesa:260 getto:naspo:base:3", 1, 0 },
+            new object[] { "ciabatta-imballaggi", "giro allarme chiamata intervenire mezzo getto:polvere:base:2 tensione", 1, 0 },
+            new object[] { "ciabatta-imballaggi", "giro allarme chiamata intervenire mezzo getto:schiuma:base:3", 1, 1 },
+            new object[] { "cartone-uscita", "giro chiamata intervenire mezzo getto:naspo:base:2 allarme", 1, 0 },
+            new object[] { "quadro-elettrico", "giro allarme chiamata intervenire mezzo getto:co2:base:2 tensione", 1, 0 },
+        };
+
+        [Test]
+        public void S10_S19_AllarmeTensioneERafficheContanoAnchePrimaCheIlFuocoSiaSpento()
+        {
+            foreach (var c in CasiLimite)
+            {
+                Nuovo((string)c[0]);
+                Esegui((string)c[1]);
+                var traccia = c[1] + "\n" + string.Join("\n", _registro.Eventi);
+                Assert.AreEqual(c[2], _motore.Errori, traccia);
+                Assert.AreEqual(c[3], _motore.ErroriCritici, traccia);
+            }
         }
 
         // --- Fuoco ed estintori ---
@@ -500,7 +530,7 @@ namespace QuestZero.Scenario.Tests
         public void RF8_IPuntiNonCambianoLEsito()
         {
             var senzaPunti = DefinizioneScenario.Leggi(Catalogo,
-                System.Text.RegularExpressions.Regex.Replace(Regia, "\"punti\": \\d+", "\"punti\": 0"));
+                System.Text.RegularExpressions.Regex.Replace(Regia, "\"punti\":\\s*\\d+", "\"punti\": 0"));
             foreach (var s in Sbagli)
             {
                 Nuovo((string)s[0]);
@@ -586,40 +616,86 @@ namespace QuestZero.Scenario.Tests
         [Test]
         public void RF37_LaVarianteCambiaAOgniTentativoELaSituazioneSconosciutaSiRiconosce()
         {
-            var s = _scenario.TrovaSituazione("ciabatta-imballaggi");
-            var caso = new Random(1);
-            string prima = null;
-            var viste = new HashSet<string>();
-            for (var i = 0; i < 50; i++)
+            foreach (var s in _scenario.Situazioni)
             {
-                var v = s.Estrai(caso, prima);
-                Assert.AreNotEqual(prima, v.Id);
-                viste.Add(prima = v.Id);
+                var caso = new Random(1);
+                string prima = null;
+                var viste = new HashSet<string>();
+                for (var i = 0; i < 100 * s.Varianti.Count; i++)
+                {
+                    var v = s.Estrai(caso, prima);
+                    if (prima != null)
+                        Assert.AreNotEqual(s.Varianti.First(x => x.Id == prima).Innesco, v.Innesco, s.Id);
+                    viste.Add(prima = v.Id);
+                }
+                Assert.AreEqual(s.Varianti.Count, viste.Count, s.Id + ": escono tutte le varianti");
+                Assert.IsNotNull(s.Estrai(caso, "variante-di-una-versione-vecchia"));
+                var inneschi = s.Varianti.Select(v => v.Punti["innesco"]).Distinct().Count();
+                Assert.Greater(inneschi, 1, s.Id + ": deve bruciare un oggetto diverso");
             }
-            Assert.AreEqual(s.Varianti.Count, viste.Count);
             Assert.AreSame(_scenario.Situazioni[0], _scenario.TrovaSituazione(null));
             Assert.IsNull(_scenario.TrovaSituazione("inesistente"));
+        }
+
+        static DefinizioneScenario ConVarianti(string varianti)
+        {
+            var r = JObject.Parse(Regia);
+            r["situazioni"]["scaffalatura-estesa"]["varianti"] = JArray.Parse(varianti);
+            return DefinizioneScenario.Leggi(Catalogo, r.ToString());
+        }
+
+        [Test]
+        public void RF37_StessoPuntoSoloSeNonCeNeAltri()
+        {
+            var caso = new Random(3);
+            var s = ConVarianti("[{'id':'a','punti':{'innesco':'X'}},{'id':'b','punti':{'innesco':'X'}},{'id':'c','punti':{'innesco':'Y'}}]")
+                .TrovaSituazione("scaffalatura-estesa");
+            for (var i = 0; i < 50; i++) Assert.AreEqual("c", s.Estrai(caso, "a").Id);
+            s = ConVarianti("[{'id':'a','punti':{'innesco':'X'}},{'id':'b','punti':{'innesco':'X'}}]")
+                .TrovaSituazione("scaffalatura-estesa");
+            for (var i = 0; i < 50; i++) Assert.AreEqual("b", s.Estrai(caso, "a").Id);
+            s = ConVarianti("[{'id':'a'}]").TrovaSituazione("scaffalatura-estesa");
+            Assert.AreEqual("a", s.Estrai(caso, "a").Id);
+        }
+
+        [Test]
+        public void RF37_UnaVariantePuoTogliereUnPasso()
+        {
+            var scenario = ConVarianti("[{'id':'lontana','senza':['chiudere-porte']}]");
+            Nuovo("scaffalatura-estesa", 0, scenario);
+            Esegui("giro allarme chiamata evacuare");
+            Assert.IsFalse(_motore.ObiettiviAttivi.Any(o => o.Id == "chiudere-porte"));
+            Assert.IsFalse(_motore.CompletaObiettivo("chiudere-porte"));
+            Esegui("collega uscita appello vigili");
+            Assert.AreEqual(0, _motore.Errori);
+            Assert.IsTrue(_motore.Esito.Superato);
+            Assert.AreEqual(_motore.ObiettiviTotali, _motore.ObiettiviCompletati);
+            Assert.AreEqual(scenario.TrovaSituazione("scaffalatura-estesa").Percorsi["controllo"].Count - 1, _motore.ObiettiviTotali);
+            foreach (var passo in new[] { "informare-vigili-del-fuoco", "togliere-tensione", "inesistente" })
+                Assert.Throws<ArgumentException>(() => ConVarianti("[{'id':'x','senza':['" + passo + "']}]"), passo);
         }
 
         [Test]
         public void RNF14_UnoScenarioIncoerenteVieneRifiutatoSubito()
         {
+            // Senza spazi: il test non dipende da come è impaginato il file.
+            var compatta = JObject.Parse(Regia).ToString(Newtonsoft.Json.Formatting.None);
             foreach (var (vecchio, nuovo) in new[]
                      {
-                         ("\"scenarioId\": \"incendio-magazzino\"", "\"scenarioId\": \"altro\""),
-                         ("\"errore\": \"getto-non-alla-base\"", "\"errore\": \"inesistente\""),
-                         ("\"seSaltato\": \"allarme-non-dato\"", "\"seSaltato\": \"inesistente\""),
-                         ("\"completa\": \"spegnere-incendio\"", "\"completa\": \"inesistente\""),
-                         ("\"percorso\": \"evacuazione\"", "\"percorso\": \"inesistente\""),
-                         ("\"togli\": [\"tensione\"]", "\"togle\": [\"tensione\"]"),
+                         ("\"scenarioId\":\"incendio-magazzino\"", "\"scenarioId\":\"altro\""),
+                         ("\"errore\":\"getto-non-alla-base\"", "\"errore\":\"inesistente\""),
+                         ("\"seSaltato\":\"allarme-non-dato\"", "\"seSaltato\":\"inesistente\""),
+                         ("\"completa\":\"spegnere-incendio\"", "\"completa\":\"inesistente\""),
+                         ("\"percorso\":\"evacuazione\"", "\"percorso\":\"inesistente\""),
+                         ("\"togli\":[\"tensione\"]", "\"togle\":[\"tensione\"]"),
                          ("fatto:preparare-mezzo", "fatto:inesistente"),
                          ("\"getto-attivo\"]", "\"getto-ativo\"]"),
-                         ("\"fumo\": {", "\"altro\": {"),
-                         ("\"opzione\": \"polvere\"", "\"opzione\": \"sabbia\""),
+                         ("\"fumo\":{", "\"altro\":{"),
+                         ("\"opzione\":\"polvere\"", "\"opzione\":\"sabbia\""),
                      })
             {
-                var rovinata = Regia.Replace(vecchio, nuovo);
-                Assert.IsTrue(rovinata != Regia, vecchio);
+                var rovinata = compatta.Replace(vecchio, nuovo);
+                Assert.IsTrue(rovinata != compatta, vecchio);
                 Assert.Throws<ArgumentException>(() => DefinizioneScenario.Leggi(Catalogo, rovinata), vecchio);
             }
         }

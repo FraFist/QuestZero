@@ -1,0 +1,183 @@
+# Oggetti che compaiono negli scenari
+
+Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono quelle della pianta Rev07: `docs/magazzino/rev07/`. **Priorità 1** serve alla ciabatta, **2** a cartone e scaffalatura, **3** al giro di controllo, a solvente e quadro.
+
+## Oggetti da usare
+
+| Oggetto | Pezzi separati che si muovono | Dove | Passo o scelta | Priorità |
+|---|---|---|---|---|
+| Estintore a polvere, 6 kg, rosso, con manometro | Spina, leva, tubo con ugello | PE1–PE7 | `raggiungere-estintore`, `preparare-mezzo`, opzione `polvere` | 1 |
+| Estintore a CO2, rosso, ogiva grigia, cono diffusore con impugnatura, **senza manometro** | Spina, leva, cono | PE1–PE7 | come sopra, opzione `co2` | 1 |
+| Estintore a schiuma, rosso, con manometro ed etichetta «non utilizzare su apparecchiature elettriche sotto tensione» | Spina, leva, tubo con ugello | PE2–PE5 | come sopra, opzione `schiuma` | 1 |
+| Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
+| Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
+| Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
+| Telefono aziendale | Nessuno | In mano o alla cintura | `chiamare-soccorsi` | 1 |
+| Porta tagliafuoco | Anta, maniglione, cuneo che la blocca | PT1, PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
+| Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
+| Naspo in cassetta rossa | Sportello, valvola, bobina che gira, tubo, lancia | N1, N2 | `preparare-mezzo`, opzione `naspo` | 2 |
+| Montacarichi | Porte, pulsante | MC | errore `montacarichi-usato` | 2 |
+
+## Cosa brucia
+
+| Oggetto | Varianti visive | Dove | Incendio | Priorità |
+|---|---|---|---|---|
+| Banco di lavoro con merce o computer | Normale | BI1–BI3, OP, BE, BR | ciabatta | 1 |
+| Ciabatta multipresa con spine e cavi | Normale, sovraccarica, bruciata | Sotto BI1–BI3, OP, BE, BR; al muro CR | ciabatta; `segnalare-multipresa` | 1 |
+| Scatoloni di cartone, almeno 3 forme | Integri, anneriti | Accanto ai banchi | ciabatta | 1 |
+| Cumulo di cartone, pellicola e rifiuti | Integro, annerito | RF1–RF4 | cartone; `segnalare-rifiuti` | 2 |
+| Scaffale alto con merce su pallet | Integro, annerito | SA1–SA6 | scaffalatura | 2 |
+| Pallet con taniche di solvente | Tanica integra, tanica rovesciata | MT1–MT3 | solvente | 3 |
+| Pozza di liquido a terra | Piccola, larga | MT1–MT3 | solvente | 3 |
+
+## Persone e punti di arrivo
+
+| Oggetto | Note | Dove | Passo | Priorità |
+|---|---|---|---|---|
+| Collega in tuta e gilet ad alta visibilità | Fermo e disorientato, calmo che segue, nel panico | C1, C2, C3, C5, C6 | `assistere-collega`, `dialogo-collega` | 1 |
+| Punto di raccolta con cartello verde | All'aperto | PR | `fare-appello` | 1 |
+| Vigili del Fuoco e il loro mezzo | Arrivano presto, tardi o nel posto sbagliato; si fermano, esitano, entrano | PR | `informare-vigili-del-fuoco` | 2 |
+
+## Cartelli e schede
+
+| Oggetto | Note | Priorità |
+|---|---|---|
+| Cartello estintore e cartello naspo | Bianco su rosso, sopra ogni postazione | 1 |
+| Cartello uscita e frecce di esodo | Bianco su verde | 1 |
+| Cartello pulsante di allarme | Bianco su rosso | 1 |
+| Cartello «non usare in caso di incendio» | Divieto rotondo, sul montacarichi | 2 |
+| Cartello pericolo elettrico | Triangolo giallo, sui quadri | 2 |
+| Bacheca del corso | Mostra le schede vicino a PE2 | 3 |
+| Merce che copre un estintore | Scatole spostabili davanti a una postazione tra PE1 e PE5, `segnalare-estintore-coperto` | 3 |
+
+## Pezzi che mostrano le conseguenze
+
+| Oggetto | A cosa serve | Priorità |
+|---|---|---|
+| Spia del quadro, accesa e spenta | Si vede se c'è ancora tensione | 1 |
+| Spie d'allarme e sirena | Si vede se l'allarme è stato dato | 1 |
+| Vetro nella porta tagliafuoco o vicino all'uscita | Si vede il fumo fermato o il collega rimasto dentro | 1 |
+| Braci rosse e braci spente sugli scatoloni | CO2 sul cartone, verifica finale | 1 |
+| Strati a terra: polvere, schiuma, acqua | Si vede cosa è stato usato | 2 |
+| Cartello dell'appello con i posti delle persone | Un posto vuoto se manca il collega | 2 |
+| Luci di sicurezza e frecce verdi accese | Dopo aver tolto tensione o deciso di evacuare | 2 |
+| Focolai piccoli intorno alla pozza | Getto troppo vicino al solvente | 3 |
+
+L'elenco completo degli effetti è in [conseguenze.md](conseguenze.md).
+
+## Effetti (li prepara chi fa fuoco e fumo)
+Fuoco piccolo, medio ed esteso; braci; fumo che scende dal soffitto e fumo che riempie un'uscita; getto diverso per polvere, CO2, schiuma e acqua; scintille del quadro; schizzi di solvente. Niente luci che lampeggiano più di 3 volte al secondo (RNF-17).
+
+## Dove va ogni cosa
+A ogni partita brucia un punto diverso. Per questo **tutti gli oggetti che possono bruciare sono sempre in scena** e prima dell'incendio sono uguali tra loro: nessuna ciabatta fuma o ha un aspetto diverso, tranne quella del giro di controllo. Accanto a ogni ciabatta ci sono sempre scatoloni. Una ciabatta normale, che non brucia, può stare anche negli uffici del soppalco.
+
+![Mappa dei punti](mappa-inneschi.png)
+
+Coordinate in metri dalla pianta Rev07: x verso est, d verso sud, piano terra. In Unity `(x, 0, -d)`. Le stesse in [punti.json](punti.json), con l'ingombro dei mobili nuovi.
+
+| Sigla | Cosa | x | d |
+|---|---|---|---|
+| BI1 | Ciabatta sotto il banco imballaggi BI1 | 7,75 | 4,5 |
+| BI2 | Ciabatta sotto il banco imballaggi BI2 | 13,05 | 4,5 |
+| BI3 | Ciabatta sotto il banco imballaggi BI3 | 15,85 | 4,5 |
+| OP | Ciabatta sotto il banco operativo, lato ovest | 7 | 10,9 |
+| BE | Banco etichette in testa allo scaffale SA3, con stampante e scatoloni (**nuovo**) | 14,5 | 15,8 |
+| BR | Banco ricevimento al muro est, con computer e scatoloni (**nuovo**) | 34,3 | 8,6 |
+| CR | Ciabatta al muro ovest della ricarica: può essere il pericolo del giro, non brucia mai perché è vicina alle batterie (**nuovo**) | 17,8 | 5,4 |
+| RF1 | Cartone e rifiuti vicino a U3 | 11,25 | 33,85 |
+| RF2 | Cartone e rifiuti vicino a U2 | 33,55 | 15,75 |
+| RF3 | Cartone e rifiuti vicino a U5, negli imballaggi: può essere il pericolo del giro, non brucia mai perché è accanto alle ciabatte dei banchi | 7,9 | 0,85 |
+| RF4 | Cartone e rifiuti vicino a U4 (**nuovo**) | 27,05 | 34,15 |
+| SA1 | Scaffale SA1 | 1,15 | 21,5 |
+| SA2 | Scaffale SA2 | 7,95 | 23,5 |
+| SA3 | Scaffale SA3 | 14,55 | 23,5 |
+| SA4 | Scaffale SA4 | 19,55 | 23,5 |
+| SA5 | Scaffale SA5 | 28,25 | 23,5 |
+| SA6 | Scaffale SA6 | 33,65 | 21,5 |
+| MT1 | Pallet di taniche in attesa, lato ovest | 19,5 | 10,05 |
+| MT2 | Pallet di taniche in attesa, lato est | 27,9 | 10,05 |
+| MT3 | Pallet di taniche vicino al portone merci (**nuovo**) | 19,4 | 32,2 |
+| QZ1 | Quadro di zona ovest | 0,3 | 28 |
+| QZ2 | Quadro di zona est | 34,5 | 30 |
+| QR | Quadro della ricarica, accanto a PT2: non brucia mai perché è vicino alle batterie | 20,2 | 6,8 |
+| QM | Quadro del montacarichi, al muro est (**nuovo**) | 34,6 | 3,4 |
+| QG | Quadro generale, locale servizi: qui non brucia mai | 2 | 7,6 |
+| C1 | Negli imballaggi | 15,6 | 7,3 |
+| C2 | In fondo alla corsia fra SA2 e SA3 | 11,5 | 29 |
+| C3 | Vicino a U4 | 29,6 | 32,6 |
+| C5 | Nella ricarica carrelli (**nuovo**) | 24,2 | 5,4 |
+| C6 | Nella corsia fra SA3 e SA4 (**nuovo**) | 17,2 | 20 |
+
+**Da aggiungere alla scena:** banchi BE e BR, ciabatta CR, cumulo RF4, pallet MT3, quadro QM, partenze C5 e C6. Pareti, scaffali, porte e uscite della pianta di Paola non cambiano.
+
+### Le varianti
+Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette il fuoco in `innesco`, il collega in `collega`, il fumo in `uscitaInvasa`. I quattro pericoli del giro sono `multipresa` (la sola ciabatta sovraccarica), `rifiuti` (il cumulo che ostacola il passaggio), `portaBloccata` (la porta con il cuneo) ed `estintoreCoperto` (la postazione con scatole davanti). Gli altri cumuli restano al loro posto, fuori dal passaggio. Il contenuto delle postazioni è in `postazioni`.
+
+| Variante | Fuoco | Collega | Porta da chiudere | Uscita piena di fumo | Estintori vicini | Naspo |
+|---|---|---|---|---|---|---|
+| `banco-1` | BI1 | C1 | PT1 | nessuna | PE2 | - |
+| `banco-1-ricarica` | BI1 | C5 | PT1 | U5 | PE2 | - |
+| `banco-2` | BI2 | C1 | PT1 | nessuna | PE2 | - |
+| `banco-2-corsia` | BI2 | C2 | PT1 | U5 | PE2 | - |
+| `banco-3` | BI3 | C2 | PT1 | nessuna | PE2 | - |
+| `banco-3-ricarica` | BI3 | C5 | PT1 | nessuna | PE2 | - |
+| `banco-operativo-corsia` | OP | C6 | nessuna | nessuna | PE1 | - |
+| `banco-operativo-ricarica` | OP | C5 | nessuna | nessuna | PE1 | - |
+| `etichette-corsia` | BE | C2 | nessuna | nessuna | PE2 | - |
+| `etichette-imballaggi` | BE | C1 | PT1 | nessuna | PE2 | - |
+| `ricevimento-uscita` | BR | C3 | nessuna | U2 | PE4 | - |
+| `ricevimento-corsia` | BR | C6 | nessuna | U2 | PE4 | - |
+| `uscita-sud` | RF1 | C2 | nessuna | U3 | PE3 | N1 |
+| `uscita-sud-corsia` | RF1 | C6 | nessuna | U3 | PE3 | N1 |
+| `uscita-est` | RF2 | C3 | nessuna | U2 | PE4 | N2 |
+| `uscita-est-corsia` | RF2 | C6 | nessuna | U2 | PE4 | N2 |
+| `uscita-sud-imballaggi` | RF1 | C1 | nessuna | U3 | PE3 | N1 |
+| `uscita-est-ricarica` | RF2 | C5 | nessuna | U2 | PE4 | N2 |
+| `uscita-sud-est-ovest` | RF4 | C2 | nessuna | U4 | PE5 | N2 |
+| `uscita-sud-est-corsia` | RF4 | C6 | nessuna | U4 | PE5 | N2 |
+| `uscita-sud-est-ricarica` | RF4 | C5 | nessuna | U4 | PE5 | N2 |
+| `corsia-est` | SA5 | C1 | PT1 | U4 | - | - |
+| `corsia-est-collega-ovest` | SA5 | C2 | nessuna | U4 | - | - |
+| `corsia-ovest` | SA2 | C1 | PT1 | U3 | - | - |
+| `corsia-ovest-collega-est` | SA2 | C3 | nessuna | U3 | - | - |
+| `scaffale-1` | SA1 | C5 | PT2 | U1 | - | - |
+| `scaffale-1-collega-est` | SA1 | C3 | nessuna | U1 | - | - |
+| `scaffale-3` | SA3 | C1 | PT1 | U3 | - | - |
+| `scaffale-3-collega-est` | SA3 | C3 | nessuna | U3 | - | - |
+| `scaffale-4` | SA4 | C5 | PT2 | U4 | - | - |
+| `scaffale-4-imballaggi` | SA4 | C1 | PT1 | U4 | - | - |
+| `scaffale-6` | SA6 | C5 | PT2 | U2 | - | - |
+| `scaffale-6-collega-ovest` | SA6 | C2 | nessuna | U2 | - | - |
+| `merci-ovest` | MT1 | C1 | PT1 | nessuna | PE2 | - |
+| `merci-ovest-corsia` | MT1 | C2 | nessuna | nessuna | PE2 | - |
+| `merci-ovest-est` | MT1 | C3 | nessuna | nessuna | PE2 | - |
+| `merci-est` | MT2 | C1 | PT1 | nessuna | PE4 | - |
+| `merci-est-corsia` | MT2 | C6 | nessuna | U2 | PE4 | - |
+| `merci-est-uscita` | MT2 | C3 | nessuna | U2 | PE4 | - |
+| `portone` | MT3 | C1 | PT1 | nessuna | PE5 | - |
+| `portone-ricarica` | MT3 | C5 | PT2 | nessuna | PE5 | - |
+| `portone-corsia` | MT3 | C6 | nessuna | nessuna | PE5 | - |
+| `quadro-ovest` | QZ1 | C2 | nessuna | nessuna | PE3 | - |
+| `quadro-ovest-corsia` | QZ1 | C6 | nessuna | nessuna | PE3 | - |
+| `quadro-est` | QZ2 | C3 | nessuna | nessuna | PE5 | - |
+| `quadro-est-corsia` | QZ2 | C6 | nessuna | U4 | PE5 | - |
+| `quadro-ovest-imballaggi` | QZ1 | C1 | nessuna | nessuna | PE3 | - |
+| `quadro-est-ricarica` | QZ2 | C5 | nessuna | nessuna | PE5 | - |
+| `quadro-montacarichi-corsia` | QM | C6 | nessuna | nessuna | PE4 | - |
+| `quadro-montacarichi` | QM | C5 | nessuna | nessuna | PE4 | - |
+| `quadro-montacarichi-uscita` | QM | C3 | nessuna | nessuna | PE4 | - |
+
+## Cosa segnala la scena al motore
+- **Passi completati dalla scena:** i quattro `segnalare-…`, `dare-allarme`, `togliere-tensione`, `raggiungere-estintore` (preso un mezzo qualsiasi), `preparare-mezzo`, `verificare-spegnimento` (3 secondi vicino al punto spento), `assistere-collega` (vedi sotto), `chiudere-porte`, `raggiungere-uscita`.
+- **Errori della scena:** `via-di-fuga-non-garantita` (fiamme tra chi eroga e tutte le uscite libere), `getto-su-persona`, `montacarichi-usato`, `rientro-prima-cessato-allarme`.
+- **Zone:** `zona-fumo-denso`, `uscita-invasa-dal-fumo`.
+- **Quando il collega è in salvo** (`assistere-collega`): si guarda `punti` della variante.
+  - Se c'è `porta` e il collega parte dalla stessa parte del fuoco rispetto a quella porta (oggi solo `banco-1` e `banco-2`): quando, calmato, passa la porta con chi gioca, oppure quando arriva con lui a un'uscita sicura.
+  - In tutte le altre varianti: quando, calmato, arriva con chi gioca a un'uscita sicura.
+
+  In ogni caso il passo va segnalato **prima** di `raggiungere-uscita`, altrimenti risulta abbandonato.
+- **La porta tagliafuoco** da chiudere è solo quella in `punti.porta`. Se manca, il passo non c'è (la variante ha `"senza": ["chiudere-porte"]`). Non si può chiudere finché il collega è dalla parte del fuoco. Se il collega è già dall'altra parte, si chiude appena chi gioca è passato. Quando il fuoco è nel magazzino e il collega negli imballaggi (PT1) o nella ricarica (PT2), si chiude con tutti e due al riparo e si esce da lì.
+- **Tensione:** nella ciabatta la toglie sia QG sia il quadro in `punti.quadro`; nel quadro elettrico solo QG.
+- **Spina e valvola:** la scena non chiama `Eroga` prima di `preparare-mezzo`. Senza spina tolta l'estintore non spara, senza valvola aperta il naspo non dà acqua.
+- **Naspo:** tubo di almeno 25 m. Nella variante `uscita-sud` da N1 al fuoco ci sono circa 27 m a piedi e il getto arriva a 6.
+- Il fuoco si accende quando finisce il percorso `controllo`; prima, allarme, quadri e uscite non fanno partire nulla.

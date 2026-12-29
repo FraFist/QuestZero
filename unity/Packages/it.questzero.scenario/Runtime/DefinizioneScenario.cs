@@ -139,6 +139,11 @@ namespace QuestZero.Scenario
         public IReadOnlyList<string> Stati;
         /// <summary>Nome dell'elemento → punto della pianta. Il motore non lo interpreta: serve alla scena.</summary>
         public IReadOnlyDictionary<string, string> Punti;
+        /// <summary>Passi che qui non servono, per esempio perché non c'è una porta tagliafuoco vicina.</summary>
+        public IReadOnlyList<string> Senza;
+
+        /// <summary>Dove brucia. Null se la variante non lo dice.</summary>
+        public string Innesco => Punti.TryGetValue("innesco", out var punto) ? punto : null;
     }
 
     /// <summary>Quale emergenza succede (RF-37): percorsi, scelte, fuoco, regole e varianti.</summary>
@@ -158,10 +163,20 @@ namespace QuestZero.Scenario
         public IReadOnlyList<Regola> Regole;
         public IReadOnlyList<Variante> Varianti;
 
-        /// <summary>Estrae la variante di un tentativo, diversa dalla precedente se ce n'è più di una.</summary>
+        /// <summary>
+        /// Estrae la variante di un tentativo. Se può, il fuoco parte da un punto diverso dalla volta prima;
+        /// altrimenti cambia almeno la variante.
+        /// </summary>
         public Variante Estrai(Random caso, string precedente = null)
         {
-            var possibili = Varianti.Count > 1 ? Varianti.Where(v => v.Id != precedente).ToList() : Varianti;
+            var ultima = Varianti.FirstOrDefault(v => v.Id == precedente);
+            var possibili = Varianti;
+            if (ultima != null)
+            {
+                possibili = Varianti.Where(v => v != ultima && (ultima.Innesco == null || v.Innesco != ultima.Innesco)).ToList();
+                if (possibili.Count == 0) possibili = Varianti.Where(v => v != ultima).ToList();
+                if (possibili.Count == 0) possibili = Varianti;
+            }
             return possibili.Count == 0 ? null : possibili[caso.Next(possibili.Count)];
         }
     }
@@ -423,6 +438,13 @@ namespace QuestZero.Scenario
                 Varianti = (v.regia["varianti"] ?? new JArray()).Select(LeggiVariante).ToList(),
             };
             Verifica(s.Varianti.Select(x => x.Id).Distinct().Count() == s.Varianti.Count, v.id + ": varianti ripetute");
+            foreach (var (variante, passo) in s.Varianti.SelectMany(x => x.Senza.Select(o => (x.Id, o))))
+            {
+                Verifica(percorsi.Values.Any(p => p.Any(o => o.Id == passo)),
+                    $"{v.id}/{variante}: \"senza\" cita un passo che non è nei percorsi: {passo}");
+                Verifica(percorsi.Values.All(p => p[p.Count - 1].Id != passo),
+                    $"{v.id}/{variante}: \"senza\" non può togliere l'ultimo passo: {passo}");
+            }
             Verifica(s.Fuoco?.SceltaGetto == null || s.Scelte.Any(x => x.Id == s.Fuoco.SceltaGetto),
                 v.id + ": la scelta del getto non è fra le scelte della situazione");
             foreach (var a in s.Fuoco?.Agenti.Values ?? Enumerable.Empty<Agente>())
@@ -491,12 +513,12 @@ namespace QuestZero.Scenario
 
         Variante LeggiVariante(JToken v)
         {
-            SoloCampi(v, "id", "stati", "punti");
+            SoloCampi(v, "id", "stati", "punti", "senza");
             var stati = Elenco(v["stati"]);
             _statiImpostati.UnionWith(stati);
             return new Variante
             {
-                Id = Testo(v, "id"), Stati = stati,
+                Id = Testo(v, "id"), Stati = stati, Senza = Elenco(v["senza"]),
                 Punti = ((JObject)(v["punti"] ?? new JObject())).Properties()
                     .ToDictionary(p => p.Name, p => (string)p.Value),
             };
