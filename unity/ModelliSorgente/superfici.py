@@ -59,7 +59,7 @@ def zoccolo():
     """Zoccolo in calcestruzzo prefabbricato: 4,00 x 1,00 m, la parte bassa piu' sporca. Si ripete solo in larghezza."""
     W, H = 2048, 512; p = 4.0 / W; g, m, f = rumore(H, W, .3, sy=4), rumore(H, W, .06, sy=4), rumore(H, W, .008, 1.5, sy=4); y = np.linspace(1, 0, H)[:, None]
     c = tinta("#6f6f6b", "#85847f", .5 + .16 * g + .12 * m + .05 * f); c *= (1 - .42 * np.exp(-y / .10) * cl(.75 + .3 * m) - .12 * np.exp(-y / .35))[..., None]
-    gomma = cl((rumore(H, W, .10, 1.7, sy=60) - 1.5) * 1.4) * np.exp(-((y - .22) / .14) ** 2); c *= (1 - .55 * gomma)[..., None]
+    gomma = cl((rumore(H, W, .10, 1.7, sx=10, sy=2) - 1.5) * 1.4) * np.exp(-((y - .22) / .14) ** 2); c *= (1 - .55 * gomma)[..., None]
     x = np.arange(W) * p; j = np.broadcast_to(cl(1 - (np.minimum(x, 4 - x) - .006) / .003)[None], (H, W)); bolle = cl((rumore(H, W, .004, 3, sy=4) - 2.3) * 1.5); c = lerp(c, col("#33332f"), (cl(j + bolle * .5) * .8)[..., None])
     salva("Muro_Zoccolo", c, .22 + .04 * m, .0004 * g + .0001 * f - .004 * j - .0015 * bolle, p, occ=1 - .5 * j)
 
