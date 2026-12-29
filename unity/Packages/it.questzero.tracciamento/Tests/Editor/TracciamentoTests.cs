@@ -124,9 +124,9 @@ namespace QuestZero.Tracciamento.Tests
             r.ObiettivoCompletato("dare-allarme", 1, 2, 10, 10);
             r.SceltaEffettuata("tipo-estintore", "acqua", false, 0, 10);
             r.ErroreCommesso("estintore-acqua-su-quadro-elettrico", 1, "tipo-estintore");
-            r.ErroreCommesso("sequenza-saltata", 2);
+            r.ErroreCommesso("sequenza-saltata", 2, null, true);
             r.DistanzaViolata("zona-fumo-denso", 3);
-            r.ScenarioCompletato(new Indicatori(3, 412300, false), false, 10, 1, 1, 2);
+            r.ScenarioCompletato(new Indicatori(3, 412300, false, 1), false, 10, 1, 1, 2);
             Assert.IsTrue(Invia());
 
             var eventi = _backend.Salvati;
@@ -155,10 +155,10 @@ namespace QuestZero.Tracciamento.Tests
                                      "'pointsAwarded':0,'pointsTotal':10}");
             AssertPayload(eventi[4], "{'errorCode':'estintore-acqua-su-quadro-elettrico'," +
                                      "'relatedChoiceId':'tipo-estintore','errorsTotal':1}");
-            AssertPayload(eventi[5], "{'errorCode':'sequenza-saltata','errorsTotal':2}");
+            AssertPayload(eventi[5], "{'errorCode':'sequenza-saltata','critical':true,'errorsTotal':2}");
             AssertPayload(eventi[6], "{'zoneId':'zona-fumo-denso','errorsTotal':3}");
             AssertPayload(eventi[7], "{'reason':'completed','indicators':{'errors':3,'completionTimeMs':412300," +
-                                     "'sequenceRespected':false},'outcome':'failed','pointsTotal':10,'level':1," +
+                                     "'sequenceRespected':false,'criticalErrors':1},'outcome':'failed','pointsTotal':10,'level':1," +
                                      "'objectivesCompleted':1,'objectivesTotal':2}");
         }
 
