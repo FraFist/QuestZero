@@ -23,3 +23,7 @@ Modelli e texture fatti da noi con gli script. Carattere Inter: SIL OFL.
 - Valori di luci e materiali per Unity: `LUCI-E-MATERIALI.md`. Immagine di prova: `prova_ambiente.py`.
 - Nuovo materiale condiviso `QZ_Specchio`. Porta_Tagliafuoco e Tabellone_Appello non hanno la versione lontana.
 - Verificati: misure e facce dei file FBX. Non provati in Unity da chi li ha fatti.
+
+## 29/12, terza consegna
+- 15 modelli per gli oggetti ancora squadrati (`uffici.py`, più `Carrello_Elevatore_Leggero` in `magazzino.py`): 52-888 triangoli l'uno, il carrello 2962.
+- Verificati: misure e facce dei file FBX, foto guardate una per una nella bozza. Non provati in Unity da chi li ha fatti.

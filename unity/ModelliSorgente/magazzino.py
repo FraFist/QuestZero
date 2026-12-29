@@ -16,6 +16,9 @@ def adesivo(a, nodo, file, w, h, pos, giro=0, inclina=0, peso=2.0, ruvido=.4):
 
 
 def ruota(a, nodo, x, y, z, r, larg, gomma, mozzo, peso=.7):
+    if qz.LEGGERO:
+        a.add(nodo, tornio([(0, 0), (r - .006, 0), (r, .006), (r, larg - .006), (r - .006, larg), (0, larg)], (x - larg / 2, y, z), "x", 28), gomma, peso)
+        a.add(nodo, cil(r * .5, larg + .006, (x - larg / 2 - .003, y, z), "x", 20), mozzo, peso); return
     a.add(nodo, tornio([(r * .55, .012), (r * .55, 0), (r - .010, 0), (r - .003, .003), (r, .010), (r, larg - .010), (r - .003, larg - .003), (r - .010, larg), (r * .55, larg), (r * .55, larg - .012)], (x - larg / 2, y, z), "x", 24), gomma, peso)
     a.add(nodo, tornio([(0, 0), (r * .22, 0), (r * .25, .004), (r * .55, .007), (r * .55, larg - .007), (r * .25, larg - .004), (r * .22, larg), (0, larg)], (x - larg / 2 - .002, y, z), "x", 18), mozzo, peso)
 
@@ -33,17 +36,18 @@ def testa_timone(a, nodo, c, m, giallo, rosso, incl):
     pz(lastra(rett(.080, .070, .014, 4), .010, (0, -.028, .018), r=.003, seg=2), m["nero"])
     for s in (-1, 1):
         anello = [(s * .045, 0, .052), (s * .105, 0, .062), (s * .158, 0, .040), (s * .166, 0, -.006), (s * .140, 0, -.044), (s * .090, 0, -.052), (s * .045, 0, -.046)]
-        pz(tubo(anello, .0145, 12, 22), m["nero"], .9)
+        d, a.decima = getattr(a, 'decima', 0), 0      # l'impugnatura si vede da vicino: resta tonda anche nella versione leggera
+        pz(tubo(anello, .0145, 12, 14 if qz.LEGGERO else 22), m["nero"], .9); a.decima = d
         pz(cil(.021, .016, (s * .054, 0, .060), (s, 0, .16), 18, .003), giallo)      # farfalla di marcia
         pz(box((.030, .016, .012), (s * .070, -.018, .066), .004, 2), m["nero"])
     pz(lastra(rett(.070, .034, .012, 4), .016, (0, .008, .094), r=.005, seg=2), rosso)   # pulsante che inverte la marcia se tocca chi guida
     for i, x in enumerate((-.022, 0, .022)): pz(cil(.0065, .006, (x, -.037, .036), "-y", 14, .0015), (m["acc"], rosso, m["acc"])[i])
 
 
-def stoccatore():
+def stoccatore(leggero=False):
     """Carrello elevatore elettrico con timone: sta nello stallo di ricarica (0,84 x 1,75 m). Timone verso il fronte, forche verso il retro.
     Montante_Interno e Forche salgono lungo l'asse verticale."""
-    pulisci(); a = Asset("Carrello_Elevatore", 2048); m = mat_comuni()
+    pulisci(); a = Asset("Carrello_Elevatore" + ("_Leggero" if leggero else ""), 1024 if leggero else 2048); qz.LEGGERO = leggero; a.decima = .39 if leggero else 0; m = mat_comuni()
     gial = ral("carrozzeria", "#d99b14", ruvido=.32, usura=(.22, "#3c3a35", 0, .6), sporco=.45); scu = ral("telaio", "#26282b", ruvido=.5, usura=(.4, "#80858a", 1, .4), sporco=.55)
     ferro = Mat("forche", "#33363a", .8, .42, var=.15, scala_var=14, usura=(.7, "#b5b8ba", 1, .28), sporco=.5, grana=.15); gom = Mat("gomma", "#1c1d1f", 0, .8, var=.08, sporco=.7, grana=.2, scala_grana=500)
     poli = Mat("ruotino", "#b06a22", 0, .45, var=.1, sporco=.6); ros = ral("rosso", "#b01712", ruvido=.3); cro = Mat("cromo", "#d2d5d7", 1, .12, var=.03, sporco=.15); plast = Mat("plastica", "#303235", 0, .55, var=.05, sporco=.4, grana=.2, scala_grana=700)
@@ -53,17 +57,17 @@ def stoccatore():
     a.add("Corpo", lastra([(x, y) for x, y in pianta], .17, (0, 0, .055), "z", r=.012, seg=3), scu, .7)
     # cofano: profilo laterale smussato
     prof = [(-.03, .225), (-.755, .225), (-.770, .30), (-.755, .52), (-.715, .72), (-.665, .800), (-.60, .826), (-.03, .826)]
-    a.add("Corpo", lastra(prof, .72, (-.36, 0, 0), "x", r=.035, seg=4), gial, 1.0)
+    d, a.decima = a.decima, 0; a.add("Corpo", lastra(prof, .72, (-.36, 0, 0), "x", r=.035, seg=3 if leggero else 4), gial, 1.0); a.decima = d
     a.add("Corpo", box((.60, .012, .012), (0, -.758, .53), .003, 1), scu)                       # fuga del cofano
     for s in (-1, 1):                                                                          # feritoie laterali
-        for i in range(6): a.add("Corpo", box((.006, .20, .010), (s * .3602, -.30, .34 + i * .030), .002, 1, None), scu, .8)
+        for i in range(3 if leggero else 6): a.add("Corpo", box((.006, .20, .010), (s * .3602, -.30, .34 + i * .030), .002, 1, None), scu, .8)
         a.add("Corpo", box((.008, .60, .030), (s * .360, -.36, .245), .003, 1), scu, .6)
     # plancia
     a.add("Corpo", lastra([(-.63, .822), (-.12, .822), (-.12, .880), (-.20, .892), (-.60, .846)], .50, (-.25, 0, 0), "x", r=.012, seg=3), plast, .9)
     a.add("Corpo", cil(.024, .012, (.17, -.30, .876), (0, -.11, 1), 24, .002), gial); a.nodo("Emergenza", (.17, -.30, .890), "Corpo")
     a.add("Emergenza", tornio([(0, 0), (.012, 0), (.012, .016), (.026, .018), (.028, .024), (.026, .033), (.016, .040), (0, .042)], (.17, -.30, .886), (0, -.11, 1), 26), ros)
     a.add("Corpo", cil(.013, .008, (.08, -.30, .878), (0, -.11, 1), 20, .002), m["acc"]); a.add("Corpo", box((.004, .020, .026), (.08, -.301, .897), .002, 1), m["nero"])
-    a.add("Corpo", box((.150, .090, .006), (-.10, -.32, .8785), .003, 1, ("X", 6.3)), m["nero"]); adesivo(a, "Corpo", "carica_display", .13, .078, (-.10, -.321, .8825), inclina=-83.7, peso=2.2, ruvido=.12)
+    a.add("Corpo", box((.150, .090, .006), (-.10, -.32, .8785), .003, 1, ("X", 6.3)), m["nero"]); adesivo(a, "Corpo", "carica_display", .13, .078, (-.10, -.321, .8825), inclina=-83.7, peso=2.2, ruvido=.35 if leggero else .12)
     adesivo(a, "Corpo", "mezzo_n", .15, .084, (.20, -.7665, .37), inclina=5.5 - 4, peso=1.8); adesivo(a, "Corpo", "mezzo_portata", .20, .14, (-.18, -.7655, .385), inclina=2, peso=2.2)
     # ruota motrice sotto il timone, ruotini laterali
     ruota(a, "Corpo", 0, -.60, .115, .115, .075, gom, scu)
@@ -88,8 +92,8 @@ def stoccatore():
         a.add("Montante_Interno", tornio([(.012, 0), (.032, 0), (.032, .003), (.026, .006), (.026, .014), (.032, .017), (.032, .020), (.012, .020)], (s * .10 - .010, .062, 1.66), "x", 20), m["acc"], .7)
         a.add("Montante_Interno", box((.014, .006, 1.25), (s * .10, .092, 1.035), 0), Mat("catena%d" % s, "#4c4a45", .8, .45, var=.3, scala_var=120, sporco=.6, grana=.8, scala_grana=260), .8)
     # rete di protezione fra i montanti, lato guida
-    for i in range(9): a.add("Corpo", cil(.0025, .76, (-.24 + i * .06, -.024, .96), "z", 6), m["nero"], .5)
-    for z in np.linspace(1.02, 1.68, 8): a.add("Corpo", tubo([(-.27, -.028, z), (.27, -.028, z)], .0025, 6, liscio=False), m["nero"], .5)
+    for i in range(3 if leggero else 9): a.add("Corpo", cil(.0025, .76, (-.24 + i * (.24 if leggero else .06), -.024, .96), "z", 6), m["nero"], .5)
+    for z in np.linspace(1.02, 1.68, 3 if leggero else 8): a.add("Corpo", tubo([(-.27, -.028, z), (.27, -.028, z)], .0025, 6, liscio=False), m["nero"], .5)
     tubo_h = Mat("tubo_olio", "#141416", 0, .5, sporco=.3); a.add("Corpo", tubo([(.09, -.06, .80), (.10, -.085, 1.0), (.105, -.075, 1.35), (.10, -.045, 1.60), (.06, -.020, 1.68)], .008, 10, 20), tubo_h, .6)
     a.add("Corpo", cil(.030, .028, (-.255, -.03, 1.78), "z", 18, .003), m["nero"]); a.nodo("Lampeggiante", (-.255, -.03, 1.808), "Corpo"); a.add("Lampeggiante", tornio([(0, 0), (.028, 0), (.028, .035), (.022, .050), (0, .055)], (-.255, -.03, 1.808), "z", 20), Mat("ambra", "#e07a10", 0, .12, var=.03, sporco=.05))
     adesivo(a, "Corpo", "mezzo_avviso", .24, .08, (0, -.0245, .95), peso=2.0)
@@ -102,14 +106,14 @@ def stoccatore():
         forca(s * .185, .137, .845, .040, .110, .40, ferro, a, "Forche")
     cornice = [(-.27, .137, .42), (-.27, .137, .97), (.27, .137, .97), (.27, .137, .42)]
     a.add("Forche", spazza(rett(.024, .024), cornice, su=(0, 1, 0)), scu, .6)
-    for x in np.linspace(-.18, .18, 5): a.add("Forche", box((.012, .010, .55), (x, .137, .70), 0), scu, .5)
+    for x in np.linspace(-.18, .18, 3 if leggero else 5): a.add("Forche", box((.012, .010, .55), (x, .137, .70), 0), scu, .5)
     # timone
     a.nodo("Timone", (0, -.62, .30), "Corpo", scosta=(0, -1.4, 0))
     a.add("Timone", tubo([(0, -.735, .34), (0, -.80, .52), (0, -.835, .78), (0, -.825, 1.02), (0, -.80, 1.12)], .021, 16, 18), scu, .8); a.add("Timone", box((.10, .11, .075), (0, -.735, .335), .014, 3), scu, .8)
     testa_timone(a, "Timone", (0, -.785, 1.185), m, gial, ros, -14)
     a.punto("Presa_Ricarica", (-.36, -.20, .62), (-1, 0, 0), "Corpo"); a.punto("Fuoco", (0, -.40, .84), (0, 0, 1), "Corpo")
     a.add("Corpo", box((.020, .085, .065), (-.366, -.20, .62), .005, 2), m["nero"]); a.add("Corpo", box((.006, .055, .040), (-.377, -.20, .62), .002, 1), ros)
-    a.tutto(lontano=.35, ao_dist=.18, viste=[dict(az=-32, el=14), dict(az=148, el=16), dict(az=-18, el=26, su=(0, -.55, 1.0), r=.42)])
+    a.tutto(lontano=None if leggero else .35, ao_dist=.18, viste=[dict(az=-32, el=14), dict(az=148, el=16), dict(az=-18, el=26, su=(0, -.55, 1.0), r=.42)])
 
 
 def caricatore():
@@ -395,6 +399,6 @@ def portone():
     a.tutto(ao_dist=.08, viste=[dict(az=-22, el=6), dict(az=-24, el=8, su=(2.35, -.1, .9), r=.75)])
 
 
-TUTTI = dict(stoccatore=stoccatore, caricatore=caricatore, transpallet=transpallet, pila=pila, testata=testata, avvolto_n=lambda: avvolto(0), avvolto_c=lambda: avvolto(1), cassette=cassette, gabbia=gabbia, lampada=lampada, rilevatore=rilevatore, specchio=specchio, antincendio=antincendio, canalina=canalina, corsia=corsia, portone=portone, scala=scala, cestino=cestino)
+TUTTI = dict(stoccatore=stoccatore, stoccatore_l=lambda: stoccatore(True), caricatore=caricatore, transpallet=transpallet, pila=pila, testata=testata, avvolto_n=lambda: avvolto(0), avvolto_c=lambda: avvolto(1), cassette=cassette, gabbia=gabbia, lampada=lampada, rilevatore=rilevatore, specchio=specchio, antincendio=antincendio, canalina=canalina, corsia=corsia, portone=portone, scala=scala, cestino=cestino)
 if __name__ == "__main__":
     for q in sys.argv[1:] or TUTTI: TUTTI[q]()
