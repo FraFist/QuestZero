@@ -84,9 +84,9 @@ namespace QuestZero.Vr.EditorTools
             Materiale("Arco", "Fuoco", "punto", Color.white);
             Materiale("Fumo", "Fumo", "fumo", Color.white);
             Materiale("Strato", "Fumo", "strato_fumo", Color.white);
-            Materiale("Velo", "Fumo", null, Color.white).renderQueue = 4000;
-            Materiale("Bruciato", "Fumo", "bruciato", Color.white).renderQueue = 2900;
-            Materiale("Pozza", "Fumo", "pozza", new Color(0.16f, 0.15f, 0.12f, 0.8f)).renderQueue = 2901;
+            Materiale("Velo", "Fumo", null, Color.white);
+            Materiale("Bruciato", "Fumo", "bruciato", Color.white);
+            Materiale("Pozza", "Fumo", "pozza", new Color(0.16f, 0.15f, 0.12f, 0.8f));
             Materiale("Schiuma", "Fumo", "schiuma", Color.white);
             Materiale("Gocce", "Fumo", "goccia", Color.white);
             Materiale("Vetro", "Fumo", null, new Color(0.8f, 0.9f, 0.95f, 0.12f));
