@@ -56,14 +56,14 @@ def stoccatore():
     a.add("Corpo", lastra(prof, .72, (-.36, 0, 0), "x", r=.035, seg=4), gial, 1.0)
     a.add("Corpo", box((.60, .012, .012), (0, -.758, .53), .003, 1), scu)                       # fuga del cofano
     for s in (-1, 1):                                                                          # feritoie laterali
-        for i in range(6): a.add("Corpo", box((.006, .20, .010), (s * .3602, -.30, .34 + i * .030), .002, 1, ("x", 0)), scu, .8)
+        for i in range(6): a.add("Corpo", box((.006, .20, .010), (s * .3602, -.30, .34 + i * .030), .002, 1, None), scu, .8)
         a.add("Corpo", box((.008, .60, .030), (s * .360, -.36, .245), .003, 1), scu, .6)
     # plancia
     a.add("Corpo", lastra([(-.63, .822), (-.12, .822), (-.12, .880), (-.20, .892), (-.60, .846)], .50, (-.25, 0, 0), "x", r=.012, seg=3), plast, .9)
     a.add("Corpo", cil(.024, .012, (.17, -.30, .876), (0, -.11, 1), 24, .002), gial); a.nodo("Emergenza", (.17, -.30, .890), "Corpo")
     a.add("Emergenza", tornio([(0, 0), (.012, 0), (.012, .016), (.026, .018), (.028, .024), (.026, .033), (.016, .040), (0, .042)], (.17, -.30, .886), (0, -.11, 1), 26), ros)
     a.add("Corpo", cil(.013, .008, (.08, -.30, .878), (0, -.11, 1), 20, .002), m["acc"]); a.add("Corpo", box((.004, .020, .026), (.08, -.301, .897), .002, 1), m["nero"])
-    a.add("Corpo", box((.150, .090, .006), (-.10, -.32, .8785), .003, 1, ("x", 6.3)), m["nero"]); adesivo(a, "Corpo", "carica_display", .13, .078, (-.10, -.321, .8825), inclina=-83.7, peso=2.2, ruvido=.12)
+    a.add("Corpo", box((.150, .090, .006), (-.10, -.32, .8785), .003, 1, ("X", 6.3)), m["nero"]); adesivo(a, "Corpo", "carica_display", .13, .078, (-.10, -.321, .8825), inclina=-83.7, peso=2.2, ruvido=.12)
     adesivo(a, "Corpo", "mezzo_n", .15, .084, (.20, -.7665, .37), inclina=5.5 - 4, peso=1.8); adesivo(a, "Corpo", "mezzo_portata", .20, .14, (-.18, -.7655, .385), inclina=2, peso=2.2)
     # ruota motrice sotto il timone, ruotini laterali
     ruota(a, "Corpo", 0, -.60, .115, .115, .075, gom, scu)
@@ -145,7 +145,7 @@ def transpallet():
         a.add("Telaio", tubo([(x, .20, .045), (x, 1.0, .040)], .010, 8, liscio=False), m["nero"], .5)
     a.add("Telaio", lastra([(-.27, .035), (.27, .035), (.27, .10), (.17, .155), (.10, .34), (.075, .37), (-.075, .37), (-.10, .34), (-.17, .155), (-.27, .10)], .012, (0, .150, 0), r=.003, seg=2), gial, .8)
     for s in (-1, 1): a.add("Telaio", lastra([(.02, .12), (.145, .06), (.145, .34), (.10, .36)], .010, (s * .085 - .005, 0, 0), "x", r=.002), gial, .7)
-    a.add("Telaio", box((.17, .10, .012), (0, .10, .365), .003, 1), gial, .7); adesivo(a, "Telaio", "trans_portata", .15, .04, (0, .1370, .225), peso=2.4)
+    a.add("Telaio", box((.17, .10, .012), (0, .10, .365), .003, 1), gial, .7); adesivo(a, "Telaio", "trans_portata", .15, .04, (0, .1512, .250), giro=180, peso=2.4)
     a.nodo("Sterzo", (0, 0, .10), "Telaio")   # gira attorno alla verticale insieme al timone
     for s in (-1, 1): ruota(a, "Sterzo", s * .048, 0, .10, .10, .050, gom, m["acc"])
     a.add("Sterzo", cil(.012, .17, (-.085, 0, .10), "x", 12), m["acc"], .6); a.add("Sterzo", box((.030, .075, .16), (0, 0, .16), .006, 2), ros, .7); a.add("Sterzo", cil(.042, .13, (0, .012, .215), "z", 24, .005), ros, .8); a.add("Sterzo", cil(.018, .05, (0, .012, .335), "z", 18), cro, .8)
@@ -188,7 +188,7 @@ def avvolto(k=0):
     """Pallet avvolto nel film estensibile: nero o chiaro. Le pieghe sono in rilievo."""
     pulisci(); a = Asset("Pallet_Film_" + ("Nero", "Chiaro")[k], 1024); a.nodo("Pallet"); pallet_pezzi(a, "Pallet", 0, 0); H = (1.22, 1.02)[k]; R = random.Random(k + 1)
     film = Mat("film", ("#101114", "#a9a596")[k], 0, (.20, .24)[k], var=(.10, .16)[k], scala_var=5, sporco=.25, grana=.10, scala_grana=30)
-    n, nz = 120, 46; per = rett(1.17, .77, .045, 6); L = [0]
+    n, nz = 84, 32; per = rett(1.17, .77, .045, 6); L = [0]
     for i in range(len(per)): L.append(L[-1] + math.dist(per[i], per[(i + 1) % len(per)]))
     def su(t):
         t = t % L[-1]; i = max(j for j in range(len(per)) if L[j] <= t); q = (t - L[i]) / max(L[i + 1] - L[i], 1e-9); A, B = per[i], per[(i + 1) % len(per)]; return A[0] + (B[0] - A[0]) * q, A[1] + (B[1] - A[1]) * q
@@ -221,7 +221,7 @@ def avvolto(k=0):
     o = qz._obj(bm, uv_fatta=True); a.add("Pallet", o, film, .8)
     from imballaggi import mat_cartone
     a.add("Pallet", box((1.0, .64, .02), (0, 0, .120 + H - .010), 0), mat_cartone(0), .8)
-    adesivo(a, "Pallet", "cartone_et1", .20, .14, (.24, -.401, .74 if k else .80), giro=0, peso=1.6); a.punto("Fuoco", (.15, -.38, .5), (0, 0, 1), "Pallet")
+    adesivo(a, "Pallet", "cartone_et1", .20, .14, (.24, -.3925 - .0025 * k, .74 if k else .80), giro=0, peso=1.6); a.punto("Fuoco", (.15, -.38, .5), (0, 0, 1), "Pallet")
     a.tutto(lontano=.25, ao_dist=.2, viste=[dict(az=-28, el=16)])
 
 
@@ -238,7 +238,7 @@ def cassette():
                 for q in (-.21, -.12, .12, .21): P(box((.010, .376, .180), (q, 0, .10), .002, 1), .5)
                 for q in (-1, 1): P(box((.576, .010, .180), (0, q * .11, .10), .002, 1), .5)
                 P(box((.13, .012, .040), (0, -.187, .165), .005, 2)); P(box((.578, .378, .016), (0, 0, .267), .005, 2))
-                if R.random() < .6: q = Mat("cart%d%d" % (lv, len(a.mats)), "#ffffff", 0, .5, var=.02, sporco=.15); o = box((.15, .0012, .055), (0, 0, 0), 0); etichetta_uv(o, q, et, .15, .055); o.data.transform(M @ T((0, -.1925, .075))); a.add("Pallet", o, q, 1.2)
+                if R.random() < .6: q = Mat("cart%d%d" % (lv, len(a.mats)), "#ffffff", 0, .5, var=.02, sporco=.15); o = box((.15, .0012, .055), (0, 0, 0), 0); etichetta_uv(o, q, et, .15, .055); o.data.transform(M @ T((0, -.1925, .075))); a.add("Pallet", o, q, 2.4)
     a.punto("Fuoco", (.15, -.38, .5), (0, 0, 1), "Pallet"); a.tutto(lontano=.35, ao_dist=.2, viste=[dict(az=-28, el=18)])
 
 
@@ -263,11 +263,113 @@ def gabbia():
     fil = Mat("film", "#b9bcb8", 0, .22, var=.12, scala_var=8, sporco=.25, grana=.3, scala_grana=60)
     for i, (px, py, pz, r) in enumerate(((.17, -.14, .37, .17), (.19, .15, .35, .16), (.13, .02, .56, .16))):
         bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r)
-        for v in bm.verts: c = v.co.copy() / r; v.co *= 1 + .10 * math.sin(c.x * 9 + i) * math.sin(c.y * 8) + .07 * abs(math.sin(c.z * 14 + c.x * 7 + i)) - .05 * abs(math.sin(c.y * 19 + c.z * 5)); v.co.z *= .92
+        for v in bm.verts: c = v.co.copy() / r; v.co *= 1 + .09 * math.sin(c.x * 4 + i) * math.sin(c.y * 4 + 1) + .030 * abs(math.sin(c.z * 9 + c.x * 5 + i)) - .022 * abs(math.sin(c.y * 11 + c.z * 4 + 2 * i)); v.co.z *= .92
         o = qz._obj(bm); o.data.transform(T((px, py, pz))); a.add("Contenitore", o, fil, .6)
     a.tutto(lontano=.35, ao_dist=.15, viste=[dict(az=-28, el=14)])
 
 
-TUTTI = dict(stoccatore=stoccatore, caricatore=caricatore, transpallet=transpallet, pila=pila, testata=testata, avvolto_n=lambda: avvolto(0), avvolto_c=lambda: avvolto(1), cassette=cassette, gabbia=gabbia)
+def soffitto_pezzo(nome, tex=512): pulisci(); return Asset(nome, tex)
+
+
+def lampada():
+    """Lampada industriale a LED lunga 1,50 m, appesa a due cavetti di 60 cm. Origine nel punto di aggancio, sotto la trave; la luce va verso il basso."""
+    a = soffitto_pezzo("Lampada_LED"); m = mat_comuni(); gri = ral("scocca", "#c4c7c6", ruvido=.45, sporco=.3); a.nodo("Corpo")
+    pr = [(-.055, 0), (.055, 0), (.050, .030), (.030, .050), (-.030, .050), (-.050, .030)]
+    a.add("Corpo", spazza(pr, [(-.72, 0, -.68), (.72, 0, -.68)], su=(0, 0, 1)), gri, .7)
+    for s in (-1, 1):
+        a.add("Corpo", box((.035, .118, .060), (s * .735, 0, -.655), .006, 2), m["nero"], .7); a.add("Corpo", cil(.0016, .62, (s * .50, 0, -.62), "z", 6), m["acc"], .4); a.add("Corpo", box((.030, .060, .012), (s * .50, 0, -.626), .003, 1), m["acc"], .6)
+    a.add("Corpo", tubo([(.70, 0, -.62), (.66, 0, -.50), (.56, 0, -.35), (.53, 0, -.15), (.52, 0, 0)], .005, 8, 18), m["nero"], .5)
+    a.nodo("Luce", (0, 0, -.688), "Corpo", extra="QZ_Luce_Bianca"); a.add("Luce", spazza([(-.050, .008), (-.046, 0), (-.022, -.010), (.022, -.010), (.046, 0), (.050, .008)][::-1], [(-.715, 0, -.684), (.715, 0, -.684)], su=(0, 0, 1)))
+    a.punto("Luce_Qui", (0, 0, -.72), (0, 0, -1), "Corpo"); a.tutto(ao_dist=.05, viste=[dict(az=-25, el=-14)])
+
+
+def rilevatore():
+    """Rilevatore di fumo da soffitto. Origine sul soffitto. Spia rossa: si accende con l'allarme."""
+    a = soffitto_pezzo("Rilevatore_Fumo", 256); bia = ral("scocca", "#d8d9d5", ruvido=.45, usura=None, sporco=.3); m = mat_comuni(); a.nodo("Corpo")
+    a.add("Corpo", tornio([(0, 0), (.052, 0), (.054, .004), (.054, .016), (.050, .020), (0, .020)], (0, 0, 0), "-z", 32), bia); a.add("Corpo", tornio([(0, 0), (.040, 0), (.040, .014), (0, .014)], (0, 0, -.019), "-z", 28), m["nero"])
+    a.add("Corpo", tornio([(0, 0), (.044, 0), (.045, .004), (.038, .016), (.022, .021), (0, .022)], (0, 0, -.033), "-z", 32), bia)
+    for i in range(12): t = i * math.pi / 6; a.add("Corpo", box((.004, .009, .016), (.0415 * math.cos(t), .0415 * math.sin(t), -.026), 0, 1, ("Z", math.degrees(t) + 90)), bia, .8)
+    a.nodo("Spia", (.030, 0, -.052), "Corpo", extra="QZ_Spia_Rossa"); a.add("Spia", cil(.0035, .004, (.030, 0, -.049), "-z", 12, .001)); a.tutto(ao_dist=.02, viste=[dict(az=-20, el=-24)])
+
+
+def specchio():
+    """Specchio convesso da 60 cm per gli incroci, con braccio a parete. Origine sul muro."""
+    a = soffitto_pezzo("Specchio_Convesso"); ros = ral("bordo", "#b5170f", ruvido=.35); m = mat_comuni(); a.nodo("Braccio"); a.add("Braccio", box((.10, .008, .14), (0, -.004, 0), .002, 1), m["nero"]); a.add("Braccio", tubo([(0, -.005, 0), (0, -.10, 0), (0, -.17, -.02), (0, -.22, -.05)], .014, 12, 14), m["nero"])
+    d = Vector((0, -.94, -.34)); a.nodo("Specchio", (0, -.22, -.05), "Braccio"); c = Vector((0, -.235, -.055))
+    a.add("Specchio", tornio([(0, 0), (.12, .004), (.27, .030), (.302, .046), (.312, .060), (.308, .072), (.296, .074), (.290, .066)], c, d, 40), ros, .7)
+    a.nodo("Vetro_Specchio", c, "Specchio", extra="QZ_Specchio"); a.add("Vetro_Specchio", tornio([(.291, .066), (.24, .088), (.18, .107), (.12, .120), (.06, .128), (0, .130)], c, d, 40))
+    a.tutto(ao_dist=.05, viste=[dict(az=-28, el=4)])
+
+
+def antincendio():
+    """Tubo rosso dell'acqua antincendio, tratto da 3,00 m con due collari e la giunzione. Si ripete lungo X. Origine all'attacco del collare, il tubo sta 12 cm sotto."""
+    a = soffitto_pezzo("Tubo_Antincendio"); ros = ral("rosso", "#a3170f", ruvido=.38, sporco=.55); m = mat_comuni(); a.nodo("Tubo"); a.add("Tubo", tornio([(.057, 0), (.057, 3.0)], (-1.5, 0, -.12), "x", 20), ros, .35)
+    a.add("Tubo", tornio([(.057, 0), (.072, .002), (.072, .030), (.064, .032), (.064, .050), (.072, .052), (.072, .080), (.057, .082)], (-1.5, 0, -.12), "x", 20), ros, .7)
+    for x in (-.75, .75):
+        a.add("Tubo", tornio([(.057, 0), (.061, 0), (.061, .030), (.057, .030)], (x - .015, 0, -.12), "x", 20), m["acc"], .6); a.add("Tubo", cil(.005, .062, (x, 0, -.060), "z", 8), m["acc"], .5); a.add("Tubo", box((.05, .05, .005), (x, 0, -.0025), .001, 1), m["acc"], .5)
+    a.tutto(ao_dist=.06, viste=[dict(az=-28, el=14)])
+
+
+def canalina():
+    """Passerella portacavi forata, tratto da 3,00 x 0,20 m con cavi. Si ripete lungo X. Origine all'aggancio, 40 cm sopra il fondo."""
+    a = soffitto_pezzo("Canalina_Cavi"); zinc = Mat("zinco", "#a4a9ab", .9, .42, var=.15, scala_var=14, sporco=.35); a.nodo("Canalina"); m = mat_comuni()
+    a.add("Canalina", spazza([(-.100, 0), (.100, 0), (.100, .060), (.092, .060), (.092, .058), (.098, .058), (.098, .002), (-.098, .002), (-.098, .058), (-.092, .058), (-.092, .060), (-.100, .060)], [(-1.5, 0, -.40), (1.5, 0, -.40)], su=(0, 0, 1)), zinc, .5)
+    nero = Mat("asole", "#17181a", 0, .8, var=0, sporco=0)
+    for i in range(30):
+        x = -1.45 + i * .10
+        for s in (-1, 1): a.add("Canalina", box((.050, .0012, .012), (x, s * .1004, -.372), 0), nero, .3)
+        a.add("Canalina", box((.050, .012, .0012), (x, -.05, -.4004), 0), nero, .3); a.add("Canalina", box((.050, .012, .0012), (x, .05, -.4004), 0), nero, .3)
+    for x in (-.9, .9):
+        a.add("Canalina", box((.04, .26, .022), (x, 0, -.412), .001, 1), zinc, .5)
+        for s in (-1, 1): a.add("Canalina", cil(.004, .42, (x, s * .118, -.42), "z", 8), zinc, .4)
+    R = random.Random(3)
+    for i, (y, c, r) in enumerate(((-.075, "#1d1e20", .009), (-.052, "#1d1e20", .007), (-.030, "#7b7f82", .008), (-.006, "#24487c", .006), (.012, "#1d1e20", .010), (.040, "#7b7f82", .007), (.062, "#1d1e20", .009))):
+        a.add("Canalina", tubo([(x, y + (R.uniform(-.008, .008) if abs(x) < 1.4 else 0), -.398 + r + (R.uniform(0, .006) if abs(x) < 1.4 else 0)) for x in np.linspace(-1.5, 1.5, 9)], r, 6, 14, tappi=False), Mat("cavo%d" % i, c, 0, .55, sporco=.3), .3)
+    a.tutto(ao_dist=.06, viste=[dict(az=-28, el=22)])
+
+
+def corsia():
+    """Cartello di corsia bifacciale appeso, 60 x 40 cm. Origine all'aggancio; il cartello sta 60 cm sotto. Le lettere A-F sono pezzi a parte: accenderne una sola."""
+    a = soffitto_pezzo("Cartello_Corsia", 1024); m = mat_comuni(); gial = ral("pannello", "#e0a90f", ruvido=.4, usura=(.1, "#8a6a10", 0, .5), sporco=.2); a.nodo("Cartello"); a.add("Cartello", box((.60, .012, .40), (0, 0, -.80), .003, 1), gial)
+    for s in (-1, 1): a.add("Cartello", cil(.0015, .60, (s * .24, 0, -.60), "z", 6), m["acc"], .4)
+    for L in "ABCDEF":
+        a.nodo("Lettera_" + L, (0, 0, -.80), "Cartello", scosta=("ABCDEF".index(L) * .8, 1.5, 0))
+        for g in (0, 180): adesivo(a, "Lettera_" + L, "corsia_" + L, .56, .36, (0, -.0066 if g == 0 else .0066, -.80), giro=g, peso=1.0)
+    a.tutto(ao_dist=.03, viste=[dict(az=-22, el=4, nascondi=["Lettera_" + L for L in "ACDEF"])])
+
+
+def scala():
+    """Scala a palchetto con ruote, 6 gradini, piano a 1,50 m, parapetto. Guarda -Y (si sale dal fronte)."""
+    a = soffitto_pezzo("Scala_Palchetto", 1024); m = mat_comuni(); alu = Mat("alluminio", "#b9bdbf", .9, .36, var=.10, scala_var=12, sporco=.35, grana=.1); gial = ral("giallo", "#d99b14", usura=(.4, "#8d9092", 1, .4)); gom = Mat("gomma", "#26282a", 0, .7, sporco=.6); a.nodo("Scala"); n = 6; H = 1.5
+    f = lambda z: -.62 + z * .62   # profondita' del montante anteriore alla quota z
+    for s in (-1, 1):
+        x = s * .30
+        a.add("Scala", spazza(rett(.026, .062), [(x, f(0.02), .02), (x, f(H), H)], su=(0, 1, 0)), alu, .6); a.add("Scala", spazza(rett(.026, .050), [(x, .78, .08), (x, .66, H)], su=(0, 1, 0)), alu, .6)
+        for z in (.32, .95): a.add("Scala", box((.022, .74 - z * .12 - f(z), .040), (x, (f(z) + .74 - z * .12) / 2, z), .003, 1), alu, .6)
+        a.add("Scala", tubo([(x, f(.60), .66), (x, f(.75) - .06, 1.35), (x, f(H) - .02, H + .90), (x, f(H) + .10, H + 1.0), (x, .60, H + 1.0), (x, .68, H + .92), (x, .68, H)], .016, 12, 34), gial, .6)
+        a.add("Scala", tubo([(x, f(H) + .02, H + .50), (x, .68, H + .50)], .012, 10, liscio=False), gial, .5)
+        ruota(a, "Scala", x + s * .035, .78, .075, .075, .034, gom, m["acc"]); a.add("Scala", box((.036, .072, .030), (x, f(0) + .010, .015), .005, 2), gom)
+    a.add("Scala", tubo([(-.30, .68, H + .92), (.30, .68, H + .92)], .016, 12, liscio=False), gial, .5); a.add("Scala", tubo([(-.30, .68, H + .50), (.30, .68, H + .50)], .012, 10, liscio=False), gial, .5)
+    a.add("Scala", box((.62, .026, .05), (0, .775, .16), .003, 1), alu, .6)
+    for i in range(1, n + 1):
+        z = H * i / n; prof = .24 if i < n else .66; y = f(z) + prof / 2 - .03; a.add("Scala", box((.576, prof, .030), (0, y, z - .015), .003, 1), alu, .8)
+        for k in range(5 if i < n else 13): a.add("Scala", box((.560, .012, .004), (0, y - prof / 2 + .035 + k * (prof - .06) / (4 if i < n else 12), z + .001), .001, 1), m["nero"], .5)
+        a.add("Scala", box((.578, .018, .033), (0, y - prof / 2, z - .0145), .003, 1), gial, .7)
+    a.tutto(lontano=.4, ao_dist=.10, viste=[dict(az=-34, el=14)])
+
+
+def cestino():
+    """Contenitore per rifiuti a pedale, 60 litri circa. Il coperchio si alza."""
+    a = soffitto_pezzo("Cestino_Pedale"); m = mat_comuni(); gri = Mat("plastica", "#4b5054", 0, .5, var=.06, sporco=.45, grana=.25, scala_grana=600); gial = Mat("coperchio", "#d6a016", 0, .45, var=.04, sporco=.4, grana=.2, scala_grana=600); a.nodo("Corpo")
+    P = lambda k, z: [(x * k, y * k, z) for x, y in rett(.42, .38, .05, 5)]; bm = bmesh.new(); an = [[bm.verts.new(p) for p in P(k, z)] for k, z in ((.86, .02), (.88, .035), (.99, .60), (1.02, .605), (1.02, .635), (.98, .635), (.95, .60), (.86, .10))]
+    for A, B in zip(an, an[1:]):
+        for i in range(len(A)): j = (i + 1) % len(A); bm.faces.new((A[i], A[j], B[j], B[i]))
+    bm.faces.new(an[0][::-1]); bm.faces.new(an[-1]); a.add("Corpo", qz._obj(bm), gri)
+    a.nodo("Coperchio", (0, .195, .645), "Corpo", scosta=(0, 0, 1.2)); a.add("Coperchio", lastra([(x, y) for x, y in rett(.445, .405, .055, 5)], .045, (0, 0, .638), "z", r=.014, seg=3), gial)
+    a.add("Corpo", box((.12, .07, .016), (0, -.205, .040), .005, 2), m["nero"]); a.add("Corpo", cil(.010, .30, (-.15, .195, .640), "x", 12), m["nero"], .6)
+    a.tutto(ao_dist=.10, viste=[dict(az=-28, el=16)])
+
+
+TUTTI = dict(stoccatore=stoccatore, caricatore=caricatore, transpallet=transpallet, pila=pila, testata=testata, avvolto_n=lambda: avvolto(0), avvolto_c=lambda: avvolto(1), cassette=cassette, gabbia=gabbia, lampada=lampada, rilevatore=rilevatore, specchio=specchio, antincendio=antincendio, canalina=canalina, corsia=corsia, scala=scala, cestino=cestino)
 if __name__ == "__main__":
     for q in sys.argv[1:] or TUTTI: TUTTI[q]()
