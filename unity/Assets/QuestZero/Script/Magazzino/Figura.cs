@@ -17,9 +17,6 @@ namespace QuestZero.Vr
 
         public Transform Osso(HumanBodyBones quale) => animatore.GetBoneTransform(quale);
 
-        /// <summary>Che cosa sta facendo adesso.</summary>
-        public string Stato => _stato;
-
         public void Fai(string stato, float velocita = 1)
         {
             animatore.speed = velocita;

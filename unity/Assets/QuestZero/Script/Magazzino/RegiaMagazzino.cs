@@ -52,6 +52,8 @@ namespace QuestZero.Vr
         void Awake()
         {
             ambiente.PuoUsare = PuoUsare;
+            // Si sbaglia ad andare verso la porta, non a passare lì vicino con il naspo.
+            fumoUscita.GetComponent<ZonaPericolo>().Stringi = 1;
             foreach (var p in porte)
                 foreach (var b in p.pulsanti) b.Usato += () => Muovi(p, !Aperta(p.sigla));
             ambiente.MontacarichiFermo += acceso =>
