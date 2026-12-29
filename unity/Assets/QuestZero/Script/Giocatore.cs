@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using System.Linq;
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace QuestZero.Vr
 {
@@ -19,6 +22,13 @@ namespace QuestZero.Vr
 
         public Transform Testa => _origine.Camera.transform;
         public Transform ManoDestra => manoDestra;
+
+        Transform[] _mani;
+        /// <summary>Le due mani, per i gesti che si fanno toccando.</summary>
+        public IReadOnlyList<Transform> Mani => _mani ??= GetComponentsInChildren<XRBaseInteractor>(true)
+            .Where(i => i.handedness != InteractorHandedness.None).GroupBy(i => i.handedness).Select(g => g.First().transform).ToArray();
+        /// <summary>Mani in più, per provare i gesti senza visore.</summary>
+        public static List<Transform> ManiDiProva { get; } = new List<Transform>();
 
         /// <summary>Camminata, rotazione, teletrasporto e gravità.</summary>
         public bool PuoMuoversi

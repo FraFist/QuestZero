@@ -186,7 +186,10 @@ namespace QuestZero.Vr
                 if (Mathf.Approximately(n, o.Progresso)) continue;
                 var prima = o.Progresso;
                 Applica(o, n);
-                if (Urta(o)) Applica(o, prima);
+                if (!Urta(o)) continue;
+                Applica(o, prima);
+                // La serranda che scende su qualcuno risale; le ante si fermano e basta.
+                if (!o.Aperto && o.movimenti.Any(m => m.lamella != null)) o.Aperto = true;
             }
             Montacarichi();
         }

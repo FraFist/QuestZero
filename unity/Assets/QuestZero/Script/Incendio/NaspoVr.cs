@@ -143,7 +143,7 @@ namespace QuestZero.Vr
             erogatore.Aperto = _premuta && _aperta && _mano != null;
             if (erogatore.StaErogando) Prese.Vibra(_mano, 0.25f, 0.05f);
             if (_posati > 0) Srotola();
-            if (!_preparato && _aperta && Srotolato >= srotolamentoMinimo)
+            if (!_preparato && _aperta && Incendio.Gestore != null && Incendio.Gestore.Motore?.Percorso != Scenario.MotoreScenario.Controllo && Srotolato >= srotolamentoMinimo)
             {
                 _preparato = true;
                 Incendio.Completa("preparare-mezzo");

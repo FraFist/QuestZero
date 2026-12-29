@@ -1,0 +1,65 @@
+# Come montare i modelli 3D
+
+Modelli in `unity/Assets/QuestZero/Modelli/<Nome>/`: `<Nome>.fbx`, a volte `<Nome>_lontano.fbx` (un pezzo solo, per il livello di dettaglio lontano), e tre texture. Misure, perni e punti di aggancio sono nella scheda `.json` in `/mnt/project-files/rush-vr/modelli/finiti/<Nome>/`, con le foto. I `.meta` li crea solo chi lavora in Unity.
+
+## Valido per tutti
+- Metri, Y in alto, **fronte verso -Z**, parti con rotazione zero e scala uno.
+- Da parete: l'origine è sul muro, al centro dell'oggetto. Da terra: l'origine è a terra, al centro.
+- Materiale URP/Lit. `_Colore` in Base Map (sRGB). `_Maschera` in Metallic Map e in Occlusion Map, **sRGB spento** (rosso metallo, verde occlusione, alfa lucidità, Smoothness 1). `_Normali` di tipo Normal map.
+- I pezzi con materiale `QZ_…` non hanno texture. `QZ_Vetro`: trasparente, alfa 0,16, liscio. `QZ_Spia_Verde`, `QZ_Spia_Rossa`, `QZ_Luce_Bianca`: con emissione. **Per spegnerli serve lo stesso materiale senza emissione e più scuro**, da scambiare sul pezzo.
+- I modelli arrivano "accesi": lo stato iniziale lo decide la scena (vedi sotto).
+
+## Scenario ciabatta
+
+| Modello | Dove | Pezzi che si muovono (rotazioni locali Unity) | Stato all'inizio |
+|---|---|---|---|
+| Estintore_Polvere, _CO2, _Schiuma | PE1–PE7; appoggiato a `PostoEstintore` della colonnina dove non c'è muro | `Spina` esce verso -Z. `Leva` circa -14° su Z. `Ago` da 0 (carico) a +110° (scarico) su Z; la CO2 non ha manometro | Spina e sigillo inseriti |
+| Pulsante_Allarme | AL1–AL7, centro a 1,40 m | `Vetrino` rientra di 3 mm verso +Z | **`Spia` spenta**, si accende con l'allarme |
+| Quadro_Generale | QG, centro a 1,40 m | `Sportello` da 0 a +112° su Y. `InterruttoreGenerale` (leva): -66° su X per togliere tensione | `Spia` accesa |
+| Quadro_Zona | QZ1, QZ2, QR, QM, centro a 1,40 m | `Sportello` come sopra. `InterruttoreGenerale` (manopola): 90° su Z | `Spia` accesa |
+| Ciabatta_A, B, C, D | Una diversa per punto: BI1 A, BI2 B, BI3 C, OP D, BE B, BR C, CR D | `Interruttore` (solo A e B): si spegne quando si toglie tensione | Accesa |
+| Ciabatta_A_Sovraccarica | Pericolo `multipresa` del giro | Nessuno | Accesa |
+| Ciabatta_…_Bruciata | Prende il posto di quella intera dopo l'incendio | Nessuno | `Interruttore` spento |
+| Scatoloni_A, B, C, D | Accanto ai banchi, alternati come le ciabatte | Nessuno | Interi |
+| Scatoloni_…_Bruciati | Prendono il posto di quelli interi | Nessuno | |
+| Banco_Imballaggi | BI1–BI3 e OP | La ciabatta va su `PostoCiabatta` | |
+| Banco_Etichette, Banco_Ricevimento | BE, BR (1,60 x 0,80 m; BR girato di 90°, contro il muro est) | Come sopra | |
+| Telefono_Aziendale | In mano, punto `Presa` | `Schermo` è a parte: si può sostituire con un pannello vivo | |
+| Porta_Tagliafuoco | PT1, vano 1,60 x 2,10 m | `Anta_Destra` da 0 a +90° su Y, `Anta_Sinistra` da 0 a -90°. `Maniglione_…` scende di circa 15 mm | `Cuneo` acceso solo dove è il pericolo `portaBloccata` |
+| Uscita_Emergenza | U1–U7, larga 1,70 m: scala X 1,06 per U1 e U2 (1,80 m), 0,94 per U5–U7 (1,60 m) | Come sopra | |
+| Cartelli | Un solo file: si usa il singolo oggetto `Cartello_…`, origine sul muro. Estintore, naspo e allarme sopra ogni postazione, con il centro tra 2,0 e 2,3 m | Nessuno | |
+
+**Attenzione**
+- I cavi della ciabatta finiscono tagliati: le estremità vanno nascoste dietro il banco o la merce.
+- Nel **Quadro_Zona** la `Spia` ora è **figlia di `Sportello`** e sta sulla faccia esterna: prima era dentro, sul pannello. La scritta interna è «INTERRUTTORE DI ZONA». «Generale» resta solo sul QG.
+- Le ciabatte intere hanno il pezzo `Spina`: la prima spina si stacca verso l'alto con il suo cavo. In quella sovraccarica c'è anche `Adattatore`, con i due cavi in cascata.
+- Il fronte dei banchi è il lato di chi lavora.
+
+## Sicurezza e conseguenze
+
+| Modello | Dove | Pezzi | Stato all'inizio |
+|---|---|---|---|
+| Sirena_Allarme | Alta sul muro, 2,5–3 m, vicino ai pulsanti | `Lampeggiante`, punto `Suono` | Spenta. Con l'allarme, al massimo 1 lampo al secondo (RNF-17: mai più di 3) |
+| Pannello_Allarme_Incendio | Sopra le uscite, verso l'interno | `Scritta`: si accende usando `_Colore` anche come emissione | Spento |
+| Luce_Emergenza | Vicino alle uscite e lungo le corsie, 2,5 m o più | `Luce`, `Spia` | `Luce` spenta, `Spia` verde accesa. `Luce` si accende quando si toglie tensione |
+| Uscita_Luminosa | Sopra le porte U1–U7; origine in alto, due facce | `Pannello` con emissione, come sopra | Accesa |
+| Tabellone_Appello | PR, all'aperto | Una targhetta da toccare per persona: `Nome_Rossi`, `Nome_Bianchi`, `Nome_Ferrari`, `Nome_Conti` (il collega da aiutare), `Nome_Tu`. Ognuna ha due figli, `Presente_…` (spunta verde) e `Assente_…` (croce rossa) | Spunte e croci spente: si accendono toccando il nome |
+| Planimetria | Appesa al tabellone, punto `PostoPlanimetria` | Si stacca e si consegna ai Vigili del Fuoco. Prese ai lati: `Presa_Destra`, `Presa_Sinistra` | Appesa |
+| Telefono_Fisso | Al muro o sui banchi (girato di 90° su X) | `Cornetta` si stacca (`Presa`, `Orecchio`); `Tasto_0`…`Tasto_9`, `Tasto_Asterisco`, `Tasto_Cancelletto` rientrano di 3 mm verso +Z; `Gancio`; `Display`. Con la cornetta in mano si nasconde `Cavo_a_riposo` e si tende un cavo fra `AttaccoCavoBase` e `AttaccoCavoCornetta` | Cornetta agganciata |
+| Presa_Parete | Vicino a ogni ciabatta, origine a 0,30 m da terra | `Spina` si tira verso -Z con il suo cavo; il punto `Cavo` sta a terra e va unito al punto `Cavo` della ciabatta | Spina inserita |
+| Scatola_A, Scatola_B | Davanti a un estintore (`segnalare-estintore-coperto`) o in giro | Chiuse, si prendono ai lati e si spostano | |
+| Serranda_PT2 | PT2, stesse misure e stessa origine di `PT2_avvolgibile` | `Lamella` va ripetuta 22 volte ogni 0,151 m, `Barra_Finale` sotto la prima. `Tasto` sul `Comando` | Aperta |
+| Bacheca_Corso | Al muro vicino a PE2, centro a 1,50 m | `Scheda` è libera per il testo della scena | |
+| Colonnina_Estintore, Colonnina_Pulsante | Dove non c'è un muro | Punti `PostoEstintore`, `PostoPulsante` | |
+
+## Naspo, cartone, scaffalatura, solvente, quadro
+
+| Modello | Dove | Pezzi e note |
+|---|---|---|
+| Naspo | N1, N2, centro a 1,20 m | `Sportello` da 0 a +112° su Y, `Valvola`, `Bobina` che gira su Z, `Lancia`, `Ghiera`; il tubo parte da `UscitaTubo` |
+| Cumulo_Cartone_Grande, _Piccolo (e _Bruciato) | RF1–RF4; il piccolo (1,3 x 0,9 m) dove lo spazio è poco | Punto `Fuoco` |
+| Scaffale_Campata (e _Bruciata) | SA1–SA6 | Una campata ogni 2,70 m. `Montante_Extra` acceso solo sull'ultima della fila. I pallet vanno sui punti `Pallet_<livello><posto>` |
+| Pallet_Colli_Grandi, _Colli_Misti, _Sacchi (due anche _Bruciato) | Sullo scaffale | Meglio alternarli e girarne qualcuno di 180° |
+| Pallet_Taniche, _Rovesciate, _Bruciate | MT1–MT3 | `Tanica_Caduta` è un pezzo a parte |
+| Pozza_Piccola, _Grande | Sotto la tanica caduta | Alta 3 mm |
+| Quadro_Zona_Bruciato | QZ1, QZ2, QM | Stessi pezzi del quadro intero, `Spia` spenta |
