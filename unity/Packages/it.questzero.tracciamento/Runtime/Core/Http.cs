@@ -98,5 +98,12 @@ namespace QuestZero.Tracciamento
             var valore = oggetto[campo];
             return valore != null && valore.Type == JTokenType.Boolean && (bool)valore;
         }
+
+        /// <summary>Null se il campo manca o non è un booleano.</summary>
+        public static bool? VeroOFalso(JObject oggetto, string campo)
+        {
+            var valore = oggetto?[campo];
+            return valore != null && valore.Type == JTokenType.Boolean ? (bool)valore : (bool?)null;
+        }
     }
 }

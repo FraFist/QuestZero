@@ -23,7 +23,7 @@ namespace QuestZero.Tracciamento
     }
 
     /// <summary>
-    /// Crea i 7 eventi del contratto e li mette in coda su disco (RF-12). Non aspetta mai la rete.
+    /// Crea gli 8 eventi del contratto e li mette in coda su disco (RF-12). Non aspetta mai la rete.
     /// I totali (punti, errori, obiettivi) sono cumulativi e li calcola lo scenario: qui non c'è
     /// logica di scenario (RNF-14). Accetta solo questi campi, quindi niente posizioni o sguardo (RNF-13).
     /// </summary>
@@ -59,7 +59,7 @@ namespace QuestZero.Tracciamento
         /// variante estratta dallo scenario per questo tentativo (RF-37, es. "banco-2"), se ne ha.
         /// La situazione la aggiunge da sé, quella ricevuta con l'abbinamento.
         /// </summary>
-        public void ScenarioIniziato(string variantId = null)
+        public void ScenarioIniziato(string variantId = null, bool guidato = false)
         {
             if (_sessione.PrivacyRichiesta)
                 throw new InvalidOperationException("Prima serve l'accettazione dell'informativa (RNF-18)");
@@ -72,6 +72,7 @@ namespace QuestZero.Tracciamento
             };
             if (_sessione.SituationId != null) payload["situationId"] = _sessione.SituationId;
             if (variantId != null) payload["variantId"] = variantId;
+            if (guidato) payload["guided"] = true;
             Accoda("scenario.started", id, payload);
             _tentativo = id;
         }
@@ -113,22 +114,31 @@ namespace QuestZero.Tracciamento
             AccodaNelTentativo("safety_distance.violated", payload);
         }
 
+        /// <summary>Aiuto ricevuto in un tentativo guidato (RF-50).</summary>
+        public void AiutoDato(string objectiveId, string tipo, int aiutiTotali, string errorCode = null)
+        {
+            var payload = new JObject { ["objectiveId"] = objectiveId, ["kind"] = tipo };
+            if (errorCode != null) payload["errorCode"] = errorCode;
+            payload["helpsTotal"] = aiutiTotali;
+            AccodaNelTentativo("help.given", payload);
+        }
+
         /// <summary>Scenario finito, con l'esito deciso dai soli indicatori (RF-8, RF-14).</summary>
         public void ScenarioCompletato(Indicatori indicatori, bool superato, int puntiTotali, int livello,
-            int obiettiviCompletati, int obiettiviTotali) =>
-            Termina("completed", superato ? "passed" : "failed", indicatori, puntiTotali, livello,
-                obiettiviCompletati, obiettiviTotali);
+            int obiettiviCompletati, int obiettiviTotali, int? aiuti = null) =>
+            Termina("completed", aiuti != null ? null : superato ? "passed" : "failed", indicatori, puntiTotali, livello,
+                obiettiviCompletati, obiettiviTotali, aiuti);
 
         /// <summary>Comando di interruzione del partecipante (RNF-16): nessun esito.</summary>
         public void ScenarioInterrotto(Indicatori indicatori, int puntiTotali, int livello,
-            int obiettiviCompletati, int obiettiviTotali) =>
+            int obiettiviCompletati, int obiettiviTotali, int? aiuti = null) =>
             Termina("aborted_by_participant", null, indicatori, puntiTotali, livello,
-                obiettiviCompletati, obiettiviTotali);
+                obiettiviCompletati, obiettiviTotali, aiuti);
 
         void Termina(string motivo, string esito, Indicatori i, int puntiTotali, int livello,
-            int obiettiviCompletati, int obiettiviTotali)
+            int obiettiviCompletati, int obiettiviTotali, int? aiuti)
         {
-            AccodaNelTentativo("scenario.ended", new JObject
+            var payload = new JObject
             {
                 ["reason"] = motivo,
                 ["indicators"] = new JObject
@@ -143,7 +153,9 @@ namespace QuestZero.Tracciamento
                 ["level"] = livello,
                 ["objectivesCompleted"] = obiettiviCompletati,
                 ["objectivesTotal"] = obiettiviTotali,
-            });
+            };
+            if (aiuti != null) payload["helps"] = aiuti;
+            AccodaNelTentativo("scenario.ended", payload);
             _tentativo = null;
         }
 

@@ -254,6 +254,42 @@ namespace QuestZero.Tracciamento.Tests
             Assert.IsNull(payload["variantId"]);
         }
 
+        // --- Partita guidata (contratto 0.12) ----------------------------------------------------
+
+        [TestCase(true)]
+        [TestCase(false)]
+        [TestCase(null)]
+        public void RF49_LaGuidaArrivaConLAbbinamentoEResisteAlRiavvio(bool? guidata)
+        {
+            _backend.Guidata = guidata;
+            AbbinaNuova();
+            Assert.AreEqual(guidata, _archivio.Corrente.Guidata);
+            Riavvia();
+            Assert.AreEqual(guidata, _archivio.Corrente.Guidata);
+        }
+
+        [Test]
+        public void RF50_IlTentativoGuidatoPortaGliAiutiENessunEsito()
+        {
+            AbbinaNuova();
+            var r = Registratore();
+            r.ScenarioIniziato("quadro-2", true);
+            r.AiutoDato("togliere-tensione", "stopped", 1, "estinguente-conduttivo-su-tensione");
+            r.AiutoDato("togliere-tensione", "simpler-text", 2);
+            r.ScenarioCompletato(new Indicatori(0, 412300, true), false, 0, 0, 2, 2, 2);
+            r.ScenarioIniziato("quadro-1");
+            r.ScenarioInterrotto(new Indicatori(0, 1, true), 0, 0, 0, 2);
+            Assert.IsTrue(Invia());
+            var e = _backend.Salvati;
+            AssertPayload(e[0], "{'attemptNumber':1,'clientVersion':'0.3.0','situationId':'quadro-elettrico','variantId':'quadro-2','guided':true}");
+            AssertPayload(e[1], "{'objectiveId':'togliere-tensione','kind':'stopped','errorCode':'estinguente-conduttivo-su-tensione','helpsTotal':1}");
+            AssertPayload(e[2], "{'objectiveId':'togliere-tensione','kind':'simpler-text','helpsTotal':2}");
+            AssertPayload(e[3], "{'reason':'completed','indicators':{'errors':0,'completionTimeMs':412300,'sequenceRespected':true," +
+                                "'criticalErrors':0},'outcome':null,'pointsTotal':0,'level':0,'objectivesCompleted':2,'objectivesTotal':2,'helps':2}");
+            Assert.IsNull(e[4]["payload"]["guided"], "Il tentativo dopo è da soli");
+            Assert.IsNull(e[5]["payload"]["helps"]);
+        }
+
         [Test]
         public void RNF9_SuUnAltroVisoreNumerazioneETentativiRipartonoDalBackend()
         {

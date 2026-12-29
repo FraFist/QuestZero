@@ -24,6 +24,31 @@ namespace QuestZero.Scenario
             return pagine;
         }
 
+        /// <summary>Partita con la guida: passi fatti e dove è servito aiuto. Niente esito, punti o livello.</summary>
+        public static IReadOnlyList<(string Titolo, string Testo)> PagineGuida(Risultato r, IReadOnlyList<Aiuto> aiuti)
+        {
+            var pagine = new List<(string, string)>
+            {
+                (r.Interrotto ? "Partita interrotta" : "Hai completato la guida",
+                    $"{r.Situazione}\n\nPassi: {r.Passi.Count(p => p.Fatto)} su {r.Passi.Count}\nAiuti ricevuti: {aiuti.Count}" +
+                    "\n\nOra prova da solo: niente cartelli, e il fuoco non aspetta."),
+            };
+            Aggiungi(pagine, "Cosa hai fatto", r.Passi.Select(p => PassoGuidato(p, aiuti)).ToList(), PassiPerPagina, "\n");
+            Aggiungi(pagine, "Da ricordare", aiuti.Where(a => a.Sbaglio != null).GroupBy(a => a.Sbaglio.Id)
+                .Select(g => $"<b>{g.First().Sbaglio.Testo}</b>\n{g.First().Sbaglio.Perche}").ToList(), ErroriPerPagina, "\n\n");
+            return pagine;
+        }
+
+        static string PassoGuidato(PassoRiepilogo p, IEnumerable<Aiuto> aiuti)
+        {
+            // Basta il più grande: chi ha visto il gesto ha già visto anche la spiegazione semplice.
+            var tipi = aiuti.Where(a => a.Passo == p.Id && a.Sbaglio == null).Select(a => a.Tipo).ToList();
+            var aiuto = tipi.Contains(TipoAiuto.FattoPerMe) ? " (fatto dalla guida)"
+                : tipi.Contains(TipoAiuto.GestoMostrato) ? " (gesto mostrato)"
+                : tipi.Count > 0 ? " (spiegazione più semplice)" : "";
+            return $"{(p.Fatto ? "" : "–  ")}{p.Etichetta}{(p.Fatto ? aiuto : ": non fatto")}";
+        }
+
         public static string Tempo(int ms) => $"{ms / 60000}:{ms / 1000 % 60:00}";
 
         static string Esito(Risultato r)
