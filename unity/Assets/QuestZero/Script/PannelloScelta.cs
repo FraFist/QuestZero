@@ -5,8 +5,9 @@ using UnityEngine;
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Punto di decisione con un pulsante per opzione. Compare solo quando la scelta è possibile e, se c'è una
-    /// Condizione, quando chi gioca è nel posto giusto: davanti al fuoco, accanto al collega, al punto di raccolta.
+    /// Frasi da dire, una per pulsante: solo dove il corso le prevede, cioè nella telefonata ai soccorsi.
+    /// Non dice se una frase va bene: l'esito sta nella scheda finale. Compare solo quando la scelta è possibile e, se c'è una
+    /// Condizione, quando chi gioca è nel posto giusto.
     /// </summary>
     public sealed class PannelloScelta : MonoBehaviour
     {
@@ -17,7 +18,6 @@ namespace QuestZero.Vr
         [SerializeField] bool davanti;
 
         bool _visibile;
-        string _conseguenza = "";
 
         public string Scelta => scelta;
         public bool Visibile => _visibile;
@@ -26,24 +26,10 @@ namespace QuestZero.Vr
         void Start()
         {
             gestore.Cambiato += Aggiorna;
-            gestore.Iniziato += Azzera;
-            gestore.SceltaFatta += SuScelta;
             pannello.Nascondi();
         }
 
-        void OnDestroy()
-        {
-            gestore.Cambiato -= Aggiorna;
-            gestore.Iniziato -= Azzera;
-            gestore.SceltaFatta -= SuScelta;
-        }
-
-        void Azzera() => _conseguenza = "";
-
-        void SuScelta(string quale, QuestZero.Scenario.Opzione opzione)
-        {
-            if (quale == scelta) _conseguenza = opzione.Conseguenza;
-        }
+        void OnDestroy() => gestore.Cambiato -= Aggiorna;
 
         void Update()
         {
@@ -64,7 +50,7 @@ namespace QuestZero.Vr
             var voci = gestore.Motore.OpzioniDisponibili(scelta)
                 .Select(o => (o.Etichetta, (Action)(() => gestore.Scegli(scelta, o.Id)))).ToList();
             if (s.Multipla) voci.Add(("Ho finito", () => gestore.Conferma(scelta)));
-            pannello.Mostra(s.Etichetta, s.Multipla ? _conseguenza : "", voci.ToArray());
+            pannello.Mostra(s.Etichetta, "", voci.ToArray());
             if (davanti && !_visibile) pannello.PortaDavanti(Giocatore.Attuale.Testa, 38);
             _visibile = true;
         }
