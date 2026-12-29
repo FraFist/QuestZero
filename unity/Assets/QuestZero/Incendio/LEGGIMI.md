@@ -38,7 +38,7 @@ La nebbia di Unity viene accesa solo quando c'è fumo. In `GraphicsSettings` res
 | `chiudere-porte` | Il fumo non passa più |
 | `spegnere-incendio`, `verificare-spegnimento` | Fumo chiaro e braci; dopo 3 s a guardarle si spengono e il passo è fatto |
 
-**Non sono coperti qui e li deve mostrare la scena:** `allarme-non-dato`, `soccorsi-non-chiamati`, `chiamata-incompleta`, `collega-abbandonato`, `montacarichi-usato`, `appello-sbagliato`, `vigili-non-informati`, `pericoli-non-segnalati`, le frecce verdi e la voce quando il fuoco è troppo esteso, la spia del quadro per `alimentazione-non-intercettata`, l'anta della porta per `porte-non-chiuse` (qui passa solo il fumo) e il collega che si copre il viso per `getto-su-persona`. Manca anche il suono della tosse.
+**Non sono coperti qui e li deve mostrare la scena:** `allarme-non-dato`, `soccorsi-non-chiamati`, `chiamata-incompleta`, `collega-abbandonato`, `montacarichi-usato`, `appello-sbagliato`, `vigili-non-informati`, `pericoli-non-segnalati`, le frecce verdi e la voce quando il fuoco è troppo esteso, la spia del quadro per `alimentazione-non-intercettata`, l'anta della porta per `porte-non-chiuse` (qui passa solo il fumo) e il collega che si copre il viso per `getto-su-persona`. I suoni, tosse compresa, sono in `QuestZero/Suoni`: quando partono è nel loro LEGGIMI.
 
 **Via di fuga:** l'errore scatta quando, per 2 secondi mentre si spruzza, le fiamme stanno sul percorso a piedi verso l'uscita libera più vicina (Appendice A). L'uscita invasa dal fumo non conta.
 
