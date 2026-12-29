@@ -114,10 +114,7 @@ namespace QuestZero.Vr
             Avvia(registro, null);
         }
 
-        /// <summary>La pratica dei comandi prima della partita guidata: spenta, i testi restano nel file della guida.</summary>
-        public static bool ConPratica;
-
-        /// <summary>Partita con la guida: prima la pratica, se è accesa, poi il tentativo.</summary>
+        /// <summary>Partita con la guida: prima la pratica, se il file della guida ne ha una, poi il tentativo.</summary>
         public void IniziaGuidata(IRegistroEventi registro)
         {
             if (TestiGuida == null) throw new InvalidOperationException("Questo scenario non ha la guida");
@@ -126,7 +123,6 @@ namespace QuestZero.Vr
             Motore = null;
             _commessi.Clear();
             Pratica = new Pratica(TestiGuida);
-            if (!ConPratica) Pratica.Salta(); // chi gioca conosce già i comandi: la guida accompagna nella procedura
             Preparazione?.Invoke();
             GuidaCambiata?.Invoke();
             DopoLaPratica();
