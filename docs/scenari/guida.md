@@ -2,7 +2,7 @@
 
 La partita con i cartelli, per chi non ha mai seguito un corso. Piano approvato da Francesco il 29/12/2026, **senza voce**: [piano](https://claude.ai/artifact/KtTornPgahtnjZeaU2xsgM). I testi stanno in `unity/Assets/QuestZero/Scenari/incendio-magazzino.guida.json`; vanno rivisti dal docente come gli altri (D2).
 
-Stato: testi e regole pronti. Le parti [Contratto](#proposta-per-il-contratto) e [Requisiti](#proposta-per-i-requisiti) sono **proposte**: `docs/eventi-xapi.md` e `docs/requisiti.md` non sono ancora cambiati.
+Stato: testi, regole e contratto pronti. I [requisiti](#requisiti-da-aggiungere) vanno ancora copiati in `docs/requisiti.md`, nel ramo del sito.
 
 La partita normale non cambia in nulla: niente cartelli, niente gesti fermati. Catalogo e regia restano uguali, quindi non serve una versione nuova dello scenario.
 
@@ -38,6 +38,8 @@ Se si prende un mezzo diverso ma adatto, la guida lo accetta: cartello della sic
 1. se `chiudere-porte` manca ancora e tutti e due sono passati, cartello `chiudi-porta`;
 2. altrimenti `accompagna`, con le frecce che passano da quella porta se c'è;
 3. `esci` compare solo se il collega risulta già in salvo e si è ancora dentro.
+
+I `casi` cambiano solo i campi che scrivono, gli altri restano quelli del cartello. Vince il primo caso valido.
 
 ## Aiuti che crescono
 I tempi sono in `tempi` (secondi) e ripartono a ogni cartello. Il conto si ferma mentre si va nella direzione giusta, si tiene in mano l'oggetto giusto, si spruzza o si è al telefono.
@@ -77,22 +79,10 @@ Nella guidata non parte nessun errore: ogni sbaglio è un aiuto ricevuto. Il car
 
 **Non possibili** (`nonPossibili`): con queste regole non capitano, quindi non hanno un cartello.
 
-## Proposta per il contratto
-Versione 0.12 di `docs/eventi-xapi.md`. **Da applicare solo con l'ok di Francesco.** `schemaVersion` resta 1.
+## Contratto e database
+Gli eventi della partita guidata sono nella versione 0.12 di `docs/eventi-xapi.md`, approvata da Francesco il 29/12/2026: è quella la fonte di verità.
 
-- **`pair`** restituisce in più `"guided": true` o `false`: come comincia la sessione. **Se il campo manca, il visore non offre la guida**: così un'app nuova con un server vecchio funziona come prima.
-- **`scenario.started`**: `"guided": true` (facoltativo; se manca vale `false`).
-- **`help.given`**, evento nuovo, solo nei tentativi guidati:
-  ```json
-  { "objectiveId": "togliere-tensione", "kind": "stopped", "errorCode": "estinguente-conduttivo-su-tensione", "helpsTotal": 3 }
-  ```
-  `kind`: `simpler-text`, `gesture-shown`, `done-for-you`, `explained`, `stopped`. `errorCode` (facoltativo) è un codice di errore o di zona del catalogo, oppure `uscita-anticipata`.
-- **`error.committed`, `safety_distance.violated`** e i `choice.made` sbagliati non partono in un tentativo guidato: al loro posto `help.given`.
-- **`objective.completed`** e **`choice.made`** giusti: come sempre, con punti a 0.
-- **`scenario.ended`** guidato e completato: `"outcome": null`, `"helps": 3`, indicatori con `errors` e `criticalErrors` a 0 e `sequenceRespected` a `true`, punti e livello a 0. In un tentativo non guidato `outcome` resta obbligatorio.
-- **xAPI**, tentativo guidato: solo `initialized`, poi `completed` (o `terminated`), con l'estensione `https://questzero.it/xapi/ext/guided` = `true` e, alla fine, `https://questzero.it/xapi/ext/helps`. Senza `success`, senza `score`, senza `passed` o `failed`.
-
-Per il database:
+Per il database (da fare):
 - `sessions.guided` (`not null default false`), scelto dal formatore; `attempts.guided` e `attempts.helps_total`, copiati dagli eventi come `critical_errors`;
 - `events.type` ammette `help.given`;
 - `attempts_outcome_only_when_completed`: esito presente se e solo se il tentativo è completato **e non guidato**;
@@ -100,8 +90,8 @@ Per il database:
 
 Prima vanno online database e server, poi il sito, infine l'app del visore. Ogni passo online richiede un ok di Francesco.
 
-## Proposta per i requisiti
-Da aggiungere a `docs/requisiti.md` nel ramo del sito, che ha la versione più recente.
+## Requisiti da aggiungere
+In `docs/requisiti.md` nel ramo del sito, che ha la versione più recente.
 
 | ID | Area | Requisito | Origine | Componente |
 |---|---|---|---|---|
