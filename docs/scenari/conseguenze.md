@@ -34,7 +34,7 @@ Ogni azione cambia qualcosa **nella scena**, entro un secondo (RF-2, RNF-3). Son
 | `liquido-proiettato` | Gocce accese schizzano a terra e accendono piccoli fuochi intorno alla pozza | Restano da spegnere |
 | `getto-su-persona` | Il collega si copre il viso, tossisce e indietreggia | 2–3 s |
 | `spegnimento-non-verificato` | Alle spalle il fuoco si riaccende: bagliore e fumo si vedono anche da fuori | Fino alla fine |
-| `porte-non-chiuse` | Il fumo passa dalla porta aperta e riempie la zona accanto | Fino alla fine |
+| `porte-non-chiuse` | Il fumo passa dalla porta aperta e riempie la zona accanto. Poi la porta si chiude da sola, ma è tardi | Fino alla fine |
 | `appello-sbagliato` | Il nome segnato resta sul tabellone ma il posto della persona è vuoto e gli altri si guardano intorno. Se l'appello non si fa, il tabellone resta in bianco | Fino alla fine |
 | `vigili-non-informati` | I Vigili del Fuoco si fermano, si guardano intorno e non sanno da che parte entrare. Poi vanno da soli a prendere la planimetria | Circa 5 s, poi la partita finisce |
 | `pericoli-non-segnalati` | I pericoli non sistemati restano dov'erano: porta tagliafuoco che non si può chiudere, estintore ancora coperto, rifiuti sull'uscita, multipresa che fuma | Per tutta la partita |
@@ -65,7 +65,7 @@ Troppo lontano, il getto cade prima del fuoco. A estintore scarico escono solo s
 
 | Passo | Cosa si vede |
 |---|---|
-| `segnalare-multipresa`, `segnalare-rifiuti`, `segnalare-porta-tagliafuoco`, `segnalare-estintore-coperto` | Il pericolo è sistemato con le mani: spina staccata e spia della ciabatta spenta, rifiuti fuori dal passaggio, cuneo tolto e porta di nuovo libera di chiudersi, scatole spostate |
+| `segnalare-multipresa`, `segnalare-rifiuti`, `segnalare-porta-tagliafuoco`, `segnalare-estintore-coperto` | Il pericolo è sistemato con le mani: spina staccata e spia della ciabatta spenta, rifiuti fuori dal passaggio, cuneo o scatoloni tolti e porta tagliafuoco di nuovo libera di chiudersi, scatole spostate |
 | `dare-allarme` | Vetrino premuto, sirena, spie accese, il collega si volta. Una voce dagli altoparlanti conferma: «Allarme ricevuto, il gestore dell'emergenza è avvisato» |
 | `chiamare-soccorsi` | L'operatore ringrazia e chiude, uguale con tutti i dati detti in qualsiasi ordine; al punto di raccolta i Vigili del Fuoco arrivano presto |
 | `togliere-tensione` | La spia del quadro si spegne, le scintille smettono, le luci della zona passano a quelle di sicurezza |
@@ -73,7 +73,7 @@ Troppo lontano, il getto cade prima del fuoco. A estintore scarico escono solo s
 | `spegnere-incendio` | Fiamme spente, resta fumo chiaro |
 | `verificare-spegnimento` | Le ultime braci diventano grigie |
 | `assistere-collega` | Toccato su una spalla, il collega si calma, annuisce e segue. Il passo si completa quando è in salvo |
-| `chiudere-porte` | Il fumo si ferma contro la porta |
+| `chiudere-porte` | Le due ante si accostano o la serranda scende fino a terra, e il fumo si ferma contro la porta |
 | `raggiungere-uscita` | Luce del giorno, il fumo resta dentro |
 | `fare-appello` | I nomi dei presenti sono segnati; quello di chi manca resta in bianco |
 | `informare-vigili-del-fuoco` | Il caposquadra prende la planimetria, la guarda e fa cenno alla squadra. I Vigili del Fuoco entrano dalla parte giusta |
