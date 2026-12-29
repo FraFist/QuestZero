@@ -22,6 +22,7 @@ def pulisci():
 
 
 # ---------------------------------------------------------------- geometria
+LEGGERO = False   # True: smussi minimi e curve con meno lati, per le versioni da pochi triangoli
 def _obj(bm, nome="pezzo", uv_fatta=False):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(nome)
@@ -41,6 +42,7 @@ def orienta(asse, pos=(0, 0, 0)):
 
 
 def smussa(o, w, seg=2, ang=40):
+    if LEGGERO: seg = 1; w = w if w >= .010 else 0
     if w <= 0: return o
     m = o.modifiers.new("b", "BEVEL"); m.width = w; m.segments = seg; m.limit_method = "ANGLE"
     m.angle_limit = math.radians(ang); m.use_clamp_overlap = True
@@ -68,6 +70,7 @@ def box(dim, pos, r=0.0, seg=2, rot=None):
 
 def tornio(profilo, pos=(0, 0, 0), asse="z", n=32, r_uv=None):
     """profilo = [(raggio, quota)]; raggio 0 chiude sull'asse. UV srotolata in metri con cucitura sul retro."""
+    if LEGGERO: n = max(8, n // 2)
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UV")
     R = r_uv or max(p[0] for p in profilo)
     s = [0]
@@ -160,6 +163,7 @@ def spazza(sezione, percorso, su=None, chiuso=False, tappi=True, scala=None):
 
 
 def tubo(punti, r, n=12, passi=24, liscio=True, **k):
+    if LEGGERO: n = max(5, n // 2); passi = max(6, passi // 2)
     return spazza(cerchio(r, n), curva(punti, passi, k.get("chiuso", False)) if liscio else punti, **k)
 
 
@@ -351,6 +355,8 @@ class Asset:
 
     def add(s, nodo, pezzi, mat=None, peso=1.0):
         for o in (pezzi if isinstance(pezzi, (list, tuple)) else [pezzi]):
+            if getattr(s, 'decima', 0) and sum(len(p.vertices) - 2 for p in o.data.polygons) > 40:
+                d = o.modifiers.new('d', 'DECIMATE'); d.ratio = s.decima; u_ = o['uv']; applica(o); o['uv'] = u_
             o.data.materials.clear()
             if mat: o.data.materials.append(mat.m); s.mats[mat.m.name] = mat
             me = o.data
@@ -505,7 +511,7 @@ class Asset:
         print("SCHEDA", s.nome, d["triangoli"], d["triangoli_lontano"], d["misure_m"])
 
     def tutto(s, lontano=None, viste=None, **k):
-        s.chiudi(); s.cuoci(**k); s.monta(); s.esporta()
+        s.chiudi(getattr(s, 'liscio', 38)); s.cuoci(**k); s.monta(); s.esporta()
         if lontano: s.lontano(lontano)
         s.scheda()
         foto(s, viste)
