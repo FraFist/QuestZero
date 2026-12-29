@@ -47,8 +47,9 @@ namespace QuestZero.Vr
                 return;
             }
             var s = gestore.Scenario.Scelte.First(x => x.Id == scelta);
-            var voci = gestore.Motore.OpzioniDisponibili(scelta)
-                .Select(o => (o.Etichetta, (Action)(() => gestore.Scegli(scelta, o.Id)))).ToList();
+            var voci = gestore.Motore.Opzioni(scelta)
+                // Le frasi dette restano al loro posto, spente: nessun segno che dica se andavano bene.
+                .Select(o => (gestore.Motore.Presa(scelta, o.Id) ? $"<alpha=#66>{o.Etichetta} (detto)" : o.Etichetta, (Action)(() => gestore.Scegli(scelta, o.Id)))).ToList();
             if (s.Multipla) voci.Add(("Ho finito", () => gestore.Conferma(scelta)));
             pannello.Mostra(s.Etichetta, "", voci.ToArray());
             if (davanti && !_visibile) pannello.PortaDavanti(Giocatore.Attuale.Testa, 33);
