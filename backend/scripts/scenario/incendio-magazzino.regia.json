@@ -571,7 +571,7 @@
             "collega": "C5",
             "porta": "PT1",
             "estintori": "PE2",
-            "multipresa": "BS",
+            "multipresa": "BE",
             "rifiuti": "RF3",
             "portaBloccata": "PT2",
             "estintoreCoperto": "PE1"
@@ -611,7 +611,7 @@
         {
           "id": "banco-operativo-corsia",
           "stati": ["tensione"],
-          "punti": {"innesco": "OP", "quadro": "QZ1", "collega": "C6", "estintori": "PE1", "multipresa": "BR", "rifiuti": "RF1", "portaBloccata": "PT1", "estintoreCoperto": "PE2"},
+          "punti": {"innesco": "OP", "quadro": "QZ1", "collega": "C6", "estintori": "PE1", "multipresa": "BE", "rifiuti": "RF1", "portaBloccata": "PT1", "estintoreCoperto": "PE5"},
           "senza": ["chiudere-porte"]
         },
         {
@@ -621,15 +621,15 @@
           "senza": ["chiudere-porte"]
         },
         {
-          "id": "spedizioni-corsia",
+          "id": "etichette-corsia",
           "stati": ["tensione"],
-          "punti": {"innesco": "BS", "quadro": "QZ1", "collega": "C2", "estintori": "PE3", "multipresa": "CR", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE5"},
+          "punti": {"innesco": "BE", "quadro": "QZ1", "collega": "C2", "estintori": "PE2", "multipresa": "CR", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE5"},
           "senza": ["chiudere-porte"]
         },
         {
-          "id": "spedizioni-imballaggi",
+          "id": "etichette-imballaggi",
           "stati": ["tensione"],
-          "punti": {"innesco": "BS", "quadro": "QZ1", "collega": "C1", "porta": "PT1", "estintori": "PE3", "multipresa": "BI1", "rifiuti": "RF2", "portaBloccata": "PT2", "estintoreCoperto": "PE2"}
+          "punti": {"innesco": "BE", "quadro": "QZ1", "collega": "C1", "porta": "PT1", "estintori": "PE2", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT2", "estintoreCoperto": "PE3"}
         },
         {
           "id": "ricevimento-uscita",
@@ -640,10 +640,10 @@
             "quadro": "QZ2",
             "collega": "C3",
             "estintori": "PE4",
-            "multipresa": "BS",
-            "rifiuti": "RF3",
+            "multipresa": "BI1",
+            "rifiuti": "RF2",
             "portaBloccata": "PT1",
-            "estintoreCoperto": "PE1"
+            "estintoreCoperto": "PE2"
           },
           "senza": ["chiudere-porte"]
         },
@@ -657,9 +657,9 @@
             "collega": "C6",
             "estintori": "PE4",
             "multipresa": "BI1",
-            "rifiuti": "RF2",
+            "rifiuti": "RF1",
             "portaBloccata": "PT1",
-            "estintoreCoperto": "PE2"
+            "estintoreCoperto": "PE1"
           },
           "senza": ["chiudere-porte"]
         }
@@ -783,7 +783,7 @@
             "naspo": "N1",
             "collega": "C6",
             "estintori": "PE3",
-            "multipresa": "BS",
+            "multipresa": "BE",
             "rifiuti": "RF3",
             "portaBloccata": "PT2",
             "estintoreCoperto": "PE1"
@@ -820,14 +820,14 @@
           }
         },
         {
-          "id": "uscita-imballaggi",
+          "id": "uscita-sud-imballaggi",
           "stati": [],
           "punti": {
-            "innesco": "RF3",
-            "uscitaInvasa": "U5",
+            "innesco": "RF1",
+            "uscitaInvasa": "U3",
             "naspo": "N1",
             "collega": "C1",
-            "estintori": "PE2",
+            "estintori": "PE3",
             "multipresa": "BR",
             "rifiuti": "RF4",
             "portaBloccata": "PT2",
@@ -835,18 +835,33 @@
           }
         },
         {
-          "id": "uscita-imballaggi-corsia",
+          "id": "uscita-est-ricarica",
           "stati": [],
           "punti": {
-            "innesco": "RF3",
-            "uscitaInvasa": "U5",
-            "naspo": "N1",
-            "collega": "C6",
-            "estintori": "PE2",
-            "multipresa": "BI2",
-            "rifiuti": "RF2",
+            "innesco": "RF2",
+            "uscitaInvasa": "U2",
+            "naspo": "N2",
+            "collega": "C5",
+            "estintori": "PE4",
+            "multipresa": "CR",
+            "rifiuti": "RF4",
+            "portaBloccata": "PT2",
+            "estintoreCoperto": "PE1"
+          }
+        },
+        {
+          "id": "uscita-sud-est-ovest",
+          "stati": [],
+          "punti": {
+            "innesco": "RF4",
+            "uscitaInvasa": "U4",
+            "naspo": "N2",
+            "collega": "C2",
+            "estintori": "PE5",
+            "multipresa": "BR",
+            "rifiuti": "RF1",
             "portaBloccata": "PT1",
-            "estintoreCoperto": "PE4"
+            "estintoreCoperto": "PE2"
           }
         },
         {
@@ -858,10 +873,10 @@
             "naspo": "N2",
             "collega": "C6",
             "estintori": "PE5",
-            "multipresa": "BR",
-            "rifiuti": "RF1",
+            "multipresa": "OP",
+            "rifiuti": "RF3",
             "portaBloccata": "PT1",
-            "estintoreCoperto": "PE2"
+            "estintoreCoperto": "PE4"
           }
         },
         {
@@ -873,10 +888,10 @@
             "naspo": "N2",
             "collega": "C5",
             "estintori": "PE5",
-            "multipresa": "OP",
+            "multipresa": "BE",
             "rifiuti": "RF3",
             "portaBloccata": "PT1",
-            "estintoreCoperto": "PE4"
+            "estintoreCoperto": "PE1"
           }
         }
       ]
@@ -979,7 +994,7 @@
         {
           "id": "scaffale-1-collega-est",
           "stati": [],
-          "punti": {"innesco": "SA1", "uscitaInvasa": "U1", "collega": "C3", "multipresa": "CR", "rifiuti": "RF4", "portaBloccata": "PT2", "estintoreCoperto": "PE1"},
+          "punti": {"innesco": "SA1", "uscitaInvasa": "U1", "collega": "C3", "multipresa": "BI3", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE1"},
           "senza": ["chiudere-porte"]
         },
         {
@@ -996,7 +1011,7 @@
         {
           "id": "scaffale-4",
           "stati": [],
-          "punti": {"innesco": "SA4", "uscitaInvasa": "U4", "collega": "C5", "porta": "PT2", "multipresa": "CR", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE5"}
+          "punti": {"innesco": "SA4", "uscitaInvasa": "U4", "collega": "C5", "porta": "PT2", "multipresa": "BE", "rifiuti": "RF3", "portaBloccata": "PT1", "estintoreCoperto": "PE1"}
         },
         {
           "id": "scaffale-4-imballaggi",
@@ -1006,12 +1021,12 @@
         {
           "id": "scaffale-6",
           "stati": [],
-          "punti": {"innesco": "SA6", "uscitaInvasa": "U2", "collega": "C5", "porta": "PT2", "multipresa": "BI1", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE2"}
+          "punti": {"innesco": "SA6", "uscitaInvasa": "U2", "collega": "C5", "porta": "PT2", "multipresa": "BI2", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE5"}
         },
         {
           "id": "scaffale-6-collega-ovest",
           "stati": [],
-          "punti": {"innesco": "SA6", "uscitaInvasa": "U2", "collega": "C2", "multipresa": "BI2", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE5"},
+          "punti": {"innesco": "SA6", "uscitaInvasa": "U2", "collega": "C2", "multipresa": "BI3", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE2"},
           "senza": ["chiudere-porte"]
         }
       ]
@@ -1144,7 +1159,7 @@
         {
           "id": "merci-est-uscita",
           "stati": [],
-          "punti": {"innesco": "MT2", "uscitaInvasa": "U2", "collega": "C3", "estintori": "PE4", "multipresa": "BS", "rifiuti": "RF1", "portaBloccata": "PT1", "estintoreCoperto": "PE5"},
+          "punti": {"innesco": "MT2", "uscitaInvasa": "U2", "collega": "C3", "estintori": "PE4", "multipresa": "BE", "rifiuti": "RF1", "portaBloccata": "PT1", "estintoreCoperto": "PE5"},
           "senza": ["chiudere-porte"]
         },
         {
@@ -1160,7 +1175,7 @@
         {
           "id": "portone-corsia",
           "stati": [],
-          "punti": {"innesco": "MT3", "collega": "C6", "estintori": "PE5", "multipresa": "BS", "rifiuti": "RF3", "portaBloccata": "PT1", "estintoreCoperto": "PE1"},
+          "punti": {"innesco": "MT3", "collega": "C6", "estintori": "PE5", "multipresa": "BI1", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE2"},
           "senza": ["chiudere-porte"]
         }
       ]
@@ -1283,24 +1298,29 @@
           "punti": {"innesco": "QZ2", "uscitaInvasa": "U4", "collega": "C6", "estintori": "PE5", "multipresa": "BI1", "rifiuti": "RF2", "portaBloccata": "PT2", "estintoreCoperto": "PE2"}
         },
         {
-          "id": "quadro-ricarica",
+          "id": "quadro-ovest-imballaggi",
           "stati": ["tensione"],
-          "punti": {"innesco": "QR", "collega": "C1", "estintori": "PE4", "multipresa": "BI3", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE1"}
+          "punti": {"innesco": "QZ1", "collega": "C1", "estintori": "PE3", "multipresa": "BI2", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE4"}
         },
         {
-          "id": "quadro-ricarica-corsia",
+          "id": "quadro-est-ricarica",
           "stati": ["tensione"],
-          "punti": {"innesco": "QR", "collega": "C2", "estintori": "PE4", "multipresa": "BS", "rifiuti": "RF1", "portaBloccata": "PT1", "estintoreCoperto": "PE5"}
+          "punti": {"innesco": "QZ2", "collega": "C5", "estintori": "PE5", "multipresa": "BR", "rifiuti": "RF1", "portaBloccata": "PT1", "estintoreCoperto": "PE2"}
+        },
+        {
+          "id": "quadro-montacarichi-corsia",
+          "stati": ["tensione"],
+          "punti": {"innesco": "QM", "collega": "C6", "estintori": "PE4", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE5"}
         },
         {
           "id": "quadro-montacarichi",
           "stati": ["tensione"],
-          "punti": {"innesco": "QM", "collega": "C5", "estintori": "PE4", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE5"}
+          "punti": {"innesco": "QM", "collega": "C5", "estintori": "PE4", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE3"}
         },
         {
           "id": "quadro-montacarichi-uscita",
           "stati": ["tensione"],
-          "punti": {"innesco": "QM", "collega": "C3", "estintori": "PE4", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE3"}
+          "punti": {"innesco": "QM", "collega": "C3", "estintori": "PE4", "multipresa": "CR", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE5"}
         }
       ]
     }
