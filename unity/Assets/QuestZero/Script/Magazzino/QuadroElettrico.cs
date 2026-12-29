@@ -17,6 +17,9 @@ namespace QuestZero.Vr
         Quaternion _su, _chiuso;
         float _angolo;
 
+        [Tooltip("Rotazione della leva quando la tensione è tolta")]
+        [SerializeField] Vector3 levaGiu = new Vector3(0, 0, 90);
+
         public bool Aperto { get; private set; }
 
         public string Sigla => sigla;
@@ -74,7 +77,7 @@ namespace QuestZero.Vr
 
         void Mostra(bool tensione)
         {
-            leva.localRotation = tensione ? _su : _su * Quaternion.Euler(0, 0, 90);
+            leva.localRotation = tensione ? _su : _su * Quaternion.Euler(levaGiu);
             spia.sharedMaterial = tensione ? accesa : spenta;
         }
 
