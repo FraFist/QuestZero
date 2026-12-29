@@ -101,7 +101,7 @@ Script: `uffici.py`. Solo arredo: non cambiano passi, punti d'innesco né valuta
 | Montacarichi_Anta | 88 | Origine in basso al centro. Sei copie per ogni porta, tre per lato, ognuna spostata di poco in profondità (4 cm) per non toccarsi | Ogni copia scorre sul suo asse X |
 | Montacarichi_Pulsantiera_Cabina | 464 | Sul punto `Pulsantiera_Qui`. Origine al centro del retro | `Tasto_Soppalco`, `Tasto_Terra`, `Tasto_Apri`; `Display` nero: il testo lo scrive la scena |
 | Montacarichi_Pulsantiera_Piano | 196 | A muro accanto alla porta, una per piano. Origine al centro del retro | `Tasto_Chiama`, `Display` nero |
-| Parapetto_Modulo | 92 | Da ripetere ogni 1,15 m lungo X, solo sui tratti in piano (non sulla scala) | `Montante_Finale`: accenderlo solo sull'ultimo modulo di ogni tratto |
+| Parapetto_Modulo | 104 | Da ripetere lungo X (1,15 m, vedi tabella sotto), solo sui tratti in piano (non sulla scala) | `Montante_Finale`: accenderlo solo sull'ultimo modulo di ogni tratto |
 | Gradino_Metallo | 52 | Uno per gradino, bordo giallo (-Z) verso chi sale | |
 | Armadio_Metallico | 404 | Origine a terra, fronte -Z | `Anta_Sinistra`, `Anta_Destra` girano su Y e si aprono verso il fronte |
 | Armadio_Archivio | 336 | Largo 4,00 su X e profondo 1,33: nella scena è al contrario, girare di 90° su Y. Ante su tutti e due i lati lunghi | `Anta_…` scorrono su X |
@@ -109,5 +109,14 @@ Script: `uffici.py`. Solo arredo: non cambiano passi, punti d'innesco né valuta
 | Lavaocchi | 764 | Origine a terra, fronte -Z | `Leva` gira su X |
 | Stampante_Etichette, Bilancia_Banco | 188, 392 | FACOLTATIVE, origine sul piano. Banco_Etichette le ha già; Banco_Imballaggi e Banco_Ricevimento hanno solo il monitor | `Display` della bilancia |
 | Carrello_Elevatore_Leggero | 2962 | FACOLTATIVO: stesso ingombro e stessi pezzi di Carrello_Elevatore, da usare se tre carrelli pesano troppo sul Quest | Come Carrello_Elevatore |
+
+Parapetti della scena: i tratti non sono multipli di 1,15 m, quindi si scala ogni modulo solo in X. Il passo è la distanza fra i centri di due moduli vicini; il primo centro sta a mezzo passo dall'inizio del tratto.
+
+| Tratto | Moduli | Scala X | Passo |
+|---|---|---|---|
+| 8,0 m | 7 | 0,994 | 1,143 m |
+| 12,1 m | 11 | 0,957 | 1,100 m |
+| 8,2 m | 7 | 1,019 | 1,171 m |
+| 1,5 m | 1 | 1,304 | 1,500 m |
 
 Anche Banco_Imballaggi e Banco_Ricevimento ora hanno `Schermo` separato (figlio di `Banco`): disattivarlo quando manca la corrente, sotto resta il monitor nero. Nome, origine e misure dei banchi non cambiano; vanno riprese anche le tre texture, perché sono state ricalcolate.
