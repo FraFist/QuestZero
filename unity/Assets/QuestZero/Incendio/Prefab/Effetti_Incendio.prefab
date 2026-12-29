@@ -188,11 +188,11 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 819639372636667523}
+  - {fileID: 3443318487441992810}
   - {fileID: 7450423505304264796}
   - {fileID: 2246933082431675251}
   - {fileID: 3710899964105747090}
-  - {fileID: 2240131977563786607}
+  - {fileID: 4287535057926856582}
   - {fileID: 677251315133227216}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -210,7 +210,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.SceltaFuoco
   fuochi:
   - situazione: ciabatta-imballaggi
-    fuoco: {fileID: 3254155303176884834}
+    fuoco: {fileID: 702556322488549515}
   - situazione: cartone-uscita
     fuoco: {fileID: 8904395916660071136}
   - situazione: scaffalatura-estesa
@@ -218,7 +218,7 @@ MonoBehaviour:
   - situazione: solvente-versato
     fuoco: {fileID: 4706259620817612261}
   - situazione: quadro-elettrico
-    fuoco: {fileID: 8619426983530380897}
+    fuoco: {fileID: 5983231587097242760}
   punti: {fileID: 0}
 --- !u!114 &542310777975510191
 MonoBehaviour:
@@ -347,79 +347,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 395604376008326870}
     m_Modifications:
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5463834120857138684, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-      propertyPath: m_Name
-      value: Fuoco_Quadro
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
---- !u!4 &2240131977563786607 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-  m_PrefabInstance: {fileID: 1537902584757409863}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &8619426983530380897 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5070788391965897935, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
-  m_PrefabInstance: {fileID: 1537902584757409863}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
---- !u!1001 &3585239144369195694
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 395604376008326870}
-    m_Modifications:
     - target: {fileID: 3122285106701335016, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
       propertyPath: m_Name
       value: Fuoco_Ciabatta
@@ -469,15 +396,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
---- !u!4 &819639372636667523 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
-  m_PrefabInstance: {fileID: 3585239144369195694}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &3254155303176884834 stripped
+--- !u!114 &702556322488549515 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2082986297713776844, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
-  m_PrefabInstance: {fileID: 3585239144369195694}
+  m_PrefabInstance: {fileID: 1537902584757409863}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -485,6 +407,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!4 &3443318487441992810 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+  m_PrefabInstance: {fileID: 1537902584757409863}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5866472566646418710
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -624,6 +551,79 @@ Transform:
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2053631369198158753, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
   m_PrefabInstance: {fileID: 6714876842089573956}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!1001 &7899891160372558750
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 395604376008326870}
+    m_Modifications:
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5463834120857138684, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_Name
+      value: Fuoco_Quadro
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+--- !u!4 &4287535057926856582 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+  m_PrefabInstance: {fileID: 7899891160372558750}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5983231587097242760 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5070788391965897935, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+  m_PrefabInstance: {fileID: 7899891160372558750}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
