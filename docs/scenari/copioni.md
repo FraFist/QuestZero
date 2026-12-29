@@ -23,13 +23,15 @@ Ciabatte, cumuli di cartone, scaffali, taniche e quadri sono **sempre tutti nel 
 
 | Incendio | Punti diversi in cui può partire | Partite diverse |
 |---|---|---|
-| Ciabatta | 6: tre banchi imballaggi, banco operativo, spedizioni, ricevimento | 12 |
-| Cartone | 4: vicino a U2, U3, U4 e U5 | 8 |
+| Ciabatta | 6: tre banchi imballaggi, banco operativo, etichette, ricevimento | 12 |
+| Cartone | 3: vicino a U2, U3 e U4 | 9 |
 | Scaffalatura | 6: tutti gli scaffali | 12 |
 | Solvente | 3: due nella zona merci, uno vicino al portone | 9 |
-| Quadro elettrico | 4: zona ovest, zona est, ricarica, montacarichi | 8 |
+| Quadro elettrico | 3: zona ovest, zona est, montacarichi | 9 |
 
 Cambiano anche: dove si trova il collega (5 posti), quale estintore è più vicino, quale uscita si riempie di fumo, se c'è una porta tagliafuoco da chiudere e quale, e i quattro pericoli del giro. Gli stessi pericoli escono in incendi diversi, quindi il giro non fa capire cosa brucerà. Un pericolo segnalato non è mai il punto dell'incendio.
+
+Alcuni oggetti possono essere solo pericoli del giro e non bruciano mai: il cumulo negli imballaggi, perché il naspo finirebbe accanto alle ciabatte in tensione, e la ciabatta della ricarica, perché è vicina alle batterie. Per lo stesso motivo non brucia il quadro della ricarica. Il cartone che può bruciare sta sempre lontano da ciabatte e quadri, più della portata del getto.
 
 I punti sono in [mappa-inneschi.png](mappa-inneschi.png). Posti e combinazioni sono una scelta nostra (N).
 
@@ -71,7 +73,7 @@ Muoversi a ventaglio, partire dalle fiamme più vicine e stare bassi sono istruz
 **Quando il fuoco diventa troppo esteso** estintori e naspo non lo spengono più e l'obiettivo diventa uscire. Per il corso un estintore può comunque rallentare un incendio più grave in attesa di mezzi più potenti (D4): nel gioco conta mettersi in salvo (D3). Non è un fallimento: chi evacua bene supera la prova (D3, A). Se il fuoco diventa troppo esteso durante la partita, cominciare un nuovo getto è un errore non critico (N); dal primo getto si hanno 15 secondi per smettere: usare ancora un estintore o il naspo dopo quei 15 secondi, anche a raffiche brevi, è un **errore critico** (A). Nella scaffalatura, già tutta in fiamme dall'inizio, l'errore critico scatta subito (N: l'Appendice A dice 15 secondi).
 
 ## 1. Ciabatta sovraccarica
-**Dove parte:** sotto uno dei sei banchi con una ciabatta: tre negli imballaggi, banco operativo, spedizioni o ricevimento. **Cosa brucia:** cartone, vicino a una ciabatta sotto tensione.
+**Dove parte:** sotto uno dei sei banchi con una ciabatta: tre negli imballaggi, banco operativo, banco etichette o ricevimento. **Cosa brucia:** cartone, vicino a una ciabatta sotto tensione.
 
 1. Esce fumo dal banco: uno scatolone ha preso fuoco. Il collega è disorientato.
 2. Allarme e chiamata ai soccorsi.
@@ -92,7 +94,7 @@ Muoversi a ventaglio, partire dalle fiamme più vicine e stare bassi sono istruz
 **Se perde tempo:** dopo circa un minuto e mezzo il fuoco passa agli scatoloni vicini, dopo circa quattro minuti è troppo esteso (N, più lento dell'Appendice A per lasciare il tempo di leggere). Usare la polvere senza aver tolto tensione è un errore, non critico: il corso la ammette.
 
 ## 2. Cartone vicino a un'uscita
-**Dove parte:** da un cumulo di cartone e rifiuti accanto a un'uscita: U2, U3, U4 o U5. **Cosa brucia:** solo cartone, nessun impianto elettrico vicino.
+**Dove parte:** da un cumulo di cartone e rifiuti accanto a un'uscita: U2, U3 o U4. **Cosa brucia:** solo cartone, nessun impianto elettrico vicino.
 
 1. Il cumulo brucia e il fumo riempie l'uscita accanto.
 2. Allarme, soccorsi, decisione di intervenire. Non c'è tensione da togliere.
@@ -138,7 +140,7 @@ Se sceglie «Provo a spegnerlo» prende un errore e può cambiare idea. Se usa d
 Il corso ammette sui liquidi l'acqua frazionata o nebulizzata: nel gioco il naspo ha solo il getto pieno. Questo fuoco cresce più in fretta: diventa troppo esteso dopo circa tre minuti (N).
 
 ## 5. Quadro elettrico
-**Dove parte:** da un quadro di zona, ovest o est, dal quadro della ricarica o da quello del montacarichi.
+**Dove parte:** da un quadro di zona, ovest o est, o da quello del montacarichi.
 
 1. Allarme, soccorsi, decisione di intervenire.
 2. **Toglie tensione dal quadro generale**, nel locale servizi. Il quadro che brucia non si tocca (N).
