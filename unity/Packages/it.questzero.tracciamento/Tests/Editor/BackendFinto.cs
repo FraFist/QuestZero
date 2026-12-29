@@ -19,6 +19,8 @@ namespace QuestZero.Tracciamento.Tests
         public bool PrivacyRichiesta;
         /// <summary>Situazione restituita da "pair" (RF-37); null come uno scenario senza situazioni.</summary>
         public string Situazione = "quadro-elettrico";
+        /// <summary>Null = backend che non conosce ancora la guida (prima della 0.12).</summary>
+        public bool? Guidata;
 
         /// <summary>Guasto prima (la richiesta non arriva) o dopo il salvataggio (si perde la risposta).</summary>
         public Func<HttpRisposta?> PrimaDiSalvare = () => null;
@@ -46,7 +48,7 @@ namespace QuestZero.Tracciamento.Tests
             Codici.Remove(codice);
             var token = "token-" + Guid.NewGuid();
             Token[token] = sessione;
-            return new HttpRisposta(200, new JObject
+            var risposta = new JObject
             {
                 ["sessionId"] = sessione,
                 ["sessionToken"] = token,
@@ -60,7 +62,9 @@ namespace QuestZero.Tracciamento.Tests
                 ["lastAttemptNumber"] = Salvati
                     .Where(e => (string)e["sessionId"] == sessione && (string)e["type"] == "scenario.started")
                     .Select(e => (int)e["payload"]["attemptNumber"]).DefaultIfEmpty(0).Max(),
-            }.ToString());
+            };
+            if (Guidata != null) risposta["guided"] = Guidata;
+            return new HttpRisposta(200, risposta.ToString());
         }
 
         HttpRisposta Events(string url, string json, string bearer)

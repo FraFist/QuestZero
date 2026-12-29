@@ -581,7 +581,7 @@ namespace QuestZero.Scenario
             foreach (var t in _termini) Verifica(Conosciuto(t), "stato mai impostato: " + t);
         }
 
-        bool Conosciuto(string stato)
+        internal bool Conosciuto(string stato)
         {
             var i = stato.IndexOf(':');
             if (i < 0) return StatiAutomatici.Contains(stato) || _statiImpostati.Contains(stato);
@@ -617,19 +617,19 @@ namespace QuestZero.Scenario
         }
 
         /// <summary>Un campo scritto male verrebbe ignorato in silenzio: meglio rifiutarlo.</summary>
-        static void SoloCampi(JToken o, params string[] ammessi)
+        internal static void SoloCampi(JToken o, params string[] ammessi)
         {
             foreach (var p in ((JObject)o).Properties())
                 Verifica(ammessi.Contains(p.Name), $"campo sconosciuto \"{p.Name}\" in {o.Path}");
         }
 
-        static IReadOnlyList<string> Elenco(JToken o) =>
+        internal static IReadOnlyList<string> Elenco(JToken o) =>
             o == null || o.Type == JTokenType.Null ? Array.Empty<string>() : o.Select(x => (string)x).ToArray();
 
-        static JToken Campo(JToken o, string nome) =>
+        internal static JToken Campo(JToken o, string nome) =>
             o[nome] ?? throw new ArgumentException($"Scenario: manca \"{nome}\" in {o.Path}");
 
-        static string Testo(JToken o, string nome)
+        internal static string Testo(JToken o, string nome)
         {
             var testo = (string)Campo(o, nome);
             Verifica(!string.IsNullOrWhiteSpace(testo), $"\"{nome}\" vuoto in {o.Path}");

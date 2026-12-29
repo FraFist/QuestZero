@@ -34,6 +34,8 @@ namespace QuestZero.Vr
         InputAction _interrompi, _ricentra;
         IRegistroEventi _registro;
         bool _staIniziando, _schedaAperta;
+        /// <summary>Come comincia la sessione (RF-49).</summary>
+        bool _conGuida;
 
         void Awake()
         {
@@ -95,7 +97,8 @@ namespace QuestZero.Vr
             _registro = new RegistroDiProva();
             if (!await CaricaScenario(PrimoScenario())) return;
             _gestore.ScegliSituazione(null);
-            ScenarioTrovato();
+            _conGuida = false;
+            ScenarioTrovato(provaGuida: true);
         }
 
         async void Verifica(string codice)
@@ -135,6 +138,8 @@ namespace QuestZero.Vr
                 ingresso.CodiceRifiutato("Questa situazione non è su questo visore");
                 return;
             }
+            // Se il backend non conosce la guida Guidata è null: non si offre.
+            _conGuida = client.Sessione.Guidata == true && _gestore.TestiGuida != null;
             var eventi = client.CreaRegistratore(_gestore.Scenario.Versione);
             _registro = eventi;
             if (!client.Sessione.PrivacyRichiesta)
@@ -151,14 +156,23 @@ namespace QuestZero.Vr
                 ("Non accetto", () => ingresso.CodiceRifiutato("Senza accettare non si può iniziare. Parlane con il formatore.")));
         }
 
-        void ScenarioTrovato() => ingresso.MostraMessaggio("Sessione trovata",
-            $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{_gestore.Scenario.AvvioControllo ?? _gestore.Scenario.Apprendimento}\n\n" +
+        /// <param name="provaGuida">Senza codice nessuno ha scelto come si comincia: si può provare anche la guida.</param>
+        void ScenarioTrovato(bool provaGuida = false)
+        {
+            var titolo = _conGuida ? _gestore.TestiGuida.Titolo : "Sessione trovata";
+            var testo = _conGuida ? _gestore.TestiGuida.Introduzione : _gestore.Scenario.AvvioControllo ?? _gestore.Scenario.Apprendimento;
+            (string, Action)? conGuida = null;
+            if (provaGuida && _gestore.TestiGuida != null) conGuida = ("Con la guida", () => Inizia(true));
+            ingresso.MostraMessaggio(titolo, $"<size=130%><b>{_gestore.Scenario.Nome}</b></size>\n{testo}\n\n" + Comandi,
+                ("Inizia", () => Inizia(_conGuida)), conGuida);
+        }
+
+        const string Comandi =
             "<b>Comandi</b>\nLevetta sinistra: cammini\nLevetta destra: ti giri\n" +
             "Pulsante laterale: afferri o usi l'oggetto, tenendolo premuto lo porti con te\n" +
             "Grilletto: spruzzi con l'estintore o il naspo che hai in mano\n" +
             "Telefono: alla cintura, a sinistra. I tasti si toccano con il raggio e il grilletto\n" +
-            "Pulsante menu a sinistra: interrompi",
-            ("Inizia", Inizia));
+            "Pulsante menu a sinistra: interrompi";
 
         // --- Scenario ---
 
@@ -191,11 +205,12 @@ namespace QuestZero.Vr
             // Durante la partita nessun messaggio: le conseguenze si vedono nella scena, i risultati nella scheda finale.
             _gestore.TroppoLontano += () => progressi.Avvisa("Avvicinati all'oggetto per usarlo.");
             _gestore.Finito += MostraRisultato;
+            _gestore.PraticaInterrotta += () => MostraPagina(new[] { ("Partita interrotta", "La partita non era ancora cominciata.") }, 0, true);
             progressi.Collega(_gestore);
             return true;
         }
 
-        async void Inizia()
+        async void Inizia(bool guidata)
         {
             if (_staIniziando) return; // il pulsante resta visibile durante la dissolvenza
             _staIniziando = true;
@@ -205,7 +220,8 @@ namespace QuestZero.Vr
             if (this == null) return;
             _staIniziando = false;
             // Il tempo parte quando si ricomincia a vedere; da qui vale anche il pulsante di interruzione.
-            _gestore.Inizia(_registro);
+            if (guidata) _gestore.IniziaGuidata(_registro);
+            else _gestore.Inizia(_registro);
             await sipario.Apri();
         }
 
@@ -233,17 +249,23 @@ namespace QuestZero.Vr
             await Awaitable.NextFrameAsync(); // gli oggetti appena accesi partono al fotogramma dopo
         }
 
-        void MostraRisultato(Risultato r) => MostraPagina(SchedaFinale.Pagine(r), 0);
+        void MostraRisultato(Risultato r) => MostraPagina(
+            r.Guidata ? SchedaFinale.PagineGuida(r, _gestore.Guida.Aiuti) : SchedaFinale.Pagine(r), 0, r.Guidata);
 
-        void MostraPagina(IReadOnlyList<(string Titolo, string Testo)> pagine, int n)
+        void MostraPagina(IReadOnlyList<(string Titolo, string Testo)> pagine, int n, bool guidata)
         {
             var testo = pagine[n].Testo;
             if (n == 0 && ClientQuestZero.Istanza.ServeNuovoCodice)
                 testo += "\n\nPer inviare i risultati serve un nuovo codice dal formatore.";
             var voci = new List<(string, Action)>();
-            if (n > 0) voci.Add(("Indietro", () => MostraPagina(pagine, n - 1)));
-            if (n < pagine.Count - 1) voci.Add(("Avanti", () => MostraPagina(pagine, n + 1)));
-            voci.Add(("Ripeti", Inizia));
+            if (n > 0) voci.Add(("Indietro", () => MostraPagina(pagine, n - 1, guidata)));
+            if (n < pagine.Count - 1) voci.Add(("Avanti", () => MostraPagina(pagine, n + 1, guidata)));
+            if (guidata)
+            {
+                voci.Add(("<b>Prova da solo</b>", () => Inizia(false)));
+                voci.Add(("Ripeti con la guida", () => Inizia(true)));
+            }
+            else voci.Add(("Ripeti", () => Inizia(false)));
             voci.Add(("Nuovo codice", NuovoCodice));
             pannello.Mostra(pagine[n].Titolo, testo, voci.ToArray());
             // Solo la prima volta: sfogliando, la scheda resta dov'è.
