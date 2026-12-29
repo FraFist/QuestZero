@@ -70,7 +70,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 L'elenco completo degli effetti è in [conseguenze.md](conseguenze.md).
 
 ## Effetti (li prepara chi fa fuoco e fumo)
-Fuoco piccolo, medio ed esteso; braci; fumo che scende dal soffitto e fumo che riempie un'uscita; getto diverso per polvere, CO2, schiuma e acqua; scintille del quadro; schizzi di solvente. Niente luci che lampeggiano più di 3 volte al secondo (RNF-17).
+Fuoco piccolo, medio ed esteso; braci; nuvola di polvere che si dirada ([regole](conseguenze.md#che-cosa-fa-ogni-mezzo-sul-fuoco)); fumo che scende dal soffitto e fumo che riempie un'uscita; getto diverso per polvere, CO2, schiuma e acqua; scintille del quadro; schizzi di solvente. Niente luci che lampeggiano più di 3 volte al secondo (RNF-17).
 
 ## Dove va ogni cosa
 A ogni partita brucia un punto diverso. Per questo **tutti gli oggetti che possono bruciare sono sempre in scena** e prima dell'incendio sono uguali tra loro: nessuna ciabatta fuma o ha un aspetto diverso, tranne quella del giro di controllo. Accanto a ogni ciabatta ci sono sempre scatoloni. Una ciabatta normale, che non brucia, può stare anche negli uffici del soppalco.
