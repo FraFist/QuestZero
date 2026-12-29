@@ -200,7 +200,7 @@ def serranda():
     pr = [(.000, -.0745), (-.012, -.066), (-.020, -.045), (-.022, 0), (-.020, .045), (-.012, .066), (0, .0745), (.007, .0745), (-.003, .062), (-.011, .043), (-.013, 0), (-.011, -.043), (-.003, -.062), (.007, -.0745)]
     a.add("Lamella", spazza(pr, [(-2.19, 0, .11), (2.19, 0, .11)], su=(0, 0, 1)), zinc, .45)
     a.nodo("Barra_Finale", (0, 0, .11)); a.add("Barra_Finale", box((4.38, .050, .070), (0, 0, .045), .004, 2), zinc, .45); a.add("Barra_Finale", box((4.36, .034, .014), (0, 0, .006), .004, 2), m["nero"], .35)
-    a.add("Guida_Destra", box((.20, .003, .26), (2.41, -.060, 1.62), .0008, 1), Mat("adesivo", "#ffffff", 0, .4, var=.01, sporco=.1, decal=[dict(file="porta_chiusa", pos=(2.41, 0, 1.62), dim=(.20, .26), ruvido=.4)]), 1.2)
+    ad = Mat("adesivo", "#ffffff", 0, .4, var=.01, sporco=.1); q = box((.20, .0016, .26), (2.41, -.060, 1.62), 0); a.add("Guida_Destra", q, ad, 3.0); etichetta_uv(a.nodi["Guida_Destra"]["pezzi"][-1], ad, "porta_chiusa", .20, .26)
     a.nodo("Comando", (2.40, -.09, 1.25)); a.add("Comando", box((.12, .065, .20), (2.40, -.09, 1.25), .008, 3), Mat("giallo_scatola", "#d9a400", 0, .45, sporco=.4))
     a.add("Comando", tornio([(.030, 0), (.030, .004), (.026, .006), (0, .006)], (2.40, -.1225, 1.25), "-y", 28), m["nero"])
     a.nodo("Tasto", (2.40, -.137, 1.25), "Comando"); a.add("Tasto", tornio([(0, 0), (.021, 0), (.021, .012), (.018, .015), (0, .0155)], (2.40, -.1275, 1.25), "-y", 28), ral("tasto", "#a3170f", ruvido=.35))
