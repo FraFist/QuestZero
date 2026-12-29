@@ -169,7 +169,7 @@ Vengono da `varianti[].punti` di `incendio-magazzino.regia.json`. La scena mette
 
 ## Cosa segnala la scena al motore
 - **Passi completati dalla scena:** i quattro `segnalare-…`, `dare-allarme`, `togliere-tensione`, `raggiungere-estintore` (preso un mezzo qualsiasi), `preparare-mezzo`, `verificare-spegnimento` (3 secondi vicino al punto spento), `assistere-collega` (vedi sotto), `chiudere-porte`, `raggiungere-uscita`.
-- **Errori della scena:** `via-di-fuga-non-garantita` (fiamme tra chi eroga e tutte le uscite libere), `getto-su-persona`, `montacarichi-usato`, `rientro-prima-cessato-allarme`.
+- **Errori della scena:** `via-di-fuga-non-garantita` (mentre si spruzza, le fiamme stanno per 2 secondi sul percorso a piedi verso l'uscita libera più vicina, esclusa `uscitaInvasa`), `getto-su-persona`, `montacarichi-usato`, `rientro-prima-cessato-allarme`.
 - **Zone:** `zona-fumo-denso`, `uscita-invasa-dal-fumo`.
 - **Quando il collega è in salvo** (`assistere-collega`): si guarda `punti` della variante.
   - Se c'è `porta` e il collega parte dalla stessa parte del fuoco rispetto a quella porta (oggi solo `banco-1` e `banco-2`): quando, calmato, passa la porta con chi gioca, oppure quando arriva con lui a un'uscita sicura.

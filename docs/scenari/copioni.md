@@ -58,7 +58,7 @@ I quattro pericoli cambiano posto a ogni partita e non sono mai nel punto in cui
 | Allarme | Preme il pulsante rosso più vicino: parte la sirena e viene avvisato il gestore dell'emergenza | Errore, e il tentativo **non è superato**: l'allarme viene prima di tutto | D3; non superato: N (per A è grave, non critico) |
 | Soccorsi | Con il telefono chiama il 115 o il 112 e sceglie cosa dire: indirizzo e telefono, tipo di emergenza, persone, reparto, estensione, materiali | Chiamata incompleta o imprecisa: un errore solo per tutta la telefonata. Mai fatta: errore | D3 (il corso cita solo il 115); 112 e un errore solo: N |
 | Decisione | Guarda il fuoco e sceglie se intervenire o evacuare | Voler intervenire su un fuoco troppo esteso: errore | D3 |
-| Spegnimento | Prende il mezzo, toglie la spina o apre la valvola, tiene l'uscita alle spalle, mira alla base muovendosi a ventaglio | Getto sulle fiamme o sul fumo: errore. Fiamme tra sé e l'uscita: **errore critico** | D3, D4; critico: A |
+| Spegnimento | Prende il mezzo, toglie la spina o apre la valvola, tiene l'uscita alle spalle, mira alla base muovendosi a ventaglio | Getto sulle fiamme o sul fumo: errore. Fiamme tra sé e l'uscita libera più vicina per 2 secondi mentre spruzza: **errore critico** | D3, D4; critico: A; 2 secondi: N |
 | Verifica | Resta a guardare 3 secondi (A) che non ci siano braci | Errore se va via subito | D4 |
 | Collega | Lo calma e lo porta con sé | Metterlo nel panico: errore. Uscire senza di lui: **errore critico** | D3; critico: N |
 | Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | La chiude quando sono passati tutti e due | Errore se la lascia aperta | D3 |

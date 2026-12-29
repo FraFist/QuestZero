@@ -91,6 +91,11 @@ for sid,s in r['situazioni'].items():
                 for u,q in usc.items():
                     if u!=p.get('uscitaInvasa'): fuga|=set(np.flatnonzero(np.isfinite(da(mappa(F<lim[0]-.05),q)))) and {u}
                 assert fuga
+                # Serve un posto da cui spruzzare senza fiamme sul percorso verso l'uscita libera piu' vicina.
+                lib=[q for u,q in usc.items() if u!=p.get('uscitaInvasa')]
+                A=np.min([da(aperta,q) for q in lib],0);B=np.min([da(piccolo,q) for q in lib],0)
+                sicuri=sum(B[z[2]]<=A[aperta[0][int((z[1]+OY)*S),int((z[0]+OX)*S)]]+.3 for z in cand)
+                assert sicuri>=max(3,.15*len(cand)),('quasi nessun posto con la via di fuga libera',sicuri,len(cand))
                 cella_ok=np.array([z[2] for z in cand])
                 dist=lambda q:da(piccolo,q)[cella_ok].min()
                 pe=p['estintori'];assert pe!=p['estintoreCoperto'],'estintore indicato coperto'
