@@ -182,7 +182,7 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 | Dare l'allarme | Il vetrino è premuto a fondo | passo `dare-allarme` |
 | Telefonare | Composto 115 o 112 e tasto verde. Con un altro numero si sente «numero inesistente» e si ricompone: non è un errore | nessuna |
 | Dire una frase | Si tocca la frase sullo schermo: chi gioca la dice a voce e la frase resta segnata come detta. L'operatore risponde solo «Sì» o «Va bene». Dopo 6 secondi di silenzio può chiedere «Mi dica altro» | scelta `informazioni-chiamata`, opzione toccata |
-| Riagganciare | Tasto rosso, quando si vuole. Con tutte e sei le frasi dette l'operatore saluta e la chiamata si chiude da sola. Se chi gioca esce con la linea ancora aperta, la linea cade | `Conferma("informazioni-chiamata")` in tutti e tre i casi. All'uscita va chiamata **prima** di `raggiungere-uscita`, altrimenti risulta che i soccorsi non sono stati chiamati |
+| Riagganciare | Tasto rosso, quando si vuole. Con tutte e sei le frasi dette l'operatore saluta e la chiamata si chiude da sola. Se chi gioca esce con la linea ancora aperta, la linea cade | `Conferma("informazioni-chiamata")` quando si riaggancia o la chiamata si chiude. All'uscita con la linea aperta non serve nulla: ci pensa il motore (sei frasi nessun errore, da una a cinque `chiamata-incompleta`, nessuna `soccorsi-non-chiamati`) |
 | Togliere la corrente | La leva dell'interruttore è abbassata | passo `togliere-tensione` |
 | Prendere il mezzo | Estintore staccato dal supporto, o lancia del naspo in mano | passo `raggiungere-estintore`. Nessun errore se poi si rimette giù |
 | Preparare il mezzo | Spina tolta, oppure valvola aperta e tubo srotolato | passo `preparare-mezzo` |
