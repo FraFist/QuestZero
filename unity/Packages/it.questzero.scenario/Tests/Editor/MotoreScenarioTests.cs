@@ -505,7 +505,7 @@ namespace QuestZero.Scenario.Tests
         public void RF8_IPuntiNonCambianoLEsito()
         {
             var senzaPunti = DefinizioneScenario.Leggi(Catalogo,
-                System.Text.RegularExpressions.Regex.Replace(Regia, "\"punti\": \\d+", "\"punti\": 0"));
+                System.Text.RegularExpressions.Regex.Replace(Regia, "\"punti\":\\s*\\d+", "\"punti\": 0"));
             foreach (var s in Sbagli)
             {
                 Nuovo((string)s[0]);
@@ -591,17 +591,22 @@ namespace QuestZero.Scenario.Tests
         [Test]
         public void RF37_LaVarianteCambiaAOgniTentativoELaSituazioneSconosciutaSiRiconosce()
         {
-            var s = _scenario.TrovaSituazione("ciabatta-imballaggi");
-            var caso = new Random(1);
-            string prima = null;
-            var viste = new HashSet<string>();
-            for (var i = 0; i < 50; i++)
+            foreach (var s in _scenario.Situazioni)
             {
-                var v = s.Estrai(caso, prima);
-                Assert.AreNotEqual(prima, v.Id);
-                viste.Add(prima = v.Id);
+                var caso = new Random(1);
+                string prima = null;
+                var viste = new HashSet<string>();
+                for (var i = 0; i < 60 * s.Varianti.Count; i++)
+                {
+                    var v = s.Estrai(caso, prima);
+                    Assert.AreNotEqual(prima, v.Id, s.Id);
+                    viste.Add(prima = v.Id);
+                }
+                Assert.AreEqual(s.Varianti.Count, viste.Count, s.Id + ": escono tutte le varianti");
+                Assert.IsNotNull(s.Estrai(caso, "variante-di-una-versione-vecchia"));
+                var inneschi = s.Varianti.Select(v => v.Punti["innesco"]).Distinct().Count();
+                Assert.Greater(inneschi, 1, s.Id + ": deve bruciare un oggetto diverso");
             }
-            Assert.AreEqual(s.Varianti.Count, viste.Count);
             Assert.AreSame(_scenario.Situazioni[0], _scenario.TrovaSituazione(null));
             Assert.IsNull(_scenario.TrovaSituazione("inesistente"));
         }
@@ -609,22 +614,24 @@ namespace QuestZero.Scenario.Tests
         [Test]
         public void RNF14_UnoScenarioIncoerenteVieneRifiutatoSubito()
         {
+            // Senza spazi: il test non dipende da come è impaginato il file.
+            var compatta = JObject.Parse(Regia).ToString(Newtonsoft.Json.Formatting.None);
             foreach (var (vecchio, nuovo) in new[]
                      {
-                         ("\"scenarioId\": \"incendio-magazzino\"", "\"scenarioId\": \"altro\""),
-                         ("\"errore\": \"getto-non-alla-base\"", "\"errore\": \"inesistente\""),
-                         ("\"seSaltato\": \"allarme-non-dato\"", "\"seSaltato\": \"inesistente\""),
-                         ("\"completa\": \"spegnere-incendio\"", "\"completa\": \"inesistente\""),
-                         ("\"percorso\": \"evacuazione\"", "\"percorso\": \"inesistente\""),
-                         ("\"togli\": [\"tensione\"]", "\"togle\": [\"tensione\"]"),
+                         ("\"scenarioId\":\"incendio-magazzino\"", "\"scenarioId\":\"altro\""),
+                         ("\"errore\":\"getto-non-alla-base\"", "\"errore\":\"inesistente\""),
+                         ("\"seSaltato\":\"allarme-non-dato\"", "\"seSaltato\":\"inesistente\""),
+                         ("\"completa\":\"spegnere-incendio\"", "\"completa\":\"inesistente\""),
+                         ("\"percorso\":\"evacuazione\"", "\"percorso\":\"inesistente\""),
+                         ("\"togli\":[\"tensione\"]", "\"togle\":[\"tensione\"]"),
                          ("fatto:preparare-mezzo", "fatto:inesistente"),
                          ("\"getto-attivo\"]", "\"getto-ativo\"]"),
-                         ("\"fumo\": {", "\"altro\": {"),
-                         ("\"opzione\": \"polvere\"", "\"opzione\": \"sabbia\""),
+                         ("\"fumo\":{", "\"altro\":{"),
+                         ("\"opzione\":\"polvere\"", "\"opzione\":\"sabbia\""),
                      })
             {
-                var rovinata = Regia.Replace(vecchio, nuovo);
-                Assert.IsTrue(rovinata != Regia, vecchio);
+                var rovinata = compatta.Replace(vecchio, nuovo);
+                Assert.IsTrue(rovinata != compatta, vecchio);
                 Assert.Throws<ArgumentException>(() => DefinizioneScenario.Leggi(Catalogo, rovinata), vecchio);
             }
         }
