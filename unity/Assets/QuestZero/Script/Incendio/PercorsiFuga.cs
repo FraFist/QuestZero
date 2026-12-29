@@ -25,10 +25,10 @@ namespace QuestZero.Vr
             var esclusi = new List<NavMeshBuildMarkup>();
             foreach (var a in apribili)
                 if (a != null) esclusi.Add(new NavMeshBuildMarkup { root = a, ignoreFromBuild = true });
-            // Ciò che si impugna non è un muro; scatole e rifiuti sì, finché non si spostano.
-            foreach (var p in FindObjectsByType<PresaVicina>(FindObjectsSortMode.None))
-                if (p.GetComponent<PezzoMobile>() == null)
-                    esclusi.Add(new NavMeshBuildMarkup { root = p.transform, ignoreFromBuild = true });
+            // Ciò che si prende in mano non è un muro: la mappa si calcola una volta, e una scatola davanti a una porta
+            // la chiuderebbe anche dopo averla spostata.
+            foreach (var p in FindObjectsByType<PresaVicina>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                esclusi.Add(new NavMeshBuildMarkup { root = p.transform, ignoreFromBuild = true });
             if (Giocatore.Attuale != null)
                 esclusi.Add(new NavMeshBuildMarkup { root = Giocatore.Attuale.transform, ignoreFromBuild = true });
 

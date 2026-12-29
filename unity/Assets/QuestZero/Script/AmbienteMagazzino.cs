@@ -95,6 +95,9 @@ namespace QuestZero.Vr
 
         Vector3 Piedi => Giocatore.Attuale.Testa.position - Vector3.up * _origine.CameraInOriginSpaceHeight;
 
+        public bool CabinaInViaggio => _stato == Stato.Viaggio;
+        public bool CabinaPorteInMoto => _stato == Stato.Apertura || _stato == Stato.Chiusura || _stato == Stato.Blocco && _viaggio < 1.1f;
+
         void Awake()
         {
             _origine = Giocatore.Attuale.GetComponent<XROrigin>();

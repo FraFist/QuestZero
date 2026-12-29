@@ -21,8 +21,8 @@ namespace QuestZero.Vr.Tests
             public sealed class Pc : System.IDisposable
             {
                 readonly Partita _q;
-                readonly Keyboard _tasti = InputSystem.AddDevice<Keyboard>();
-                readonly Mouse _mouse = InputSystem.AddDevice<Mouse>();
+                readonly Keyboard _tasti;
+                readonly Mouse _mouse;
                 readonly InputSettings.EditorInputBehaviorInPlayMode _prima = InputSystem.settings.editorInputBehaviorInPlayMode;
                 readonly InputSettings.BackgroundBehavior _sfondo = InputSystem.settings.backgroundBehavior;
                 readonly ComandiPc _pc;
@@ -32,6 +32,11 @@ namespace QuestZero.Vr.Tests
                     _q = q;
                     InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                     InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                    // Dopo le impostazioni: senza finestra in primo piano nascerebbero spenti.
+                    _tasti = InputSystem.AddDevice<Keyboard>();
+                    _mouse = InputSystem.AddDevice<Mouse>();
+                    InputSystem.EnableDevice(_tasti);
+                    InputSystem.EnableDevice(_mouse);
                     _tasti.MakeCurrent();
                     _mouse.MakeCurrent();
                     _pc = Giocatore.Attuale.gameObject.AddComponent<ComandiPc>();
@@ -106,7 +111,13 @@ namespace QuestZero.Vr.Tests
                 public IEnumerator Codice(string codice)
                 {
                     yield return new WaitForSeconds(1.5f);
-                    yield return SulPannello("Entra in una sessione");
+                    for (var i = 0; i < 4 && !Testi().Contains("Inserisci il codice"); i++)
+                    {
+                        // Appena partiti, il primo clic finto a volte va perso.
+                        yield return SulPannello("Entra in una sessione");
+                        yield return new WaitForSeconds(0.3f);
+                        Debug.Log($"Codice: clic {i + 1}, mouse giusto {Mouse.current == _mouse} acceso {_mouse.enabled}, tastiera giusta {Keyboard.current == _tasti} accesa {_tasti.enabled}, in primo piano {Application.isFocused}, cursore {Cursor.lockState}");
+                    }
                     yield return Attendi(() => Testi().Contains("Inserisci il codice"));
                     yield return Tasto(Key.Digit7);
                     yield return Tasto(Key.Backspace);
