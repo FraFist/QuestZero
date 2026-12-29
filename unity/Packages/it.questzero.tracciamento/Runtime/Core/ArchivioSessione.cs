@@ -36,6 +36,7 @@ namespace QuestZero.Tracciamento
             public string Token;
             public string ScenarioId;
             public string SituationId;
+            public bool? Guidata;
             public bool PrivacyRichiesta;
             public string VersioneInformativa;
             public string InformativaAccettata;
@@ -51,6 +52,7 @@ namespace QuestZero.Tracciamento
                 ["sessionToken"] = Token,
                 ["scenarioId"] = ScenarioId,
                 ["situationId"] = SituationId,
+                ["guided"] = Guidata,
                 ["privacyRequired"] = PrivacyRichiesta,
                 ["privacyNoticeVersion"] = VersioneInformativa,
                 ["informativaAccettata"] = InformativaAccettata,
@@ -72,6 +74,7 @@ namespace QuestZero.Tracciamento
                     Token = Json.Testo(o, "sessionToken"),
                     ScenarioId = Json.Testo(o, "scenarioId"),
                     SituationId = Json.Testo(o, "situationId"),
+                    Guidata = Json.VeroOFalso(o, "guided"),
                     PrivacyRichiesta = Json.Vero(o, "privacyRequired"),
                     VersioneInformativa = Json.Testo(o, "privacyNoticeVersion"),
                     InformativaAccettata = Json.Testo(o, "informativaAccettata"),
@@ -97,6 +100,12 @@ namespace QuestZero.Tracciamento
 
         /// <summary>Situazione da caricare, scelta dal formatore o estratta per "Casuale" (RF-37); null se nessuna.</summary>
         public string SituationId => _stato.SituationId;
+
+        /// <summary>
+        /// Come comincia la sessione (RF-49): true con la guida, false da soli. Null se il backend non conosce la guida:
+        /// allora non va offerta, perché ne rifiuterebbe gli eventi.
+        /// </summary>
+        public bool? Guidata => _stato.Guidata;
 
         /// <summary>True se va mostrata l'informativa prima di iniziare (RNF-18).</summary>
         public bool PrivacyRichiesta => _stato.PrivacyRichiesta;
@@ -151,6 +160,7 @@ namespace QuestZero.Tracciamento
                     s.Token = r.SessionToken;
                     s.ScenarioId = r.ScenarioId;
                     s.SituationId = r.SituationId;
+                    s.Guidata = r.Guidata;
                     s.UltimoSeq = Math.Max(Math.Max(s.UltimoSeq, _ultimoSeq), r.UltimoSeq);
                     s.Tentativi = Math.Max(s.Tentativi, r.UltimoTentativo);
                     s.VersioneInformativa = r.VersioneInformativa;

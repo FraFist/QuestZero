@@ -13,6 +13,8 @@ namespace QuestZero.Vr
     {
         [SerializeField] TextAsset catalogo;
         [SerializeField] TextAsset regia;
+        [Tooltip("Cartelli della modalità guidata; vuoto = questo scenario non la offre")]
+        [SerializeField] TextAsset guida;
         [Tooltip("Tutto ciò che si vede e si sente: resta spento finché il partecipante non entra.")]
         [SerializeField] GameObject ambiente;
         [SerializeField] Transform partenza;
@@ -44,6 +46,12 @@ namespace QuestZero.Vr
         public event Action<string> PercorsoCambiato;
         public event Action<string> Messaggio;
         public event Action<Risultato> Finito;
+        /// <summary>Cartello, grado di aiuto o pratica cambiati: vedi Cartello, Guida e Pratica.</summary>
+        public event Action GuidaCambiata;
+        /// <summary>«Fallo per me» su questo cartello: il motore ha già finito, la scena mette a posto oggetti e persone.</summary>
+        public event Action<Cartello> FattoPerMe;
+        /// <summary>Interrotto durante la pratica, cioè prima che il tentativo cominciasse.</summary>
+        public event Action PraticaInterrotta;
         /// <summary>Oggetto usato da troppo lontano: non conta come scelta né come errore.</summary>
         public event Action TroppoLontano;
 
@@ -51,6 +59,21 @@ namespace QuestZero.Vr
 
         /// <summary>Solo per prove e foto: gioca questa variante invece di estrarla.</summary>
         public static string VarianteDiProva;
+
+        // --- Modalità guidata (docs/scenari/guida.md) ---
+
+        /// <summary>Null se lo scenario non la offre.</summary>
+        public DefinizioneGuida TestiGuida { get; private set; }
+        /// <summary>Guida del tentativo in corso o appena finito; null nella partita normale.</summary>
+        public Guida Guida { get; private set; }
+        /// <summary>Prova dei comandi prima del tentativo; null quando non è in corso.</summary>
+        public Pratica Pratica { get; private set; }
+        /// <summary>L'unico cartello da mostrare adesso, pratica compresa; null = nessuno.</summary>
+        public Cartello Cartello => Pratica != null ? Pratica.Cartello : InCorso ? Guida?.Cartello : null;
+        /// <summary>La scena dice se si sta già facendo la cosa giusta: intanto gli aiuti non crescono.</summary>
+        public Func<bool> StaProcedendo { get; set; }
+
+        IRegistroEventi _registroGuidata;
 
         readonly System.Collections.Generic.HashSet<string> _commessi = new System.Collections.Generic.HashSet<string>();
 
@@ -60,13 +83,16 @@ namespace QuestZero.Vr
         void Awake()
         {
             Scenario = DefinizioneScenario.Leggi(catalogo.text, regia.text);
+            if (guida != null) TestiGuida = DefinizioneGuida.Leggi(guida.text, Scenario);
             Situazione = Scenario.TrovaSituazione(null);
             MostraAmbiente(false);
         }
 
         void Update()
         {
-            if (InCorso) Motore.Avanza(Time.deltaTime);
+            if (!InCorso) return;
+            Motore.Avanza(Time.deltaTime);
+            Guida?.Avanza(Time.deltaTime, StaProcedendo != null && StaProcedendo());
         }
 
         public void MostraAmbiente(bool visibile) => ambiente.SetActive(visibile);
@@ -82,6 +108,50 @@ namespace QuestZero.Vr
 
         public void Inizia(IRegistroEventi registro)
         {
+            Pratica = null;
+            Avvia(registro, null);
+        }
+
+        /// <summary>Partita con la guida: prima la pratica, poi il tentativo.</summary>
+        public void IniziaGuidata(IRegistroEventi registro)
+        {
+            if (TestiGuida == null) throw new InvalidOperationException("Questo scenario non ha la guida");
+            _registroGuidata = registro;
+            Guida = null;
+            Pratica = new Pratica(TestiGuida);
+            GuidaCambiata?.Invoke();
+            DopoLaPratica();
+        }
+
+        /// <summary>Il gesto di un cartello è riuscito; il passo può non essere ancora finito (es. "tocca-spalla").</summary>
+        public void CartelloFatto(string id)
+        {
+            if (Pratica == null)
+            {
+                if (InCorso) Guida?.Fatto(id);
+                return;
+            }
+            if (!Pratica.Fatto(id)) return;
+            GuidaCambiata?.Invoke();
+            DopoLaPratica();
+        }
+
+        /// <summary>Pulsante «Salta» della pratica.</summary>
+        public void SaltaPratica()
+        {
+            Pratica?.Salta();
+            DopoLaPratica();
+        }
+
+        void DopoLaPratica()
+        {
+            if (Pratica == null || !Pratica.Finita) return;
+            Pratica = null;
+            Avvia(_registroGuidata, TestiGuida);
+        }
+
+        void Avvia(IRegistroEventi registro, DefinizioneGuida testi)
+        {
             // Ricordata sul visore: anche dopo un riavvio non brucia due volte di fila lo stesso oggetto (RF-37).
             var ricordo = $"variante/{Scenario.Id}/{Situazione.Id}";
             var variante = Situazione.Estrai(_caso, PlayerPrefs.GetString(ricordo, null));
@@ -94,8 +164,9 @@ namespace QuestZero.Vr
                 PlayerPrefs.Save();
             }
             var m = new MotoreScenario(Scenario, registro, () => (long)(Time.realtimeSinceStartupAsDouble * 1000),
-                Situazione, variante);
+                Situazione, variante, testi);
             Motore = m;
+            Guida = null;
             m.ObiettivoCompletato += o => { ObiettivoCompletato?.Invoke(o.Id); PassoFatto?.Invoke(o); Cambiato?.Invoke(); };
             m.SceltaFatta += (s, o) => { SceltaFatta?.Invoke(s.Id, o); Cambiato?.Invoke(); };
             m.ErroreCommesso += e => { _commessi.Add(e.Codice); ErroreCommesso?.Invoke(e); Cambiato?.Invoke(); };
@@ -104,8 +175,15 @@ namespace QuestZero.Vr
             m.FaseCambiata += f => { FaseCambiata?.Invoke(f); Cambiato?.Invoke(); };
             m.Messaggio += t => Messaggio?.Invoke(t);
             m.Finito += r => { Cambiato?.Invoke(); Finito?.Invoke(r); };
+            if (testi != null)
+            {
+                Guida = new Guida(testi, m);
+                Guida.Cambiato += () => GuidaCambiata?.Invoke();
+                Guida.FattoPerMe += c => FattoPerMe?.Invoke(c);
+            }
             m.Inizia();
             Iniziato?.Invoke();
+            Guida?.Aggiorna();
             Cambiato?.Invoke();
         }
 
@@ -148,6 +226,10 @@ namespace QuestZero.Vr
         public void Interrompi()
         {
             if (InCorso) Motore.Interrompi();
+            if (Pratica == null) return;
+            Pratica = null;
+            GuidaCambiata?.Invoke();
+            PraticaInterrotta?.Invoke();
         }
 
         // --- Fuoco ed estintori ---

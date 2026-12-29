@@ -14,7 +14,10 @@ namespace QuestZero.Scenario.Tests
     {
         public readonly List<string> Eventi = new List<string>();
 
-        public void ScenarioIniziato(string variantId = null) => Eventi.Add("inizio " + variantId);
+        public void ScenarioIniziato(string variantId = null, bool guidato = false) =>
+            Eventi.Add("inizio " + variantId + (guidato ? " guidato" : ""));
+        public void AiutoDato(string passo, string tipo, int totali, string codice = null) =>
+            Eventi.Add($"aiuto {passo} {tipo} {codice ?? "-"} {totali}");
         public void ObiettivoCompletato(string id, int n, int totali, int punti, int puntiTotali)
         {
             Assert.LessOrEqual(n, totali, id);
@@ -25,10 +28,10 @@ namespace QuestZero.Scenario.Tests
         public void ErroreCommesso(string codice, int totali, string scelta = null, bool critico = false) =>
             Eventi.Add($"errore {codice} {scelta ?? "-"} {totali}{(critico ? " critico" : "")}");
         public void DistanzaViolata(string zona, int totali, bool critico = false) => Eventi.Add($"zona {zona} {totali}");
-        public void ScenarioCompletato(Indicatori i, bool superato, int punti, int livello, int n, int totali) =>
-            Eventi.Add($"fine {(superato ? "superato" : "non superato")} {Testo(i)} livello={livello} {n}/{totali}");
-        public void ScenarioInterrotto(Indicatori i, int punti, int livello, int n, int totali) =>
-            Eventi.Add($"interrotto {Testo(i)} livello={livello} {n}/{totali}");
+        public void ScenarioCompletato(Indicatori i, bool superato, int punti, int livello, int n, int totali, int? aiuti = null) =>
+            Eventi.Add($"fine {(aiuti != null ? "guidato aiuti=" + aiuti : superato ? "superato" : "non superato")} {Testo(i)} livello={livello} {n}/{totali}");
+        public void ScenarioInterrotto(Indicatori i, int punti, int livello, int n, int totali, int? aiuti = null) =>
+            Eventi.Add($"interrotto {Testo(i)} livello={livello} {n}/{totali}{(aiuti != null ? " aiuti=" + aiuti : "")}");
 
         static string Testo(Indicatori i) =>
             $"errori={i.Errori} critici={i.ErroriCritici} ms={i.TempoMs} sequenza={(i.SequenzaRispettata ? "si" : "no")}";
