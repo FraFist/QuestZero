@@ -14,7 +14,7 @@ Provati riaprendo gli FBX in Blender. **Mai aperti in Unity**: la prima cosa da 
 
 - **Importazione**: Rig = Humanoid, «Create From This Model»; la posa del file è già a T. Lasciare acceso «Import BlendShapes». Scala 1.
 - **Materiale**: uno solo, URP/Lit. `_Colore` in Base Map (sRGB); `_Normali` come Normal map; `_Maschera` in Metallic Map e Occlusion Map con **sRGB spento** (rosso metallo, verde occlusione, alfa lucidità), Smoothness 1.
-- **Dettaglio**: LODGroup con `<Nome>_LOD0`, `_LOD1`, `_LOD2` (circa 11.000–12.500, 4.300–4.800 e 1.600–1.750 triangoli). Soglie consigliate 35 %, 12 %, 1 %. Sul visore, per gli altri già fuori basta partire da LOD1.
+- **Dettaglio**: LODGroup con `<Nome>_LOD0`, `_LOD1`, `_LOD2` (circa 11.600–12.500, 4.300–4.800 e 1.550–1.900 triangoli). Soglie consigliate 35 %, 12 %, 1 %. Sul visore, per gli altri già fuori basta partire da LOD1.
 - **Texture**: 2048; per il visore Max Size 1024 in ASTC 6x6 per tutti tranne Conti e il caposquadra.
 - **Espressioni** (blend shape su LOD0 e LOD1, 0–100): `Occhi_Chiusi` (battito: 0,12 s ogni 3–5 s), `Paura` (circa 60 per Conti durante l'incendio), `Parla` (muoverla tra 0 e 60 quando c'è la voce).
 
