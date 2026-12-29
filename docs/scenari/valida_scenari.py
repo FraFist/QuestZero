@@ -8,14 +8,14 @@ F=re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
 for i in [*O,*E,*C,*S,*[z['id'] for z in c['zones']],*[o for x in C.values() for o in x]]: assert F.match(i),i
 assert list(r['obiettivi'])==O and list(S)==list(r['situazioni']) and {z['id'] for z in c['zones']}==set(r['zone'])
 assert set(C)==set(r['scelte']) and set(r['errori'])<=set(E)
-liberi={'tensione','giro-valutato','getto-attivo','fuoco-generalizzato','fuoco-spento','fuoco-esteso','fuoco-acceso'}
+liberi={'tensione','giro-valutato','getto-attivo','getto-vicino','fuoco-generalizzato','fuoco-spento','fuoco-esteso','fuoco-acceso'}
 def se(x,sid=None):
     for s in x:
         s=s.lstrip('!')
         if ':' in s:
             k,i=s.split(':');assert i in {'fatto':O,'situazione':S,'percorso':['controllo','intervento','evacuazione']}[k],s
         else: assert s in liberi,s
-usati={r['erroreSequenza'],'chiamata-incompleta','via-di-fuga-non-garantita','montacarichi-usato','rientro-prima-cessato-allarme','liquido-proiettato','getto-su-persona'}
+usati={r['erroreSequenza'],'chiamata-incompleta','via-di-fuga-non-garantita','montacarichi-usato','rientro-prima-cessato-allarme','getto-su-persona'}
 for k,o in r['obiettivi'].items():
     assert set(o['dopo'])<=set(O)
     if o['seSaltato']: usati.add(o['seSaltato'])

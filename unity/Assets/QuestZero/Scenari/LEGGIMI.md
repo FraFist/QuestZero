@@ -11,4 +11,6 @@ Per aggiungere uno scenario sul visore, oltre ai due file:
 2. Mettere fra gli oggetti principali un `GestoreScenario` con i due file, la partenza e l'oggetto `Ambiente`, che contiene tutto ciò che si vede.
 3. Aggiungere la scena all'elenco della build, dopo `Attesa`.
 
-**I contenuti di sicurezza di `incendio-magazzino` sono segnaposto**: vanno sostituiti con quelli dell'esperto (D2). Lo stesso vale per `informativa.txt`.
+I cinque incendi di `incendio-magazzino` sono raccontati passo per passo in `docs/scenari/copioni.md`, con le fonti; gli oggetti che servono sono in `docs/scenari/oggetti.md`. Dopo ogni modifica ai due JSON: `python docs/scenari/valida_scenari.py unity/Assets/QuestZero/Scenari`.
+
+**I contenuti vengono dalla dispensa dell'ente, ma il docente non li ha ancora rivisti** (D2). `informativa.txt` è ancora segnaposto.
