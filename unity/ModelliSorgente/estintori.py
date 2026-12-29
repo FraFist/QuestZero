@@ -5,7 +5,7 @@ from qz import *
 TIPI = {
     "polvere": dict(R=.080, H=.385, cupola=.046, etichetta="et_polvere", manometro=True, z_et=.249),
     "schiuma": dict(R=.080, H=.420, cupola=.046, etichetta="et_schiuma", manometro=True, z_et=.262),
-    "co2": dict(R=.070, H=.500, cupola=.062, etichetta="et_co2", manometro=False, z_et=.352),
+    "co2": dict(R=.070, H=.500, cupola=.062, etichetta="et_co2", manometro=False, z_et=.365),
 }
 
 
