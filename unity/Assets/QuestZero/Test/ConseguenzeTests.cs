@@ -51,9 +51,12 @@ namespace QuestZero.Vr.Tests
             yield return p.Tensione("QZ2");
             Assert.IsTrue(Gestore.Stato("tensione"));
             Foto("c-quadro-sbagliato");
-            Assert.IsTrue(Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None).All(q => q.SpiaAccesa));
+            var quadri = Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None);
+            Assert.IsTrue(quadri.All(q => q.SpiaAccesa == (q.Sigla != "QZ2")), "Si spegne solo la sua zona");
+            Assert.IsFalse(Gestore.Motore.Completato("togliere-tensione"));
             yield return p.Tensione("QG");
             Assert.IsFalse(Gestore.Stato("tensione"));
+            Assert.IsFalse(quadri.Any(q => q.SpiaAccesa), "Il generale spegne tutto");
         }
 
         [UnityTest]
@@ -121,19 +124,19 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1");
             yield return p.Giro();
-            var porta = Magazzino.oggetti.Where(o => o.nome.Contains("porta")).OrderBy(o => Vector3.Distance(o.sensori[0].bounds.center, new Vector3(10, 1, -9.86f))).First();
+            var ante = Partita.Ante(Magazzino);
             Vai(11.2f, -11, Vector3.forward);
-            Magazzino.Usa(porta);
+            foreach (var a in ante) Magazzino.Usa(a);
             yield return null;
             yield return new WaitForSeconds(1.5f);
-            Assert.IsFalse(porta.Aperto, "Si chiude quando si vuole");
+            Assert.IsTrue(ante.All(a => !a.Aperto), "Si chiude quando si vuole");
             Assert.IsFalse(Gestore.Motore.Completato("chiudere-porte"), "Il collega è ancora dalla parte del fuoco");
-            Magazzino.Usa(porta);
+            foreach (var a in ante) Magazzino.Usa(a);
             yield return p.Tocca();
             Vai(11.2f, -11.4f, Vector3.forward);
             yield return Attendi(() => Gestore.Motore.Completato("assistere-collega"), 30);
             yield return Attendi(() => Vector3.Distance(p.Collega.transform.position, Giocatore.Attuale.transform.position) < 2, 20);
-            Magazzino.Usa(porta);
+            foreach (var a in ante) Magazzino.Usa(a);
             yield return Attendi(() => Gestore.Motore.Completato("chiudere-porte"));
             Assert.AreEqual(0, Gestore.HaCommesso("collega-abbandonato") ? 1 : 0);
         }
@@ -143,20 +146,45 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1");
             yield return p.Giro();
-            var porta = Magazzino.oggetti.Where(o => o.nome.Contains("porta")).OrderBy(o => Vector3.Distance(o.sensori[0].bounds.center, new Vector3(10, 1, -9.86f))).First();
-            porta.Aperto = false; // come se l'avesse chiusa durante il giro
+            var ante = Partita.Ante(Magazzino);
+            foreach (var a in ante) a.Aperto = false; // come se l'avesse chiusa durante il giro
             Vai(11.2f, -11, Vector3.forward);
             yield return new WaitForSeconds(3);
             Assert.IsFalse(Gestore.Motore.Completato("chiudere-porte"), "Il collega è ancora dentro");
-            Magazzino.Usa(porta);
+            foreach (var a in ante) Magazzino.Usa(a);
             yield return new WaitForSeconds(1.5f);
-            Assert.IsTrue(porta.Aperto, "Per entrare si deve poter riaprire");
+            Assert.IsTrue(ante.All(a => a.Aperto), "Per entrare si deve poter riaprire");
             // Uscire con la porta aperta è un errore, anche se prima era chiusa.
             Vai(0.6f, -13.9f, Vector3.left);
             yield return null;
             Vai(-1.6f, -13.9f, Vector3.left);
             yield return Attendi(() => Gestore.Motore.Completato("raggiungere-uscita"));
             Assert.IsTrue(Gestore.HaCommesso("porte-non-chiuse"));
+            yield return new WaitForSeconds(8);
+            Assert.IsTrue(ante.All(a => !a.Aperto), "Si chiude da sola, tardi");
+            Assert.IsFalse(Gestore.Motore.Completato("chiudere-porte"));
+        }
+
+        [UnityTest]
+        public IEnumerator RF2_LaSerrandaScendeColPulsanteERisaleSeCeQualcuno()
+        {
+            yield return new Partita(this, "banco-1").Giro();
+            var serranda = Magazzino.oggetti.First(o => o.nome.Contains("serranda"));
+            var pulsante = GameObject.Find("Pulsante porta PT2").GetComponentInChildren<Azionabile>();
+            Vai(21.1f, -8, Vector3.forward);
+            Foto("c-pulsante-serranda");
+            Usa(pulsante);
+            yield return new WaitForSeconds(1);
+            Assert.Greater(serranda.Progresso, 0.3f, "Scende in circa 3 secondi");
+            yield return new WaitForSeconds(2.5f);
+            Assert.Less(serranda.Progresso, 0.01f);
+            Foto("c-serranda-chiusa");
+            Usa(pulsante);
+            yield return new WaitForSeconds(3.5f);
+            Usa(pulsante);
+            Vai(23.75f, -7.06f, Vector3.forward);
+            yield return new WaitForSeconds(4);
+            Assert.IsTrue(serranda.Aperto, "Non deve scendere su chi passa");
         }
 
         [UnityTest]

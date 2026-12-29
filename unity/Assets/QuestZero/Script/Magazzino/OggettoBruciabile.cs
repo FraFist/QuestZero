@@ -10,12 +10,44 @@ namespace QuestZero.Vr
         [SerializeField] string sigla;
         [SerializeField] GameObject intero, bruciato;
 
+        [Tooltip("Spia della ciabatta, se ce l'ha: accesa finché c'è tensione")]
+        [SerializeField] Renderer spia;
+        [SerializeField] Material accesa, spenta;
+
         float _brucia;
 
         public bool Bruciato => bruciato.activeSelf;
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            QuadroElettrico.GeneraleAbbassato += Spegni;
+            Incendio.Gestore.StatoCambiato += SuStato;
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            QuadroElettrico.GeneraleAbbassato -= Spegni;
+            if (Incendio.Gestore != null) Incendio.Gestore.StatoCambiato -= SuStato;
+        }
+
+        bool Innesco => Incendio.Gestore.Motore?.Variante != null &&
+                        Incendio.Gestore.Motore.Variante.Punti.TryGetValue("innesco", out var dove) && dove == sigla;
+
+        void SuStato(string stato, bool acceso)
+        {
+            if (stato == "tensione" && !acceso && Innesco) Spegni();
+        }
+
+        void Spegni()
+        {
+            if (spia != null) spia.sharedMaterial = spenta;
+        }
+
         protected override void Ripristina()
         {
+            if (spia != null) spia.sharedMaterial = accesa;
             _brucia = 0;
             Mostra(false);
         }
@@ -29,7 +61,7 @@ namespace QuestZero.Vr
                 if (_brucia > 0) Mostra(true); // spento in fretta: il segno resta comunque
                 return;
             }
-            if (!g.Motore.Variante.Punti.TryGetValue("innesco", out var dove) || dove != sigla) return;
+            if (!Innesco) return;
             _brucia += Time.deltaTime;
             if (_brucia >= Dopo) Mostra(true);
         }

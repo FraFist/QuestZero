@@ -8,7 +8,7 @@ namespace QuestZero.Vr
         const float Volume = 0.25f; // si deve ancora sentire il collega
 
         [SerializeField] AudioSource sirena, altoparlanti;
-        [SerializeField] AudioClip evacuazione;
+        [SerializeField] AudioClip evacuazione, allarmeRicevuto;
 
         void Awake()
         {
@@ -37,7 +37,10 @@ namespace QuestZero.Vr
 
         void SuObiettivo(string obiettivo)
         {
-            if (obiettivo == "dare-allarme") sirena.Play();
+            if (obiettivo != "dare-allarme") return;
+            sirena.Play();
+            altoparlanti.clip = allarmeRicevuto;
+            altoparlanti.PlayDelayed(1);
         }
 
         protected override void Ripristina() => Zitto();

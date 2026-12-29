@@ -119,16 +119,22 @@ namespace QuestZero.Vr.EditorTools
             var posto = new Vector3(stretto ? 0.38f : 0.42f, 0, 0);
             var scala = stretto ? 0.62f : 0.78f;
             var intero = Figlio(o, "Intero");
-            Pezzo(intero, "Ciabatta_" + Tipo[sigla], Vector3.zero, 0, 1);
-            Pezzo(intero, "Scatoloni_" + Tipo[sigla], posto, 0, scala);
+            var tipo = Tipo[sigla];
+            var scatole = "Scatoloni_" + (tipo == "D" ? "B" : tipo); // le D bruciate non ci sono
+            var ciabatta = Pezzo(intero, "Ciabatta_" + tipo, Vector3.zero, 0, 1);
+            Pezzo(intero, scatole, posto, 0, scala);
             var bruciato = Figlio(o, "Bruciato");
-            Pezzo(bruciato, Tipo[sigla] == "B" ? "Ciabatta_B_Bruciata" : "Ciabatta_A_Bruciata", Vector3.zero, 0, 1);
-            Pezzo(bruciato, "Scatoloni_A_Bruciati", posto, 0, scala);
+            Pezzo(bruciato, $"Ciabatta_{tipo}_Bruciata", Vector3.zero, 0, 1);
+            Pezzo(bruciato, scatole + "_Bruciati", posto, 0, scala);
             bruciato.gameObject.SetActive(false);
             var b = o.gameObject.AddComponent<OggettoBruciabile>();
             IncendioEditor.Imposta(b, "sigla", sigla);
             IncendioEditor.Imposta(b, "intero", intero.gameObject);
             IncendioEditor.Imposta(b, "bruciato", bruciato.gameObject);
+            var spia = IncendioEditor.Trova(ciabatta, "Interruttore", true);
+            IncendioEditor.Imposta(b, "spia", spia == null ? null : spia.GetComponent<Renderer>());
+            IncendioEditor.Imposta(b, "accesa", SpiaRossa(true));
+            IncendioEditor.Imposta(b, "spenta", SpiaRossa(false));
         }
 
         static void Banco(Transform magazzino, Transform padre, string sigla, JToken punto)
@@ -253,21 +259,41 @@ namespace QuestZero.Vr.EditorTools
             var dati = new SerializedObject(regia);
             var porte = dati.FindProperty("porte");
             porte.arraySize = 2;
-            Porta(porte.GetArrayElementAtIndex(0), "PT1", Indice(vivo, new Vector3(10, 1, -9.86f)), new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)), new Vector3(10.8f, 0, -9.06f));
-            Porta(porte.GetArrayElementAtIndex(1), "PT2", Indice(vivo, new Vector3(23.75f, 1, -7.06f)), new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f));
+            Porta(porte.GetArrayElementAtIndex(0), "PT1", new[] { Indice(vivo, new Vector3(10, 1, -9.86f)) }, new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)), new Vector3(10.8f, 0, -9.06f),
+                PulsantePorta(gioco, "PT1", 12.05f, -9.06f));
+            Porta(porte.GetArrayElementAtIndex(1), "PT2", new[] { Indice(vivo, new Vector3(23.75f, 1, -7.06f)) }, new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f),
+                PulsantePorta(gioco, "PT2", 21.1f, -7.06f));
+            vivo.oggetti[Indice(vivo, new Vector3(23.75f, 1, -7.06f))].secondi = 3; // la serranda scende piano
             dati.ApplyModifiedPropertiesWithoutUndo();
 
             var chiamata = vivo.piani[0].chiamata.bounds.center;
             Cartello(gioco, "iso_P020", new Vector3(chiamata.x - 0.06f, 1.75f, chiamata.z), 90, 0.26f, 0.26f);
         }
 
-        static void Porta(SerializedProperty p, string sigla, int indice, Bounds locale, Vector3 soglia)
+        static void Porta(SerializedProperty p, string sigla, int[] ante, Bounds locale, Vector3 soglia, Azionabile[] pulsanti)
         {
+            var b = p.FindPropertyRelative("pulsanti");
+            b.arraySize = pulsanti.Length;
+            for (var i = 0; i < pulsanti.Length; i++) b.GetArrayElementAtIndex(i).objectReferenceValue = pulsanti[i];
             p.FindPropertyRelative("sigla").stringValue = sigla;
-            p.FindPropertyRelative("indice").intValue = indice;
+            if (ante.Distinct().Count() != ante.Length) throw new System.InvalidOperationException($"{sigla}: le ante devono essere diverse");
+            var a = p.FindPropertyRelative("ante");
+            a.arraySize = ante.Length;
+            for (var i = 0; i < ante.Length; i++) a.GetArrayElementAtIndex(i).intValue = ante[i];
             p.FindPropertyRelative("locale").boundsValue = locale;
             p.FindPropertyRelative("soglia").vector3Value = soglia;
         }
+
+        /// <summary>Segnaposto del pulsante che sgancia la porta tagliafuoco, sui due lati del muro.</summary>
+        static Azionabile[] PulsantePorta(Transform gioco, string sigla, float x, float z) => new[] { -1, 1 }.Select(lato =>
+        {
+            var o = Figlio(gioco, "Pulsante porta " + sigla);
+            o.SetPositionAndRotation(new Vector3(x, 1.2f, z + lato * Muro), Quaternion.Euler(0, lato < 0 ? 0 : 180, 0));
+            Forma(o, PrimitiveType.Cube, new Vector3(0, 0, -0.02f), new Vector3(0.1f, 0.14f, 0.04f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
+            Forma(o, PrimitiveType.Cylinder, new Vector3(0, 0, -0.045f), new Vector3(0.055f, 0.01f, 0.055f), "Verde segnale", new Color(0, 0.42f, 0.24f)).localRotation = Quaternion.Euler(90, 0, 0);
+            Scritta(o, "PORTA TAGLIAFUOCO", new Vector3(0, 0.1f, -0.002f), 0, 0.3f, 0.035f, new Color(0.1f, 0.1f, 0.1f));
+            return Sensore(o, new Vector3(0, 0, -0.04f), new Vector3(0.14f, 0.18f, 0.1f));
+        }).ToArray();
 
         /// <summary>La porta più vicina a un punto: in elenco hanno quasi tutte lo stesso nome.</summary>
         static int Indice(AmbienteMagazzino a, Vector3 dove)
@@ -468,7 +494,7 @@ namespace QuestZero.Vr.EditorTools
             foreach (var c in new[] { ("PT1", new Vector3(10.09f, 0, -10.5f), 90f), ("PT2", new Vector3(22.2f, 0, -7.06f), 0f) })
             {
                 var serranda = c.Item1 == "PT2";
-                yield return Nuovo("portaBloccata", c.Item1, "segnalare-porta-tagliafuoco", c.Item2, c.Item3, serranda ? 0.9f : 0.3f, default, t => new[]
+                yield return Nuovo("portaBloccata", c.Item1, "segnalare-porta-tagliafuoco", c.Item2, c.Item3, 0.3f, serranda ? new Bounds(new Vector3(1.55f, 1, 0), new Vector3(4.6f, 2.4f, 0.9f)) : default, t => new[]
                 {
                     serranda
                         ? Scatole(t, Vector3.zero, 0, 0.7f)
@@ -842,7 +868,8 @@ namespace QuestZero.Vr.EditorTools
             var t = o.gameObject.AddComponent<Tabellone>();
             var so = new SerializedObject(t);
             var righe = so.FindProperty("righe");
-            var nomi = Usciti.Append(NomeCollega).Append("Tu").ToArray();
+            var nomi = Usciti.Append(NomeCollega).ToArray();
+            IncendioEditor.Trova(o, "Assente_Tu").gameObject.SetActive(false); // "Tu" è già segnato e non si tocca
             righe.arraySize = nomi.Length;
             for (var i = 0; i < nomi.Length; i++)
             {
@@ -871,6 +898,7 @@ namespace QuestZero.Vr.EditorTools
             var voce = o.AddComponent<AudioSource>();
             voce.playOnAwake = false;
             IncendioEditor.Imposta(s, "altoparlanti", voce);
+            IncendioEditor.Imposta(s, "allarmeRicevuto", AssetDatabase.LoadAssetAtPath<AudioClip>($"{Radice}/Suoni/voce-allarme.wav"));
             IncendioEditor.Imposta(s, "evacuazione", AssetDatabase.LoadAssetAtPath<AudioClip>($"{Radice}/Suoni/voce-evacuazione.wav"));
         }
 
@@ -917,9 +945,13 @@ namespace QuestZero.Vr.EditorTools
             o.localRotation = Quaternion.Euler(0, gradi, 0);
             o.localScale = Vector3.one * scala;
             foreach (var r in o.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Interruttore"))
-                r.sharedMaterial = Materiale("Spia rossa accesa", new Color(1, 0.1f, 0.05f), 3);
+                r.sharedMaterial = SpiaRossa(!modello.Contains("Bruciat"));
             return o;
         }
+
+        static Material SpiaRossa(bool accesa) => accesa
+            ? Materiale("Spia rossa accesa", new Color(1, 0.1f, 0.05f), 3)
+            : Materiale("Spia rossa spenta", new Color(0.18f, 0.02f, 0.02f));
 
         static void Ingombro(Transform radice, Transform o)
         {

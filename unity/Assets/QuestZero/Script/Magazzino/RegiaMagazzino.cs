@@ -15,12 +15,14 @@ namespace QuestZero.Vr
         public struct Porta
         {
             public string sigla;
-            [Tooltip("Posto della porta nell'elenco di AmbienteMagazzino")]
-            public int indice;
+            [Tooltip("Posto di ogni anta nell'elenco di AmbienteMagazzino; il cuneo blocca solo la prima")]
+            public int[] ante;
             [Tooltip("Locale chiuso dalla porta: centro e misure in metri")]
             public Bounds locale;
             [Tooltip("Centro del passaggio, a terra")]
             public Vector3 soglia;
+            [Tooltip("Pulsanti a muro, uno per lato")]
+            public Azionabile[] pulsanti;
         }
 
         [SerializeField] AmbienteMagazzino ambiente;
@@ -36,7 +38,9 @@ namespace QuestZero.Vr
 
         GestoreScenario _g;
         Vector3 _fuoco;
-        bool _fuori, _uscito, _salvo, _cominciato;
+        const float ChiusuraAutomatica = 6;
+
+        bool _fuori, _uscito, _salvo, _cominciato, _tardi;
         float _aspetta;
         Transform _uscita;
 
@@ -45,6 +49,8 @@ namespace QuestZero.Vr
         void Awake()
         {
             ambiente.PuoUsare = PuoUsare;
+            foreach (var p in porte)
+                foreach (var b in p.pulsanti) b.Usato += () => Muovi(p, !Aperta(p.sigla));
             ambiente.MontacarichiFermo += acceso =>
             {
                 fumoCabina.SetActive(acceso);
@@ -63,7 +69,7 @@ namespace QuestZero.Vr
 
         protected override void Ripristina()
         {
-            _fuori = _uscito = _salvo = _cominciato = false;
+            _fuori = _uscito = _salvo = _cominciato = _tardi = false;
             _aspetta = 0;
             _uscita = null;
             fumoCabina.SetActive(false);
@@ -93,7 +99,7 @@ namespace QuestZero.Vr
         bool PuoUsare(AmbienteMagazzino.Oggetto o)
         {
             var i = System.Array.IndexOf(ambiente.oggetti, o);
-            var porta = porte.FirstOrDefault(p => p.indice == i).sigla;
+            var porta = porte.FirstOrDefault(p => p.ante[0] == i).sigla;
             if (porta == null || !o.Aperto) return true;
             // Il cuneo la blocca anche se la si spinge; senza, si chiude e si riapre quando si vuole.
             return !pericoli.Any(p => p.Chiave == "portaBloccata" && p.Sigla == porta && p.Presente);
@@ -114,7 +120,8 @@ namespace QuestZero.Vr
                 var fuoco = Dentro(porta, _fuoco);
                 var tuttiFuori = Dentro(porta, testa) != fuoco && Dentro(porta, collega.transform.position) != fuoco;
                 if (!_salvo && collega.Calmo && Dentro(porta, collega.Partenza) == fuoco && tuttiFuori) Salvo();
-                if (tuttiFuori) ControllaPorta();
+                if (tuttiFuori && !_uscito) ControllaPorta();
+                ChiudiDaSola(porta);
             }
             Fumo();
             PorteDelCollega(testa);
@@ -131,7 +138,14 @@ namespace QuestZero.Vr
             fumoMagazzino.PassaggioAperto = Dentro("PT1", _fuoco) ? imballaggi : ricarica;
         }
 
-        bool Aperta(string porta) => ambiente.oggetti[porte.First(p => p.sigla == porta).indice].Progresso > 0.05f;
+        /// <summary>È chiusa solo quando lo sono tutte le ante.</summary>
+        bool Aperta(string porta) => porte.First(p => p.sigla == porta).ante.Any(i => ambiente.oggetti[i].Progresso > 0.05f);
+
+        void Muovi(Porta p, bool apri)
+        {
+            foreach (var i in p.ante)
+                if (ambiente.oggetti[i].Aperto != apri) ambiente.Usa(ambiente.oggetti[i]);
+        }
 
         /// <summary>Se sulla sua strada c'è una porta chiusa, il collega la apre invece di attraversarla.</summary>
         void PorteDelCollega(Vector3 testa)
@@ -139,10 +153,9 @@ namespace QuestZero.Vr
             if (!collega.Calmo) return;
             foreach (var p in porte)
             {
-                var o = ambiente.oggetti[p.indice];
-                if (o.Aperto || Dentro(p.sigla, testa) == Dentro(p.sigla, collega.transform.position)) continue;
+                if (p.ante.All(i => ambiente.oggetti[i].Aperto) || Dentro(p.sigla, testa) == Dentro(p.sigla, collega.transform.position)) continue;
                 var soglia = new Vector3(p.soglia.x, 0, p.soglia.z);
-                if (Vector3.Distance(new Vector3(collega.transform.position.x, 0, collega.transform.position.z), soglia) < 1.6f) ambiente.Usa(o);
+                if (Vector3.Distance(new Vector3(collega.transform.position.x, 0, collega.transform.position.z), soglia) < 1.6f) Muovi(p, true);
             }
         }
 
@@ -151,6 +164,16 @@ namespace QuestZero.Vr
         {
             var porta = Punto("porta");
             if (porta != null && !Aperta(porta)) _g.Completa("chiudere-porte");
+        }
+
+        /// <summary>Chi esce senza averla chiusa la vede chiudersi dopo, quando il fumo è già passato: l'errore resta.</summary>
+        void ChiudiDaSola(string porta)
+        {
+            if (!_uscito || _tardi) return;
+            _aspetta += Time.deltaTime;
+            if (_aspetta < ChiusuraAutomatica) return;
+            _tardi = true;
+            Muovi(porte.First(p => p.sigla == porta), false);
         }
 
         void Salvo()
@@ -188,6 +211,7 @@ namespace QuestZero.Vr
                 else if (_aspetta < 8 && Vector3.Distance(collega.transform.position, testa) < 18) return;
             }
             _uscito = true;
+            _aspetta = 0;
             ControllaPorta();
             _g.Completa("raggiungere-uscita");
             if (_g.HaCommesso("collega-abbandonato"))
