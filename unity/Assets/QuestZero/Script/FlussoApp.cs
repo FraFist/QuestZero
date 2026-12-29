@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using QuestZero.Scenario;
@@ -19,7 +20,7 @@ namespace QuestZero.Vr
     {
         [SerializeField] Giocatore giocatore;
         [SerializeField] Sipario sipario;
-        [Tooltip("Compare davanti agli occhi durante lo scenario")]
+        [Tooltip("Scheda finale: compare davanti agli occhi a fine partita")]
         [SerializeField] Pannello pannello;
         [SerializeField] PannelloProgressi progressi;
 
@@ -32,7 +33,7 @@ namespace QuestZero.Vr
 
         InputAction _interrompi, _ricentra;
         IRegistroEventi _registro;
-        bool _staIniziando;
+        bool _staIniziando, _schedaAperta;
 
         void Awake()
         {
@@ -81,14 +82,6 @@ namespace QuestZero.Vr
             _interrompi.Dispose();
             _ricentra.Dispose();
         }
-
-        void Davanti(string titolo, string testo, params (string, Action)[] voci)
-        {
-            pannello.Mostra(titolo, testo, voci);
-            pannello.PortaDavanti(giocatore.Testa);
-        }
-
-        void Avviso(string titolo, string testo) => Davanti(titolo, testo, ("Ho capito", pannello.Nascondi));
 
         // --- Ingresso ---
 
@@ -192,25 +185,8 @@ namespace QuestZero.Vr
                 ingresso.CodiceRifiutato("Questa sessione usa uno scenario che non è su questo visore");
                 return false;
             }
-            // Nella telefonata la conseguenza si legge sul suo pannello: un avviso a ogni risposta la interromperebbe.
-            _gestore.SceltaFatta += (scelta, opzione) =>
-            {
-                if (_gestore.Scenario.Scelte.First(s => s.Id == scelta).Multipla) return;
-                Avviso(opzione.Corretta ? "Scelta giusta" : "Scelta sbagliata", opzione.Conseguenza);
-            };
-            // Gli errori delle scelte e delle zone hanno già il loro avviso.
-            _gestore.ErroreCommesso += e =>
-            {
-                if (e.Scelta == null && _gestore.Scenario.Zone.All(z => z.Id != e.Codice))
-                    Avviso(e.Etichetta, e.Conseguenza);
-            };
-            _gestore.PassoFatto += o =>
-            {
-                if (o.Conseguenza != null) Avviso(o.Etichetta, o.Conseguenza);
-            };
-            _gestore.Messaggio += testo => Avviso("Attenzione", testo);
-            _gestore.ZonaViolata += zona => Avviso(zona.Etichetta, zona.Conseguenza);
-            _gestore.TroppoLontano += () => Avviso("Troppo lontano", "Avvicinati all'oggetto per usarlo.");
+            // Durante la partita nessun messaggio: le conseguenze si vedono nella scena, i risultati nella scheda finale.
+            _gestore.TroppoLontano += () => progressi.Avvisa("Avvicinati all'oggetto per usarlo.");
             _gestore.Finito += MostraRisultato;
             progressi.Collega(_gestore);
             return true;
@@ -220,6 +196,7 @@ namespace QuestZero.Vr
         {
             if (_staIniziando) return; // il pulsante resta visibile durante la dissolvenza
             _staIniziando = true;
+            _schedaAperta = false;
             pannello.Nascondi();
             await Passa(nelloScenario: true);
             if (this == null) return;
@@ -231,6 +208,7 @@ namespace QuestZero.Vr
 
         async void NuovoCodice()
         {
+            _schedaAperta = false;
             pannello.Nascondi();
             await Passa(nelloScenario: false);
             if (this == null) return;
@@ -252,18 +230,22 @@ namespace QuestZero.Vr
             await Awaitable.NextFrameAsync(); // gli oggetti appena accesi partono al fotogramma dopo
         }
 
-        void MostraRisultato(Risultato r)
+        void MostraRisultato(Risultato r) => MostraPagina(SchedaFinale.Pagine(r), 0);
+
+        void MostraPagina(IReadOnlyList<(string Titolo, string Testo)> pagine, int n)
         {
-            var i = r.Indicatori;
-            var titolo = r.Interrotto ? "Scenario interrotto" : r.Superato ? "Superato" : "Non superato";
-            var testo = $"Errori: {i.Errori}{(i.ErroriCritici > 0 ? $" (gravi: {i.ErroriCritici})" : "")}\nTempo: {i.TempoMs / 60000}:{i.TempoMs / 1000 % 60:00}\n" +
-                        $"Sequenza di sicurezza: {(i.SequenzaRispettata ? "rispettata" : "non rispettata")}\n" +
-                        $"Punti: {r.Punti}   Livello: {r.Livello}";
-            foreach (var e in r.Errori.GroupBy(e => e.Codice).Select(g => g.First()))
-                testo += $"\n- {e.Etichetta}";
-            if (ClientQuestZero.Istanza.ServeNuovoCodice)
+            var testo = pagine[n].Testo;
+            if (n == 0 && ClientQuestZero.Istanza.ServeNuovoCodice)
                 testo += "\n\nPer inviare i risultati serve un nuovo codice dal formatore.";
-            Davanti(titolo, testo, ("Ripeti", Inizia), ("Nuovo codice", NuovoCodice));
+            var voci = new List<(string, Action)>();
+            if (n > 0) voci.Add(("Indietro", () => MostraPagina(pagine, n - 1)));
+            if (n < pagine.Count - 1) voci.Add(("Avanti", () => MostraPagina(pagine, n + 1)));
+            voci.Add(("Ripeti", Inizia));
+            voci.Add(("Nuovo codice", NuovoCodice));
+            pannello.Mostra(pagine[n].Titolo, testo, voci.ToArray());
+            // Solo la prima volta: sfogliando, la scheda resta dov'è.
+            if (!_schedaAperta) pannello.PortaDavanti(giocatore.Testa);
+            _schedaAperta = true;
         }
     }
 }
