@@ -109,7 +109,7 @@ def cartelli():
 
 
 def telefono():
-    pulisci(); a = Asset("Telefono_Aziendale", 512)
+    pulisci(); a = Asset("Telefono_Aziendale", 1024)
     m = mat_comuni(); sch = Mat("schermo", "#ffffff", 0, .1, var=0, sporco=0, decal=[]); giallo = Mat("gomma", "#d2a312", 0, .6, var=.05, sporco=.3, grana=.15, scala_grana=1500)
     a.nodo("Telefono", (0, 0, 0)); a.nodo("Schermo", (0, -.0046, 0), extra=None)
     a.add("Telefono", lastra(rett(.076, .156, .012, 5), .0095, (0, .005, 0), r=.0022, seg=2), m["nero"])
@@ -123,7 +123,7 @@ def telefono():
                 if s * t < 0: c.reverse()
                 a.add("Telefono", lastra(c, sp, (0, y, 0), r=.0006, seg=2), giallo)
     q = box((.066, .0006, .130), (0, -.0046, .0), 0); a.add("Schermo", q, sch, 2.0); etichetta_uv(a.nodi["Schermo"]["pezzi"][-1], sch, "telefono", .066, .130)
-    a.add("Telefono", cil(.0055, .0012, (-.022, .0050, .055), "y", 14), m["acc"]); a.add("Telefono", cil(.0055, .0012, (-.008, .0050, .055), "y", 14), m["acc"])
+    a.add("Telefono", cil(.0055, .0012, (-.0068, .0050, .058), "y", 14), m["acc"]); a.add("Telefono", cil(.0055, .0012, (.0068, .0050, .058), "y", 14), m["acc"])
     a.punto("Presa", (0, 0, -.03), (0, -1, 0), "Telefono"); a.tutto(ao_dist=.02, viste=[dict(az=-22, el=10), dict(az=160, el=12)])
 
 
