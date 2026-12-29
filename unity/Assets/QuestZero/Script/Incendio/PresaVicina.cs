@@ -1,0 +1,46 @@
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace QuestZero.Vr
+{
+    /// <summary>Oggetto da impugnare: solo da vicino e senza che l'altra mano lo rubi.</summary>
+    public sealed class PresaVicina : XRGrabInteractable
+    {
+        [Tooltip("Metri tra controller e oggetto")]
+        [SerializeField] float distanzaMassima = 1.2f;
+
+        public override bool IsSelectableBy(IXRSelectInteractor mano) =>
+            base.IsSelectableBy(mano) && Prese.Libera(this, mano) && Prese.Vicina(this, mano, distanzaMassima);
+    }
+
+    static class Prese
+    {
+        /// <summary>Senza questo controllo la seconda mano toglierebbe l'oggetto alla prima.</summary>
+        public static bool Libera(XRBaseInteractable oggetto, IXRSelectInteractor mano) =>
+            !oggetto.isSelected || oggetto.interactorsSelecting.Contains(mano);
+
+        public static bool Vicina(XRBaseInteractable oggetto, IXRSelectInteractor mano, float metri)
+        {
+            if (oggetto.isSelected) return true; // già in mano
+            var p = mano.transform.position;
+            foreach (var c in oggetto.colliders)
+                if (c != null && Vector3.Distance(p, c.ClosestPoint(p)) <= metri) return true;
+            return false;
+        }
+
+        /// <summary>Ciò che si ha in mano non deve bloccare la camminata di chi lo porta.</summary>
+        public static void NonSpinge(XRBaseInteractable oggetto)
+        {
+            var corpo = Giocatore.Attuale == null ? null : Giocatore.Attuale.GetComponentInChildren<CharacterController>();
+            if (corpo == null) return;
+            foreach (var c in oggetto.colliders)
+                if (c != null) Physics.IgnoreCollision(corpo, c);
+        }
+
+        public static void Vibra(IXRSelectInteractor mano, float forza, float secondi)
+        {
+            if (mano is XRBaseInputInteractor m) m.SendHapticImpulse(forza, secondi);
+        }
+    }
+}
