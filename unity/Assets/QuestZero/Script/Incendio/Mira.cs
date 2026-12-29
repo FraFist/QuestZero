@@ -93,5 +93,23 @@ namespace QuestZero.Vr
             var t = Mathf.Clamp01((occhi - quotaFumo + sfumatura / 2) / sfumatura);
             return t * t * (3 - 2 * t);
         }
+
+        /// <summary>Densità della nebbia dentro la nuvola di polvere: si distingue bene fino a 2–3 metri.</summary>
+        public const float DensitaPolvere = 0.3f;
+
+        /// <summary>La nuvola di polvere è piena in meno di un secondo di getto e si dirada in 6.</summary>
+        public static float Polvere(float quantita, bool spruzza, float secondi) =>
+            Mathf.Clamp01(quantita + (spruzza ? secondi / 0.8f : -secondi / 6));
+
+        /// <summary>Densità della nebbia a questa distanza dal centro della nuvola, che copre circa 4 metri.</summary>
+        public static float PolvereAgliOcchi(float distanza, float quantita)
+        {
+            var t = Mathf.Clamp01((5 - distanza) / 2);
+            return DensitaPolvere * quantita * t * t * (3 - 2 * t);
+        }
+
+        /// <summary>Fumo e polvere insieme. Il fumo fitto resta com'è: la polvere non deve accecare chi è già al limite.</summary>
+        public static float SommaNebbia(float fumo, float polvere) =>
+            Mathf.Max(fumo, Mathf.Min(0.35f, Mathf.Sqrt(fumo * fumo + polvere * polvere)));
     }
 }
