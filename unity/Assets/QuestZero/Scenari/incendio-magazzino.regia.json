@@ -1000,7 +1000,7 @@
       "id": "naspo",
       "titolo": "Il naspo",
       "dove": "Su N1 e N2",
-      "testo": "È un tubo già avvolto e collegato all'acqua. Apri la valvola, srotola, apri la lancia. Mai su impianti sotto tensione; mai a getto pieno sui liquidi infiammabili. L'idrante ha una manichetta da stendere e si prova al corso."
+      "testo": "È un tubo già avvolto e collegato all'acqua. Apri la valvola, srotola, apri la lancia. Mai su impianti sotto tensione; mai a getto pieno sui liquidi infiammabili."
     },
     {
       "id": "porta-tagliafuoco",
@@ -1028,15 +1028,33 @@
     },
     {
       "id": "protezione-respiro",
-      "titolo": "Maschere e autorespiratori",
+      "titolo": "Protezioni e respiro",
       "dove": "Bacheca del corso, vicino a PE2",
-      "testo": "La maschera a filtro funziona solo se nell'aria c'è almeno il 17% di ossigeno. Se non sai cosa c'è nell'aria serve l'autorespiratore. Senza protezioni, nel fumo non si entra."
+      "testo": "Indossa i dispositivi di protezione previsti. La maschera a filtro funziona solo se nell'aria c'è almeno il 17% di ossigeno; se non sai cosa c'è, serve l'autorespiratore. Senza protezioni, nel fumo non si entra."
     },
     {
       "id": "registro",
       "titolo": "Controlli e registro",
       "dove": "Bacheca del corso, vicino a PE2",
       "testo": "Estintori, naspi, porte e uscite si controllano spesso. Controlli e manutenzioni si scrivono nel registro antincendio."
+    },
+    {
+      "id": "gas-leggeri-pesanti",
+      "titolo": "Gas leggeri e pesanti",
+      "dove": "Bacheca del corso, vicino a PE2",
+      "testo": "Il metano è più leggero dell'aria e sale. Il GPL è più pesante: resta in basso ed entra in cunicoli e aperture a livello del pavimento."
+    },
+    {
+      "id": "idrante",
+      "titolo": "L'idrante",
+      "dove": "Su N1 e N2",
+      "testo": "La manichetta si stende avvolta in doppio, così non si attorciglia. Il raccordo maschio va verso l'incendio. Il ripartitore serve ad aggiungere un secondo getto o ad allungare il tubo. Lo provi al corso, in presenza."
+    },
+    {
+      "id": "calore-dei-materiali",
+      "titolo": "Quanto calore dà un materiale",
+      "dove": "Bacheca del corso, vicino a PE2",
+      "testo": "Si chiama potere calorifico. A parità di peso la benzina dà più del doppio del calore di carta e legno: circa 45 megajoule al chilo contro circa 20."
     }
   ]
 }
