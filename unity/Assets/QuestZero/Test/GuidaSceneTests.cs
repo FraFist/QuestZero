@@ -120,8 +120,10 @@ namespace QuestZero.Vr.Tests
             }
             ambiente.Usa(porta);
             yield return null;
+            yield return null;
             Assert.IsFalse(porta.Aperto, "La porta d'uscita resta chiusa");
-            Assert.AreNotEqual("montacarichi-usato", Gestore.Cartello.Id);
+            Assert.AreNotEqual("montacarichi-usato", Gestore.Cartello.Id, $"{porta.nome} era {era}, parti {string.Join(", ", porta.movimenti.Select(m => m.parte.name + m.parte.position))}, " +
+                $"motore {Gestore.Motore.Impedimento("raggiungere-uscita")}, testa {Giocatore.Attuale.Testa.position}");
             Assert.AreEqual(0, Gestore.Motore.Errori);
         }
     }

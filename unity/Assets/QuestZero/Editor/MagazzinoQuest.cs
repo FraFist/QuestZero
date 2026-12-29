@@ -60,7 +60,7 @@ namespace QuestZero.Vr.EditorTools
 
             var vivo = Comportamento(magazzino, prova, gestore);
             SceneManager.SetActiveScene(scena);
-            RenderSettings.skybox = prova.cieloMagazzino;
+            RenderSettings.skybox = MontaggioQuest.Cielo();
             RenderSettings.ambientMode = prova.modoAmbienteMagazzino;
             RenderSettings.ambientSkyColor = prova.cieloAmbienteMagazzino;
             RenderSettings.ambientEquatorColor = prova.equatoreMagazzino;
@@ -70,6 +70,10 @@ namespace QuestZero.Vr.EditorTools
 
             _scritte = new Material(Shader.Find("QuestZero/Scritta 3D")) { mainTexture = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.mainTexture };
             AssetDatabase.CreateAsset(_scritte, Cartella + "/Scritte.mat");
+            // Al posto dei cassonetti ci sono i mucchi di cartone, che bruciano.
+            vivo.oggetti = vivo.oggetti.Where(o => o.nome != "Apri / chiudi cassonetto").ToArray();
+            foreach (var t in magazzino.GetComponentsInChildren<Transform>(true).Where(t => t.name == "01_Cassonetti" || t.name == "05_Contenitori_rifiuti").ToArray())
+                Object.DestroyImmediate(t.gameObject);
             MontaggioQuest.Arreda(magazzino.transform);
             Pulisci(magazzino.transform);
             Unisci(magazzino.transform, vivo);
@@ -416,7 +420,10 @@ namespace QuestZero.Vr.EditorTools
                     Accesi.Add(new LuciSicurezza.Acceso { cosa = d, quadro = Quadri[cella - 1000], acceso = materiale, spento = schermi[materiale] });
                 d.shadowCastingMode = padre == null ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 if (padre == null)
+                {
+                    if (AssetDatabase.GetAssetPath(materiale).Contains("/Modelli/Esterno/")) d.scaleInLightmap = 0.35f; // grande e visto da lontano
                     GameObjectUtility.SetStaticEditorFlags(o, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+                }
             }
             foreach (var r in singoli.Where(r => r != null))
             {
