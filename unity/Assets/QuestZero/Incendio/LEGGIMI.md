@@ -3,14 +3,14 @@
 Il motore dello scenario decide quanto cresce il fuoco e che cosa è un errore. Questi componenti mostrano lo stato e riferiscono il getto, attraverso `ILogicaFuoco` e `GestoreScenario`, che trovano da soli: niente da collegare a mano.
 
 ## Montaggio
-1. Menu **QuestZero > Incendio > Crea materiali e prefab** (o `-executeMethod QuestZero.Vr.EditorTools.IncendioEditor.Crea`). Crea `Incendio/Materiali` e `Incendio/Prefab`. Se nel progetto ci sono i modelli `Estintore_Polvere`, `Estintore_CO2`, `Estintore_Schiuma` e `Naspo` usa quelli, altrimenti forme provvisorie. Si rilancia quando arrivano i modelli: i prefab già in scena si aggiornano.
+1. Menu **QuestZero > Incendio > Crea materiali e prefab** (o `-executeMethod QuestZero.Vr.EditorTools.IncendioEditor.Crea`). Crea `Incendio/Materiali` e `Incendio/Prefab`. Se nel progetto ci sono i modelli `Estintore_Polvere`, `Estintore_CO2`, `Estintore_Schiuma` e `Naspo` usa quelli, altrimenti forme provvisorie. Si rilancia quando arrivano i modelli: i prefab già in scena si aggiornano. Dei modelli veri crea anche il materiale, dalle texture `_Colore`, `_Normali` e `_Maschera`, accanto all'FBX; se il materiale c'è già non lo tocca.
 2. Sotto l'oggetto `ambiente` del gestore metti **un** `Effetti_Incendio`: contiene i cinque fuochi, l'arco elettrico, il velo sulla vista e le conseguenze degli errori.
    - `SceltaFuoco > punti`: il padre degli oggetti vuoti chiamati con le sigle (`BI1`, `OP`, `RF4`, `MT3`, `SA1`…), figli diretti. L'elenco con le coordinate è in `rush-vr/scenari/punti.json`: servono tutti quelli usati come `innesco`, altrimenti la console segnala quello che manca. A ogni tentativo il fuoco giusto va sul punto `innesco` della variante. Il punto sta a terra; per `QZ1` e `QZ2` sul bordo basso del quadro.
    - `ConseguenzeIncendio > uscite`: oggetti vuoti a terra chiamati `U1`…`U7`, appena dentro la porta. Senza, l'errore `via-di-fuga-non-garantita` non scatta.
    - `PercorsiFuga`: calcola da solo i percorsi a piedi dai collider. `zona` deve comprendere tutto il magazzino; in `apribili` vanno le porte e ciò che si sposta, altrimenti da chiuse bloccano il percorso. Muri e scaffali devono avere un collider.
    - `ConseguenzeIncendio > fumo`: il `Fumo_Zona` della zona dove brucia.
 3. **Fumo**: `Fumo_Zona` nella zona dell'incendio, regolando il BoxCollider (il lato alto è il soffitto). Per la zona oltre la porta tagliafuoco un secondo `Fumo_Zona` con `da` = il primo: il fumo passa finché non si completa `chiudere-porte`. `Fumo_Uscita` sull'uscita invasa. In `zona` si può mettere la `ZonaPericolo`: si accende quando il fumo arriva ad altezza d'uomo.
-4. **Estintori** e **Naspo**: nelle postazioni, fronte -Z verso la stanza. Il naspo ha l'origine sul muro, l'estintore alla base.
+4. **Estintori** e **Naspo**: nelle postazioni, fronte -Z verso la stanza. Il naspo ha l'origine sul muro, l'estintore alla base. L'estintore impugnato si gira da solo: la leva dalla parte della mano, il getto in avanti (punto `Presa`). Il tubo del naspo esce dalla cassetta e tocca terra 45 cm davanti: lì il pavimento deve avere un collider.
 5. Sul collega: `PersonaColpibile` più un collider non trigger. L'evento `Colpita` serve a chi lo anima.
 6. Togli `EffettiMagazzino` dalla scena: muoverebbe un secondo fuoco.
 
@@ -53,4 +53,4 @@ Tutti generati da `unity/Strumenti/genera_effetti.py`: nessun file di terzi, nes
 
 ## Prove
 - `MiraTests`: calcoli di mira, distanza, via di fuga e fumo.
-- `IncendioTests` (Play Mode, solo nell'editor): spina, carica, valvola, tubo, crescita e spegnimento. Salva le foto in `unity/Temp/incendio`.
+- `IncendioTests` (Play Mode, solo nell'editor): spina, carica, valvola, tubo, crescita e spegnimento. Salva le foto in `unity/Temp/incendio`, o nella cartella indicata da `QZ_FOTO`.

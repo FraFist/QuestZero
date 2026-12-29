@@ -98,6 +98,7 @@ namespace QuestZero.Vr
             if (lasciaBruciato && bruciato != null)
             {
                 _segno = Particelle.Lastra(t, "Bruciato", bruciato);
+                _segno.sortingOrder = -10; // sempre sotto le fiamme: la coda del materiale Unity la riporta a 3000
                 _segno.transform.localPosition = Vector3.up * 0.015f;
             }
 

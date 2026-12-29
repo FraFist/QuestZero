@@ -23,6 +23,7 @@ namespace QuestZero.Vr
         {
             _fuoco = GetComponent<FuocoVr>();
             _lastra = Particelle.Lastra(transform, "Pozza", liquido);
+            _lastra.sortingOrder = -9; // sopra il bruciato, sotto le fiamme
             Disegna();
         }
 
