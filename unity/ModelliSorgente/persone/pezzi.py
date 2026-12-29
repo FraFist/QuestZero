@@ -109,7 +109,7 @@ class Pezzo:
         su = {}
         for (a, b), x in pr.items():
             if (b, a) not in pr: su.setdefault(b, []).append((a, x))       # verso opposto alla faccia vicina
-        T, U, S = [], [], []; fatti = set()
+        T, U, S, F_ = [], [], [], []; fatti = set()
         for v in list(su):
             if v in fatti or len(su[v]) != 1: continue
             g, x = [], v
@@ -117,7 +117,14 @@ class Pezzo:
             n = next((k for k in (3, 4) if len(g) >= k and su[g[k - 1][0]][0][0] == v), 0)
             if not n: continue
             fatti |= {q[0] for q in g[:n]}
-            for k in range(1, n - 1): c = (g[0], g[k], g[k + 1]); T.append([p.tri[f, i] for _, f, i in c]); U.append([p.uv[g[0][1], g[0][2]]] * 3 if False else [p.uv[f, i] for _, f, i in c]); S.append([p.src[f, i] for _, f, i in c])
+            for k in range(1, n - 1): c = (g[0], g[k], g[k + 1]); F_.append(g[k][1]); T.append([p.tri[f, i] for _, f, i in c]); U.append([p.uv[g[0][1], g[0][2]]] * 3 if False else [p.uv[f, i] for _, f, i in c]); S.append([p.src[f, i] for _, f, i in c])
+        if T:       # il tappo prende il colore giusto anche dove i suoi vertici stanno su isole diverse: usa un angolo della faccia vicina
+            lato = np.linalg.norm(p.pos[p.tri[:, 0]] - p.pos[p.tri[:, 1]], axis=1)
+            for X, V in ((p.uv, U), (p.src, S)):
+                sc = np.median(np.linalg.norm(X[:, 0] - X[:, 1], axis=1) / np.maximum(lato, 1e-9))
+                for j, u in enumerate(V):
+                    q = p.pos[np.array(T[j])]; L3 = max(np.linalg.norm(q[i] - q[i - 1]) for i in range(3)); L2 = max(np.linalg.norm(np.array(u[i]) - u[i - 1]) for i in range(3))
+                    if L2 > 4 * sc * L3: x = X[F_[j]]; m = x.mean(0); V[j] = [m + (y - m) * .5 for y in x]
         if T: p.tri = np.concatenate([p.tri, np.array(T)]); p.uv = np.concatenate([p.uv, np.array(U)]); p.src = np.concatenate([p.src, np.array(S)])
 
     def trasferisci(p, s, solo=None):
@@ -156,7 +163,8 @@ def da_oggetti(nome, obs, pesi, nomi_ossa, dens=1., **k):
     bpy.context.view_layer.objects.active = obs[0]
     if len(obs) > 1: bpy.ops.object.join()
     o = bpy.context.view_layer.objects.active; me = o.data; bpy.context.view_layer.update(); me.transform(o.matrix_world); o.matrix_world = Matrix()
-    if not me.uv_layers:
+    while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+    if True:
         me.uv_layers.new(name="UV"); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(k.pop("ang_uv", 60)), island_margin=0, scale_to_bounds=False); bpy.ops.object.mode_set(mode="OBJECT"); me = o.data
     pos = np.array([v.co[:] for v in me.vertices]); u = np.zeros(len(me.loops) * 2, "f"); me.uv_layers[0].data.foreach_get("uv", u)

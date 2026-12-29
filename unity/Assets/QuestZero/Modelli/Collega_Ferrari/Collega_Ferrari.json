@@ -1,0 +1,20 @@
+{
+ "modello": "Collega_Ferrari",
+ "triangoli": {
+  "LOD0": 11609,
+  "LOD1": 4324,
+  "LOD2": 1572
+ },
+ "texture": 2048,
+ "altezza_m": 1.865,
+ "altezza_occhi_m": 1.711,
+ "materiali": 1,
+ "ossa": 54,
+ "fronte": "+Z",
+ "espressioni": [
+  "Occhi_Chiusi",
+  "Paura",
+  "Parla"
+ ],
+ "animazioni": "Persone_Animazioni.fbx (Humanoid)"
+}

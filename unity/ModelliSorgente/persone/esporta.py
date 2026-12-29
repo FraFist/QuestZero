@@ -70,7 +70,7 @@ def persona(nome):
         for p in P:
             if r is None: Q.append(p); continue
             if i == 2 and p.nome in ("occhi", "fascia") and p.nome == "fascia": continue
-            q = p.riduci(max(24, int(len(p.tri) * r * (1.25 if p.nome in ("testa", "casco") else .9)))); Q.append(q)
+            q = p.riduci(max(24, int(len(p.tri) * (max(r, .36) if p.nome == "bombola" else r) * (1.25 if p.nome in ("testa", "casco") else .9)))); Q.append(q)
         o, n = unisci(f"{nome}_LOD{i}", c, sk, Q, arm, giu, mat, i < 2); tri.append(n)
     for l in [x for x in bpy.data.objects if x.type not in ("MESH", "ARMATURE")]: bpy.data.objects.remove(l)
     d = f"{OUT}/{nome}"; salva(f"{d}/{nome}.fbx"); al = max(v[0][:, 1].max() for v in posa_t(sk, c, P)) - giu

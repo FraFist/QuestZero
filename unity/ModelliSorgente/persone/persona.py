@@ -31,7 +31,7 @@ def testa(c, tri=2600, sotto=None, cima=None):
     if cima: k &= c.metri[:, 1] < cima
     P = pz.da_corpo(c, "testa", k, tipo="pelle", dens=2.1)
     ore = np.zeros(len(c.pos))
-    for l in "lr": i, v = mh.target(f"ears/{l}-ear-scale-incr"); n_ = np.linalg.norm(v, axis=1); ore[i] = np.clip((n_ / n_.max() - .5) * 5, 0, 1)
+    for l in "lr": i, v = mh.target(f"ears/{l}-ear-trans-up"); n_ = np.linalg.norm(v, axis=1); ore[i] = np.clip((n_ / n_.max() - .6) / .35, 0, 1)
     us = np.unique(c.quad[[i for i in range(len(c.quad)) if c.quad[i].max() < 13380 and k[c.quad[i]].all()]]); P.extra["orecchio"] = ore[us]
     assert len(us) == len(P.pos)
     # piu' triangoli su viso e orecchie, meno su nuca e collo
@@ -69,8 +69,8 @@ def pelle(c, r, pelle_img, capelli=None, ciglia="eyebrow001", barba=.35, tinta=(
                 y = (d11 * (v2 @ v0) - d01 * (v2 @ v1)) / D; z = (d00 * (v2 @ v1) - d01 * (v2 @ v0)) / D; w = np.clip([1 - y - z, y, z], 0, 1); uv[i] = (P.uv[g[2]] * w[:, None]).sum(0) / w.sum(); ok[i] = True
             s = campiona(T, uv[ok]); K[ok] = s[:, 3]; C[ok] = s[:, :3]; return K, C
         if capelli:
-            K, C = proietta(capelli[0], .02, capelli[1]); K = np.maximum(K, 0) * sfuma(p[:, 1], q["occhi"] - .035, q["occhi"] - .01)
-            K *= 1 - sfuma(r["orecchio"], .2, .8)
+            K, C = proietta(capelli[0], .02, capelli[1]); K = np.maximum(K, 0) * sfuma(p[:, 1] + .045 * sfuma(p[:, 2], q["cz"] - .02, q["cz"] - .06), q["occhi"] - .035, q["occhi"] - .01)
+            K *= (1 - sfuma(r["orecchio"], .35, .75)) * sfuma(p[:, 2], q["fronte"] - .030, q["fronte"] - .050)
             tono = lin(capelli[2]); L = C.mean(1); L = .45 + 1.1 * L / max(L[K > .3].mean(), 1e-3) * .5
             col = misto(col, tono * L[:, None], np.clip(K, 0, 1) * .93); h += K * (L - 1) * .0008; ruv = ruv + K * .1
         def schiarisci(z, k):       # macchie scure della texture in bocca e nell'orecchio
@@ -116,7 +116,7 @@ def componi(c, P, T, colori, normali_src, nome, dir_, ao_forza=.75):
     FA = FA.reshape(T, T); ao = tex.dilata(ao[..., None], M2)[..., 0]; col = np.clip(f(col) * (1 - FA + FA * np.power(ao, .8))[..., None], 0, 1)
     masc = np.dstack([f(met)[..., 0], ao, np.zeros((T, T)), 1 - np.clip(f(ruv)[..., 0], .04, 1)]); os.makedirs(dir_, exist_ok=True); out = {}
     for k, a in (("Colore", col), ("Normali", f(nor) * .5 + .5), ("Maschera", masc)):
-        out[k] = f"{dir_}/{nome}_{k}.png"; Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + .5).astype("uint8")).save(out[k], optimize=True)
+        out[k] = f"{dir_}/{nome}_{k}.png"; Image.fromarray((np.clip(np.nan_to_num(a[::-1], nan=.5), 0, 1) * 255 + .5).astype("uint8")).save(out[k], optimize=True)
     return out, M.mean()
 
 
