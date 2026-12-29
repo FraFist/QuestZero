@@ -189,7 +189,9 @@ namespace QuestZero.Vr.EditorTools
             var arco = new GameObject("Arco");
             arco.transform.SetParent(o.transform, false);
             arco.AddComponent<LineRenderer>().sharedMaterial = Mat("Arco");
-            Imposta(o.AddComponent<ConseguenzeIncendio>(), "arco", arco.AddComponent<ArcoElettrico>());
+            var conseguenze = o.AddComponent<ConseguenzeIncendio>();
+            Imposta(conseguenze, "arco", arco.AddComponent<ArcoElettrico>());
+            Imposta(conseguenze, "percorsi", o.AddComponent<PercorsiFuga>());
             Imposta(o.AddComponent<VeloVista>(), "velo", Mat("Velo"));
             Salva(o);
         }
