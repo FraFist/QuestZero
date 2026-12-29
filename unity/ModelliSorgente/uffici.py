@@ -128,7 +128,7 @@ def parapetto():
     """Tratto di parapetto da 1,15 m, alto 1,10. Si ripete su X; Montante_Finale solo sull'ultimo tratto. Origine a terra al centro."""
     a, m = nuovo("Parapetto_Modulo"); g = ral("giallo", "#d9a212", usura=(.4, "#5d5a50", .5, .5), sporco=.45); a.nodo("Tratto"); a.nodo("Montante_Finale", (.575, 0, 0), "Tratto", scosta=(1, 0, 0))
     for n, x in (("Tratto", -.575), ("Montante_Finale", .575)): cassa(a, n, (.045, .045, 1.075), (x, 0, .5375), g, .8); cassa(a, n, (.11, .11, .010), (x, 0, .005), g, .8)
-    for z, r in ((1.0775, .0225), (.58, .017)): a.add("Tratto", spazza(cerchio(r, 8), [(-.575, 0, z), (.575, 0, z)], tappi=False), g, .8)
+    for z, r in ((1.0775, .0225), (.58, .017)): a.add("Tratto", spazza(cerchio(r, 8), [(-.575, 0, z), (.575, 0, z)], tappi=z > 1), g, .8)
     cassa(a, "Tratto", (1.15, .006, .15), (0, -.0255, .085), g, .7); a.tutto(ao_dist=.06, viste=[dict(az=-26, el=12)])
 
 
@@ -155,7 +155,7 @@ def armadio():
 
 def archivio():
     """Armadio archivio con ante scorrevoli sui due lati lunghi: 4,00 m di larghezza, 1,33 di profondita', 1,98 di altezza."""
-    a, m = nuovo("Armadio_Archivio", 1024); g = ral("scocca", "#9aa2a4", ruvido=.45); an = ral("anta", "#b4bab9", ruvido=.42); a.nodo("Corpo"); cassa(a, "Corpo", (3.92, 1.20, .06), (0, 0, .03), m["nero"], .2); cassa(a, "Corpo", (4.0, 1.25, 1.88), (0, 0, 1.0), g, .35); cassa(a, "Corpo", (4.0, 1.33, .04), (0, 0, 1.96), g, .4); cassa(a, "Corpo", (4.0, 1.33, .03), (0, 0, .075), g, .4)
+    a, m = nuovo("Armadio_Archivio", 1024); g = ral("scocca", "#9aa2a4", ruvido=.45); an = ral("anta", "#b4bab9", ruvido=.42); a.nodo("Corpo"); cassa(a, "Corpo", (3.92, 1.20, .06), (0, 0, .03), m["nero"], .2); cassa(a, "Corpo", (4.0, 1.25, 1.88), (0, 0, 1.0), g, .35); cassa(a, "Corpo", (4.0, 1.33, .04), (0, 0, 1.96), g, .4); cassa(a, "Corpo", (4.006, 1.33, .03), (0, 0, .075), g, .4)
     for l, f in ((-1, "A"), (1, "B")):
         for i in range(4):
             x = -1.5 + i; y = l * (.634 + .012 * (i % 2)); n = "Anta_%s%d" % (f, i + 1); a.nodo(n, (x, y, 0), "Corpo", scosta=(0, l * (1 + i % 2), 0)); cassa(a, n, (1.03, .012, 1.845), (x, y, 1.0135), an, .6); xm = x + (.44 if i % 2 == 0 else -.44); cassa(a, n, (.032, .004, .16), (xm, y + l * .0068, 1.02), m["nero"], 1)
@@ -175,7 +175,10 @@ def scaffaletto():
     for lv, z in enumerate((.133, .613, 1.093)):
         for i in range(4):
             x = -.70 + i * .4667; c = col[(i * 2 + lv) % 3]; n = "Scaffale"
-            a.add(n, spazza([(-w, 0), (w, 0), (w, h), (w - .008, h), (w - .008, .010), (-w + .008, .010), (-w + .008, h), (-w, h)][::-1], [(x, -.40, z), (x, -.40 + d, z)], su=(0, 0, 1)), c, .7)
+            u = spazza([(-w, 0), (w, 0), (w, h), (w - .008, h), (w - .008, .010), (-w + .008, .010), (-w + .008, h), (-w, h)][::-1], [(x, -.40, z), (x, -.40 + d, z)], su=(0, 0, 1))
+            f = box((2 * w, .010, h), (x, -.40 + d - .005, z + h / 2))              # parete di fondo: senza le facce coperte dal contenitore
+            for o, via in ((u, lambda n: n.y > .9), (f, lambda n: abs(n.x) > .9 or n.z < -.9)):
+                bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bmesh.ops.delete(bm, geom=[q for q in bm.faces if via(q.normal)], context="FACES"); bm.to_mesh(o.data); bm.free(); a.add(n, o, c, .7)
             cassa(a, n, (.386, .010, .17), (x, -.396, z + .085), c, .9)
             bm = bmesh.new(); bm.faces.new([bm.verts.new(p) for p in ((x - .192, -.391, z + .13), (x + .192, -.391, z + .13), (x + .192, .335, z + .20), (x - .192, .335, z + .20))]); o = qz._obj(bm)
             if o.data.polygons[0].normal.z < 0: o.data.flip_normals()
