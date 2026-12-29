@@ -8,7 +8,7 @@ namespace QuestZero.Vr
     /// <summary>
     /// Estintore portatile, uguale per polvere, CO2 e schiuma. Una mano lo impugna (tasto laterale), l'altra sfila la
     /// spina e può dirigere la lancia; il grilletto della mano che lo tiene preme la leva. Con una mano sola la lancia
-    /// guarda avanti. Il fronte del modello è -Z.
+    /// guarda avanti, come la mano.
     /// </summary>
     public sealed class EstintoreVr : ParteIncendio
     {
@@ -186,7 +186,7 @@ namespace QuestZero.Vr
                 return;
             }
             var ugello = erogatore.Ugello;
-            var fronte = -transform.forward;
+            var fronte = presa.attachTransform.forward; // la manopola non guarda come l'etichetta
             if (_manoLancia == null)
             {
                 lancia.localPosition = _lanciaPosto;
