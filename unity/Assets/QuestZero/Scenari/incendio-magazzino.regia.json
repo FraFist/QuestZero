@@ -188,7 +188,7 @@
           "etichetta": "Estintore a polvere",
           "corretta": true,
           "punti": 15,
-          "conseguenza": "Hai usato la polvere: spegne il cartone e si può usare vicino agli impianti elettrici. Era la scelta migliore.",
+          "conseguenza": "Hai usato la polvere: spegne il cartone e si può usare vicino agli impianti elettrici. Era la scelta migliore, ma al chiuso la nuvola toglie visibilità per qualche secondo.",
           "casi": [
             {
               "se": ["situazione:scaffalatura-estesa"],
@@ -218,7 +218,7 @@
               "errore": null,
               "conseguenza": "Hai usato la polvere sul solvente: spegne, ma la schiuma impedisce meglio che il fuoco riparta."
             },
-            {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 10, "errore": null, "conseguenza": "Hai usato la polvere sul quadro: si può, ma può danneggiarlo."}
+            {"se": ["situazione:quadro-elettrico"], "corretta": true, "punti": 10, "errore": null, "conseguenza": "Hai usato la polvere sul quadro: si può, ma può danneggiarlo e al chiuso toglie visibilità."}
           ]
         },
         "co2": {
@@ -406,12 +406,15 @@
   },
   "postazioni": {
     "PE1": ["polvere", "co2"],
-    "PE2": ["polvere", "co2", "schiuma"],
-    "PE3": ["polvere", "co2", "schiuma"],
-    "PE4": ["polvere", "co2", "schiuma"],
-    "PE5": ["polvere", "co2", "schiuma"],
+    "PE2": ["polvere", "schiuma"],
+    "PE3": ["polvere", "co2"],
+    "PE4": ["polvere", "schiuma"],
+    "PE5": ["polvere", "co2"],
     "PE6": ["polvere", "co2"],
-    "PE7": ["polvere", "co2"],
+    "PE7": ["polvere"],
+    "PE8": ["polvere", "schiuma"],
+    "PE9": ["polvere", "co2"],
+    "PE10": ["polvere", "co2"],
     "N1": ["naspo"],
     "N2": ["naspo"]
   },
@@ -614,7 +617,7 @@
             "uscitaInvasa": "U2",
             "quadro": "QZ2",
             "collega": "C3",
-            "estintori": "PE4",
+            "estintori": "PE9",
             "multipresa": "BI1",
             "rifiuti": "RF2",
             "portaBloccata": "PT1",
@@ -630,7 +633,7 @@
             "uscitaInvasa": "U2",
             "quadro": "QZ2",
             "collega": "C6",
-            "estintori": "PE4",
+            "estintori": "PE9",
             "multipresa": "BI1",
             "rifiuti": "RF1",
             "portaBloccata": "PT1",
@@ -756,7 +759,7 @@
             "uscitaInvasa": "U3",
             "naspo": "N1",
             "collega": "C2",
-            "estintori": "PE3",
+            "estintori": "PE8",
             "multipresa": "OP",
             "rifiuti": "RF3",
             "portaBloccata": "PT2",
@@ -771,7 +774,7 @@
             "uscitaInvasa": "U3",
             "naspo": "N1",
             "collega": "C6",
-            "estintori": "PE3",
+            "estintori": "PE8",
             "multipresa": "BE",
             "rifiuti": "RF3",
             "portaBloccata": "PT2",
@@ -816,7 +819,7 @@
             "uscitaInvasa": "U3",
             "naspo": "N1",
             "collega": "C1",
-            "estintori": "PE3",
+            "estintori": "PE8",
             "multipresa": "BR",
             "rifiuti": "RF4",
             "portaBloccata": "PT2",
@@ -1171,17 +1174,17 @@
         {
           "id": "portone",
           "stati": [],
-          "punti": {"innesco": "MT3", "collega": "C1", "porta": "PT1", "estintori": "PE5", "multipresa": "BI3", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE2"}
+          "punti": {"innesco": "MT3", "collega": "C1", "porta": "PT1", "estintori": "PE8", "multipresa": "BI3", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE2"}
         },
         {
           "id": "portone-ricarica",
           "stati": [],
-          "punti": {"innesco": "MT3", "collega": "C5", "porta": "PT2", "estintori": "PE5", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE3"}
+          "punti": {"innesco": "MT3", "collega": "C5", "porta": "PT2", "estintori": "PE8", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE3"}
         },
         {
           "id": "portone-corsia",
           "stati": [],
-          "punti": {"innesco": "MT3", "collega": "C6", "estintori": "PE5", "multipresa": "BI1", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE2"},
+          "punti": {"innesco": "MT3", "collega": "C6", "estintori": "PE8", "multipresa": "BI1", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE2"},
           "senza": ["chiudere-porte"]
         }
       ]
@@ -1331,17 +1334,17 @@
         {
           "id": "quadro-montacarichi-corsia",
           "stati": ["tensione"],
-          "punti": {"innesco": "QM", "collega": "C6", "estintori": "PE4", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE5"}
+          "punti": {"innesco": "QM", "collega": "C6", "estintori": "PE9", "multipresa": "BI2", "rifiuti": "RF3", "portaBloccata": "PT2", "estintoreCoperto": "PE5"}
         },
         {
           "id": "quadro-montacarichi",
           "stati": ["tensione"],
-          "punti": {"innesco": "QM", "collega": "C5", "estintori": "PE4", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE3"}
+          "punti": {"innesco": "QM", "collega": "C5", "estintori": "PE9", "multipresa": "BI1", "rifiuti": "RF4", "portaBloccata": "PT1", "estintoreCoperto": "PE3"}
         },
         {
           "id": "quadro-montacarichi-uscita",
           "stati": ["tensione"],
-          "punti": {"innesco": "QM", "collega": "C3", "estintori": "PE4", "multipresa": "CR", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE5"}
+          "punti": {"innesco": "QM", "collega": "C3", "estintori": "PE9", "multipresa": "CR", "rifiuti": "RF2", "portaBloccata": "PT1", "estintoreCoperto": "PE5"}
         }
       ]
     }
@@ -1399,7 +1402,7 @@
       "id": "uso-estintore",
       "titolo": "Usare l'estintore",
       "dove": "Su ogni postazione estintori",
-      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. Non sprecare la carica: se l'estintore lo permette, dai getti brevi. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
+      "testo": "Togli la spina, premi la leva, mira alla base a ventaglio, dalle fiamme più vicine. Distanza: 3 metri o più, circa 2 con la CO2. Non sprecare la carica: se l'estintore lo permette, dai getti brevi. Al chiuso la polvere toglie visibilità per qualche secondo. All'aperto, vento alle spalle. In due: affiancati, o ad angolo di 90 gradi al massimo. Mai su una persona: se brucia, usa acqua o una coperta."
     },
     {
       "id": "dopo-lo-spegnimento",

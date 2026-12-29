@@ -29,5 +29,13 @@
   "C2": {"x": 11.5, "d": 29.0, "tipo": "collega", "cosa": "In fondo alla corsia fra SA2 e SA3"},
   "C3": {"x": 29.6, "d": 32.6, "tipo": "collega", "cosa": "Vicino a U4"},
   "C5": {"x": 24.2, "d": 5.4, "tipo": "collega", "nuovo": true, "cosa": "Nella ricarica carrelli"},
-  "C6": {"x": 17.2, "d": 20.0, "tipo": "collega", "nuovo": true, "cosa": "Nella corsia fra SA3 e SA4"}
+  "C6": {"x": 17.2, "d": 20.0, "tipo": "collega", "nuovo": true, "cosa": "Nella corsia fra SA3 e SA4"},
+  "PE1": {"x": 1.2, "d": 12.2, "tipo": "estintori", "cosa": "Estintori all'uscita ovest, vicino al quadro generale"},
+  "PE2": {"x": 14, "d": 12.2, "tipo": "estintori", "cosa": "Estintori fuori dagli imballaggi, vicino alle taniche MT1"},
+  "PE3": {"x": 1.3, "d": 33.6, "tipo": "estintori", "cosa": "Estintori nell'angolo sud-ovest, vicino al quadro QZ1"},
+  "PE4": {"x": 28, "d": 16, "tipo": "estintori", "cosa": "Estintori nella zona est, vicino alle taniche MT2"},
+  "PE5": {"x": 33.6, "d": 33.6, "tipo": "estintori", "cosa": "Estintori nell'angolo sud-est, vicino al quadro QZ2"},
+  "PE8": {"x": 16.0, "d": 34.3, "tipo": "estintori", "nuovo": true, "cosa": "Estintori sul muro sud, tra il cartone RF1 e le taniche MT3"},
+  "PE9": {"x": 34.3, "d": 11.57, "tipo": "estintori", "nuovo": true, "cosa": "Estintori sul muro est vicino a U2, per il montacarichi e il banco ricevimento"},
+  "PE10": {"x": 18.0, "d": 2.2, "tipo": "estintori", "nuovo": true, "cosa": "Estintori al muro ovest della ricarica carrelli"}
 }

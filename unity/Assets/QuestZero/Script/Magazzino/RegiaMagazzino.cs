@@ -23,11 +23,14 @@ namespace QuestZero.Vr
             public Vector3 soglia;
             [Tooltip("Pulsanti a muro, uno per lato")]
             public Azionabile[] pulsanti;
+            [Tooltip("Spia dell'elettromagnete di ogni anta: accesa quando la tiene")]
+            public Renderer[] spie;
         }
 
         [SerializeField] AmbienteMagazzino ambiente;
         [SerializeField] Collega collega;
         [SerializeField] Porta[] porte;
+        [SerializeField] Material spiaSpenta;
         [SerializeField] PericoloGiro[] pericoli;
         [Tooltip("Uscite, con la sigla come nome: la freccia blu guarda fuori")]
         [SerializeField] Transform[] uscite;
@@ -105,8 +108,21 @@ namespace QuestZero.Vr
             return !pericoli.Any(p => p.Chiave == "portaBloccata" && p.Sigla == porta && p.Presente);
         }
 
+        Material _spiaAccesa;
+
+        void Magneti()
+        {
+            foreach (var p in porte)
+                for (var i = 0; i < p.spie.Length; i++)
+                {
+                    if (_spiaAccesa == null) _spiaAccesa = p.spie[i].sharedMaterial;
+                    p.spie[i].sharedMaterial = ambiente.oggetti[p.ante[i]].Progresso > 0.99f ? _spiaAccesa : spiaSpenta;
+                }
+        }
+
         void Update()
         {
+            Magneti();
             if (!_g.InCorso || _g.Motore.Percorso == MotoreScenario.Controllo) return;
             var testa = Giocatore.Attuale.Testa.position;
             if (!_cominciato)

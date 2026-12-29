@@ -42,8 +42,10 @@ La nebbia di Unity viene accesa solo quando c'è fumo. In `GraphicsSettings` res
 
 **Via di fuga:** l'errore scatta quando, per 2 secondi mentre si spruzza, le fiamme stanno sul percorso a piedi verso l'uscita libera più vicina (Appendice A). L'uscita invasa dal fumo non conta.
 
+**Nuvola di polvere:** solo con l'estintore a polvere. È piena in meno di un secondo, copre circa 4 metri intorno al punto colpito e si dirada in 6 secondi dopo l'ultimo getto. Dentro si vede a 2–3 metri e le fiamme restano riconoscibili. Non è un errore e non accende `zona-fumo-denso`. Nasce da sola al primo getto: niente da montare, basta un `Fumo_Zona` attivo, che gestisce la nebbia. Le misure sono in `Mira.cs`.
+
 ## Peso e sicurezza
-- Particelle al massimo: fuoco 152 (36 fiamme, 36 fumo, 40 braci, 40 scintille); ogni mezzo 60 in volo, 40 depositate, 16 di vapore. Un fuoco e un getto insieme: 268.
+- Particelle al massimo: fuoco 152 (36 fiamme, 36 fumo, 40 braci, 40 scintille); ogni mezzo 60 in volo, 40 depositate, 16 di vapore; nuvola di polvere 10. Un fuoco e un getto insieme: 278 al massimo.
 - Una luce in tempo reale, senza ombre. Varia dell'8%, sotto un'onda al secondo. Scariche al massimo 2 al secondo (RNF-17).
 - Il fumo di zona è una lastra sola più la nebbia.
 - Nessuna posizione esce dal visore (RNF-13).

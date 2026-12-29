@@ -121,6 +121,7 @@ namespace QuestZero.Vr
 
             if (inutile) metri = Mathf.Min(metri, FinoAlleFiamme(da, verso, fuoco));
             getto.Spruzza(da, verso, metri, dt);
+            if (agente == "polvere") NuvolaPolvere.Alza(da + verso * metri, getto.Materiale, dt);
             if (!inutile && Bersaglio == Mira.Base && Distanza <= portata) getto.Vapore(PuntoColpito, dt);
             logica?.Eroga(agente, Bersaglio, Distanza, dt);
         }

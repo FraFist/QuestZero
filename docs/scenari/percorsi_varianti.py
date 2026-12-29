@@ -32,7 +32,7 @@ libero&=~pieno
 base=distance_transform_edt(libero)/S>.35
 usc={'U%d'%(i+1):(x+w/2,y+h/2) for i,(x,y,w,h) in enumerate(g['exits'])}
 porte={'PT1':(10.8,9),'PT2':(23.75,7)}
-PE={'PE1':(1.2,12.2),'PE2':(14,12.2),'PE3':(1.3,33.6),'PE4':(28,16),'PE5':(33.6,33.6)};N={'N1':(1.1,15.6),'N2':(33.6,27.6)}
+PE={k:(v['x'],v['d']) for k,v in P.items() if v['tipo']=='estintori'};N={'N1':(1.1,15.6),'N2':(33.6,27.6)}
 AL={'AL1':(8.7,9.8),'AL2':(3.45,11.9),'AL3':(33.6,12.3),'AL4':(28.6,33.6),'AL7':(18.5,3)}
 QZ={k:(P[k]['x'],P[k]['d']) for k in P if P[k]['tipo'] in('quadro','comando')}
 def fuoco(k):
@@ -54,6 +54,8 @@ def vista(a,b,k,salta=0,vicino=1.6):
         if np.hypot(x-b[0],y-b[1])<vicino: break
         if pieno[int((y+OY)*S),int((x+OX)*S)]: return False
     return True
+MIGLIORE={'ciabatta-imballaggi':['polvere'],'cartone-uscita':['polvere','schiuma'],'solvente-versato':['schiuma'],'quadro-elettrico':['co2']}
+ADATTI={**MIGLIORE,'solvente-versato':['schiuma','polvere'],'quadro-elettrico':['co2','polvere']}
 righe=[];stampa=[]
 # Acqua e schiuma lontane dalla corrente: 6 m di getto più mezzo cumulo. Per le taniche vale se non c'è un muro in mezzo.
 for k,v in P.items():
@@ -64,6 +66,11 @@ for k,v in P.items():
         d=float(np.hypot(v['x']-w['x'],v['d']-w['d']))
         if d<6+mezzo and (v['tipo']=='cumulo' or vista((v['x'],v['d']),(w['x'],w['d']),e,2.2,.1 if w['tipo']=='quadro' else 1.6)): stampa.append((k,(f'corrente troppo vicina: {e} a {d:.1f} m, minimo {6+mezzo:.1f}',)))
 aperta=mappa(np.zeros_like(base))
+for k,q in PE.items():
+    d,n=min((float(fuoco(f)[int((q[1]+OY)*S),int((q[0]+OX)*S)]),f) for f,w in P.items() if w['tipo'] in('ciabatta','cumulo','taniche','quadro') and w.get('innesco')!=False)
+    if d<2.9: stampa.append((k,('postazione troppo vicina a un innesco',n,round(d,1))))
+dentro=(aperta[0]>=0)&m(0,0,34.8,34.8);lontano=np.min([da(aperta,q) for q in PE.values()],0)[aperta[0][dentro]];lontano=lontano[np.isfinite(lontano)].max()
+if lontano>16: stampa.append(('estintori',('punto troppo lontano da una postazione',round(float(lontano),1))))
 for sid,s in r['situazioni'].items():
     for v in s['varianti']:
         p=v['punti'];k=p['innesco'];nome=sid+'/'+v['id'];F=fuoco(k);f=(P[k]['x'],P[k]['d'])
@@ -99,7 +106,11 @@ for sid,s in r['situazioni'].items():
                 cella_ok=np.array([z[2] for z in cand])
                 dist=lambda q:da(piccolo,q)[cella_ok].min()
                 pe=p['estintori'];assert pe!=p['estintoreCoperto'],'estintore indicato coperto'
-                te=dist(PE[pe]);vic=min((dist(q),n) for n,q in PE.items() if n!=p['estintoreCoperto']);assert vic[1]==pe,('estintore piu vicino e',vic)
+                vicini=sorted((dist(q),n) for n,q in PE.items() if n!=p['estintoreCoperto'] and F[int((q[1]+OY)*S),int((q[0]+OX)*S)]>=2.9)
+                # 'estintori' e' la postazione piu' vicina con il mezzo migliore; quella piu' vicina in assoluto deve averne almeno uno adatto.
+                te,vic=min((d,n) for d,n in vicini if set(r['postazioni'][n])&set(MIGLIORE[sid]));assert vic==pe,('estintore con il mezzo migliore piu vicino',vic,te)
+                assert te<=15,('mezzo migliore lontano',te);assert set(r['postazioni'][vicini[0][1]])&set(ADATTI[sid]),('nessun mezzo adatto in',vicini[0])
+                assert np.isfinite(da(grande,PE[pe])[cella(grande,c)]),'il fuoco cresciuto chiude la strada verso gli estintori'
                 if 'naspo' in p:
                     h=dist(N[p['naspo']]);assert h<=25,('naspo corto',h);tot=max(tot,h)
                 al=min((da(piccolo,q)[cella_ok].min(),n) for n,q in AL.items());passi=al[0]
@@ -111,7 +122,7 @@ for sid,s in r['situazioni'].items():
                 tot=passi
             righe.append(f"{nome:42} collega->uscita {min(buone)}  uscite {len(buone)}  strada {tot:5.0f} m  naspo {p.get('naspo','-')}")
         except AssertionError as e: stampa.append((nome,e.args))
-print('\n'.join(righe));print('OK' if not stampa else 'ERRORI',len(righe),'varianti superabili in pianta');[print(' NO',*x) for x in stampa]
+print('\n'.join(righe));print('OK' if not stampa else 'ERRORI',len(righe),'varianti superabili in pianta, estintore sempre entro',round(float(lontano),1),'m');[print(' NO',*x) for x in stampa]
 if len(sys.argv)>2:
     import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as pl
     fig,ax=pl.subplots(figsize=(11,11.6));ax.imshow(np.where(pieno&m(-.2,-.2,35.2,35.2),1,0),cmap='Greys',vmax=2.2,extent=(-OX,NX/S-OX,NY/S-OY,-OY))
