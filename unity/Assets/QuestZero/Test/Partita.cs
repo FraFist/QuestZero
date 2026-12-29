@@ -18,18 +18,19 @@ namespace QuestZero.Vr.Tests
         /// Gioca una variante della ciabatta senza errori, usando gli oggetti della scena come farebbe chi ha il visore:
         /// si sposta, tocca, impugna, spruzza. Non chiama mai il motore direttamente.
         /// </summary>
-        private protected sealed class Partita
+        private protected sealed partial class Partita
         {
             public const int Passi = 12;
 
             readonly ProvaInScena _p;
-            readonly bool _foto, _conCodice;
-            readonly string _variante;
+            readonly bool _foto, _conCodice, _guidata;
+            readonly string _variante, _prefisso;
             int _n;
 
-            public Partita(ProvaInScena p, string variante, bool foto = false, bool conCodice = false)
+            public Partita(ProvaInScena p, string variante, bool foto = false, bool conCodice = false, bool guidata = false, string prefisso = "g")
             {
-                (_p, _variante, _foto, _conCodice) = (p, variante, foto, conCodice);
+                (_p, _variante, _foto, _conCodice, _guidata) = (p, variante, foto, conCodice, guidata);
+                _prefisso = prefisso;
                 GestoreScenario.VarianteDiProva = variante;
             }
 
@@ -42,11 +43,11 @@ namespace QuestZero.Vr.Tests
 
             void Scatta(string nome, Vector3? guarda = null)
             {
-                if (_foto) Foto($"g{++_n:00}-{nome}", guarda);
+                if (_foto) Foto($"{_prefisso}{++_n:00}-{nome}", guarda);
             }
 
             /// <summary>Un posto libero da cui il bersaglio si vede, alla distanza chiesta, guardandolo.</summary>
-            public void Davanti(Vector3 bersaglio, float distanza, float quotaMira = 0.4f, bool conGetto = false)
+            public void Davanti(Vector3 bersaglio, float distanza, float quotaMira = 0.4f, bool conGetto = false, bool prova = false)
             {
                 Physics.SyncTransforms();
                 var mira = new Vector3(bersaglio.x, bersaglio.y + quotaMira, bersaglio.z);
@@ -67,7 +68,7 @@ namespace QuestZero.Vr.Tests
                     Vai(piedi.x, piedi.z, Vector3.ProjectOnPlane(mira - piedi, Vector3.up));
                     return;
                 }
-                Assert.Fail($"{_variante}: nessun posto libero a {distanza} m da {bersaglio}");
+                if (!prova) Assert.Fail($"{_variante}: nessun posto libero a {distanza} m da {bersaglio}");
             }
 
             /// <summary>La mano è più bassa e di lato rispetto agli occhi: un pilastro può coprire il fuoco solo a lei.</summary>
@@ -127,10 +128,22 @@ namespace QuestZero.Vr.Tests
                 yield return null;
             }
 
+            /// <summary>Con la guida: dall'ingresso alla pratica.</summary>
+            public IEnumerator Apri()
+            {
+                Premi("Prova senza codice (sviluppo)");
+                yield return Attendi(() => Testi().Contains("Con la guida"));
+                _p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
+                Premi("Con la guida");
+                yield return Attendi(() => G.Pratica != null);
+                yield return Attendi(() => !GameObject.Find("Sipario").GetComponent<MeshRenderer>().enabled);
+            }
+
             /// <summary>Dall'ingresso al fuoco acceso, sistemando con le mani i quattro pericoli.</summary>
             public IEnumerator Giro()
             {
-                yield return _conCodice ? _p.Inizia() : _p.Comincia();
+                if (_guidata) yield return Attendi(() => G.InCorso);
+                else yield return _conCodice ? _p.Inizia() : _p.Comincia();
                 Assert.AreEqual(_variante, M.Variante.Id);
                 Scatta("inizio");
                 Assert.IsFalse(G.FuocoAcceso, "Prima dell'incendio non brucia nulla");
@@ -205,7 +218,7 @@ namespace QuestZero.Vr.Tests
 
             public IEnumerator Tensione(string quadro = null)
             {
-                var q = Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None).First(x => x.Sigla == (quadro ?? Punto("quadro")));
+                var q = Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None).First(x => x.Sigla == (quadro ?? Punto("quadro") ?? "QG"));
                 Davanti(new Vector3(q.transform.position.x, 0, q.transform.position.z), 1.6f, 1.4f);
                 var prima = G.Stato("tensione");
                 Usa(q.GetComponentInChildren<Azionabile>());
@@ -256,6 +269,64 @@ namespace QuestZero.Vr.Tests
                 Object.Destroy(mano.gameObject);
                 Object.Destroy(altra.gameObject);
                 if (!finoInFondo) yield break;
+                Davanti(Fuoco, 3);
+                yield return Attendi(() => M.Completato("verificare-spegnimento"), 12);
+                Scatta("spento");
+            }
+
+            /// <summary>Lancia in mano, valvola aperta, tubo srotolato lungo la strada fino al fuoco, acqua (RF-2).</summary>
+            public IEnumerator Naspo()
+            {
+                var n = GameObject.Find("Naspo " + Punto("naspo")).GetComponent<NaspoVr>();
+                Davanti(new Vector3(n.transform.position.x, 0, n.transform.position.z), 1.5f, 1.2f);
+                yield return null;
+                Scatta("naspo");
+                var regista = Object.FindFirstObjectByType<XRInteractionManager>();
+                var presa = n.GetComponentInChildren<PresaVicina>();
+                var mano = Mano(presa.attachTransform.position);
+                regista.SelectEnter((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
+                yield return null;
+                Assert.IsTrue(M.Completato("raggiungere-estintore"));
+                var valvola = n.GetComponentsInChildren<PresaFissa>().First(x => x.transform == n.Valvola || x.transform.IsChildOf(n.Valvola));
+                var altra = Mano(n.Valvola.position);
+                regista.SelectEnter((IXRSelectInteractor)altra, (IXRSelectInteractable)valvola);
+                yield return null;
+                Assert.IsTrue(n.ValvolaAperta);
+                Object.Destroy(altra.gameObject);
+                // Si cammina: il tubo resta dov'è passata la mano.
+                var da = Giocatore.Attuale.transform.position;
+                Davanti(Fuoco, 4.5f, 0.1f, true);
+                var arrivo = new Vector3(Testa.x, 0, Testa.z);
+                var angoli = new Vector3[64];
+                var quanti = Object.FindFirstObjectByType<PercorsiFuga>().Cerca(new Vector3(da.x, 0, da.z), arrivo, angoli);
+                Assert.Greater(quanti, 1, $"{_variante}: dal naspo non si arriva al fuoco");
+                for (var i = 1; i < quanti; i++)
+                {
+                    var tratto = angoli[i] - angoli[i - 1];
+                    for (var m = 0f; m < tratto.magnitude; m += 0.4f)
+                    {
+                        var qui = angoli[i - 1] + tratto.normalized * m;
+                        Vai(qui.x, qui.z, tratto);
+                        mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
+                        yield return null;
+                    }
+                }
+                Vai(arrivo.x, arrivo.z, Vector3.ProjectOnPlane(Fuoco - arrivo, Vector3.up));
+                mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
+                mano.transform.LookAt(Fuoco + Vector3.up * 0.12f);
+                yield return null;
+                Assert.IsTrue(presa.isSelected, $"{_variante}: il tubo non arriva al fuoco ({n.Srotolato:0} m)");
+                Assert.IsTrue(M.Completato("preparare-mezzo"));
+                Scatta("naspo-srotolato", n.transform.position);
+                presa.activated.Invoke(new ActivateEventArgs());
+                yield return new WaitForSeconds(1);
+                Scatta("getto-naspo");
+                var limite = Time.realtimeSinceStartup + 14;
+                while (G.FuocoAcceso && Time.realtimeSinceStartup < limite) yield return null;
+                Assert.IsFalse(G.FuocoAcceso, $"{_variante}: fuoco {M.Fuoco:0.00}, getto su {Erogatore.Attivo?.Bersaglio ?? "niente"}");
+                presa.deactivated.Invoke(new DeactivateEventArgs());
+                regista.SelectExit((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
+                Object.Destroy(mano.gameObject);
                 Davanti(Fuoco, 3);
                 yield return Attendi(() => M.Completato("verificare-spegnimento"), 12);
                 Scatta("spento");
@@ -320,14 +391,29 @@ namespace QuestZero.Vr.Tests
                     .OrderBy(o => o.sensori[0].bounds.center.x).ToArray();
 
             static bool Imballaggi(Vector3 p) => p.x > 6.06f && p.x < 17.56f && p.z > -9.06f;
+            static bool Ricarica(Vector3 p) => p.x > 17.56f && p.x < 29.5f && p.z > -7.06f;
 
             /// <summary>Con il collega dietro, oltre la porta da chiudere se c'è, fino all'uscita libera più comoda.</summary>
             public IEnumerator Esci()
             {
                 var ambiente = Object.FindFirstObjectByType<AmbienteMagazzino>();
                 var dentro = false;
+                var ricarica = false;
                 Time.timeScale = 2;
-                if (Punto("porta") != null)
+                if (Punto("porta") == "PT2")
+                {
+                    // La serranda si chiude con il pulsante, stando con il collega nella ricarica, che ha le sue uscite.
+                    yield return Accompagna(new Vector3(21.6f, 0, -5.4f));
+                    Vai(21.4f, -5.6f, Vector3.back);
+                    yield return Attendi(() => Ricarica(Collega.transform.position) && Vector3.Distance(Collega.transform.position, Testa) < 2.6f, 30);
+                    var pulsante = Object.FindObjectsByType<Azionabile>(FindObjectsSortMode.None).Where(a => a.transform.parent.name == "Pulsante porta PT2")
+                        .OrderBy(a => Vector3.Distance(a.transform.position, Testa)).First();
+                    Usa(pulsante);
+                    yield return Attendi(() => M.Completato("chiudere-porte"), 12);
+                    Scatta("serranda-chiusa");
+                    ricarica = true;
+                }
+                else if (Punto("porta") != null)
                 {
                     dentro = !Imballaggi(Fuoco);
                     yield return Accompagna(new Vector3(10.8f, 0, dentro ? -7.2f : -11.2f));
@@ -348,7 +434,7 @@ namespace QuestZero.Vr.Tests
                 else if (Imballaggi(Collega.transform.position)) dentro = false;
                 var invasa = Punto("uscitaInvasa");
                 var uscita = Uscite()
-                    .Where(u => u.name != invasa && (dentro ? u.name == "U5" : u.position.z < -10))
+                    .Where(u => u.name != invasa && (dentro ? u.name == "U5" : ricarica ? u.name == "U6" || u.name == "U7" : u.position.z < -10))
                     .OrderBy(u => Vector3.Distance(u.position, Collega.transform.position)).First();
                 yield return Accompagna(uscita.position);
                 Vai(uscita.position.x, uscita.position.z, uscita.forward);
@@ -388,13 +474,18 @@ namespace QuestZero.Vr.Tests
                 Scatta("planimetria");
             }
 
-            public IEnumerator FinoAllaFine()
+            public IEnumerator FinoAllaFine(bool conNaspo = false)
             {
                 yield return Allarme();
                 yield return Chiamata();
-                yield return Tensione();
-                Assert.IsFalse(G.Stato("tensione"));
-                yield return Spegni();
+                if (M.Situazione.Id == "ciabatta-imballaggi" || M.Situazione.Id == "quadro-elettrico")
+                {
+                    yield return Tensione();
+                    Assert.IsFalse(G.Stato("tensione"));
+                }
+                if (M.Situazione.Id == "scaffalatura-estesa") Scatta("fuoco-esteso", Fuoco + Vector3.up * 2);
+                else if (conNaspo) yield return Naspo();
+                else yield return Spegni(M.Situazione.Id == "quadro-elettrico" ? "CO2" : "Polvere");
                 yield return Tocca();
                 yield return Esci();
                 yield return Appello();
@@ -403,7 +494,7 @@ namespace QuestZero.Vr.Tests
                 Scatta("fine");
                 Assert.IsFalse(G.InCorso, "Dovrebbe essere finito");
                 Assert.AreEqual(0, M.Errori, string.Join(", ", G.Scenario.Errori.Where(e => G.HaCommesso(e.Codice)).Select(e => e.Codice)));
-                StringAssert.Contains("Superato", Testi());
+                if (!_guidata) StringAssert.Contains("Superato", Testi());
             }
         }
     }

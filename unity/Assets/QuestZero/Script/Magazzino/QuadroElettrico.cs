@@ -51,12 +51,24 @@ namespace QuestZero.Vr
                     return;
                 }
                 if (Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo) return; // nel giro si guarda soltanto
-                if (_giu) return;
-                _giu = true;
-                Mostra();
-                Abbassato?.Invoke(sigla);
-                if (Giusto) Incendio.Completa("togliere-tensione");
+                Abbassa();
             };
+        }
+
+        void Abbassa()
+        {
+            if (_giu) return;
+            _giu = true;
+            Mostra();
+            Abbassato?.Invoke(sigla);
+            if (Giusto) Incendio.Completa("togliere-tensione");
+        }
+
+        /// <summary>«Fallo per me»: si apre e la leva scende.</summary>
+        public void AbbassaDaSolo()
+        {
+            Aperto = true;
+            Abbassa();
         }
 
         protected override void OnEnable()

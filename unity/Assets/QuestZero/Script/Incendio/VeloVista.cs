@@ -43,6 +43,13 @@ namespace QuestZero.Vr
             _prossimo = _fino + Pausa;
         }
 
+        /// <summary>Vista scura finché chi chiama continua a chiederlo, a ogni fotogramma.</summary>
+        public void Tieni(float quanto)
+        {
+            _arrivo = Mathf.Clamp01(quanto);
+            _fino = Time.time + 0.1f;
+        }
+
         void Update()
         {
             if (Time.time > _fino) _arrivo = 0;

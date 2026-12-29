@@ -25,7 +25,7 @@ namespace QuestZero.Vr.Tests
             Assert.Less(radice.GetComponentsInChildren<Renderer>().Length, 400);
             Assert.Less(radice.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null)
                 .Sum(f => (long)f.sharedMesh.triangles.Length / 3), 150000);
-            Assert.IsEmpty(radice.GetComponentsInChildren<Light>().Where(l => l.bakingOutput.lightmapBakeType != LightmapBakeType.Baked));
+            Assert.IsEmpty(radice.GetComponentsInChildren<Light>().Where(l => l.enabled && l.bakingOutput.lightmapBakeType != LightmapBakeType.Baked));
             Assert.IsNotEmpty(LightmapSettings.lightmaps, "Mancano le luci precalcolate");
             Assert.IsEmpty(radice.GetComponentsInChildren<Renderer>().Where(r => r.sharedMaterials.Any(m => m == null)).Select(r => r.name));
         }

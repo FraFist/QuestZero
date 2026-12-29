@@ -41,6 +41,12 @@ namespace QuestZero.Vr
 
         public static bool Presente(Riga r) => !r.collega || Incendio.Gestore.Motore.Completato("assistere-collega");
 
+        /// <summary>«Fallo per me»: segnati quelli che ci sono.</summary>
+        public void SegnaPresenti()
+        {
+            foreach (var r in righe) r.segno.SetActive(Presente(r));
+        }
+
         void Update()
         {
             var g = Incendio.Gestore;

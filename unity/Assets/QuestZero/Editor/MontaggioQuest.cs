@@ -54,7 +54,9 @@ namespace QuestZero.Vr.EditorTools
         };
 
         static readonly string[] Ciabatte = { "BI1", "BI2", "BI3", "OP", "BE", "BR", "CR" };
-        static readonly Dictionary<string, float> Giro = new Dictionary<string, float> { ["BR"] = 90, ["CR"] = 270 };
+        static readonly Dictionary<string, float> Giro = new Dictionary<string, float> { ["BR"] = 90, ["CR"] = 270,
+            ["RF1"] = 180, ["RF2"] = 180, ["RF4"] = 180, // il fronte del mucchio verso chi arriva
+            ["SA1"] = 90, ["SA2"] = 90, ["SA3"] = 90, ["SA4"] = 90, ["SA5"] = 90, ["SA6"] = 90 }; // le file corrono da nord a sud
 
         static readonly Dictionary<string, (Vector3 Posto, float Gradi)> PostiEstintori = new Dictionary<string, (Vector3, float)>();
 
@@ -96,9 +98,9 @@ namespace QuestZero.Vr.EditorTools
                 o.SetPositionAndRotation(Posto(punti[s]), Quaternion.Euler(0, Giro.TryGetValue(s, out var g) ? g : 0, 0));
                 Forma(o, PrimitiveType.Cube, new Vector3(-0.72f, 0.22f, -0.02f), new Vector3(0.12f, 0.44f, 0.07f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f)); // torretta della presa
             }
-            var rf4 = Figlio(fermi, "RF4");
-            rf4.position = Posto(punti["RF4"]);
-            Ingombro(rf4, Pezzo(rf4, "Scatoloni_A", new Vector3(-0.25f, 0, 0.1f), 180, 1));
+            Rifiuti(magazzino);
+            Taniche(magazzino);
+            Scaffali(magazzino, fermi);
 
             foreach (var p in PostiEstintori) Postazione(fermi, p.Key, p.Value.Posto, p.Value.Gradi);
             foreach (var p in Pulsanti) Cartello(fermi, "iso_F005", p.Posto + Vector3.up * 1.75f, p.Gradi, 0.24f, 0.24f);
@@ -170,6 +172,215 @@ namespace QuestZero.Vr.EditorTools
             IncendioEditor.Imposta(b, "spia", spia == null ? null : spia.GetComponent<Renderer>());
             IncendioEditor.Imposta(b, "accesa", SpiaRossa(true));
             IncendioEditor.Imposta(b, "spenta", SpiaRossa(false));
+        }
+
+        // --- Cartone, taniche, scaffali e quadri che bruciano ---
+
+        static OggettoBruciabile Resti(Transform o, string sigla, Transform intero, Transform bruciato, Transform versato = null)
+        {
+            var b = o.gameObject.AddComponent<OggettoBruciabile>();
+            IncendioEditor.Imposta(b, "sigla", sigla);
+            if (intero != null) IncendioEditor.Imposta(b, "intero", intero.gameObject);
+            if (versato != null)
+            {
+                IncendioEditor.Imposta(b, "versato", versato.gameObject);
+                versato.gameObject.SetActive(false);
+            }
+            if (bruciato != null)
+            {
+                IncendioEditor.Imposta(b, "bruciato", bruciato.gameObject);
+                bruciato.gameObject.SetActive(false);
+            }
+            return b;
+        }
+
+        /// <summary>Toglie forma e urti di un segnaposto della pianta, qui sostituito da un oggetto vero.</summary>
+        static void Togli(Transform t)
+        {
+            foreach (var c in t.GetComponentsInChildren<Component>(true).Where(c => c is Renderer || c is Collider || c is TextMesh).OrderBy(c => c is TextMesh ? 0 : 1).ToArray())
+                if (c != null) Object.DestroyImmediate(c);
+            foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) Object.DestroyImmediate(f);
+        }
+
+        static void Rifiuti(Transform magazzino)
+        {
+            foreach (var t in magazzino.GetComponentsInChildren<Transform>(true).Where(t => System.Text.RegularExpressions.Regex.IsMatch(t.name, "^(RF1_Rifiuti|RF[1-4])$")).ToArray())
+                Togli(t);
+        }
+
+        static void Taniche(Transform magazzino)
+        {
+            foreach (var t in magazzino.GetComponentsInChildren<Transform>(true).Where(t => System.Text.RegularExpressions.Regex.IsMatch(t.name, "^MT[12]_(pallet_in_attesa|Pallet)$")).ToArray())
+                Togli(t);
+        }
+
+        /// <summary>Mucchio di cartone e rifiuti: grande dove c'è spazio, piccolo vicino a U4.</summary>
+        static void Cumulo(Transform gioco, string sigla, JToken punto)
+        {
+            var o = Figlio(gioco, "Cartone " + sigla);
+            o.SetPositionAndRotation(Posto(punto), Quaternion.Euler(0, Giro.TryGetValue(sigla, out var g) ? g : 0, 0));
+            var modello = sigla == "RF4" ? "Cumulo_Cartone_Piccolo" : "Cumulo_Cartone_Grande";
+            var intero = Figlio(o, "Intero");
+            Pezzo(intero, modello, Vector3.zero, 0, 1);
+            var bruciato = Figlio(o, "Bruciato");
+            Pezzo(bruciato, modello + "_Bruciato", Vector3.zero, 0, 1);
+            var c = o.gameObject.AddComponent<BoxCollider>();
+            c.center = new Vector3(0, 0.2f, 0);
+            c.size = sigla == "RF4" ? new Vector3(1.35f, 0.4f, 0.85f) : new Vector3(1.9f, 0.4f, 0.95f);
+            Resti(o, sigla, intero, bruciato);
+        }
+
+        /// <summary>Due pallet di taniche; quando comincia l'incendio una è caduta e il solvente è a terra davanti.</summary>
+        static void Pallet(Transform gioco, string sigla, JToken punto)
+        {
+            var o = Figlio(gioco, "Taniche " + sigla);
+            o.position = Posto(punto);
+            var primo = new Vector3(-0.2f, 0, 0.85f);
+            Transform Stato(string nome, string modello)
+            {
+                var s = Figlio(o, nome);
+                Pezzo(s, modello, primo, 0, 1);
+                return s;
+            }
+            var intero = Stato("Intero", "Pallet_Taniche");
+            var versato = Stato("Versato", "Pallet_Taniche_Rovesciate");
+            var bruciato = Stato("Bruciato", "Pallet_Taniche_Bruciate");
+            // Il secondo pallet resta com'è.
+            var altro = Pezzo(o, "Pallet_Taniche", new Vector3(0.9f, 0, 0.75f), 90, 1);
+            foreach (var (centro, misure) in new[] { (new Vector3(-0.2f, 0.45f, 0.85f), new Vector3(1.2f, 0.9f, 0.8f)), (new Vector3(0.9f, 0.45f, 0.75f), new Vector3(0.8f, 0.9f, 1.2f)) })
+            {
+                var c = o.gameObject.AddComponent<BoxCollider>();
+                c.center = centro;
+                c.size = misure;
+            }
+            Resti(o, sigla, intero, bruciato, versato);
+        }
+
+        // Fila, inizio (x, d) e misure in pianta della Rev07.
+        static readonly string[] File_ = { "SA1", "SA2", "SA3", "SA4", "SA5", "SA6" };
+        static readonly Dictionary<string, Rect> Pianta = new Dictionary<string, Rect>
+        {
+            ["SA1"] = new Rect(0.5f, 17, 1.3f, 9), ["SA2"] = new Rect(6.7f, 17, 2.5f, 13), ["SA3"] = new Rect(13.8f, 17, 1.5f, 13),
+            ["SA4"] = new Rect(18.8f, 17, 1.5f, 13), ["SA5"] = new Rect(27, 17, 2.5f, 13), ["SA6"] = new Rect(33, 17, 1.3f, 9),
+        };
+
+        static readonly string[] Merce = { "Pallet_Colli_Grandi", "Pallet_Film_Nero", "Pallet_Colli_Misti", "Pallet_Sacchi", "Pallet_Film_Chiaro", "Pallet_Colli_Misti", "Pallet_Cassette", "Pallet_Colli_Grandi" };
+
+        /// <summary>Le campate di una fila: dove sta ognuna e se è quella che può bruciare (al centro).</summary>
+        static IEnumerable<(Vector3 Posto, float Gradi, float Lungo, bool Ultima, bool Brucia, int Seme)> Campate(string fila)
+        {
+            var p = Pianta[fila];
+            var n = Mathf.RoundToInt(p.height / 2.7f);
+            var lungo = p.height / n;
+            var doppia = p.width > 2;
+            for (var lato = 0; lato < (doppia ? 2 : 1); lato++)
+                for (var i = 0; i < n; i++)
+                {
+                    var x = p.x + (doppia ? p.width * (lato * 2 + 1) / 4 : p.width / 2);
+                    // Il montante in più sta all'estremo +X del modello: girato di 90° guarda verso -Z, a sud.
+                    yield return (new Vector3(x, 0, -(p.y + (i + 0.5f) * lungo)), 90, lungo, i == n - 1, i == n / 2, i * 7 + lato * 3 + (int)p.x);
+                }
+        }
+
+        static void Scaffale(Transform padre, (Vector3 Posto, float Gradi, float Lungo, bool Ultima, bool Brucia, int Seme) c, bool bruciata, bool soloBruciabili)
+        {
+            var o = Figlio(padre, "Campata");
+            o.position = c.Posto;
+            o.rotation = Quaternion.Euler(0, c.Gradi, 0);
+            var s = Leggero(o, bruciata ? "Scaffale_Campata_Bruciata" : "Scaffale_Campata", Vector3.zero, 0);
+            s.localScale = new Vector3(c.Lungo / 2.7f, 1, 1);
+            for (var livello = 0; livello < 3; livello++)
+                for (var posto = 0; posto < 2; posto++)
+                {
+                    var n = c.Seme + livello * 2 + posto;
+                    if (!soloBruciabili && n % 6 == 5) continue; // un posto su sei è vuoto
+                    var merce = soloBruciabili ? (n % 2 == 0 ? "Pallet_Colli_Grandi" : "Pallet_Colli_Misti") : Merce[n * 5 % Merce.Length];
+                    var alto = livello == 0 ? 0.225f : livello == 1 ? 1.765f : 3.215f;
+                    Leggero(o, merce + (bruciata ? "_Bruciato" : ""), new Vector3((posto * 2 - 1) * 0.65f * c.Lungo / 2.7f, alto, 0), n % 3 == 0 ? 180 : 0);
+                }
+        }
+
+        /// <summary>La versione leggera di un modello, un pezzo solo, con il materiale di quella vicina.</summary>
+        static Transform Leggero(Transform padre, string nome, Vector3 posto, float gradi)
+        {
+            var cartella = $"{Radice}/Modelli/{nome}";
+            var modello = AssetDatabase.LoadAssetAtPath<GameObject>($"{cartella}/{nome}_lontano.fbx");
+            if (modello == null) throw new FileNotFoundException("Manca la versione leggera di " + nome);
+            var o = Figlio(padre, nome);
+            o.localPosition = posto;
+            o.localRotation = Quaternion.Euler(0, gradi, 0);
+            var m = (GameObject)PrefabUtility.InstantiatePrefab(modello, o);
+            m.transform.localPosition = Vector3.zero;
+            m.transform.localRotation = Quaternion.identity;
+            PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var materiale = IncendioEditor.MaterialeModello(cartella, nome);
+            foreach (var r in m.GetComponentsInChildren<Renderer>(true)) r.sharedMaterials = r.sharedMaterials.Select(_ => materiale).ToArray();
+            return o;
+        }
+
+        /// <summary>Scaffali e merce al posto delle forme squadrate; gli urti restano quelli della pianta.</summary>
+        static void Scaffali(Transform magazzino, Transform fermi)
+        {
+            var file = magazzino.GetComponentsInChildren<Transform>(true).Where(t => File_.Contains(t.name) && t.GetComponentInChildren<BoxCollider>(true) != null).ToArray();
+            if (file.Length != File_.Length) throw new System.InvalidOperationException($"Scaffali trovati: {string.Join(", ", file.Select(t => t.name))}");
+            foreach (var r in file.SelectMany(t => t.GetComponentsInChildren<MeshRenderer>(true)).ToArray()) Object.DestroyImmediate(r);
+            // Travi, colli ed etichette della vecchia rifinitura sono fusi in un pezzo per materiale: via solo quelli delle file.
+            foreach (var f in magazzino.GetComponentsInChildren<MeshFilter>(true).Where(f => f.transform.parent.name.StartsWith("04_Dettagli")).ToArray())
+                TogliDaFile(f);
+            var o = Figlio(fermi, "Scaffali");
+            foreach (var fila in File_)
+                foreach (var c in Campate(fila).Where(c => !c.Brucia)) Scaffale(o, c, false, false);
+        }
+
+        static void TogliDaFile(MeshFilter f)
+        {
+            var m = Object.Instantiate(f.sharedMesh);
+            var v = m.vertices;
+            var tolti = 0;
+            for (var s = 0; s < m.subMeshCount; s++)
+            {
+                var t = m.GetTriangles(s);
+                var resta = new List<int>();
+                for (var i = 0; i < t.Length; i += 3)
+                {
+                    var c = f.transform.TransformPoint((v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3);
+                    if (Pianta.Values.Any(r => c.x > r.xMin - 0.3f && c.x < r.xMax + 0.3f && -c.z > r.yMin - 0.3f && -c.z < r.yMax + 0.3f)) tolti++;
+                    else resta.AddRange(new[] { t[i], t[i + 1], t[i + 2] });
+                }
+                m.SetTriangles(resta, s);
+            }
+            Debug.Log($"Rifinitura {f.name}: tolti {tolti} triangoli su {f.sharedMesh.triangles.Length / 3}");
+            m.RecalculateBounds();
+            if (m.triangles.Length == 0) Object.DestroyImmediate(f.gameObject);
+            else f.sharedMesh = m;
+        }
+
+        /// <summary>La campata al centro di ogni fila può bruciare: non si unisce alle altre.</summary>
+        static void Campata(Transform gioco, string sigla)
+        {
+            var o = Figlio(gioco, "Scaffale " + sigla);
+            o.position = Campate(sigla).First(c => c.Brucia).Posto;
+            var intero = Figlio(o, "Intero");
+            var bruciato = Figlio(o, "Bruciato");
+            foreach (var c in Campate(sigla).Where(c => c.Brucia))
+            {
+                Scaffale(intero, c, false, true);
+                Scaffale(bruciato, c, true, true);
+            }
+            Resti(o, sigla, intero, bruciato);
+        }
+
+        static void QuadroBruciabile(Transform quadro, string sigla)
+        {
+            var nero = IncendioEditor.Modello("Quadro_Zona_Bruciato", out _);
+            var neri = nero.GetComponentsInChildren<MeshFilter>(true).ToDictionary(f => f.name);
+            var pezzi = quadro.GetComponentsInChildren<MeshFilter>(true).Where(f => f.name != "Spia" && neri.ContainsKey(f.name)).ToArray();
+            Debug.Log($"Quadro {sigla} bruciato: {string.Join(", ", pezzi.Select(p => p.name))}");
+            var b = Resti(quadro, sigla, null, null);
+            IncendioEditor.Imposta(b, "pezzi", pezzi.Cast<Object>().ToArray());
+            IncendioEditor.Imposta(b, "formeBruciate", pezzi.Select(p => (Object)neri[p.name].sharedMesh).ToArray());
+            IncendioEditor.Imposta(b, "materialiBruciati", pezzi.Select(p => (Object)neri[p.name].GetComponent<Renderer>().sharedMaterial).ToArray());
+            Object.DestroyImmediate(nero);
         }
 
         static void Banco(Transform magazzino, Transform padre, string sigla, JToken punto)
@@ -252,6 +463,10 @@ namespace QuestZero.Vr.EditorTools
 
             var sigle = LeggiPunti();
             foreach (var s in Ciabatte) Bruciabile(gioco, s, sigle[s]);
+            foreach (var s in new[] { "RF1", "RF2", "RF3", "RF4" }) Cumulo(gioco, s, sigle[s]);
+            foreach (var s in new[] { "MT1", "MT2", "MT3" }) Pallet(gioco, s, sigle[s]);
+            foreach (var s in File_) Campata(gioco, s);
+            foreach (var s in new[] { "QZ1", "QZ2", "QM" }) QuadroBruciabile(gioco.Find("Quadro " + s), s);
 
             // Effetti e percorsi
             var effetti = Prefab("Effetti_Incendio", gioco);
@@ -307,6 +522,8 @@ namespace QuestZero.Vr.EditorTools
             dati.FindProperty("spiaSpenta").objectReferenceValue = Materiale("Spia verde spenta", new Color(0.02f, 0.12f, 0.05f));
             dati.ApplyModifiedPropertiesWithoutUndo();
 
+            IncendioEditor.Imposta(gestore, "guida", AssetDatabase.LoadAssetAtPath<TextAsset>(Radice + "/Scenari/incendio-magazzino.guida.json"));
+            GuidaEditor.Crea(gioco, regia, percorsi, collega, pericoli);
             var chiamata = vivo.piani[0].chiamata.bounds.center;
             Cartello(gioco, "iso_P020", new Vector3(chiamata.x - 0.06f, 1.75f, chiamata.z), 90, 0.26f, 0.26f);
         }
@@ -398,7 +615,7 @@ namespace QuestZero.Vr.EditorTools
             {
                 var o = Figlio(padre, p.Name);
                 var quadro = Quadri.FirstOrDefault(q => q.Sigla == p.Name);
-                if (quadro.Sigla != null) o.SetPositionAndRotation(quadro.Posto + Vector3.up * 1.02f, Quaternion.Euler(0, quadro.Gradi, 0));
+                if (quadro.Sigla != null) o.SetPositionAndRotation(quadro.Posto + Vector3.up * 1.02f + Quaternion.Euler(0, quadro.Gradi, 0) * Vector3.back * 0.14f, Quaternion.Euler(0, quadro.Gradi, 0)); // davanti al quadro, non nel muro
                 else o.SetPositionAndRotation(Posto(p.Value), Quaternion.Euler(0, Giro.TryGetValue(p.Name, out var g) ? g : 0, 0));
             }
             return padre;
@@ -606,7 +823,7 @@ namespace QuestZero.Vr.EditorTools
                 p.localPosition = new Vector3(-b.center.x, 0, -b.center.z);
             });
 
-        static PezzoMobile Scatola(Transform padre, string tipo, Vector3 posto, float gradi) =>
+        internal static PezzoMobile Scatola(Transform padre, string tipo, Vector3 posto, float gradi) =>
             Mobile(padre, "Scatola", posto, gradi, o => Pezzo(o, "Scatola_" + tipo, Vector3.zero, 0, 1.25f));
 
         static Bounds Ingombro(GameObject o)
@@ -665,82 +882,26 @@ namespace QuestZero.Vr.EditorTools
 
         // --- Persone, telefono, Vigili del Fuoco ---
 
-        sealed class Corpo
-        {
-            public Transform Radice, Busto, Testa, BraccioS, BraccioD, GambaS, GambaD;
-        }
-
-        /// <summary>Figura provvisoria con le giunture che servono; il modello definitivo avrà gli stessi pezzi.</summary>
-        static Corpo Persona(Transform padre, string nome, Color tuta, Color gilet, Color casco)
-        {
-            var c = new Corpo { Radice = Figlio(padre, nome) };
-            var pelle = new Color(0.78f, 0.57f, 0.44f);
-            var scuro = new Color(0.09f, 0.09f, 0.1f);
-            var fascia = new Color(0.85f, 0.87f, 0.85f);
-            Transform Tondo(Transform p, Vector3 dove, Vector3 misura, string mat, Color col) => Forma(p, PrimitiveType.Capsule, dove, misura, mat, col);
-            c.Busto = IncendioEditor.Vuoto(c.Radice, "Busto", new Vector3(0, 0.94f, 0));
-            Tondo(c.Busto, new Vector3(0, 0.27f, 0), new Vector3(0.36f, 0.33f, 0.24f), nome + " gilet", gilet);
-            Tondo(c.Busto, new Vector3(0, 0.02f, 0), new Vector3(0.33f, 0.17f, 0.23f), nome + " tuta", tuta);
-            foreach (var y in new[] { 0.14f, 0.3f })
-                Forma(c.Busto, PrimitiveType.Cylinder, new Vector3(0, y, 0), new Vector3(0.37f, 0.022f, 0.25f), "Fascia riflettente", fascia);
-            c.Testa = IncendioEditor.Vuoto(c.Busto, "Testa", new Vector3(0, 0.6f, 0));
-            Tondo(c.Testa, new Vector3(0, 0, 0), new Vector3(0.11f, 0.08f, 0.11f), "Pelle", pelle);
-            Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.13f, 0.01f), new Vector3(0.18f, 0.23f, 0.2f), "Pelle", pelle);
-            Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.125f, 0.11f), new Vector3(0.03f, 0.04f, 0.04f), "Pelle", pelle);
-            foreach (var x in new[] { -0.038f, 0.038f })
-                Forma(c.Testa, PrimitiveType.Sphere, new Vector3(x, 0.145f, 0.1f), Vector3.one * 0.026f, "Scuro", scuro);
-            Forma(c.Testa, PrimitiveType.Sphere, new Vector3(0, 0.215f, 0), new Vector3(0.235f, 0.19f, 0.265f), nome + " casco", casco);
-            Forma(c.Testa, PrimitiveType.Cylinder, new Vector3(0, 0.2f, 0.03f), new Vector3(0.245f, 0.006f, 0.31f), nome + " casco", casco);
-            Transform Braccio(float x, string n)
-            {
-                var b = IncendioEditor.Vuoto(c.Busto, n, new Vector3(x, 0.49f, 0));
-                Tondo(b, new Vector3(0, -0.14f, 0), new Vector3(0.105f, 0.17f, 0.11f), nome + " tuta", tuta);
-                Tondo(b, new Vector3(0, -0.39f, 0.02f), new Vector3(0.085f, 0.15f, 0.09f), nome + " tuta", tuta);
-                Forma(b, PrimitiveType.Sphere, new Vector3(0, -0.56f, 0.03f), new Vector3(0.075f, 0.11f, 0.09f), "Pelle", pelle);
-                return b;
-            }
-            Transform Gamba(float x, string n)
-            {
-                var b = IncendioEditor.Vuoto(c.Radice, n, new Vector3(x, 0.9f, 0));
-                Tondo(b, new Vector3(0, -0.2f, 0), new Vector3(0.155f, 0.25f, 0.17f), nome + " tuta", tuta);
-                Tondo(b, new Vector3(0, -0.58f, 0), new Vector3(0.125f, 0.25f, 0.14f), nome + " tuta", tuta);
-                Forma(b, PrimitiveType.Cylinder, new Vector3(0, -0.62f, 0), new Vector3(0.132f, 0.02f, 0.147f), "Fascia riflettente", fascia);
-                Tondo(b, new Vector3(0, -0.85f, 0.05f), new Vector3(0.11f, 0.14f, 0.1f), "Scuro", scuro).localRotation = Quaternion.Euler(90, 0, 0);
-                return b;
-            }
-            c.BraccioS = Braccio(-0.22f, "BraccioS");
-            c.BraccioD = Braccio(0.22f, "BraccioD");
-            c.GambaS = Gamba(-0.09f, "GambaS");
-            c.GambaD = Gamba(0.09f, "GambaD");
-            return c;
-        }
-
         static Collega CreaCollega(Transform gioco, Transform punti, PercorsiFuga percorsi)
         {
-            var c = Persona(gioco, "Collega", new Color(0.09f, 0.16f, 0.3f), new Color(0.85f, 0.95f, 0.08f), new Color(0.95f, 0.95f, 0.93f));
-            c.Radice.position = punti.Find("C1").position;
-            var forma = c.Radice.gameObject.AddComponent<CapsuleCollider>();
+            var c = PersoneEditor.Persona(gioco, "Collega", "Collega", true);
+            c.transform.position = punti.Find("C1").position;
+            var forma = c.gameObject.AddComponent<CapsuleCollider>();
             forma.center = new Vector3(0, 0.88f, 0);
             forma.height = 1.76f;
             forma.radius = 0.24f;
-            var persona = c.Radice.gameObject.AddComponent<PersonaColpibile>();
-            var s = c.Radice.gameObject.AddComponent<Collega>();
+            var persona = c.gameObject.AddComponent<PersonaColpibile>();
+            var s = c.gameObject.AddComponent<Collega>();
             IncendioEditor.Imposta(s, "punti", punti);
             IncendioEditor.Imposta(s, "percorsi", percorsi);
             IncendioEditor.Imposta(s, "persona", persona);
             IncendioEditor.Imposta(s, "corpo", forma);
-            IncendioEditor.Imposta(s, "busto", c.Busto);
-            IncendioEditor.Imposta(s, "testa", c.Testa);
-            IncendioEditor.Imposta(s, "braccioS", c.BraccioS);
-            IncendioEditor.Imposta(s, "braccioD", c.BraccioD);
-            IncendioEditor.Imposta(s, "gambaS", c.GambaS);
-            IncendioEditor.Imposta(s, "gambaD", c.GambaD);
-            Nome(c, NomeCollega);
+            IncendioEditor.Imposta(s, "figura", c);
             // Chi cammina non deve trovarsi il collega nella mappa come un muro.
             var apribili = new SerializedObject(percorsi);
             var a = apribili.FindProperty("apribili");
             a.arraySize++;
-            a.GetArrayElementAtIndex(a.arraySize - 1).objectReferenceValue = c.Radice;
+            a.GetArrayElementAtIndex(a.arraySize - 1).objectReferenceValue = c.transform;
             apribili.ApplyModifiedPropertiesWithoutUndo();
             return s;
         }
@@ -748,12 +909,6 @@ namespace QuestZero.Vr.EditorTools
         // Gli stessi nomi sul gilet e sul tabellone.
         const string NomeCollega = "Conti";
         static readonly string[] Usciti = { "Rossi", "Bianchi", "Ferrari" };
-
-        static void Nome(Corpo c, string nome)
-        {
-            Scritta(c.Busto, nome, new Vector3(0, 0.38f, 0.135f), 180, 0.24f, 0.045f, Color.black);
-            Scritta(c.Busto, nome, new Vector3(0, 0.38f, -0.135f), 0, 0.24f, 0.045f, Color.black);
-        }
 
         /// <summary>Testo nel mondo 3D, alto e largo al massimo quanto detto. Si legge da -Z.</summary>
         static TextMeshPro Scritta(Transform padre, string testo, Vector3 posto, float gradi, float largo, float alto, Color colore)
@@ -843,7 +998,7 @@ namespace QuestZero.Vr.EditorTools
         }
 
         /// <summary>Riquadro dentro uno schermo: x e y partono dall'angolo in alto a sinistra.</summary>
-        static RectTransform Riquadro(Transform padre, string nome, Rect dove)
+        internal static RectTransform Riquadro(Transform padre, string nome, Rect dove)
         {
             var r = (RectTransform)new GameObject(nome, typeof(RectTransform)).transform;
             r.SetParent(padre, false);
@@ -853,7 +1008,7 @@ namespace QuestZero.Vr.EditorTools
             return r;
         }
 
-        static TMP_Text Etichetta(Transform padre, string nome, Rect dove, float massimo)
+        internal static TMP_Text Etichetta(Transform padre, string nome, Rect dove, float massimo)
         {
             var t = Riquadro(padre, nome, dove).gameObject.AddComponent<TextMeshProUGUI>();
             t.alignment = TextAlignmentOptions.Center;
@@ -865,7 +1020,7 @@ namespace QuestZero.Vr.EditorTools
             return t;
         }
 
-        static Button Tasto(Transform padre, string scritta, Rect dove, Color colore, float massimo)
+        internal static Button Tasto(Transform padre, string scritta, Rect dove, Color colore, float massimo)
         {
             var r = Riquadro(padre, "Telefono " + scritta, dove);
             r.gameObject.AddComponent<Image>().color = colore;
@@ -891,51 +1046,48 @@ namespace QuestZero.Vr.EditorTools
                 return t;
             }
             var mezzo = Figlio(o, "Mezzo dei Vigili del Fuoco");
-            var rosso = new Color(0.72f, 0.04f, 0.03f);
-            var bianco = new Color(0.92f, 0.92f, 0.9f);
-            var vetro = new Color(0.08f, 0.11f, 0.14f);
-            Forma(mezzo, PrimitiveType.Cube, new Vector3(0, 1.75f, -1.1f), new Vector3(2.4f, 2.2f, 4.6f), "Rosso mezzo", rosso);
-            Forma(mezzo, PrimitiveType.Cube, new Vector3(0, 1.6f, 2.3f), new Vector3(2.35f, 1.9f, 1.9f), "Rosso mezzo", rosso);
-            Forma(mezzo, PrimitiveType.Cube, new Vector3(0, 2.05f, 3.24f), new Vector3(2.1f, 0.75f, 0.06f), "Vetro mezzo", vetro);
-            Forma(mezzo, PrimitiveType.Cube, new Vector3(0, 0.75f, 3.3f), new Vector3(2.35f, 0.35f, 0.12f), "Bianco mezzo", bianco);
-            foreach (var x in new[] { -1.21f, 1.21f })
-            {
-                Forma(mezzo, PrimitiveType.Cube, new Vector3(x, 1.35f, 0), new Vector3(0.02f, 0.22f, 6.4f), "Bianco mezzo", bianco);
-                Forma(mezzo, PrimitiveType.Cube, new Vector3(x, 2.05f, 2.5f), new Vector3(0.02f, 0.7f, 1.1f), "Vetro mezzo", vetro);
-                for (var i = 0; i < 3; i++)
-                    Forma(mezzo, PrimitiveType.Cube, new Vector3(x, 2.05f, -2.6f + i * 1.45f), new Vector3(0.03f, 1.1f, 1.3f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
-                foreach (var z in new[] { -2.2f, 2.2f })
-                    Forma(mezzo, PrimitiveType.Cylinder, new Vector3(x * 0.88f, 0.5f, z), new Vector3(1, 0.15f, 1), "Scuro", new Color(0.09f, 0.09f, 0.1f)).localRotation = Quaternion.Euler(0, 0, 90);
-                // Blu fisso: niente lampeggio (RNF-17).
-                Forma(mezzo, PrimitiveType.Cylinder, new Vector3(x * 0.7f, 2.66f, 2.3f), new Vector3(0.3f, 0.1f, 0.3f), "Luce blu", new Color(0.05f, 0.2f, 1), 2);
-            }
+            var camion = Pezzo(mezzo, "Camion_VVF", Vector3.zero, 0, 1);
+            var ruote = new[] { "Ruota_AntSx", "Ruota_AntDx", "Ruota_PostSx", "Ruota_PostDx" }.Select(n => IncendioEditor.Trova(camion, n)).ToArray();
             var forma = mezzo.gameObject.AddComponent<BoxCollider>();
-            forma.center = new Vector3(0, 1.5f, 0);
-            forma.size = new Vector3(2.4f, 2.8f, 6.8f);
+            forma.center = new Vector3(0, 1.65f, 0);
+            forma.size = new Vector3(2.6f, 3.2f, 8.2f);
             var squadra = Figlio(mezzo, "Squadra");
-            Corpo capo = null;
-            foreach (var p in new[] { new Vector3(1.9f, 0, 3.2f), new Vector3(2.1f, 0, 2) })
+            Figura Vigile(string modello, Vector3 dove, float gradi)
             {
-                var v = Persona(squadra, "Vigile", new Color(0.05f, 0.06f, 0.09f), new Color(0.08f, 0.09f, 0.13f), new Color(0.75f, 0.05f, 0.04f));
-                v.Radice.localPosition = p;
-                v.Radice.localRotation = Quaternion.Euler(0, 20, 0);
-                capo ??= v;
+                var v = PersoneEditor.Persona(squadra, modello, modello, modello == "Vigile_Caposquadra");
+                v.transform.localPosition = dove;
+                v.transform.localRotation = Quaternion.Euler(0, gradi, 0);
+                return v;
             }
+            // Scendono dal lato del punto di raccolta.
+            var capo = Vigile("Vigile_Caposquadra", new Vector3(-2, 0, 3.4f), -20);
+            var altri = new[] { Vigile("Vigile_A", new Vector3(-2.2f, 0, 2), -40), Vigile("Vigile_B", new Vector3(-2.1f, 0, 0.7f), -65) };
             var r = o.gameObject.AddComponent<PuntoRaccolta>();
-            var mano = Figlio(capo.BraccioD, "Mano");
-            mano.localPosition = new Vector3(0, -0.6f, 0.04f);
-            IncendioEditor.Imposta(r, "caposquadra", capo.Radice);
-            IncendioEditor.Imposta(r, "braccio", capo.BraccioD);
+            var mano = Figlio(capo.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.RightHand), "Mano");
+            mano.localPosition = Vector3.zero;
+            IncendioEditor.Imposta(r, "caposquadra", capo);
             IncendioEditor.Imposta(r, "mano", mano);
 
             var colleghi = Figlio(o, "Colleghi usciti");
+            var usciti = new List<Figura>();
             for (var i = 0; i < Usciti.Length; i++)
             {
-                var p = Persona(colleghi, "Collega uscito", new Color(0.09f, 0.16f, 0.3f), new Color(0.95f, 0.5f, 0.08f), new Color(0.95f, 0.95f, 0.93f));
-                p.Radice.localPosition = new Vector3(-3.4f - i * 0.5f, 0, -1.4f + i * 1.3f);
-                p.Radice.localRotation = Quaternion.Euler(0, 95 + i * 25, 0);
-                Nome(p, Usciti[i]);
+                var p = PersoneEditor.Persona(colleghi, "Collega_" + Usciti[i], "Collega uscito " + Usciti[i], false);
+                p.transform.localPosition = new Vector3(-3.4f - i * 0.5f, 0, -1.4f + i * 1.3f);
+                p.transform.localRotation = Quaternion.Euler(0, 95 + i * 25, 0);
+                usciti.Add(p);
             }
+            var elenchi = new SerializedObject(r);
+            void Elenco(string campo, Object[] cose)
+            {
+                var e = elenchi.FindProperty(campo);
+                e.arraySize = cose.Length;
+                for (var i = 0; i < cose.Length; i++) e.GetArrayElementAtIndex(i).objectReferenceValue = cose[i];
+            }
+            Elenco("altriVigili", altri);
+            Elenco("usciti", usciti.ToArray());
+            Elenco("ruote", ruote);
+            elenchi.ApplyModifiedPropertiesWithoutUndo();
             IncendioEditor.Imposta(r, "colleghi", colleghi.gameObject);
             colleghi.gameObject.SetActive(false);
             IncendioEditor.Imposta(r, "planimetria", CreaTabellone(o));
@@ -1009,7 +1161,7 @@ namespace QuestZero.Vr.EditorTools
 
         // --- Pezzi comuni ---
 
-        static Transform Figlio(Transform padre, string nome)
+        internal static Transform Figlio(Transform padre, string nome)
         {
             var o = new GameObject(nome).transform;
             o.SetParent(padre, false);
@@ -1056,7 +1208,7 @@ namespace QuestZero.Vr.EditorTools
             return o.gameObject.AddComponent<Azionabile>();
         }
 
-        static Transform Forma(Transform padre, PrimitiveType tipo, Vector3 posto, Vector3 misure, string materiale, Color colore, float luce = 0)
+        internal static Transform Forma(Transform padre, PrimitiveType tipo, Vector3 posto, Vector3 misure, string materiale, Color colore, float luce = 0)
         {
             var o = GameObject.CreatePrimitive(tipo);
             Object.DestroyImmediate(o.GetComponent<Collider>());
@@ -1067,7 +1219,7 @@ namespace QuestZero.Vr.EditorTools
             return o.transform;
         }
 
-        static Material Materiale(string nome, Color colore, float luce = 0)
+        internal static Material Materiale(string nome, Color colore, float luce = 0)
         {
             var file = $"{Materiali}/{nome}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(file);

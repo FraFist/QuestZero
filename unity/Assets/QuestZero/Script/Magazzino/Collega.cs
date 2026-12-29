@@ -9,20 +9,20 @@ namespace QuestZero.Vr
     /// </summary>
     public sealed class Collega : ParteIncendio
     {
-        const float Vicino = 1.5f, Lontano = 8, Passo = 1.9f, Corsa = 3f, Tocco = 0.15f, Braccio = 0.5f;
+        const float Vicino = 1.5f, Lontano = 8, Passo = 1.7f, Svelto = 2.5f, Tocco = 0.15f;
 
         [Tooltip("Padre degli oggetti vuoti con le sigle")]
         [SerializeField] Transform punti;
         [SerializeField] PercorsiFuga percorsi;
         [SerializeField] PersonaColpibile persona;
         [SerializeField] Collider corpo;
-        [SerializeField] Transform busto, testa, braccioS, braccioD, gambaS, gambaD;
+        [SerializeField] Figura figura;
 
         enum Stato { Fermo, Segue, Abbandonato }
 
         readonly Vector3[] _angoli = new Vector3[64];
         Stato _stato;
-        float _colpito, _cammino, _prossimo, _toccato;
+        float _colpito, _annuisce, _velocita, _prossimo, _toccato;
         int _quanti, _verso;
 
         public bool Calmo => _stato == Stato.Segue;
@@ -52,7 +52,7 @@ namespace QuestZero.Vr
         protected override void Ripristina()
         {
             _stato = Stato.Fermo;
-            _colpito = _cammino = _prossimo = _toccato = 0;
+            _colpito = _annuisce = _velocita = _prossimo = _toccato = 0;
             _quanti = 0;
             var v = Incendio.Gestore.Motore?.Variante;
             var posto = v != null && v.Punti.TryGetValue("collega", out var sigla) ? punti.Find(sigla) : null;
@@ -68,15 +68,32 @@ namespace QuestZero.Vr
             return false;
         }
 
-        public Vector3 Spalla => braccioS.position;
-
-        bool Vicina(Transform m) => m.gameObject.activeInHierarchy && (SulBraccio(braccioS, m.position) || SulBraccio(braccioD, m.position));
-
-        static bool SulBraccio(Transform spalla, Vector3 mano)
+        /// <summary>«Fallo per me»: si calma e comincia a seguire.</summary>
+        public void Calma()
         {
-            var giu = -spalla.up * Braccio;
-            var t = Mathf.Clamp01(Vector3.Dot(mano - spalla.position, giu) / giu.sqrMagnitude);
-            return Vector3.Distance(mano, spalla.position + giu * t) < Tocco + 0.05f; // il braccio è spesso 10 cm
+            _stato = Stato.Segue;
+            _annuisce = 1.2f; // fa sì con la testa, poi viene dietro
+        }
+
+        /// <summary>Portato fuori insieme a chi gioca.</summary>
+        public void Fuori(Vector3 dove)
+        {
+            Calma();
+            transform.position = dove;
+        }
+
+        public Vector3 Spalla => figura.Osso(HumanBodyBones.LeftUpperArm).position;
+
+        bool Vicina(Transform m) => m.gameObject.activeInHierarchy &&
+            (SulBraccio(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, m.position) ||
+             SulBraccio(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, m.position));
+
+        bool SulBraccio(HumanBodyBones spalla, HumanBodyBones gomito, Vector3 mano)
+        {
+            var da = figura.Osso(spalla).position;
+            var giu = figura.Osso(gomito).position - da;
+            var t = Mathf.Clamp01(Vector3.Dot(mano - da, giu) / giu.sqrMagnitude);
+            return Vector3.Distance(mano, da + giu * t) < Tocco + 0.05f; // il braccio è spesso 10 cm
         }
 
         void SuErrore(ErroreAvvenuto errore)
@@ -96,17 +113,18 @@ namespace QuestZero.Vr
         {
             var dt = Time.deltaTime;
             _colpito -= dt;
+            _annuisce -= dt;
             var fermo = true;
-            if (_stato == Stato.Segue && _colpito <= 0) fermo = !Segui(dt);
+            if (_stato == Stato.Segue && _colpito <= 0 && _annuisce <= 0) fermo = !Segui(dt);
             else if (_stato != Stato.Abbandonato && _stato != Stato.Segue)
             {
                 var guarda = Piano(Giocatore.Attuale.Testa.position - transform.position);
                 if (guarda.magnitude < 4 && guarda.magnitude > 0.2f) Gira(guarda, dt);
                 var g = Incendio.Gestore;
                 _toccato = g.InCorso && g.Motore.Percorso != MotoreScenario.Controllo && ManoAddosso() ? _toccato + dt : 0;
-                if (_toccato >= 0.5f) _stato = Stato.Segue;
+                if (_toccato >= 0.5f) Calma();
             }
-            Posa(fermo, dt);
+            Posa(fermo);
         }
 
         bool Segui(float dt)
@@ -122,7 +140,7 @@ namespace QuestZero.Vr
                 _verso = 1;
             }
             if (_verso >= _quanti) return false;
-            var passo = (manca > 4 ? Corsa : Passo) * dt;
+            var passo = (manca > 4 ? Svelto : Passo) * dt;
             var verso = Piano(_angoli[_verso] - transform.position);
             if (verso.magnitude < 0.15f)
             {
@@ -133,28 +151,23 @@ namespace QuestZero.Vr
             nuovo.y = Mathf.MoveTowards(transform.position.y, _angoli[_verso].y, dt * 2);
             transform.position = nuovo;
             Gira(verso, dt);
-            _cammino += passo;
+            _velocita = passo / Mathf.Max(dt, 0.0001f);
             return true;
         }
 
         void Gira(Vector3 verso, float dt) =>
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(verso), 240 * dt);
 
-        void Posa(bool fermo, float dt)
+        void Posa(bool fermo)
         {
-            float s = 0, d = 0, gambe = 0, sguardo = 0, piega = 0;
-            var t = Time.time;
-            if (_colpito > 0) { s = d = -125; piega = -8; }                                   // si copre il viso
-            else if (_stato == Stato.Abbandonato) { d = -165 + 18 * Mathf.Sin(t * 5); s = -20; } // chiede aiuto
-            else if (!fermo) { gambe = 28 * Mathf.Sin(_cammino * 4.2f); s = -gambe; d = gambe; }
-            else if (_stato == Stato.Fermo && Incendio.Gestore.FuocoAcceso) { sguardo = 25 * Mathf.Sin(t * 1.1f); s = -60; piega = 6; }
-            void Verso(Transform o, Vector3 gradi) => o.localRotation = Quaternion.Slerp(o.localRotation, Quaternion.Euler(gradi), 1 - Mathf.Exp(-10 * dt));
-            Verso(braccioS, new Vector3(s, 0, 0));
-            Verso(braccioD, new Vector3(d, 0, 0));
-            Verso(gambaS, new Vector3(gambe, 0, 0));
-            Verso(gambaD, new Vector3(-gambe, 0, 0));
-            Verso(testa, new Vector3(0, sguardo, 0));
-            Verso(busto, new Vector3(piega, 0, 0));
+            var fuoco = Incendio.Gestore.FuocoAcceso;
+            figura.Paura(_stato == Stato.Segue ? 0.25f : fuoco || _stato == Stato.Abbandonato ? 0.6f : 0);
+            if (_colpito > 0) figura.Fai("CopreViso");
+            else if (_stato == Stato.Abbandonato) figura.Fai("ChiedeAiuto");
+            else if (_annuisce > 0) figura.Fai("Annuisce");
+            else if (!fermo) figura.Fai("Cammina", _velocita / Figura.PassoClip);
+            else if (_stato == Stato.Fermo && fuoco) figura.Fai("Disorientato");
+            else figura.Fai("Fermo");
         }
     }
 }

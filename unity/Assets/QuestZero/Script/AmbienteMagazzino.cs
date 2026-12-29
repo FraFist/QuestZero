@@ -111,6 +111,7 @@ namespace QuestZero.Vr
                 });
             }
             gestore.Iniziato += Ripristina;
+            gestore.Preparazione += Ripristina;
             LightProbes.TetrahedralizeAsync(); // la scena si aggiunge a un'altra: senza, porte e mani restano senza luce
             Ripristina();
         }
@@ -137,7 +138,11 @@ namespace QuestZero.Vr
             foreach (var r in _raggi.Where(r => r != null)) r.raycastTriggerInteraction = modo;
         }
 
-        void OnDestroy() => gestore.Iniziato -= Ripristina;
+        void OnDestroy()
+        {
+            gestore.Iniziato -= Ripristina;
+            gestore.Preparazione -= Ripristina;
+        }
 
         void Collega(Collider sensore, Action azione) =>
             sensore.GetComponent<XRSimpleInteractable>().selectEntered.AddListener(e =>
@@ -260,6 +265,11 @@ namespace QuestZero.Vr
             if (_stato == Stato.Viaggio || _stato == Stato.Blocco) return;
             if (gestore.InCorso && gestore.Motore.Percorso != QuestZero.Scenario.MotoreScenario.Controllo)
             {
+                if (gestore.Motore.Guidata)
+                {
+                    gestore.SegnalaErrore("montacarichi-usato"); // con la guida il pulsante non risponde (RF-48)
+                    return;
+                }
                 _stato = Stato.Blocco;
                 _viaggio = 0;
                 MontacarichiFermo?.Invoke(true);

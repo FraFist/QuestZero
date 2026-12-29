@@ -1,0 +1,414 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
+using UnityEngine.UI;
+using UnityEngine.XR;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+namespace QuestZero.Vr
+{
+    /// <summary>
+    /// Per giocare dal PC senza visore, con mouse e tastiera: serve a provare e a far vedere lo scenario. Usa gli stessi
+    /// oggetti e gli stessi gesti del visore. Parte da solo quando non c'è un visore collegato; sul Quest non esiste.
+    /// </summary>
+    public sealed class ComandiPc : MonoBehaviour
+    {
+        const float Occhi = 1.65f, Abbassato = 0.95f, Braccio = 2.4f;
+
+        Giocatore _g;
+        CharacterController _corpo;
+        XRInteractionManager _regista;
+        XRDirectInteractor _mano, _altra;
+        XRGrabInteractable _preso;
+        Transform _sinistra, _destra, _tocco;
+        Button _sotto;
+        float _giro, _alza, _alto = Occhi;
+        bool _telefono, _preme, _libero, _nascosto, _occupato;
+        GUIStyle _stile;
+
+        public bool InMano => _preso != null && _preso.isSelected;
+
+        /// <summary>Prove automatiche: senza mouse, guarda verso un punto.</summary>
+        public void Guarda(Vector3 punto)
+        {
+            var v = Quaternion.LookRotation(punto - _g.Testa.position).eulerAngles;
+            _giro = v.y;
+            _alza = Mathf.DeltaAngle(0, v.x);
+            Testa();
+            Mano();
+        }
+
+#if UNITY_EDITOR || UNITY_STANDALONE
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Parti()
+        {
+            if (!Application.isBatchMode) DontDestroyOnLoad(new GameObject("Avvio da PC", typeof(AvvioDaPc)));
+        }
+#endif
+
+        sealed class AvvioDaPc : MonoBehaviour
+        {
+            IEnumerator Start()
+            {
+                yield return new WaitForSecondsRealtime(1); // il visore, se c'è, ha il tempo di presentarsi
+                while (Giocatore.Attuale == null) yield return null;
+                if (!XRSettings.isDeviceActive) Giocatore.Attuale.gameObject.AddComponent<ComandiPc>();
+                Destroy(gameObject);
+            }
+        }
+
+        void Awake()
+        {
+            QualitySettings.vSyncCount = 1; // sui portatili la ventola ringrazia
+            _g = GetComponent<Giocatore>();
+            _corpo = GetComponentInChildren<CharacterController>();
+            _regista = FindFirstObjectByType<XRInteractionManager>();
+            foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None).Where(t => t.parent == null && t.name.StartsWith("XR Interaction Simulator")).ToArray())
+                Destroy(t.gameObject); // muoverebbe le stesse mani
+            foreach (var d in GetComponentsInChildren<TrackedPoseDriver>(true))
+            {
+                d.enabled = false;
+                if (d.name.Contains("Left")) _sinistra = d.transform;
+                else if (d.name.Contains("Right")) _destra = d.transform;
+            }
+            _mano = Nuova("Mano dal PC");
+            _altra = Nuova("Altra mano dal PC");
+            _tocco = new GameObject("Tocco dal PC").transform;
+            _tocco.SetParent(transform, false);
+            Riparti();
+            _g.Spostato += Riparti;
+        }
+
+        void Riparti()
+        {
+            _giro = _g.Testa.eulerAngles.y;
+            _alza = 0;
+        }
+
+        void OnDestroy()
+        {
+            _g.Spostato -= Riparti;
+            Giocatore.ManiDiProva.Remove(_tocco);
+        }
+
+        XRDirectInteractor Nuova(string nome)
+        {
+            var o = new GameObject(nome);
+            o.transform.SetParent(transform, false);
+            o.AddComponent<SphereCollider>().isTrigger = true;
+            o.GetComponent<SphereCollider>().radius = 0.01f;
+            return o.AddComponent<XRDirectInteractor>();
+        }
+
+        // --- Ogni fotogramma ---
+
+        void Update()
+        {
+            var k = Keyboard.current;
+            var m = Mouse.current;
+            if (k == null || m == null) return;
+            if (_telefono && !InMano) MettiViaTelefono(); // la telefonata è finita
+            ScegliFuoco(k);
+            if (k.escapeKey.wasPressedThisFrame) _libero = !_libero;
+            if (k.hKey.wasPressedThisFrame) _nascosto = !_nascosto;
+            var fermo = _libero || _telefono;
+            Cursor.lockState = fermo ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = fermo;
+
+            if (!fermo)
+            {
+                var d = m.delta.ReadValue() * 0.09f;
+                _giro += d.x;
+                _alza = Mathf.Clamp(_alza - d.y, -80, 80);
+            }
+            _alto = Mathf.MoveTowards(_alto, k.cKey.isPressed || k.leftCtrlKey.isPressed ? Abbassato : Occhi, Time.deltaTime * 2.5f);
+            Testa();
+
+            var passo = new Vector2((k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0), (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0));
+            Cammina(passo, k.leftShiftKey.isPressed);
+            Mano();
+
+            var raggio = Raggio(fermo ? m.position.ReadValue() : (Vector2?)null);
+            Evidenzia(raggio);
+            if (m.leftButton.wasPressedThisFrame || k.eKey.wasPressedThisFrame)
+            {
+                if (_libero && _sotto == null) _libero = false;
+                else Clic(raggio);
+            }
+            if (k.tKey.wasPressedThisFrame) PrendiTelefono();
+            if (k.rKey.wasPressedThisFrame) TogliSicura();
+            Spruzza(m.rightButton.isPressed);
+        }
+
+        static readonly string[] Fuochi = { "ciabatta", "cartone", "scaffalatura", "solvente", "quadro elettrico" };
+
+        /// <summary>Prima di iniziare, i tasti da 1 a 5 scelgono che cosa brucia: con il visore lo decide la sessione.</summary>
+        void ScegliFuoco(Keyboard k)
+        {
+            _gestore = _gestore != null ? _gestore : FindFirstObjectByType<GestoreScenario>();
+            if (!Scelta) return;
+            for (var i = 0; i < Fuochi.Length && i < _gestore.Scenario.Situazioni.Count; i++)
+                if (k[Key.Digit1 + i].wasPressedThisFrame || k[Key.Numpad1 + i].wasPressedThisFrame) _gestore.ScegliSituazione(_gestore.Scenario.Situazioni[i].Id);
+        }
+
+        GestoreScenario _gestore;
+        bool Scelta => _gestore != null && _gestore.Scenario != null && !_gestore.InCorso && _gestore.Pratica == null;
+
+        void Testa()
+        {
+            var t = _g.Testa;
+            t.rotation = Quaternion.Euler(_alza, _giro, 0);
+            t.position = new Vector3(t.position.x, transform.position.y + _alto, t.position.z);
+        }
+
+        public void Cammina(Vector2 passo, bool svelto)
+        {
+            if (_corpo == null || !_g.PuoMuoversi) return;
+            var v = Quaternion.Euler(0, _giro, 0) * new Vector3(passo.x, 0, passo.y).normalized * (svelto ? 3.4f : 1.9f);
+            if (_corpo.enabled) _corpo.Move((v + Vector3.down * 2) * Time.deltaTime);
+        }
+
+        Ray Raggio(Vector2? schermo) => schermo is Vector2 p
+            ? _g.Testa.GetComponent<Camera>().ScreenPointToRay(p)
+            : new Ray(_g.Testa.position, _g.Testa.forward);
+
+        /// <summary>La mano a riposo; con un getto punta dove si guarda.</summary>
+        void Mano()
+        {
+            var t = _g.Testa;
+            if (_sinistra != null) _sinistra.SetPositionAndRotation(t.TransformPoint(-0.24f, -0.26f, 0.5f), t.rotation);
+            if (_destra != null) _destra.SetPositionAndRotation(t.TransformPoint(0.24f, -0.3f, 0.45f), t.rotation);
+            if (_occupato) return;
+            var o = _mano.transform;
+            if (_telefono)
+            {
+                o.SetPositionAndRotation(t.TransformPoint(0, -0.12f, 0.36f), t.rotation * Quaternion.Euler(-10, 0, 0));
+                return;
+            }
+            if (InMano && _preso.GetComponentInParent<Erogatore>() != null)
+            {
+                o.position = t.TransformPoint(0.2f, -0.35f, 0.4f);
+                o.LookAt(Mira());
+            }
+            else o.SetPositionAndRotation(t.TransformPoint(0.05f, -0.3f, 0.65f), Quaternion.Euler(0, _giro, 0));
+        }
+
+        Vector3 Mira()
+        {
+            var r = Raggio(null);
+            foreach (var h in Physics.RaycastAll(r, 9, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+                if (h.distance > 0.8f && !Mio(h.collider)) return h.point;
+            return r.GetPoint(9);
+        }
+
+        bool Mio(Collider c) => c.transform.IsChildOf(transform) || InMano && c.transform.IsChildOf(_preso.transform);
+
+        // --- Gesti ---
+
+        /// <summary>Pulsante, oggetto da usare o da prendere, collega da toccare. Con qualcosa in mano, lo lascia.</summary>
+        public void Clic() => Clic(Raggio(null));
+
+        void Clic(Ray raggio)
+        {
+            Evidenzia(raggio);
+            if (_sotto != null)
+            {
+                _sotto.onClick.Invoke();
+                return;
+            }
+            if (_telefono || _occupato) return;
+            var o = Cerca(raggio, out var dove, out var collega);
+            if (collega != null) StartCoroutine(Tocca(collega));
+            else if (o is XRGrabInteractable presa)
+            {
+                if (InMano) Lascia();
+                Prendi(presa, dove);
+            }
+            else if (o != null) StartCoroutine(Usa(o, dove));
+            else if (InMano) StartCoroutine(Porgi());
+        }
+
+        XRBaseInteractable Cerca(Ray r, out Vector3 dove, out Collega collega)
+        {
+            // Prima quello che sta proprio al centro, poi con un po' di tolleranza per le cose piccole.
+            foreach (var largo in new[] { 0, 0.07f })
+            {
+                var colpi = largo == 0 ? Physics.RaycastAll(r, Braccio, ~0, QueryTriggerInteraction.Collide)
+                    : Physics.SphereCastAll(r, largo, Braccio, ~0, QueryTriggerInteraction.Collide);
+                foreach (var h in colpi.OrderBy(h => h.distance))
+                {
+                    if (Mio(h.collider)) continue;
+                    dove = h.distance > 0 ? h.point : h.collider.ClosestPoint(r.origin);
+                    collega = h.collider.GetComponentInParent<Collega>();
+                    if (collega != null) return null;
+                    var o = h.collider.GetComponentsInParent<XRBaseInteractable>().FirstOrDefault(x => x.isActiveAndEnabled && x.colliders.Contains(h.collider));
+                    if (o != null) return o;
+                    if (!h.collider.isTrigger && largo == 0) break;
+                }
+            }
+            dove = default;
+            collega = null;
+            return null;
+        }
+
+        void Prendi(XRGrabInteractable presa, Vector3 dove)
+        {
+            _mano.transform.position = dove;
+            if (!presa.IsSelectableBy((IXRSelectInteractor)_mano)) return;
+            _regista.SelectEnter((IXRSelectInteractor)_mano, (IXRSelectInteractable)presa);
+            _preso = presa;
+        }
+
+        IEnumerator Usa(XRBaseInteractable o, Vector3 dove)
+        {
+            _altra.transform.position = dove;
+            _regista.SelectEnter((IXRSelectInteractor)_altra, (IXRSelectInteractable)o);
+            yield return null;
+            if (o != null && o.isSelected) _regista.SelectExit((IXRSelectInteractor)_altra, (IXRSelectInteractable)o);
+        }
+
+        IEnumerator Tocca(Collega c)
+        {
+            var fine = Time.time + 1.2f;
+            if (!Giocatore.ManiDiProva.Contains(_tocco)) Giocatore.ManiDiProva.Add(_tocco);
+            while (Time.time < fine && !c.Calmo)
+            {
+                _tocco.position = c.Spalla + Vector3.up * 0.05f;
+                yield return null;
+            }
+            Giocatore.ManiDiProva.Remove(_tocco);
+        }
+
+        /// <summary>Lascia ciò che ha in mano; vicino al caposquadra glielo porge.</summary>
+        IEnumerator Porgi()
+        {
+            var r = FindFirstObjectByType<PuntoRaccolta>();
+            if (r != null && r.Arrivati && Vector3.Distance(r.Mano.position, _g.Testa.position) < 2.6f)
+            {
+                _occupato = true;
+                _mano.transform.position = r.Mano.position;
+                yield return new WaitForSeconds(0.15f);
+                _occupato = false;
+            }
+            Lascia();
+        }
+
+        void Lascia()
+        {
+            Spruzza(false);
+            if (InMano) _regista.SelectExit((IXRSelectInteractor)_mano, (IXRSelectInteractable)_preso);
+            _preso = null;
+        }
+
+        public void PrendiTelefono()
+        {
+            if (_telefono)
+            {
+                Lascia();
+                MettiViaTelefono();
+                return;
+            }
+            var t = FindFirstObjectByType<Telefono>();
+            var presa = t == null ? null : t.GetComponentInChildren<PresaVicina>();
+            if (presa == null || !presa.isActiveAndEnabled) return;
+            if (InMano) Lascia();
+            Prendi(presa, presa.attachTransform.position);
+            _telefono = InMano;
+            if (_telefono) _alza = Mathf.Clamp(_alza, -10, 25);
+        }
+
+        void MettiViaTelefono()
+        {
+            _telefono = false;
+            _preso = null;
+        }
+
+        /// <summary>Spina dell'estintore in mano.</summary>
+        public void TogliSicura()
+        {
+            if (!InMano) return;
+            var spina = _preso.GetComponentsInChildren<PresaFissa>().FirstOrDefault(x => x.name == "Spina" && x.isActiveAndEnabled);
+            if (spina != null) StartCoroutine(Usa(spina, spina.transform.position));
+        }
+
+        public void Spruzza(bool preme)
+        {
+            if (preme == _preme || preme && (!InMano || _telefono)) return;
+            _preme = preme;
+            if (_preso == null) return;
+            if (preme) _preso.activated.Invoke(new ActivateEventArgs { interactorObject = _mano, interactableObject = _preso });
+            else _preso.deactivated.Invoke(new DeactivateEventArgs { interactorObject = _mano, interactableObject = _preso });
+        }
+
+        // --- Pulsanti dei pannelli e del telefono ---
+
+        void Evidenzia(Ray r)
+        {
+            Button trovato = null;
+            var vicino = 6f;
+            foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.None))
+            {
+                if (!b.IsInteractable() || _telefono && !b.transform.IsChildOf(_preso.transform)) continue;
+                var rt = (RectTransform)b.transform;
+                if (!new Plane(rt.forward, rt.position).Raycast(r, out var d) || d > vicino) continue;
+                if (!rt.rect.Contains(rt.InverseTransformPoint(r.GetPoint(d)))) continue;
+                vicino = d;
+                trovato = b;
+            }
+            if (trovato == _sotto) return;
+            var e = new PointerEventData(EventSystem.current);
+            if (_sotto != null) ExecuteEvents.Execute(_sotto.gameObject, e, ExecuteEvents.pointerExitHandler);
+            _sotto = trovato;
+            if (_sotto != null) ExecuteEvents.Execute(_sotto.gameObject, e, ExecuteEvents.pointerEnterHandler);
+        }
+
+        const string Elenco = "<b>Comandi da PC</b>\nMouse: guardati intorno\nW A S D: cammina\nShift: cammina svelto\nC: abbassati (tienilo premuto)\n" +
+            "Clic o E: premi, apri, prendi, lascia,\n   tocca la spalla del collega\nT: prendi o metti via il telefono\nR: togli la sicura all'estintore\n" +
+            "Tasto destro: spruzza (tienilo premuto)\nEsc: libera il mouse\nF1: rivedi i comandi    H: nascondi la riga\nAlt+F4: esci";
+
+        GUIStyle _elenco;
+
+        void OnGUI()
+        {
+            _stile ??= new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.LowerCenter, normal = { textColor = Color.white } };
+            if (!_libero && !_telefono)
+            {
+                GUI.color = _sotto != null ? Color.green : new Color(1, 1, 1, 0.8f);
+                GUI.DrawTexture(new Rect(Screen.width / 2f - 2, Screen.height / 2f - 2, 4, 4), Texture2D.whiteTexture);
+            }
+            GUI.color = Color.white;
+            if (_nascosto) return;
+            GUI.matrix = Matrix4x4.Scale(Vector3.one * Mathf.Max(0.8f, Screen.height / 900f));
+            var largo = Screen.width / GUI.matrix.m00;
+            var alto = Screen.height / GUI.matrix.m00;
+            if (Scelta || Keyboard.current != null && Keyboard.current.f1Key.isPressed)
+            {
+                _elenco ??= new GUIStyle(_stile) { alignment = TextAnchor.UpperLeft, richText = true };
+                GUI.color = new Color(0, 0, 0, 0.6f);
+                GUI.DrawTexture(new Rect(12, 12, 330, 292), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(24, 20, 310, 280), Elenco, _elenco);
+            }
+            if (Scelta)
+            {
+                var quale = 0;
+                for (var i = 0; i < _gestore.Scenario.Situazioni.Count; i++) if (_gestore.Scenario.Situazioni[i] == _gestore.Situazione) quale = i;
+                GUI.Label(new Rect(10, alto - 66, largo - 20, 26), "Che cosa brucia (tasti 1-5): " +
+                    string.Join("   ", Fuochi.Select((f, i) => i == quale ? $"[{i + 1} {f.ToUpper()}]" : $"{i + 1} {f}")), _stile);
+            }
+            var testo = _telefono ? "Mouse: tocca i tasti del telefono    T: metti via il telefono"
+                : _libero ? "Clic: torna al gioco    Alt+F4: esci"
+                : "WASD: cammina    Clic: usa, prendi, lascia, tocca    T: telefono    R: sicura    Tasto destro: spruzza    F1: tutti i comandi    H: nascondi";
+            var riga = new Rect(10, alto - 34, largo - 20, 26);
+            GUI.color = new Color(0, 0, 0, 0.45f);
+            GUI.DrawTexture(new Rect(0, alto - 38, largo, 38), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(riga, testo, _stile);
+        }
+    }
+}

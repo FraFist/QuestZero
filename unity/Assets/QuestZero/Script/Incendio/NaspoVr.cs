@@ -53,6 +53,11 @@ namespace QuestZero.Vr
         bool _creato, _aperta, _sportelloSu, _premuta, _preparato;
 
         public bool ValvolaAperta => _aperta;
+        public bool InMano => _mano != null;
+        public Transform Valvola => valvola;
+
+        /// <summary>«Fallo per me»: la valvola si apre da sola.</summary>
+        public void ApriDaSolo() => _aperta = true;
         /// <summary>Metri di tubo fuori dalla bobina.</summary>
         public float Srotolato { get; private set; }
 

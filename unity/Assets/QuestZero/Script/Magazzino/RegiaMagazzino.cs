@@ -43,7 +43,7 @@ namespace QuestZero.Vr
         Vector3 _fuoco;
         const float ChiusuraAutomatica = 6;
 
-        bool _fuori, _uscito, _salvo, _cominciato, _tardi;
+        bool _avvisato, _fuori, _uscito, _salvo, _cominciato, _tardi;
         float _aspetta;
         Transform _uscita;
 
@@ -101,11 +101,67 @@ namespace QuestZero.Vr
 
         bool PuoUsare(AmbienteMagazzino.Oggetto o)
         {
+            if (!o.Aperto && Guidata && VersoFuori(o) && Trattenuta()) return false;
             var i = System.Array.IndexOf(ambiente.oggetti, o);
             var porta = porte.FirstOrDefault(p => p.ante[0] == i).sigla;
             if (porta == null || !o.Aperto) return true;
             // Il cuneo la blocca anche se la si spinge; senza, si chiude e si riapre quando si vuole.
             return !pericoli.Any(p => p.Chiave == "portaBloccata" && p.Sigla == porta && p.Presente);
+        }
+
+        // --- Con la guida (RF-48) ---
+
+        bool Guidata => _g.InCorso && _g.Motore.Guidata;
+
+        bool VersoFuori(AmbienteMagazzino.Oggetto o) => o.movimenti.Length > 0 && o.movimenti.Any(m => m.parte != null && uscite.Any(u =>
+            Mathf.Abs(u.position.y - m.parte.position.y) < 2.5f && new Vector2(u.position.x - m.parte.position.x, u.position.z - m.parte.position.z).magnitude < 1.7f));
+
+        /// <summary>La porta d'uscita resta chiusa finché manca un passo, e dopo essere usciti: il cartello dice perché.</summary>
+        bool Trattenuta()
+        {
+            var codice = _uscito ? "rientro-prima-cessato-allarme" : Impedimento();
+            if (codice != null) _g.SegnalaErrore(codice);
+            return codice != null;
+        }
+
+        string Impedimento()
+        {
+            var fatti = new List<string>();
+            var testa = Giocatore.Attuale.Testa.position;
+            if (collega.Calmo && Vector3.Distance(collega.transform.position, testa) < 6) fatti.Add("assistere-collega");
+            if (Punto("porta") is string porta && !Aperta(porta)) fatti.Add("chiudere-porte");
+            return _g.Motore.Impedimento("raggiungere-uscita", fatti.ToArray());
+        }
+
+        /// <summary>Prima dell'incendio si poteva uscire: le porte rimaste aperte si richiudono, e così dopo essere usciti.</summary>
+        void RichiudiUscite(Vector3 testa)
+        {
+            foreach (var o in ambiente.oggetti)
+                if (o.Aperto && VersoFuori(o) && Vector3.Distance(o.movimenti[0].parte.position, testa) > 2.5f &&
+                    Vector3.Distance(o.movimenti[0].parte.position, collega.transform.position) > 2) ambiente.Usa(o);
+        }
+
+        /// <summary>Il pulsante della porta dal lato di chi guarda.</summary>
+        public Azionabile PulsantePorta(string sigla, Vector3 da) => sigla == null ? null
+            : porte.First(p => p.sigla == sigla).pulsanti.OrderBy(b => Vector3.Distance(b.transform.position, da)).First();
+
+        /// <summary>«Fallo per me».</summary>
+        public void ChiudiPorta()
+        {
+            if (Punto("porta") is string porta) Muovi(porte.First(p => p.sigla == porta), false);
+        }
+
+        /// <summary>«Fallo per me»: chi gioca e il collega sono già fuori, al punto di raccolta.</summary>
+        public void TuttiFuori(Vector3 dove)
+        {
+            _fuori = _uscito = _salvo = true;
+            _uscita = uscite.OrderBy(u => (u.position - dove).sqrMagnitude).First();
+            ChiudiPorta();
+            var arrivo = new GameObject("Arrivo").transform;
+            arrivo.SetPositionAndRotation(dove, Quaternion.identity);
+            Giocatore.Attuale.Sposta(arrivo);
+            Destroy(arrivo.gameObject);
+            collega.Fuori(dove + new Vector3(1.6f, 0, 0.3f));
         }
 
         Material _spiaAccesa;
@@ -137,10 +193,12 @@ namespace QuestZero.Vr
                 var tuttiFuori = Dentro(porta, testa) != fuoco && Dentro(porta, collega.transform.position) != fuoco;
                 if (!_salvo && collega.Calmo && Dentro(porta, collega.Partenza) == fuoco && tuttiFuori) Salvo();
                 if (tuttiFuori && !_uscito) ControllaPorta();
+                if (Guidata) _g.Guida.Pronto("chiudere-porte", tuttiFuori && collega.Calmo && !_uscito);
                 ChiudiDaSola(porta);
             }
             Fumo();
             PorteDelCollega(testa);
+            if (Guidata) RichiudiUscite(testa);
             Uscite(testa);
         }
 
@@ -214,9 +272,12 @@ namespace QuestZero.Vr
             else if (!_fuori && !dentro)
             {
                 _fuori = true;
+                _avvisato = false;
                 _aspetta = 0;
                 _uscita = uscite.OrderBy(u => (u.position - testa).sqrMagnitude).First();
             }
+            // Rientrato: fumo denso davanti agli occhi, si può solo tornare fuori.
+            if (!_fuori && _uscito && !Guidata && VeloVista.Attuale != null) VeloVista.Attuale.Tieni(0.75f);
             if (!_fuori || _uscito) return;
             if (!_salvo && collega.Calmo)
             {
@@ -226,9 +287,15 @@ namespace QuestZero.Vr
                 if (vicino) Salvo();
                 else if (_aspetta < 8 && Vector3.Distance(collega.transform.position, testa) < 18) return;
             }
+            ControllaPorta();
+            if (Guidata && Impedimento() is string manca)
+            {
+                if (!_avvisato) _g.SegnalaErrore(manca);
+                _avvisato = true; // da qui si può solo tornare dentro a finire
+                return;
+            }
             _uscito = true;
             _aspetta = 0;
-            ControllaPorta();
             _g.Completa("raggiungere-uscita");
             if (_g.HaCommesso("collega-abbandonato"))
                 collega.AllaPorta(_uscita.position - _uscita.forward * 1.3f, _uscita.position);

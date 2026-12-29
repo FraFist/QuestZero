@@ -53,6 +53,24 @@ namespace QuestZero.Vr
 
         public bool InMano => _mano != null;
         public bool SpinaTolta => _spinaTolta;
+        public string Agente => erogatore.Agente;
+        public Transform Spina => spina;
+        /// <summary>Non è più sul suo supporto.</summary>
+        public bool Mosso => _mano != null || !_corpo.isKinematic || _appoggiato;
+
+        bool _appoggiato;
+
+        /// <summary>«Fallo per me»: arriva davanti a chi gioca, in piedi, pronto da prendere.</summary>
+        public void Appoggia(Vector3 dove)
+        {
+            if (_mano != null) return;
+            _corpo.isKinematic = true;
+            _appoggiato = true;
+            transform.SetPositionAndRotation(dove, _padre.rotation * _giro);
+        }
+
+        /// <summary>«Fallo per me»: la spina esce da sola.</summary>
+        public void SpinaDaSola() => Sfila(_mano);
 
         void Awake()
         {
@@ -95,7 +113,7 @@ namespace QuestZero.Vr
             spina.localPosition = _spinaPosto;
             spina.localRotation = _spinaGiro;
             if (sigillo != null) sigillo.SetActive(true);
-            _spinaTolta = _premuta = false;
+            _spinaTolta = _premuta = _appoggiato = false;
             _cade = 0;
             presa.enabled = true;
             presaSpina.enabled = true;
@@ -140,7 +158,9 @@ namespace QuestZero.Vr
             else Prese.Vibra(_mano, 0.2f, 0.05f); // la spina blocca la leva
         }
 
-        void TogliSpina(SelectEnterEventArgs a)
+        void TogliSpina(SelectEnterEventArgs a) => Sfila(a.interactorObject);
+
+        void Sfila(IXRSelectInteractor mano)
         {
             if (_spinaTolta) return;
             _spinaTolta = true;
@@ -154,7 +174,7 @@ namespace QuestZero.Vr
                 out var terra, 3, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 ? terra.point.y + 0.01f : spina.position.y - 1;
             _suono.PlayOneShot(suonoSpina);
-            Prese.Vibra(a.interactorObject, 0.5f, 0.08f);
+            Prese.Vibra(mano, 0.5f, 0.08f);
             Incendio.Completa("preparare-mezzo");
         }
 

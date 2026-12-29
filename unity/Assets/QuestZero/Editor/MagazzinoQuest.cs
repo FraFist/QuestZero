@@ -223,8 +223,9 @@ namespace QuestZero.Vr.EditorTools
         /// <summary>Stessa immagine con numeri a 16 bit compressi: un terzo del peso nel repository.</summary>
         static void Alleggerisci(string file)
         {
+            var scheda = File.ReadAllText(file + ".meta");
+            var originale = File.ReadAllBytes(file);
             var i = (TextureImporter)AssetImporter.GetAtPath(file);
-            var tipo = i.textureType;
             i.textureType = TextureImporterType.Default;
             i.sRGBTexture = false;
             i.mipmapEnabled = false;
@@ -233,14 +234,25 @@ namespace QuestZero.Vr.EditorTools
             i.SaveAndReimport();
             var t = AssetDatabase.LoadAssetAtPath<Texture2D>(file);
             var meta = new Texture2D(t.width, t.height, TextureFormat.RGBAHalf, false, true);
-            meta.SetPixels(t.GetPixels());
+            // Rileggendo il file Unity schiarisce i numeri come se fossero sRGB: si scrivono già compensati.
+            var numeri = t.GetPixels();
+            var prima = numeri.Average(c => c.maxColorComponent);
+            meta.SetPixels(numeri.Select(c => new Color(Mathf.GammaToLinearSpace(c.r), Mathf.GammaToLinearSpace(c.g), Mathf.GammaToLinearSpace(c.b), c.a)).ToArray());
             File.WriteAllBytes(file, meta.EncodeToEXR(Texture2D.EXRFlags.CompressZIP));
             Object.DestroyImmediate(meta);
-            i.isReadable = false;
-            i.textureCompression = TextureImporterCompression.Compressed;
-            i.textureType = tipo;
-            i.SaveAndReimport();
+            AssetDatabase.ImportAsset(file, ImportAssetOptions.ForceUpdate);
+            var dopo = Media(AssetDatabase.LoadAssetAtPath<Texture2D>(file));
+            Debug.Log($"Luci spente {file}: media {prima:F4} -> {dopo:F4}");
+            if (Mathf.Abs(prima - dopo) > prima * 0.03f)
+            {
+                Debug.LogWarning("La copia leggera cambia le luci, resta l'originale: " + file);
+                File.WriteAllBytes(file, originale);
+            }
+            File.WriteAllText(file + ".meta", scheda); // le impostazioni di una mappa di luci, com'erano
+            AssetDatabase.ImportAsset(file, ImportAssetOptions.ForceUpdate);
         }
+
+        static float Media(Texture2D t) => t.GetPixels().Average(c => c.maxColorComponent);
 
         /// <summary>Le serie si scambiano solo se ogni oggetto sta nello stesso posto della mappa.</summary>
         static bool Controlla(Scene scena, LightmapData[] mappe)

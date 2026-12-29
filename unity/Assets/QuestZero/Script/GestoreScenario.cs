@@ -30,6 +30,8 @@ namespace QuestZero.Vr
 
         /// <summary>Tentativo iniziato: la scena legge Motore.Situazione e Motore.Variante e si prepara.</summary>
         public event Action Iniziato;
+        /// <summary>Comincia la pratica: gli oggetti tornano al loro posto, il tentativo non c'è ancora.</summary>
+        public event Action Preparazione;
         /// <summary>Dopo ogni azione: obiettivi, punti o errori possono essere cambiati.</summary>
         public event Action Cambiato;
         public event Action<string> ObiettivoCompletato;
@@ -118,7 +120,10 @@ namespace QuestZero.Vr
             if (TestiGuida == null) throw new InvalidOperationException("Questo scenario non ha la guida");
             _registroGuidata = registro;
             Guida = null;
+            Motore = null;
+            _commessi.Clear();
             Pratica = new Pratica(TestiGuida);
+            Preparazione?.Invoke();
             GuidaCambiata?.Invoke();
             DopoLaPratica();
         }
@@ -152,6 +157,10 @@ namespace QuestZero.Vr
 
         void Avvia(IRegistroEventi registro, DefinizioneGuida testi)
         {
+            if (VarianteDiProva != null)
+                foreach (var s in Scenario.Situazioni)
+                    foreach (var v in s.Varianti)
+                        if (v.Id == VarianteDiProva) Situazione = s;
             // Ricordata sul visore: anche dopo un riavvio non brucia due volte di fila lo stesso oggetto (RF-37).
             var ricordo = $"variante/{Scenario.Id}/{Situazione.Id}";
             var variante = Situazione.Estrai(_caso, PlayerPrefs.GetString(ricordo, null));

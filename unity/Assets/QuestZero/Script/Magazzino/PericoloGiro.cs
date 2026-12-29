@@ -31,6 +31,15 @@ namespace QuestZero.Vr
         /// <summary>Il pericolo di questa partita è qui e nessuno l'ha ancora sistemato.</summary>
         public bool Presente => segno.activeSelf && !_sistemato;
 
+        public bool DaSpostare(PezzoMobile p) => Ingombra(p);
+
+        /// <summary>«Fallo per me»: il pericolo sparisce.</summary>
+        public void SistemaDaSolo()
+        {
+            _sistemato = true;
+            segno.SetActive(false);
+        }
+
         void Update()
         {
             var g = Incendio.Gestore;
