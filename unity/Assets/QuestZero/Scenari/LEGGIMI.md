@@ -13,4 +13,4 @@ Per aggiungere uno scenario sul visore, oltre ai due file:
 
 I cinque incendi di `incendio-magazzino` sono raccontati passo per passo in `docs/scenari/copioni.md`, con le fonti; gli oggetti che servono sono in `docs/scenari/oggetti.md`. Dopo ogni modifica ai due JSON: `python docs/scenari/valida_scenari.py unity/Assets/QuestZero/Scenari`. Se cambiano le varianti o `docs/scenari/punti.json`, anche `python docs/scenari/percorsi_varianti.py unity/Assets/QuestZero/Scenari`, che controlla in pianta che ogni variante si possa superare (servono numpy e scipy).
 
-**I contenuti vengono dalla dispensa dell'ente, ma il docente non li ha ancora rivisti** (D2). `informativa.txt` è ancora segnaposto.
+**I contenuti vengono dalla dispensa dell'ente e da fonti pubbliche; nessun docente li ha rivisti.** Le scelte di gioco sono dichiarate in `docs/scenari/copioni.md`, "Scelte fatte e perché". `informativa.txt` è ancora segnaposto.
