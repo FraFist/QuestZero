@@ -31,6 +31,8 @@ namespace QuestZero.Vr
         [Tooltip("Sbuffi di vapore quando colpisce il fuoco: acqua e schiuma")]
         [SerializeField] Material vapore;
 
+        public Material Materiale => materiale;
+
         ParticleSystem _getto, _depositi, _vapore;
         float _resto, _restoDeposito, _restoVapore;
 
