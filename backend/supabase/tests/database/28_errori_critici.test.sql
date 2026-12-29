@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'trainer.a@test.local', 'authenticated', 'authenticated');
@@ -51,8 +51,9 @@ select is(
     pg_temp.ev(5, 1, 'safety_distance.violated', '{"zoneId": "zona-fiamme", "errorsTotal": 4}'),
     pg_temp.ev(6, 1, 'scenario.ended', pg_temp.fine('{"criticalErrors": 2}')),
     pg_temp.ev(7, 2, 'scenario.started', '{"attemptNumber": 2}'),
+    pg_temp.ev(9, 2, 'error.committed', '{"errorCode": "nuovo", "critical": true, "errorsTotal": 1}'),
     pg_temp.ev(8, 2, 'scenario.ended', pg_temp.fine('{}')))) -> 'accepted'),
-  8, 'RF-12: tutti gli eventi sono salvati');
+  9, 'RF-12: tutti gli eventi sono salvati');
 
 select is((select critical_errors from public.attempts where attempt_number = 1 and session_id = '00000000-0000-0000-0000-0000000000c1'),
   2, 'RF-13: il numero di errori critici è quello mandato dal visore');
@@ -66,6 +67,7 @@ select is((select critical from public.attempt_errors where code = 'porta-aperta
   'RF-17: vale la versione del catalogo giocata, non l''ultima');
 select is((select critical from public.attempt_errors where code = 'mai-visto'), false, 'RNF-14: codice sconosciuto non critico');
 select is((select critical from public.attempt_errors where code = 'zona-fiamme'), true, 'RF-17: anche una zona può essere critica');
+select is((select critical from public.attempt_errors where code = 'nuovo'), true, 'RF-14: vale anche "critical" mandato dal visore');
 select is(public.catalog_critical('prova-critici', null, 'errors', 'porta-aperta'), true,
   'senza versione vale il catalogo più recente');
 select is(public.catalog_critical('prova-critici', '1.0.0', 'errors', 'lieve'), false, 'senza "critical" non è critico');

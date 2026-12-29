@@ -181,4 +181,9 @@ Deno.test("RF-13: criticalErrors facoltativo, ma se c'è è un intero ≥ 0", ()
   for (const bad of [-1, 1.5, "1", true]) {
     assertEquals(validateEvent(ended({ criticalErrors: bad })).ok, false, String(bad));
   }
+  const error = (critical: unknown) => ({
+    ...ended({}), type: "error.committed", payload: { errorCode: "x", errorsTotal: 1, critical },
+  });
+  for (const ok of [undefined, null, true, false]) assertEquals(validateEvent(error(ok)).ok, true);
+  for (const bad of ["true", 1]) assertEquals(validateEvent(error(bad)).ok, false, String(bad));
 });
