@@ -19,18 +19,18 @@ def maniglione(a, nodo, barra, xc, larg, y, z, m, rosso, verso):
 
 def porta(tipo="tagliafuoco", stato=""):
     """Due ante. Vano 1,60 m (tagliafuoco, alto 2,10) o 1,70 m (uscita, alto 2,35). Origine a terra, al centro del vano.
-    Il telaio si adatta al muro da 12 cm. Le ante si aprono verso +Z di Unity (rotazione Y)."""
+    Il telaio si adatta al muro da 12 cm. Le ante si aprono verso +Z di Unity: rotazione Y da 0 a +90 la destra, da 0 a -90 la sinistra."""
     tf = tipo == "tagliafuoco"
     W, H = (1.60, 2.10) if tf else (1.70, 2.35)
     pulisci(); a = Asset("Porta_Tagliafuoco" if tf else "Uscita_Emergenza", 2048)
     m = mat_comuni(); rosso = Mat("rosso", "#a3170f", 0, .32, var=.03, usura=(.3, "#5a1410", 0, .5), sporco=.3)
-    col = "#5f7f86" if tf else "#c3c8c6"; dec = lambda x: ([dict(file="rei_targa", pos=(x + .22, 0, H - .13), dim=(.12, .06)), dict(file="porta_chiusa", pos=(x, 0, 1.28), dim=(.20, .26), ruvido=.4), dict(file="porta_chiusa", pos=(x, 0, 1.28), dim=(.20, .26), faccia="y", ruvido=.4)] if tf else
+    col = "#5f7f86" if tf else "#c3c8c6"; dec = lambda x: ([dict(file="rei_targa", pos=(x + .22, 0, H - .13), dim=(.12, .06)), dict(file="porta_chiusa", pos=(x, 0, 1.235), dim=(.17, .221), ruvido=.4), dict(file="porta_chiusa", pos=(x, 0, 1.235), dim=(.17, .221), faccia="y", ruvido=.4)] if tf else
                                                                [dict(file="spingere", pos=(x, 0, 1.24), dim=(.26, .10), faccia="-y", ruvido=.4), dict(file="lascia_libero", pos=(x, 0, 1.45), dim=(.30, .20), faccia="y", ruvido=.4)])
     tel = ral("telaio", "#4a666d" if tf else "#2f7a52"); zoc = Mat("zoccolo", "#8f9496", 1, .38, var=.1, sporco=.5)
     guar = Mat("guarnizione", "#111214", 0, .75, sporco=.2)
     a.nodo("Telaio")
     T = .055; pr = .15
-    for s in (-1, 1): a.add("Telaio", box((T, pr, H + T), (s * (W / 2 + T / 2 - .012), 0, (H + T) / 2), .004, 2), tel, .55); a.add("Telaio", box((.016, .020, H - .01), (s * (W / 2 - .018), .045, H / 2), .002, 1), guar, .4)
+    for s in (-1, 1): a.add("Telaio", box((T, pr, H - .012), (s * (W / 2 + T / 2 - .012), 0, (H - .012) / 2), .004, 2), tel, .55); a.add("Telaio", box((.016, .020, H - .01), (s * (W / 2 - .018), .045, H / 2), .002, 1), guar, .4)
     a.add("Telaio", box((W + T * 2 - .024, pr, T), (0, 0, H + T / 2 - .012), .004, 2), tel, .55)
     a.add("Telaio", box((W, .10, .006), (0, 0, .003), .002, 1), zoc, .4)
     w = W / 2 - .014; sp = .060; oblo = tf
@@ -58,10 +58,10 @@ def porta(tipo="tagliafuoco", stato=""):
         a.add(n, box((.23, .045, .058), (xh - s * .24, sp / 2 + .024, H - .075), .008, 2), m["acc"] if tf else m["nero"], .7)
         a.add("Telaio", box((.26, .012, .016), (xh - s * .22, .092, H - .030), .003, 1), m["acc"], .6)
     if tf:
-        a.nodo("Cuneo", (W / 2 - .16, -.62, 0), scosta=(0, -1.0, 0))  # il cuneo che la blocca aperta: da spegnere se non serve
-        c = lastra([(-.075, 0), (.075, 0), (.075, .042), (-.075, .004)], .045, (0, .0225, 0), r=.002); c.data.transform(Matrix.Translation((W / 2 - .16, -.62, 0)) @ Matrix.Rotation(math.pi / 2, 4, "Z")); a.add("Cuneo", c, Mat("legno", "#b08a56", 0, .7, venature=((40, 6, 40), "#7a572e", .5), sporco=.4))
+        a.nodo("Cuneo", (W / 2 - .13, .66, 0), scosta=(0, 1.0, 0))  # il cuneo che la blocca aperta: da spegnere se non serve
+        c = lastra([(-.075, 0), (.075, 0), (.075, .042), (-.075, .004)], .045, (0, .0225, 0), r=.002); c.data.transform(Matrix.Translation((W / 2 - .13, .66, 0)) @ Matrix.Rotation(0, 4, "Z")); a.add("Cuneo", c, Mat("legno", "#b08a56", 0, .7, venature=((40, 6, 40), "#7a572e", .5), sporco=.4))
     a.punto("Soglia", (0, 0, 0), (0, 1, 0), "Telaio")
-    a.tutto(lontano=.35, ao_dist=.12, viste=[dict(az=-24, el=6), dict(az=24, el=8, posa={"Anta_Destra": ("z", 65), "Anta_Sinistra": ("z", -65)}), dict(az=-18, el=8, su=(.35, 0, 1.25), r=.55), dict(az=160, el=8)])
+    a.tutto(lontano=.35, ao_dist=.12, viste=[dict(az=-24, el=6), dict(az=24, el=8, posa={"Anta_Destra": ("z", -80), "Anta_Sinistra": ("z", 65)}), dict(az=-18, el=8, su=(.35, 0, 1.25), r=.55), dict(az=160, el=8)])
 
 
 # ---------------------------------------------------------------- postazioni e cartelli
