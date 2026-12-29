@@ -76,7 +76,7 @@ Non tutti gli incendi hanno tutti i passi: nella scaffalatura non si spegne null
 | Prendere e preparare il mezzo | Lo stacca dal supporto e toglie la spina, oppure apre la valvola e srotola il tubo | Mezzo in mano; spina tolta o valvola aperta | Senza prepararlo non esce nulla. Non è un errore | D4 |
 | Spegnere | Tiene l'uscita alle spalle e mira alla base | Mezzo usato, punto colpito, distanza, fiamme sul percorso verso l'uscita | Getto sulle fiamme o sul fumo: il fuoco non cala, errore. Fiamme tra sé e l'uscita libera più vicina per 2 secondi mentre spruzza: **errore critico**. Getto addosso a una persona: errore (N) | D3, D4; critico: A; 2 secondi: N |
 | Verifica | Resta a guardare il punto spento | 3 secondi lì vicino (A) | Se va via subito, il fuoco si riaccende alle sue spalle: errore | D4 |
-| Collega | Lo raggiunge, gli tocca una spalla e lo accompagna fuori | Mano sulla spalla, poi arrivo in salvo insieme | Resta dentro e chiede aiuto da dietro il vetro: **errore critico** | D3 («Prestare assistenza a chi è in difficoltà»); accompagnarlo: V; gesto e critico: N |
+| Collega | Lo raggiunge, gli tocca una spalla e lo accompagna fuori | Mano sulla spalla, poi arrivo in salvo insieme | Resta dentro e chiede aiuto da dietro il vetro: **errore critico** | D3 («Prestare assistenza a chi è in difficoltà»); accompagnarlo, gesto e critico: N |
 | Porta tagliafuoco, se ce n'è una tra il fuoco e la via d'uscita | Quando sono passati tutti e due, spinge le due ante (PT1) o preme il pulsante della serranda (PT2), senza aspettare che si chiuda da sola | Porta chiusa del tutto con tutti e due già passati | Il fumo riempie la zona accanto prima che scatti la chiusura automatica: errore | D2, D3; chiusura automatica solo dopo l'uscita: N |
 | Uscita | Cammina fino a un'uscita libera, basso sotto il fumo | Arrivo all'aperto | Montacarichi: resta bloccato nel fumo per qualche secondo, **errore critico**. Uscita piena di fumo: errore | D4 + N per camminare basso; critico: A |
 | Punto di raccolta | Segna sul tabellone i nomi dei colleghi presenti; il suo è già segnato | Tutti i colleghi presenti segnati | Segna chi non c'è, o non fa l'appello: errore. Rientrare: **errore critico** | D3, V (appello); critico: A; tabellone: N |
@@ -233,16 +233,16 @@ Nessun punto resta in attesa di un docente: qui c'è ogni decisione con il suo m
 
 | Punto | Scelta | Motivo |
 |---|---|---|
-| Polvere al chiuso | Resta, con una nuvola che toglie visibilità per qualche secondo | La dispensa la indica per cartone, liquidi e impianti elettrici (D1, D2). I Vigili del Fuoco al chiuso la sconsigliano perché riduce all'improvviso la visibilità (V): lo si vede nella scena e si legge nella scheda finale. Non è un errore |
+| Polvere al chiuso | Resta, con una nuvola che toglie visibilità per qualche secondo | La dispensa la indica per cartone, liquidi e impianti elettrici (D1, D2). I Vigili del Fuoco al chiuso la sconsigliano perché riduce all'improvviso la visibilità (V, p. 84): lo si vede nella scena e si legge nella scheda finale. Non è un errore |
 | Quali estintori e dove | Al massimo due tipi per postazione | Tipi adatti vicino ai rischi speciali e percorso di circa 15 m (D2). I posti esatti sono una scelta di gioco: in un magazzino vero li decide il datore di lavoro con la valutazione dei rischi |
-| Distanza del getto | 3–6 m; CO2 fino a 2 m | 3–10 m e circa 2 m per la CO2 (D4, D2); con il naspo ci si ferma a 5–6 m (V). Il limite di 6 m è una scelta di gioco |
+| Distanza del getto | 3–6 m; CO2 fino a 2 m | 3–10 m e circa 2 m per la CO2 (D4, D2); con il naspo ci si ferma a 5–6 m (V, p. 105). Il limite di 6 m è una scelta di gioco |
 | Gesti del naspo | Valvola, tubo, avvicinarsi, lancia | È la sequenza dei Vigili del Fuoco (V) |
 | 112 oltre al 115 | Vanno bene tutti e due | La dispensa cita il 115; il 112 è il numero unico europeo di emergenza |
 | Allarme non dato: prova non superata | Resta | Per la dispensa è la prima azione (D3). Il peso sull'esito è una scelta di gioco |
 | Soccorsi chiamati prima dell'allarme | Non è un errore | Scelta di gioco: conta che siano fatte tutte e due le cose |
-| Collega abbandonato: errore critico | Resta | Assistere chi è in difficoltà (D3) e accompagnarlo al punto di raccolta (V). Il gesto della mano sulla spalla è una scelta di gioco |
-| Appello sul tabellone | Resta | Gli addetti verificano con l'appello che tutti siano arrivati (V). Il tabellone è una scelta di gioco |
-| Planimetria ai Vigili del Fuoco | Resta | Mettere a disposizione la conoscenza dei luoghi (D3); il piano di emergenza comprende le planimetrie (V). Consegnarla a mano è una scelta di gioco |
+| Collega abbandonato: errore critico | Resta | Assistere chi è in difficoltà (D3). Accompagnare fino al punto di raccolta è scritto per chi ha esigenze specifiche (V, p. 101): qui lo estendiamo al collega disorientato, per scelta di gioco. Il gesto della mano sulla spalla è una scelta di gioco |
+| Appello sul tabellone | Resta | Gli addetti verificano con l'appello che tutti siano arrivati (V, p. 101). Il tabellone è una scelta di gioco |
+| Planimetria ai Vigili del Fuoco | Resta | Mettere a disposizione la conoscenza dei luoghi (D3); il piano di emergenza comprende le planimetrie (V, p. 100). Consegnarla a mano è una scelta di gioco |
 | Rientro: errore critico | Resta | Non rientrare finché non tornano le condizioni di normalità (D3) |
 | Montacarichi: errore critico | Resta | Non impiegare ascensori o altri mezzi meccanici (D4, V) |
 | Acqua a getto pieno sul solvente: errore critico | Resta | Il getto non deve proiettare fuori il liquido che brucia (V); la dispensa ammette solo acqua frazionata (D1). Il peso è una scelta di gioco |
