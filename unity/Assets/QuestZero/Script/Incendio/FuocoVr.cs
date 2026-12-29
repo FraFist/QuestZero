@@ -55,7 +55,8 @@ namespace QuestZero.Vr
         public bool SottoTensione { get; set; }
         /// <summary>Spento ma non ancora controllato: qualche brace resta rossa finché non si verifica.</summary>
         public bool BraciDaControllare { get; set; }
-        public bool Visibile => _visibile > 0.01f;
+        /// <summary>Finché arde si può colpire, anche quando le ultime fiamme sono quasi invisibili.</summary>
+        public bool Visibile => _visibile > 0.01f || _eraAcceso;
         public float Intensita => _visibile;
         public float Raggio => Mathf.Lerp(raggio.x, raggio.y, _visibile) + RaggioInPiu;
         public float Altezza => Mathf.Lerp(altezza.x, altezza.y, _visibile);
