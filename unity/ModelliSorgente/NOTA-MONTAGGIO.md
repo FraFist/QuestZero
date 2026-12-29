@@ -110,4 +110,4 @@ Script: `uffici.py`. Solo arredo: non cambiano passi, punti d'innesco né valuta
 | Stampante_Etichette, Bilancia_Banco | 188, 392 | FACOLTATIVE, origine sul piano. Banco_Etichette le ha già; Banco_Imballaggi e Banco_Ricevimento hanno solo il monitor | `Display` della bilancia |
 | Carrello_Elevatore_Leggero | 2962 | FACOLTATIVO: stesso ingombro e stessi pezzi di Carrello_Elevatore, da usare se tre carrelli pesano troppo sul Quest | Come Carrello_Elevatore |
 
-Lo schermo di Banco_Imballaggi e Banco_Ricevimento è fuso nel banco: non si spegne da solo.
+Anche Banco_Imballaggi e Banco_Ricevimento ora hanno `Schermo` separato (figlio di `Banco`): disattivarlo quando manca la corrente, sotto resta il monitor nero. Nome, origine e misure dei banchi non cambiano; vanno riprese anche le tre texture, perché sono state ricalcolate.
