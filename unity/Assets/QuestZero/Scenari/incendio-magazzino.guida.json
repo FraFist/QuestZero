@@ -24,20 +24,23 @@
       { "id": "libera-estintore", "testo": "Sposta le scatole davanti all'estintore.", "perche": "Un estintore si deve vedere e prendere subito.", "semplice": "Prendi le scatole una alla volta e lasciale più in là.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "estintoreCoperto" }
     ],
     "dare-allarme": [
-      { "id": "premi-allarme", "testo": "C'è un incendio. Premi il pulsante rosso di allarme.", "perche": "Prima di tutto si avvisano gli altri.", "semplice": "Segui le frecce fino alla scatola rossa sul muro e premi al centro.", "comando": "Pulsante laterale, da vicino", "evidenzia": "pulsante-allarme" }
+      { "id": "premi-allarme", "testo": "C'è un incendio. Premi il pulsante rosso di allarme.", "perche": "Prima di tutto si avvisano gli altri.", "semplice": "Segui le frecce fino alla scatola rossa sul muro e premi al centro.", "comando": "Pulsante laterale, da vicino", "evidenzia": "pulsante-allarme",
+        "casi": [
+          { "se": ["situazione:scaffalatura-estesa"], "perche": "Il fuoco è troppo grande per un estintore: si dà l'allarme e si esce." }
+        ] }
     ],
     "chiamare-soccorsi": [
       { "id": "componi-numero", "testo": "Prendi il telefono alla cintura e chiama il 115.", "perche": "Sono i Vigili del Fuoco. Va bene anche il 112.", "semplice": "Tocca 1, 1, 5 e poi il tasto verde.", "comando": "Pulsante laterale per prenderlo, raggio e grilletto per i tasti", "evidenzia": "telefono" },
       { "id": "dai-informazioni", "testo": "Tocca una alla volta le frasi da dire.", "perche": "I soccorsi devono sapere dove andare e che cosa trovano.", "semplice": "Tocca tutte e sei le frasi, in qualsiasi ordine. Poi la chiamata si chiude da sola.", "comando": "Raggio e grilletto", "evidenzia": "telefono" }
     ],
     "togliere-tensione": [
-      { "id": "abbassa-leva", "testo": "Togli la corrente: abbassa la leva di questo quadro.", "perche": "Vicino al fuoco c'è un impianto elettrico: spegnere con la corrente attaccata è pericoloso.", "semplice": "Afferra la leva illuminata e portala tutta in basso.", "comando": "Pulsante laterale", "evidenzia": "quadro",
+      { "id": "abbassa-leva", "testo": "Togli la corrente: abbassa la leva di questo quadro.", "perche": "Vicino al fuoco c'è un impianto elettrico: spegnere con la corrente attaccata è pericoloso.", "semplice": "Tocca lo sportello per aprirlo, poi tocca la leva per abbassarla.", "comando": "Pulsante laterale, da vicino", "evidenzia": "quadro",
         "casi": [
           { "se": ["situazione:quadro-elettrico"], "testo": "Togli la corrente da qui, dal quadro generale.", "perche": "Il quadro che brucia non si tocca: si stacca la corrente a monte.", "evidenzia": "quadro-generale" }
         ] }
     ],
     "raggiungere-estintore": [
-      { "id": "prendi-mezzo", "testo": "Prendi l'estintore a polvere.", "perche": "Spegne il cartone e si può usare vicino agli impianti elettrici.", "semplice": "Segui le frecce, afferra l'estintore illuminato e staccalo dal muro.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "mezzo", "mezzo": "polvere",
+      { "id": "prendi-mezzo", "testo": "Prendi l'estintore a polvere.", "perche": "Spegne il cartone e si può usare vicino agli impianti elettrici.", "semplice": "Segui le frecce, afferra l'estintore illuminato e sollevalo dal supporto.", "comando": "Pulsante laterale, tenuto premuto", "evidenzia": "mezzo", "mezzo": "polvere",
         "casi": [
           { "se": ["situazione:cartone-uscita"], "testo": "Prendi la lancia del naspo, il tubo rosso arrotolato.", "perche": "L'acqua spegne il cartone e raffredda le braci. Qui non c'è corrente vicino.", "semplice": "Segui le frecce fino alla cassetta rossa e afferra la punta del tubo.", "mezzo": "naspo" },
           { "se": ["situazione:solvente-versato"], "testo": "Prendi l'estintore a schiuma.", "perche": "Copre il liquido che brucia e gli toglie l'aria. L'acqua lo spargerebbe.", "mezzo": "schiuma" },
@@ -47,21 +50,24 @@
     "preparare-mezzo": [
       { "id": "togli-sicura", "testo": "Togli la spina di sicurezza.", "perche": "Finché c'è, l'estintore non spruzza.", "semplice": "Con l'altra mano afferra l'anello vicino alla maniglia e tira.", "comando": "Pulsante laterale dell'altra mano", "evidenzia": "spina",
         "casi": [
-          { "se": ["situazione:cartone-uscita"], "testo": "Apri la valvola, poi porta la lancia verso il fuoco.", "perche": "Senza valvola aperta l'acqua non arriva. Camminando il tubo si srotola.", "semplice": "Gira la valvola sul muro. Poi prendi la lancia e cammina seguendo le frecce.", "comando": "Pulsante laterale", "evidenzia": "valvola" }
+          { "se": ["situazione:cartone-uscita"], "testo": "Apri la valvola, poi porta la lancia verso il fuoco.", "perche": "Senza valvola aperta l'acqua non arriva. Camminando il tubo si srotola.", "semplice": "Gira la valvola sul muro, poi cammina verso il fuoco con la lancia in mano.", "comando": "Pulsante laterale", "evidenzia": "valvola" }
         ] }
     ],
     "spegnere-incendio": [
-      { "id": "spruzza", "testo": "Mettiti nel cerchio e spruzza alla base del fuoco.", "perche": "Brucia ciò che sta sotto, non la fiamma. Tieni sempre l'uscita alle spalle.", "semplice": "Punta in basso, dove il fuoco tocca l'oggetto, e tieni premuto finché non si spegne.", "comando": "Grilletto, tenuto premuto", "evidenzia": "base-fuoco",
+      { "id": "spruzza", "testo": "Mettiti nel cerchio e spruzza alla base del fuoco.", "perche": "Brucia ciò che sta sotto, non la fiamma. Tieni sempre l'uscita alle spalle.", "semplice": "Punta in basso, dove il fuoco tocca l'oggetto, e muovi il getto piano a destra e a sinistra.", "comando": "Grilletto, tenuto premuto", "evidenzia": "base-fuoco",
         "casi": [
           { "se": ["situazione:solvente-versato"], "testo": "Resta nel cerchio e spruzza alla base del fuoco.", "perche": "Da più vicino il getto fa schizzare il liquido acceso. Tieni l'uscita alle spalle." },
-          { "se": ["situazione:quadro-elettrico"], "testo": "Avvicinati fino al cerchio e spruzza alla base del fuoco.", "perche": "Il getto della CO2 è corto: arriva a circa 2 metri. Tieni l'uscita alle spalle." }
+          { "se": ["situazione:quadro-elettrico"], "testo": "Avvicinati fino al cerchio e spruzza alla base del fuoco.", "perche": "Il getto della CO2 è corto: arriva a circa 2 metri. Tieni l'uscita alle spalle.", "semplice": "Punta in basso e muovi il getto piano. Tieni il cono dall'impugnatura: il gas è gelido." }
         ] }
     ],
     "verificare-spegnimento": [
       { "id": "guarda-braci", "testo": "Resta qui e guarda il punto spento.", "perche": "Se sono rimaste braci, il fuoco può ripartire.", "semplice": "Fermati vicino al punto illuminato e guardalo per qualche secondo.", "comando": null, "evidenzia": "punto-spento" }
     ],
     "assistere-collega": [
-      { "id": "tocca-spalla", "testo": "Tocca la spalla del tuo collega.", "perche": "È spaventato e da solo non esce.", "semplice": "Segui le frecce, avvicinati e appoggia la mano sulla sua spalla.", "comando": "Basta avvicinare la mano", "evidenzia": "collega" },
+      { "id": "tocca-spalla", "testo": "Tocca la spalla del tuo collega.", "perche": "È spaventato e da solo non esce.", "semplice": "Segui le frecce, avvicinati e appoggia la mano sulla sua spalla.", "comando": "Basta avvicinare la mano", "evidenzia": "collega",
+        "casi": [
+          { "se": ["situazione:scaffalatura-estesa"], "perche": "Questo fuoco non si riesce a spegnere: si esce subito, insieme." }
+        ] },
       { "id": "accompagna", "testo": "Segui le frecce verso l'uscita: il collega viene con te.", "perche": "Dal fumo si esce camminando bassi, e mai con il montacarichi.", "semplice": "Cammina piano lungo le frecce. Se il collega resta indietro, aspettalo.", "comando": "Levetta sinistra", "evidenzia": "uscita" }
     ],
     "chiudere-porte": [
