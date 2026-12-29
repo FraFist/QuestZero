@@ -18,6 +18,8 @@ namespace QuestZero.Vr
         float _alfa, _arrivo, _fino, _prossimo;
 
         public static VeloVista Attuale { get; private set; }
+        /// <summary>Quanto è scura la vista adesso, da 0 a 1.</summary>
+        public float Quanto => _alfa;
 
         protected override void OnEnable()
         {

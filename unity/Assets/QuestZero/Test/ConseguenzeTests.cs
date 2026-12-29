@@ -138,6 +138,9 @@ namespace QuestZero.Vr.Tests
             Assert.IsFalse(Gestore.HaCommesso("appello-sbagliato"));
             yield return new WaitForSeconds(2.3f);
             Assert.IsTrue(Gestore.HaCommesso("appello-sbagliato"));
+            yield return null;
+            var incerti = Object.FindObjectsByType<Figura>(FindObjectsSortMode.None).Count(x => x.Stato == "SiGuardaIntorno");
+            Assert.Greater(incerti, 0, "I colleghi fuori cercano chi manca");
             Foto("c-appello-sbagliato");
         }
 
@@ -267,8 +270,37 @@ namespace QuestZero.Vr.Tests
             yield return null;
             yield return null;
             Assert.IsTrue(Gestore.HaCommesso("rientro-prima-cessato-allarme"));
-            yield return null;
+            yield return new WaitForSeconds(1.5f);
+            Assert.Greater(VeloVista.Attuale.Quanto, 0.6f, "Chi rientra non vede quasi più nulla");
             Foto("c-rientro");
+            Vai(-2.4f, -13.9f, Vector3.left);
+            yield return new WaitForSeconds(1.5f);
+            Assert.Less(VeloVista.Attuale.Quanto, 0.3f, "Tornando fuori si torna a vedere");
+        }
+
+        [UnityTest]
+        public IEnumerator RF2_SenzaPlanimetriaIVigiliSiGuardanoIntornoEPerdonoTempo()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Giro();
+            yield return p.Allarme();
+            yield return p.Chiamata();
+            Vai(0.6f, -13.9f, Vector3.left);
+            yield return null;
+            Vai(-1.6f, -13.9f, Vector3.left);
+            yield return Attendi(() => Gestore.Motore.Completato("raggiungere-uscita"));
+            yield return p.Appello();
+            var raccolta = Object.FindFirstObjectByType<PuntoRaccolta>();
+            Time.timeScale = 4;
+            yield return Attendi(() => raccolta.Arrivati, 60);
+            yield return Attendi(() => Object.FindObjectsByType<Figura>(FindObjectsSortMode.None).Any(x => x.GetComponentInParent<PuntoRaccolta>() != null && x.Stato == "SiGuardaIntorno"), 60);
+            Time.timeScale = 1;
+            Foto("c-vigili-senza-planimetria");
+            Assert.IsFalse(Gestore.Motore.Completato("informare-vigili-del-fuoco"));
+            Time.timeScale = 4;
+            yield return Attendi(() => Gestore.HaCommesso("vigili-non-informati") || !Gestore.InCorso, 90);
+            Time.timeScale = 1;
+            Assert.IsTrue(Gestore.Motore.Esito.Errori.Any(e => e.Codice == "vigili-non-informati"));
         }
     }
 }
