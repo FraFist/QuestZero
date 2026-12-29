@@ -1544,6 +1544,7 @@ select.f-campo {
   border-top: 1px solid #dddde1;
 }
 .f-aiutati h3 {
+  margin: 0;
   font-size: 1rem;
   font-weight: 600;
 }
