@@ -65,6 +65,9 @@ export function situationLook(situationId: string | null | undefined): Aspetto {
   const id = situationId ?? ''
   if (/ciabatta|presa|ricarica|batteri/.test(id)) return { tinta: 1, disegno: 's1' }
   if (/quadro|elettric/.test(id)) return { tinta: 3, disegno: 's2' }
+  if (/liquid|solvent/.test(id)) return { tinta: 4, disegno: 's5' }
+  if (/scaffal/.test(id)) return { tinta: 0, disegno: 's4' }
+  if (/carton|rifiut/.test(id)) return { tinta: 2, disegno: 's3' }
   if (!id) return { tinta: 5, disegno: 's0' }
   return { tinta: 5, disegno: 'sg' }
 }

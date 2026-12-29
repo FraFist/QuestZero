@@ -49,7 +49,7 @@ export function LineaDelTempo({
       <p className="linea-riassunto">
         {timeline.errors === 0
           ? 'Nessun errore in questo tentativo.'
-          : `${timeline.errors} ${timeline.errors === 1 ? 'errore' : 'errori'}, il primo a ${formatDuration(timeline.firstErrorMs ?? 0)} dall'inizio.`}
+          : `${timeline.errors} ${timeline.errors === 1 ? 'errore' : 'errori'}, il primo a ${formatDuration(timeline.firstErrorMs ?? 0)} dall'inizio.${timeline.criticalErrors ? ` ${timeline.criticalErrors === 1 ? 'Uno è critico' : `${timeline.criticalErrors} sono critici`}: basta un errore critico per ripetere la prova.` : ''}`}
       </p>
       <div className="linea-barra" aria-hidden="true">
         {timeline.items.map((i) => (

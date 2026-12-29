@@ -5,6 +5,9 @@ const attempt = (over: Partial<AttemptOverview>): AttemptOverview => ({
   attempt_id: 'a',
   class_id: null,
   attempt_number: 1,
+  critical_errors: null,
+  situation_id: null,
+  situation_label: null,
   completion_time_ms: 400_000,
   end_reason: 'completed',
   ended_at: '2026-12-10T10:30:00Z',
@@ -59,6 +62,7 @@ describe('groupErrors (errori per tentativo, etichette dal catalogo)', () => {
   const err = (over: Partial<AttemptError>): AttemptError => ({
     attempt_id: 'a',
     code: 'zona-fumo-denso',
+    critical: false,
     event_id: 'e',
     kind: 'zone',
     label: 'Zona di fumo denso',

@@ -20,7 +20,7 @@ import {
 } from '../../lib/sessions'
 import { describeEvent, elapsedMs } from '../../lib/live'
 import { useDalVivo, type Attempt } from '../../lib/useDalVivo'
-import { frasErrori, maxErrorsOf, obiettivi, statoDi, type Stato } from '../../lib/statoSessione'
+import { frasErrori, obiettivi, statoDi, type Stato } from '../../lib/statoSessione'
 import { durata, esitoDi, esitoTesto } from '../../lib/elencoSessioni'
 import { longDate, clock } from '../../lib/quando'
 import { situationLook } from '../../lib/tinte'
@@ -43,7 +43,6 @@ function PaginaSessione({ id }: { id: string }) {
   const [session, setSession] = useState<SessionRow | null | undefined>(undefined)
   const [scenarioName, setScenarioName] = useState('')
   const [situation, setSituation] = useState<string | null>(null)
-  const [maxErrors, setMaxErrors] = useState<number | null>(null)
   const [pairing, setPairing] = useState<Pairing>(null)
   const [pairingError, setPairingError] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -65,12 +64,11 @@ function PaginaSessione({ id }: { id: string }) {
         setSession(row)
         if (!row) return
         const [sc, list] = await Promise.all([
-          supabase.from('scenarios_latest').select('name, catalog').eq('scenario_id', row.scenario_id).maybeSingle(),
+          supabase.from('scenarios_latest').select('name').eq('scenario_id', row.scenario_id).maybeSingle(),
           loadSituations(row.scenario_id),
         ])
         if (!current) return
         setScenarioName(sc.data?.name ?? row.scenario_id)
-        setMaxErrors(maxErrorsOf(sc.data?.catalog))
         setSituation(list.find((s) => s.id === row.situation_id)?.label ?? null)
       })
 
@@ -305,7 +303,7 @@ function PaginaSessione({ id }: { id: string }) {
                 who={guest ? 'L’ospite' : who}
                 attempt={live.attempt}
                 closedAt={closed ? session.closed_at : null}
-                maxErrors={maxErrors}
+                maxErrors={live.maxErrors}
                 pairing={pairing}
                 pairingError={pairingError}
                 generating={generating}
@@ -462,7 +460,7 @@ function Testa({
         {closedText ??
           (stato === 'ok'
             ? `Se ${mid} vuole riprovare subito, può farlo dal visore senza un nuovo codice.`
-            : `${attempt ? frasErrori(attempt.errors_total, maxErrors) : ''} Se ${mid} ha ancora il visore, può riprovare da lì senza un nuovo codice.`)}
+            : `${attempt ? frasErrori(attempt.errors_total, maxErrors, attempt.critical_errors) : ''} Se ${mid} ha ancora il visore, può riprovare da lì senza un nuovo codice.`)}
       </p>
     </>
   )
@@ -485,7 +483,7 @@ function Storia({ live, stato }: { live: ReturnType<typeof useDalVivo>; stato: S
             return (
               <li
                 key={e.event_id}
-                className={`f-${d.tone === 'errore' ? 'er' : d.tone === 'ok' ? 'ok' : 'in'}${fresh.has(e.event_id) ? ' f-nuovo' : ''}`}
+                className={`f-${d.tone === 'errore' ? 'er' : d.tone === 'ok' ? 'ok' : 'in'}${d.critical ? ' f-crit' : ''}${fresh.has(e.event_id) ? ' f-nuovo' : ''}`}
               >
                 <time dateTime={e.occurred_at}>{durata(Date.parse(e.occurred_at) - start)}</time>
                 <span>{d.text}</span>
@@ -524,7 +522,11 @@ function Numeri({ live }: { live: ReturnType<typeof useDalVivo> }) {
       .map((e) => (e.payload as { objectiveId?: string } | null)?.objectiveId)
       .filter((x): x is string => typeof x === 'string'),
   )
-  const list = obiettivi(catalog.objectives, done)
+  const list = obiettivi(catalog, done, attempt.situation_id, attempt.ended_at ? attempt.objectives_total : null)
+  // Dal vivo si contano gli eventi; a prova finita vale il numero del visore, se l'ha mandato.
+  const critici =
+    (attempt.ended_at ? attempt.critical_errors : null) ??
+    events.filter((e) => e.attempt_id === attempt.id && describeEvent(e, catalog).critical).length
   return (
     <aside className="f-num" aria-label="Numeri della prova">
       <dl>
@@ -536,6 +538,12 @@ function Numeri({ live }: { live: ReturnType<typeof useDalVivo> }) {
           <dt>Errori</dt>
           <dd>{attempt.errors_total}</dd>
         </div>
+        {critici > 0 && (
+          <div className="f-male">
+            <dt>Di cui critici</dt>
+            <dd>{critici}</dd>
+          </div>
+        )}
         <div>
           <dt>Punti</dt>
           <dd>{attempt.points_total}</dd>

@@ -36,6 +36,6 @@ describe('buildTimeline (RF-27)', () => {
   })
 
   it('senza eventi: linea vuota', () => {
-    expect(buildTimeline([], catalog, '2026-12-16T10:00:00Z')).toEqual({ items: [], durationMs: 0, errors: 0, firstErrorMs: null })
+    expect(buildTimeline([], catalog, '2026-12-16T10:00:00Z')).toEqual({ items: [], durationMs: 0, errors: 0, criticalErrors: 0, firstErrorMs: null })
   })
 })

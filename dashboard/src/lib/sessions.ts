@@ -124,7 +124,7 @@ export function situationIcon(id: string): IconName {
   if (/ciabatta|presa|ricarica|batteri/.test(id)) return 'presa'
   if (/quadro|elettric/.test(id)) return 'fulmine'
   if (/liquid|solvent/.test(id)) return 'goccia'
-  if (/incend|fuoco|fiamm/.test(id)) return 'fiamma'
+  if (/incend|fuoco|fiamm|carton|rifiut|scaffal/.test(id)) return 'fiamma'
   return 'visore' // corsi diversi dall'antincendio: nessuna fiamma
 }
 

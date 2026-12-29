@@ -117,3 +117,20 @@ describe('aggiornamenti in tempo reale', () => {
     expect(list.at(-1)?.type).toBe('objective.completed')
   })
 })
+
+describe('errori critici ed etichette delle opzioni (RF-14, RNF-14)', () => {
+  const c = buildCatalog({
+    choices: [{ id: 'mezzo', label: 'Mezzo', options: ['acqua', { id: 'co2', label: 'Estintore a CO2' }] }],
+    errors: [{ code: 'grave', label: 'Errore grave', critical: true }, { code: 'lieve', label: 'Errore lieve' }],
+    zones: [{ id: 'fiamme', label: 'Troppo vicino', critical: true }],
+  })
+  it('un errore critico si riconosce dal catalogo', () => {
+    expect(describeEvent(ev('error.committed', { errorCode: 'grave' }), c)).toMatchObject({ text: 'Errore critico: Errore grave', critical: true })
+    expect(describeEvent(ev('error.committed', { errorCode: 'lieve' }), c)).toMatchObject({ text: 'Errore: Errore lieve', critical: false })
+    expect(describeEvent(ev('safety_distance.violated', { zoneId: 'fiamme' }), c).critical).toBe(true)
+  })
+  it('opzione con etichetta, o il codice se non ce l\'ha', () => {
+    expect(describeEvent(ev('choice.made', { choiceId: 'mezzo', optionId: 'co2', correct: true }), c).text).toBe('Scelta corretta: Mezzo, Estintore a CO2')
+    expect(describeEvent(ev('choice.made', { choiceId: 'mezzo', optionId: 'acqua', correct: false }), c).text).toBe('Scelta sbagliata: Mezzo, acqua')
+  })
+})

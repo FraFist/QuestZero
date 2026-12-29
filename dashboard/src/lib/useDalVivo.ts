@@ -2,6 +2,7 @@
 // amministratore: tentativi ed eventi letti una volta e poi aggiornati con Realtime.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { maxErrorsOf } from './statoSessione'
 import { tutteLeRighe } from './righe'
 import {
   EMPTY_CATALOG,
@@ -27,16 +28,27 @@ export interface Attempt {
   outcome: string | null
   level: number | null
   sequence_respected: boolean | null
+  /** Errori critici secondo il visore, a prova finita; null se non li manda. */
+  critical_errors: number | null
+  situation_id: string | null
+  scenario_version: string
 }
 
+interface Catalogo {
+  catalog: Catalog
+  maxErrors: number | null
+}
+const leggiCatalogo = (json: unknown): Catalogo => ({ catalog: buildCatalog(json), maxErrors: maxErrorsOf(json) })
+const NESSUN_CATALOGO = { latest: { catalog: EMPTY_CATALOG, maxErrors: null }, byVersion: new Map<string, Catalogo>() }
+
 const ATTEMPT_COLUMNS =
-  'id, attempt_number, started_at, ended_at, completion_time_ms, points_total, errors_total, objectives_completed, objectives_total, end_reason, outcome, level, sequence_respected'
+  'id, attempt_number, started_at, ended_at, completion_time_ms, points_total, errors_total, objectives_completed, objectives_total, end_reason, outcome, level, sequence_respected, critical_errors, situation_id, scenario_version'
 const EVENT_COLUMNS = 'event_id, seq, type, occurred_at, attempt_id, payload'
 
 export function useDalVivo(sessionId: string, scenarioId: string, channelName = 'dal-vivo') {
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [events, setEvents] = useState<LiveEvent[]>([])
-  const [catalog, setCatalog] = useState<Catalog>(EMPTY_CATALOG)
+  const [catalogs, setCatalogs] = useState<{ latest: Catalogo; byVersion: Map<string, Catalogo> }>(NESSUN_CATALOGO)
   const [loaded, setLoaded] = useState(false)
   // Eventi arrivati dopo l'apertura della pagina: si evidenziano per un attimo.
   const [fresh, setFresh] = useState<Set<string>>(new Set())
@@ -73,12 +85,13 @@ export function useDalVivo(sessionId: string, scenarioId: string, channelName = 
       tutteLeRighe((da, fino) =>
         supabase.from('events').select(EVENT_COLUMNS).eq('session_id', sessionId).order('seq', { ascending: false }).range(da, fino),
       ),
-      supabase.from('scenarios_latest').select('catalog').eq('scenario_id', scenarioId).maybeSingle(),
+      supabase.from('scenarios').select('version, catalog').eq('scenario_id', scenarioId).order('published_at', { ascending: false }),
     ]).then(([a, e, c]) => {
       if (!current) return
       setAttempts((list) => (a.data ?? []).reduce((acc, row) => upsertById(acc, row as Attempt), list))
       setEvents((list) => addEvents(list, e.data as LiveEvent[]))
-      setCatalog(buildCatalog(c.data?.catalog))
+      const list = (c.data ?? []).map((r) => [r.version, leggiCatalogo(r.catalog)] as const)
+      setCatalogs({ latest: list[0]?.[1] ?? NESSUN_CATALOGO.latest, byVersion: new Map(list) })
       setLoaded(true)
     })
 
@@ -99,5 +112,8 @@ export function useDalVivo(sessionId: string, scenarioId: string, channelName = 
     return () => clearInterval(timer)
   }, [running])
 
-  return { attempts, events, catalog, loaded, fresh, attempt, now }
+  // Etichette e criteri della versione giocata; se non è pubblicata, dell'ultima.
+  const { catalog, maxErrors } = (attempt && catalogs.byVersion.get(attempt.scenario_version)) ?? catalogs.latest
+
+  return { attempts, events, catalog, maxErrors, loaded, fresh, attempt, now }
 }

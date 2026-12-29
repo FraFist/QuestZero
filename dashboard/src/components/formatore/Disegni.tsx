@@ -1,5 +1,5 @@
 // Disegni delle copertine (DESIGN.md): sei per le classi (d0…d5) e quelli degli scenari
-// (s0 casuale, s1 ciabatta, s2 quadro elettrico, sg generico per scenari senza disegno, punto 14).
+// (s0 casuale, s1 ciabatta, s2 quadro elettrico, s3 cartone, s4 scaffalatura, s5 liquido, sg generico per scenari senza disegno, punto 14).
 // Si disegnano una volta sola nella pagina e si richiamano con <use>, colorati dalle variabili
 // --a, --b, --d della copertina.
 import type { CSSProperties, ReactNode } from 'react'
@@ -89,6 +89,24 @@ export function DisegniDefs() {
             <rect x="66" y="72" width="8" height="14" rx="2" />
             <rect x="79" y="72" width="8" height="14" rx="2" />
           </g>
+        </g>
+        <g id="s3">
+          <path fill="var(--b)" d="M20 52h38v36H20zM62 58h40v30H62z" />
+          <path fill="var(--d)" d="M34 52h10v12H34zM77 58h10v10H77z" />
+          <path fill="var(--a)" d="M58 8c4 12 20 18 20 34 0 12-9 20-20 20s-20-8-20-19c0-8 5-12 8-18 3 4 5 6 7 7 1-9 1-16 5-24z" />
+          <path fill="var(--d)" d="M58 36c2 6 9 9 9 16 0 6-4 10-9 10s-9-4-9-9c0-7 7-10 9-17z" />
+        </g>
+        <g id="s4">
+          <path fill="var(--b)" d="M16 10h7v80h-7zM97 10h7v80h-7z" />
+          <path fill="var(--a)" d="M16 34h88v6H16zM16 62h88v6H16z" />
+          <path fill="var(--b)" d="M28 18h22v16H28zM28 46h22v16H28zM28 74h22v16H28zM70 74h22v16H70z" />
+          <path fill="var(--a)" d="M78 2c2 8 13 12 13 22 0 6-5 10-13 10s-13-5-13-11c0-5 3-8 5-12 2 3 3 4 5 5 0-6 1-10 3-14zM78 38c2 6 10 8 10 15 0 6-4 9-10 9s-10-4-10-9c0-6 8-9 10-15z" />
+        </g>
+        <g id="s5">
+          <path fill="var(--b)" d="M50 10h22v8h14l10 12v52a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6V28a10 10 0 0 1 10-10h10z" />
+          <path fill="var(--d)" d="M56 24h22v6H56z" />
+          <path fill="var(--a)" d="M63 38c4 10 15 17 15 28a15 15 0 0 1-30 0c0-11 11-18 15-28z" />
+          <path fill="var(--a)" d="M10 88h100v5H10z" />
         </g>
         <g id="sg">
           <path fill="none" stroke="var(--d)" strokeWidth="6" strokeLinecap="round" d="M30 36c6-15 54-15 60 0" />

@@ -55,6 +55,7 @@ export interface ErrorItem {
   key: string
   text: string
   kind: 'errore' | 'zona'
+  critical: boolean
   at: string
 }
 
@@ -68,6 +69,7 @@ export function groupErrors(errors: AttemptError[]): Map<string, ErrorItem[]> {
       key: e.event_id,
       text: e.label ?? e.code ?? 'Errore senza codice',
       kind: e.kind === 'zone' ? 'zona' : 'errore',
+      critical: e.critical === true,
       at: e.occurred_at,
     }
     map.set(e.attempt_id, [...(map.get(e.attempt_id) ?? []), item])
