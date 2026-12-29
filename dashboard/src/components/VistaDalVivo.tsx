@@ -121,6 +121,7 @@ function StatoTentativo({ attempt }: { attempt: Attempt }) {
     )
   }
   if (attempt.end_reason === 'aborted_by_participant') return <span className="esito esito-neutro">Interrotto</span>
+  if (attempt.outcome === null) return <span className="esito esito-neutro">Con la guida, completato</span>
   return attempt.outcome === 'passed' ? (
     <span className="esito esito-superato">Superato</span>
   ) : (

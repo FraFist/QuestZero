@@ -33,10 +33,11 @@ export const ESITI_STUDENTE: Record<Esito, string> = {
   ok: 'Superata',
   ko: 'Da ripetere',
   in: 'Interrotta',
+  gu: 'Solo con la guida',
   no: 'Mai provato',
 }
 
-const ORDINE_ESITI: Esito[] = ['ko', 'in', 'no', 'ok']
+const ORDINE_ESITI: Esito[] = ['ko', 'in', 'gu', 'no', 'ok']
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** "Rossi Mario" (per cognome), "Mario Rossi" (per nome), oppure il codice se il nome manca. */
@@ -57,13 +58,14 @@ export function sigla(s: Pick<RigaStudente, 'code' | 'firstName' | 'lastName'>):
 
 /**
  * Ultima prova di ogni studente, dalla più recente. Una prova ancora in corso (iniziata da meno di
- * 2 ore e non finita) non conta: vale quella prima.
+ * 2 ore e non finita) non conta: vale quella prima. Una partita guidata vale solo per chi non ne ha
+ * fatta nessuna da solo (RF-50).
  */
 export function ultimaProva<
-  T extends { participant_id: string | null; started_at: string; ended_at: string | null; end_reason: string | null; outcome: string | null; errors_total: number },
+  T extends { participant_id: string | null; started_at: string; ended_at: string | null; end_reason: string | null; outcome: string | null; errors_total: number; guided: boolean },
 >(attempts: T[], now: number): Map<string, { esito: Esito; errors: number; at: string }> {
   const out = new Map<string, { esito: Esito; errors: number; at: string }>()
-  const sorted = [...attempts].sort((a, b) => b.started_at.localeCompare(a.started_at))
+  const sorted = [...attempts].sort((a, b) => Number(a.guided) - Number(b.guided) || b.started_at.localeCompare(a.started_at))
   for (const a of sorted) {
     if (!a.participant_id || out.has(a.participant_id)) continue
     if (!a.ended_at && now - Date.parse(a.started_at) < OPEN_WINDOW_MS) continue

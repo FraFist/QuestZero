@@ -3,6 +3,7 @@
 // Codice e, se c'è, nome dello studente (punto 1); mai l'email (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
 import { formatDuration } from './format'
 import { OUTCOME_LABELS, outcomeOf, type AttemptOverview, type AttemptError } from './results'
+import { daSolo } from './guida'
 import { confrontaPersone, nomeCompleto, type Persona } from './nomi'
 
 export interface StudentRow {
@@ -30,11 +31,13 @@ export interface GroupSummary {
   topErrors: { label: string; kind: 'errore' | 'zona'; occurrences: number; students: number }[]
 }
 
+/** Le partite guidate non contano: sono allenamento, senza esito (RF-50). */
 export function buildGroupSummary(
-  attempts: AttemptOverview[],
+  tutti: AttemptOverview[],
   errors: AttemptError[],
   people: Map<string, Persona> = new Map(),
 ): GroupSummary {
+  const attempts = daSolo(tutti)
   const byStudent = new Map<string, AttemptOverview[]>()
   for (const a of attempts) {
     if (!a.participant_id) continue

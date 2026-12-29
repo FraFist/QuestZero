@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router'
 import type { Course } from '../../lib/navigation'
 import type { ProgressRow, StudyMaterial } from '../../lib/study'
 import type { AttemptError, AttemptOverview } from '../../lib/results'
+import type { Aiuto } from '../../lib/guida'
 import type { CourseModel, EntryQuizRow, Meeting } from '../../lib/courses'
 import type { Annuncio } from '../../lib/annunci'
 
@@ -33,6 +34,8 @@ export interface CourseContext {
   trainerName: string | null
   /** Errori di tutti i tentativi del corso. */
   errors: AttemptError[]
+  /** Aiuti ricevuti nelle partite guidate del corso (RF-50). */
+  helps: Aiuto[]
 }
 
 export function useCorso(): CourseContext {

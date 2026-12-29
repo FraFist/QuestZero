@@ -46,7 +46,7 @@ export function ElencoSessioni({
     let current = true
     void supabase
       .from('attempt_overview')
-      .select('session_id, attempt_number, ended_at, end_reason, outcome, points_total, errors_total, completion_time_ms')
+      .select('session_id, attempt_number, ended_at, end_reason, outcome, points_total, errors_total, completion_time_ms, guided')
       .in('session_id', ids)
       .then(({ data }) => {
         if (current) setAttempts(latestAttempts((data ?? []) as AttemptSummary[]))

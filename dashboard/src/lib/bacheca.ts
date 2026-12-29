@@ -28,6 +28,8 @@ interface AttemptLike {
   points_total: number
   errors_total: number
   completion_time_ms: number | null
+  guided: boolean
+  helps_total: number
 }
 
 const TONE: Record<Outcome, FeedTone> = {
@@ -35,10 +37,13 @@ const TONE: Record<Outcome, FeedTone> = {
   'non-superato': 'errore',
   interrotto: 'neutro',
   'in-corso': 'neutro',
+  guidata: 'neutro',
 }
 
 function attemptDetail(a: AttemptLike): string {
-  const parts = [`${a.points_total} punti`, `${a.errors_total} ${a.errors_total === 1 ? 'errore' : 'errori'}`]
+  const parts = a.guided
+    ? [`${a.helps_total} ${a.helps_total === 1 ? 'aiuto' : 'aiuti'}`]
+    : [`${a.points_total} punti`, `${a.errors_total} ${a.errors_total === 1 ? 'errore' : 'errori'}`]
   if (a.completion_time_ms !== null) parts.push(formatDuration(a.completion_time_ms))
   return parts.join(' · ')
 }
@@ -48,6 +53,7 @@ const TRAINER_VERB: Record<Outcome, string> = {
   'non-superato': 'non ha superato la simulazione',
   interrotto: 'ha interrotto la simulazione',
   'in-corso': 'sta facendo la simulazione',
+  guidata: 'ha completato la simulazione con la guida',
 }
 
 /** Bacheca del formatore: al massimo `limit` voci, dalla più recente. */
@@ -85,6 +91,7 @@ const STUDENT_VERB: Record<Outcome, string> = {
   'non-superato': 'Non hai superato la simulazione',
   interrotto: 'Simulazione interrotta',
   'in-corso': 'Simulazione in corso',
+  guidata: 'Hai completato la simulazione con la guida',
 }
 
 /** Bacheca dello studente: simulazioni del corso e lezioni completate. */

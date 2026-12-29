@@ -31,6 +31,9 @@ export interface Attempt {
   /** Errori critici secondo il visore, a prova finita; null se non li manda. */
   critical_errors: number | null
   situation_id: string | null
+  /** Partita guidata (RF-50): aiuti al posto di errori e punti, nessun esito. */
+  guided: boolean
+  helps_total: number
   scenario_version: string
 }
 
@@ -42,7 +45,7 @@ const leggiCatalogo = (json: unknown): Catalogo => ({ catalog: buildCatalog(json
 const NESSUN_CATALOGO = { latest: { catalog: EMPTY_CATALOG, maxErrors: null }, byVersion: new Map<string, Catalogo>() }
 
 const ATTEMPT_COLUMNS =
-  'id, attempt_number, started_at, ended_at, completion_time_ms, points_total, errors_total, objectives_completed, objectives_total, end_reason, outcome, level, sequence_respected, critical_errors, situation_id, scenario_version'
+  'id, attempt_number, started_at, ended_at, completion_time_ms, points_total, errors_total, objectives_completed, objectives_total, end_reason, outcome, level, sequence_respected, critical_errors, situation_id, scenario_version, guided, helps_total'
 const EVENT_COLUMNS = 'event_id, seq, type, occurred_at, attempt_id, payload'
 
 export function useDalVivo(sessionId: string, scenarioId: string, channelName = 'dal-vivo') {

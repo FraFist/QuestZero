@@ -7,6 +7,7 @@ const prova = (participant_id: string, started_at: string, outcome: string | nul
   ended_at: ended ? started_at : null,
   end_reason,
   outcome,
+  guided: false,
 })
 
 describe('risultati della classe', () => {

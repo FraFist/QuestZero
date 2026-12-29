@@ -3,6 +3,7 @@
 // l'email (RNF-19).
 // Formato pensato per Excel in italiano: separatore ";" e BOM UTF-8 (lettere accentate corrette).
 import { outcomeOf, type AttemptOverview } from './results'
+import { daSolo } from './guida'
 import type { Persona } from './nomi'
 
 const OUTCOME_CSV = {
@@ -10,6 +11,7 @@ const OUTCOME_CSV = {
   'non-superato': 'non superato',
   interrotto: 'interrotto',
   'in-corso': 'in corso',
+  guidata: 'con la guida',
 } as const
 
 export const CSV_HEADER = [
@@ -46,10 +48,10 @@ export function toCsv(rows: (string | number | boolean | null | undefined)[][]):
 
 /**
  * Tentativi → righe CSV, dal più vecchio al più recente. Niente avanzamento nelle lezioni: il
- * formatore non lo vede (punto 8, deciso il 21/12/2026).
+ * formatore non lo vede (punto 8, deciso il 21/12/2026). Né le partite guidate, che non sono prove (RF-50).
  */
 export function attemptsCsv(attempts: AttemptOverview[], people: Map<string, Persona> = new Map()): string {
-  const sorted = [...attempts].sort((a, b) => a.started_at.localeCompare(b.started_at))
+  const sorted = daSolo(attempts).sort((a, b) => a.started_at.localeCompare(b.started_at))
   const rows = sorted.map((a) => {
     const p = a.participant_id ? people.get(a.participant_id) : undefined
     return [

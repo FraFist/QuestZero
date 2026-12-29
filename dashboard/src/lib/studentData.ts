@@ -1,6 +1,7 @@
 // Dati dello studente per "Le mie classi" e per la pagina del corso (RF-21, RF-24, RF-25, RF-31).
 // La RLS restituisce solo le sue classi, i suoi tentativi e il suo avanzamento.
 import { supabase } from './supabase'
+import type { Aiuto } from './guida'
 import { righePerId, tutteLeRighe, type Lettura } from './righe'
 import { loadClasses } from './classesData'
 import { loadMaterials, loadProgress } from './studyData'
@@ -55,6 +56,14 @@ export function loadErrori(attemptIds: (string | null)[]): Promise<Lettura<Attem
   )
 }
 
+/** Aiuti ricevuti nelle partite guidate tra quelle indicate (RF-50). */
+export function loadAiuti(attempts: { attempt_id: string | null; guided: boolean | null }[]): Promise<Lettura<Aiuto>> {
+  return righePerId(
+    attempts.filter((a) => a.guided).map((a) => a.attempt_id),
+    (ids, da, fino) => supabase.from('attempt_helps').select('*').in('attempt_id', ids).order('occurred_at').order('event_id').range(da, fino),
+  )
+}
+
 /** Errori dei tentativi indicati (per il debriefing e per il ripasso). */
 export async function loadAttemptErrors(attemptIds: string[]): Promise<AttemptError[]> {
   return (await loadErrori(attemptIds)).data
@@ -69,6 +78,7 @@ export async function loadLastAttemptErrors(scenarioId: string): Promise<Attempt
     .from('attempt_overview')
     .select('attempt_id')
     .eq('scenario_id', scenarioId)
+    .eq('guided', false)
     .not('ended_at', 'is', null)
     .order('ended_at', { ascending: false })
     .limit(1)

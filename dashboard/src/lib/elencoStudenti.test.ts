@@ -16,7 +16,7 @@ const A = { id: 'a', name: 'Alfa' }
 const B = { id: 'b', name: 'Beta' }
 
 describe('ultima prova dello studente (punto 16)', () => {
-  const base = { ended_at: '2026-12-20T10:10:00Z', end_reason: 'completed', errors_total: 0 }
+  const base = { ended_at: '2026-12-20T10:10:00Z', end_reason: 'completed', errors_total: 0, guided: false }
   it('vale la più recente, con il suo esito ed errori', () => {
     const m = ultimaProva(
       [
@@ -28,7 +28,7 @@ describe('ultima prova dello studente (punto 16)', () => {
     expect(m.get('p')).toEqual({ esito: 'ko', errors: 3, at: '2026-12-20T10:00:00Z' })
   })
   it('una prova ancora in corso non conta, una abbandonata da ore è Interrotta', () => {
-    const live = { participant_id: 'p', started_at: '2026-12-21T14:50:00Z', ended_at: null, end_reason: null, outcome: null, errors_total: 1 }
+    const live = { participant_id: 'p', started_at: '2026-12-21T14:50:00Z', ended_at: null, end_reason: null, outcome: null, errors_total: 1, guided: false }
     const old = { ...base, participant_id: 'p', started_at: '2026-12-19T10:00:00Z', outcome: 'passed' }
     expect(ultimaProva([live, old], now.getTime()).get('p')?.esito).toBe('ok')
     expect(ultimaProva([{ ...live, started_at: '2026-12-21T09:00:00Z' }], now.getTime()).get('p')?.esito).toBe('in')

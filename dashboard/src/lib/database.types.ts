@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "attempts": {
                   Row: {
-                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"critical_errors": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"started_at": string,"variant_id": string | null
+                    "attempt_number": number,"client_version": string | null,"completion_time_ms": number | null,"critical_errors": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"guided": boolean,"helps_total": number,"id": string,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"points_total": number,"scenario_id": string,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"started_at": string,"variant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"critical_errors"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"situation_id"?: string | null,"started_at": string,"variant_id"?: string | null
+                    "attempt_number": number,"client_version"?: string | null,"completion_time_ms"?: number | null,"critical_errors"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"guided"?: boolean,"helps_total"?: number,"id": string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id": string,"scenario_version": string,"sequence_respected"?: boolean | null,"session_id": string,"situation_id"?: string | null,"started_at": string,"variant_id"?: string | null
                   }
                   Update: {
-                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"critical_errors"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"situation_id"?: string | null,"started_at"?: string,"variant_id"?: string | null
+                    "attempt_number"?: number,"client_version"?: string | null,"completion_time_ms"?: number | null,"critical_errors"?: number | null,"end_reason"?: string | null,"ended_at"?: string | null,"errors_total"?: number,"guided"?: boolean,"helps_total"?: number,"id"?: string,"level"?: number | null,"objectives_completed"?: number,"objectives_total"?: number | null,"outcome"?: string | null,"points_total"?: number,"scenario_id"?: string,"scenario_version"?: string,"sequence_respected"?: boolean | null,"session_id"?: string,"situation_id"?: string | null,"started_at"?: string,"variant_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -399,14 +399,14 @@ isOneToOne: false
                   ]
                 },"sessions": {
                   Row: {
-                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"id": string,"last_activity_at": string,"participant_id": string | null,"scenario_id": string,"situation_id": string | null,"situation_random": boolean,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id": string | null,"close_reason": string | null,"closed_at": string | null,"created_at": string,"guided": boolean,"id": string,"last_activity_at": string,"participant_id": string | null,"scenario_id": string,"situation_id": string | null,"situation_random": boolean,"started_at": string | null,"status": Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string | null,"scenario_id": string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"guided"?: boolean,"id"?: string,"last_activity_at"?: string,"participant_id"?: string | null,"scenario_id": string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id": string
                   }
                   Update: {
-                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_activity_at"?: string,"participant_id"?: string | null,"scenario_id"?: string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
+                    "class_id"?: string | null,"close_reason"?: string | null,"closed_at"?: string | null,"created_at"?: string,"guided"?: boolean,"id"?: string,"last_activity_at"?: string,"participant_id"?: string | null,"scenario_id"?: string,"situation_id"?: string | null,"situation_random"?: boolean,"started_at"?: string | null,"status"?: Database["public"]['Enums']["session_status"],"trainer_id"?: string
                   }
                   Relationships: [
                     {
@@ -497,6 +497,12 @@ isOneToOne: false
       foreignKeyName: "xapi_outbox_event_id_fkey"
       columns: ["event_id"]
 isOneToOne: false
+      referencedRelation: "attempt_helps"
+      referencedColumns: ["event_id"]
+    },{
+      foreignKeyName: "xapi_outbox_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
       referencedRelation: "events"
       referencedColumns: ["event_id"]
     }
@@ -518,9 +524,29 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"attempt_helps": {
+                  Row: {
+                    "attempt_id": string | null,"error_code": string | null,"error_label": string | null,"event_id": string,"kind": string | null,"objective_id": string | null,"objective_label": string | null,"occurred_at": string,"seq": number,"session_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "attempt_id"?: string | null,"error_code"?: never,"error_label"?: never,"event_id"?: string | null,"kind"?: never,"objective_id"?: never,"objective_label"?: never,"occurred_at"?: string | null,"seq"?: number | null,"session_id"?: string | null
+                         }
+                        Update: {
+                           "attempt_id"?: string | null,"error_code"?: never,"error_label"?: never,"event_id"?: string | null,"kind"?: never,"objective_id"?: never,"objective_label"?: never,"occurred_at"?: string | null,"seq"?: number | null,"session_id"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "events_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"attempt_overview": {
                   Row: {
-                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"critical_errors": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string | null,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"situation_label": string | null,"started_at": string,"trainer_id": string
+                    "attempt_id": string,"attempt_number": number,"class_id": string | null,"completion_time_ms": number | null,"critical_errors": number | null,"end_reason": string | null,"ended_at": string | null,"errors_total": number,"guided": boolean,"helps_total": number,"level": number | null,"objectives_completed": number,"objectives_total": number | null,"outcome": string | null,"participant_code": string | null,"participant_id": string | null,"points_total": number,"scenario_id": string,"scenario_name": string | null,"scenario_version": string,"sequence_respected": boolean | null,"session_id": string,"situation_id": string | null,"situation_label": string | null,"started_at": string,"trainer_id": string
                   }
                   ComputedFields: never
                   Relationships: [

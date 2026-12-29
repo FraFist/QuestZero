@@ -209,10 +209,11 @@ export function studyShort(materials: StudyMaterial[], rows: ProgressRow[], part
  */
 export function reviewFor(
   material: StudyMaterial | null,
-  attempts: { attempt_id: string; ended_at: string | null }[],
+  attempts: { attempt_id: string; ended_at: string | null; guided: boolean }[],
   errors: (ErrorRef & { attempt_id: string | null })[],
 ): { at: string; items: ReviewItem[] } | null {
-  const last = attempts.find((a) => a.ended_at)
+  // Le partite guidate non hanno errori: valgono quelli dell'ultima prova fatta senza (RF-50).
+  const last = attempts.find((a) => a.ended_at && !a.guided)
   if (!material || !last) return null
   return { at: last.ended_at ?? '', items: lessonsForReview(material, errors.filter((e) => e.attempt_id === last.attempt_id)) }
 }

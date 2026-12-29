@@ -30,6 +30,7 @@ import { trainerFeed } from '../../lib/bacheca'
 import { isLive } from '../../lib/elencoSessioni'
 import { fraseRisultati, risultatiClasse } from '../../lib/paginaClasse'
 import { buildReport, frasePeriodo, istantiDel } from '../../lib/reportFormatore'
+import { daSolo } from '../../lib/guida'
 import { attemptsCsv, downloadText } from '../../lib/csv'
 import { buildGroupSummary } from '../../lib/riepilogo'
 import { matchesWords, plural } from '../../lib/cerca'
@@ -996,7 +997,7 @@ function Risultati({ dati }: { dati: Dati }) {
     if (d1 > d2) return setErrore('La data di inizio viene dopo quella di fine.'), null
     setErrore(null)
     const { fromIso, toIso } = istantiDel(d1, d2)
-    const list = dati.attempts.filter((a) => a.ended_at && a.started_at >= fromIso && a.started_at < toIso)
+    const list = daSolo(dati.attempts).filter((a) => a.ended_at && a.started_at >= fromIso && a.started_at < toIso)
     if (list.length === 0) return setErrore('Nessuna prova finita in queste date.'), null
     return list
   }

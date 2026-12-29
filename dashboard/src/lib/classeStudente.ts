@@ -5,6 +5,7 @@
 // Funzioni pure, testate in classeStudente.test.ts.
 import type { AttemptError, AttemptOverview } from './results'
 import { outcomeOf } from './results'
+import { daSolo, passiConAiuto, type Aiuto } from './guida'
 import { lessonsForReview, type Lesson, type ProgressRow, type StudyMaterial } from './study'
 
 /** Ultima volta che la lezione è stata seguita (conta l'ultima, RF-24). */
@@ -20,11 +21,11 @@ export function lessonDoneAt(material: StudyMaterial, progress: ProgressRow[]): 
  */
 export function consigliate(
   material: StudyMaterial | null,
-  attempts: Pick<AttemptOverview, 'attempt_id' | 'ended_at'>[],
+  attempts: Pick<AttemptOverview, 'attempt_id' | 'ended_at' | 'guided'>[],
   errors: AttemptError[],
   progress: ProgressRow[],
 ): Lesson[] {
-  const last = attempts.find((a) => a.ended_at)
+  const last = daSolo(attempts).find((a) => a.ended_at)
   if (!material || !last?.ended_at) return []
   const done = lessonDoneAt(material, progress)
   return lessonsForReview(
@@ -68,11 +69,41 @@ export function nomeProva(n: number): string {
   return ORDINALI[n] ? `${ORDINALI[n]} prova` : `Prova ${n}`
 }
 
+/** Come si chiama una prova: quelle con la guida non si numerano, non sono prove (RF-50). `list` dalla più recente. */
+export function titoloProva<T extends { guided: boolean | null }>(list: T[], a: T): string {
+  if (a.guided) return 'Con la guida'
+  const sole = daSolo(list)
+  return nomeProva(sole.length - sole.indexOf(a))
+}
+
+/** La prova prima di questa da mettere accanto: solo tra quelle senza guida. */
+export function provaPrecedente<T extends { guided: boolean | null }>(list: T[], a: T): T | null {
+  if (a.guided) return null
+  const sole = daSolo(list)
+  return sole[sole.indexOf(a) + 1] ?? null
+}
+
+/** Ha finito la guida ma non ancora una prova senza: gli si propone quella. */
+export function guidaFatta(list: Pick<AttemptOverview, 'guided' | 'ended_at' | 'end_reason'>[]): boolean {
+  return list.some((a) => a.guided && a.end_reason === 'completed') && !daSolo(list).some((a) => a.ended_at)
+}
+
+/** Passi della partita guidata in cui è servito aiuto, con la lezione che spiega lo sbaglio, se c'è. */
+export function passiDaRipassare(material: StudyMaterial | null, helps: Aiuto[]): { key: string; text: string; detail: string; lesson: Lesson | null }[] {
+  return passiConAiuto(helps).map((p) => ({
+    key: p.key,
+    text: p.label,
+    detail: p.aiuti.join(', '),
+    lesson: material?.lessons.find((l) => p.codes.some((c) => l.errorCodes.includes(c) || l.zoneIds.includes(c))) ?? null,
+  }))
+}
+
 /** Esito della prova come si scrive nei Risultati dello studente. */
 export function esitoProva(a: Pick<AttemptOverview, 'ended_at' | 'end_reason' | 'outcome'>): { text: string; ok: boolean } {
   const o = outcomeOf(a)
   if (o === 'superato') return { text: 'Superata', ok: true }
   if (o === 'non-superato') return { text: 'Da ripetere', ok: false }
+  if (o === 'guidata') return { text: 'Con la guida, completata', ok: true }
   if (o === 'interrotto') return { text: 'Interrotta', ok: false }
   return { text: 'In corso', ok: true }
 }
@@ -104,7 +135,7 @@ const maxOf = (xs: string[]): string | null => [...xs].sort().at(-1) ?? null
 
 /**
  * Traguardi della classe (collegati a RU-3), prima quelli ottenuti. Non danno punti e non
- * entrano nell'esito (RF-8). Il quiz d'ingresso conta solo se il corso ce l'ha.
+ * entrano nell'esito (RF-8); le partite guidate non contano (RF-50). Il quiz d'ingresso conta solo se il corso ce l'ha.
  */
 export function traguardi(input: {
   material: StudyMaterial | null
@@ -117,7 +148,7 @@ export function traguardi(input: {
   const { material, progress, quiz, hasQuiz, attempts, errors } = input
   const done = material ? lessonDoneAt(material, progress) : new Map<string, string>()
   const prima = material?.lessons.filter((l) => l.phase === 'prima') ?? []
-  const finished = attempts.filter((a) => a.ended_at && a.end_reason !== 'aborted_by_participant')
+  const finished = daSolo(attempts).filter((a) => a.ended_at && a.end_reason !== 'aborted_by_participant')
 
   // Ripasso: dopo una prova con errori collegati a lezioni, tutte quelle lezioni rilette.
   let ripasso: string | null = null

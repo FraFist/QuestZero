@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { Link, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { righePerId, tutteLeRighe } from '../../lib/righe'
-import { loadErrori } from '../../lib/studentData'
+import { loadAiuti, loadErrori } from '../../lib/studentData'
 import { useAuth } from '../../lib/auth-context'
 import { loadClasses } from '../../lib/classesData'
 import { addMember } from '../../lib/classesData'
@@ -17,8 +17,8 @@ import { loadSituations, type SituationOption } from '../../lib/sessions'
 import { NAME_MAX, saveStudentName } from '../../lib/students'
 import { etichetta, nomeCompleto, personaDa, type Persona } from '../../lib/nomi'
 import { sigla } from '../../lib/elencoStudenti'
-import { esitoTesto } from '../../lib/elencoSessioni'
-import { daRivedere, fraseProve, prove, tempoProva, type Prova } from '../../lib/schedaStudente'
+import { passiConAiuto, type Aiuto } from '../../lib/guida'
+import { daRivedere, fraseProve, prove, tempoProva, testoEsito, type Prova } from '../../lib/schedaStudente'
 import type { AttemptError, AttemptOverview } from '../../lib/results'
 import { plural } from '../../lib/cerca'
 import { whenAt } from '../../lib/quando'
@@ -33,6 +33,7 @@ interface Dati extends Persona {
   trainerId: string | null
   attempts: AttemptOverview[]
   errors: AttemptError[]
+  helps: Aiuto[]
   /** Situazione di ogni sessione (RF-37), per titolo e disegno della prova. */
   situationOf: Map<string, string | null>
   situations: Map<string, SituationOption[]>
@@ -76,8 +77,9 @@ export function Studente() {
       }
       const attempts = a.data
       const scenarioIds = [...new Set(attempts.map((x) => x.scenario_id).filter((x): x is string => Boolean(x)))]
-      const [e, s, sit] = await Promise.all([
+      const [e, h, s, sit] = await Promise.all([
         loadErrori(attempts.map((x) => x.attempt_id)),
+        loadAiuti(attempts),
         righePerId(
           attempts.map((x) => x.session_id),
           (ids, da, fino) => supabase.from('sessions').select('id, situation_id').in('id', ids).order('id').range(da, fino),
@@ -90,11 +92,12 @@ export function Studente() {
         trainerId: p.data.trainer_id,
         attempts,
         errors: e.data,
+        helps: h.data,
         situationOf: new Map(s.data.map((x) => [x.id, x.situation_id])),
         situations: new Map(sit),
         classes: [...c.classes].sort((x, y) => x.name.localeCompare(y.name, 'it')),
       })
-      setError(a.error || c.error || e.error || s.error)
+      setError(a.error || c.error || e.error || h.error || s.error)
       setNow(new Date())
     })()
     return () => {
@@ -127,6 +130,9 @@ export function Studente() {
   const mine = dati.trainerId === me
   const list = prove(dati.attempts)
   const rivedere = daRivedere(dati.errors)
+  // Passi della partita guidata finita più di recente, da ripassare insieme (RF-50).
+  const ultimaGuida = list.find((p) => p.guided && p.esito !== 'on')
+  const aiutati = passiConAiuto(dati.helps.filter((h) => h.attempt_id === ultimaGuida?.attemptId))
   const sue = dati.classes.filter((c) => c.memberIds.includes(id))
   const libere = dati.classes.filter((c) => !c.archived_at && c.trainer_id === dati.trainerId && !c.memberIds.includes(id))
   const nome = nomeCompleto(dati)
@@ -191,9 +197,13 @@ export function Studente() {
                           <p>{capitalize(whenAt(p.startedAt, now))}</p>
                         </div>
                         <div className="f-de">
-                          <span className={`f-es f-${p.esito}`}>{p.esito === 'on' ? 'In corso' : esitoTesto(p.esito, p.errors)}</span>
+                          <span className={`f-es f-${p.esito}`}>{testoEsito(p)}</span>
                           {p.esito !== 'on' && (
-                            <p>{[tempo, p.esito === 'in' ? null : plural(p.points, 'punto', 'punti')].filter(Boolean).join(', ')}</p>
+                            <p>
+                              {[tempo, p.guided ? plural(p.helps, 'aiuto', 'aiuti') : p.esito === 'in' ? null : plural(p.points, 'punto', 'punti')]
+                                .filter(Boolean)
+                                .join(', ')}
+                            </p>
                           )}
                         </div>
                       </Link>
@@ -219,6 +229,22 @@ export function Studente() {
                   <li key={r.key}>
                     {r.label}
                     <span>{r.volte === 1 ? '1 volta' : `${r.volte} volte`}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {aiutati.length > 0 && (
+            <section className="f-riv f-riv-g" aria-labelledby="f-aiu-tit">
+              <h2 id="f-aiu-tit">Dove è servito aiuto</h2>
+              <p className="f-gr">Ultima partita con la guida</p>
+              <ul>
+                {aiutati.map((p) => (
+                  <li key={p.key}>
+                    {p.label}
+                    {p.aiuti.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
                   </li>
                 ))}
               </ul>

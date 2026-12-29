@@ -1,7 +1,7 @@
 // Scheda dello studente nella parte del formatore (punto 17 di docs/da-fare.md, RF-17): prove nel
 // visore, errori da rivedere insieme e classi. Niente avanzamento nelle lezioni (punto 8).
 // Esito e indicatori sono quelli del visore (RF-8). Funzioni pure, testate in schedaStudente.test.ts.
-import { esitoDi, type Esito } from './elencoSessioni'
+import { esitoDi, esitoTesto, type Esito } from './elencoSessioni'
 import { plural } from './cerca'
 import type { AttemptError, AttemptOverview } from './results'
 
@@ -15,6 +15,9 @@ export interface Prova {
   /** Durata in millisecondi, null se il visore non l'ha mandata. */
   ms: number | null
   points: number
+  /** Partita guidata (RF-50): senza esito, con gli aiuti ricevuti. */
+  guided: boolean
+  helps: number
 }
 
 /** Prove dalla più recente; un tentativo non finito è "in corso" (on). */
@@ -31,12 +34,17 @@ export function prove(attempts: AttemptOverview[]): Prova[] {
       errors: a.errors_total ?? 0,
       ms: a.completion_time_ms ?? (a.ended_at && a.started_at ? Date.parse(a.ended_at) - Date.parse(a.started_at) : null),
       points: a.points_total ?? 0,
+      guided: a.guided === true,
+      helps: a.helps_total ?? 0,
     }))
 }
 
-/** "5 prove: 2 superate, 2 da ripetere, 1 interrotta." */
-export function fraseProve(list: Prova[]): string {
-  if (!list.length) return ''
+/** "5 prove: 2 superate, 2 da ripetere, 1 interrotta. In più 1 con la guida." */
+export function fraseProve(tutte: Prova[]): string {
+  if (!tutte.length) return ''
+  const list = tutte.filter((p) => !p.guided)
+  const guidate = tutte.length - list.length
+  if (!list.length) return `${plural(guidate, 'partita', 'partite')} con la guida, ancora nessuna prova senza.`
   const n = (e: Prova['esito']) => list.filter((p) => p.esito === e).length
   const parts = [
     n('ok') && plural(n('ok'), 'superata', 'superate'),
@@ -44,7 +52,13 @@ export function fraseProve(list: Prova[]): string {
     n('in') && plural(n('in'), 'interrotta', 'interrotte'),
     n('on') && `${n('on')} in corso`,
   ].filter(Boolean)
-  return `${plural(list.length, 'prova', 'prove')}: ${parts.join(', ')}.`
+  return `${plural(list.length, 'prova', 'prove')}: ${parts.join(', ')}.${guidate ? ` In più ${plural(guidate, 'partita', 'partite')} con la guida.` : ''}`
+}
+
+/** "Superata, 2 errori", "In corso", "Con la guida, completata". */
+export function testoEsito(p: Prova): string {
+  if (p.guided) return `Con la guida, ${p.esito === 'on' ? 'in corso' : p.esito === 'in' ? 'interrotta' : 'completata'}`
+  return p.esito === 'on' ? 'In corso' : esitoTesto(p.esito, p.errors)
 }
 
 /** "2:41 minuti" o "1:02:05 ore". */

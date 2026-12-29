@@ -3,6 +3,7 @@
 // reportFormatore.test.ts. Contano solo le prove finite nel visore; l'esito è quello del visore (RF-8).
 import { outcomeOf, type AttemptError, type AttemptOverview } from './results'
 import { esitoDi, type Esito } from './elencoSessioni'
+import { daSolo } from './guida'
 import { romeInstant } from './calendario'
 import { confrontaPersone, type Persona } from './nomi'
 
@@ -104,6 +105,7 @@ export interface Report {
  * Tutto il report da prove del periodo (`attempts`), classi e codici degli studenti.
  * Per ogni classe contano solo le prove fatte in quella classe dai suoi iscritti, come nella pagina
  * della classe (RF-30, RF-31). Nel totale di tutte le classi chi è in più classi conta una volta sola.
+ * Le partite guidate non contano: sono allenamento, senza esito (RF-50).
  */
 export function buildReport(
   attempts: AttemptOverview[],
@@ -114,7 +116,7 @@ export function buildReport(
 ): Report {
   const cls = classes.find((c) => c.id === classId)
   const members = cls ? new Set(cls.memberIds) : null
-  const done = attempts.filter((a) => a.ended_at && a.participant_id && (!members || (a.class_id === classId && members.has(a.participant_id))))
+  const done = daSolo(attempts).filter((a) => a.ended_at && a.participant_id && (!members || (a.class_id === classId && members.has(a.participant_id))))
   const byStudent = new Map<string, AttemptOverview[]>()
   for (const a of done) byStudent.set(a.participant_id!, [...(byStudent.get(a.participant_id!) ?? []), a])
   const passed = (id: string) => (byStudent.get(id) ?? []).some((a) => outcomeOf(a) === 'superato')

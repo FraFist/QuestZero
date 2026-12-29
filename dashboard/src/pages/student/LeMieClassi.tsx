@@ -9,6 +9,7 @@ import { useAuth } from '../../lib/auth-context'
 import { loadErrori, loadStudentData, type StudentData } from '../../lib/studentData'
 import { courseBase, inCourse, lessonLink, listCourses, type Course } from '../../lib/navigation'
 import { reviewFor, summarizeStudy } from '../../lib/study'
+import { daSolo } from '../../lib/guida'
 import { outcomeOf, type AttemptError } from '../../lib/results'
 import { materialForCourse, type Meeting } from '../../lib/courses'
 import { leggiIncontri } from '../../lib/coursesData'
@@ -37,7 +38,7 @@ export function LeMieClassi() {
       // Per il ripasso servono solo gli errori dell'ultimo tentativo concluso di ogni corso.
       const courses = listCourses(d.classes, d.attempts, d.materials.map((m) => m.scenarioId))
       const lastIds = courses
-        .map((c) => d.attempts.find((a) => a.ended_at && inCourse(c, a))?.attempt_id)
+        .map((c) => daSolo(d.attempts).find((a) => a.ended_at && inCourse(c, a))?.attempt_id)
         .filter((x): x is string => Boolean(x))
       const [errors, meetings] = await Promise.all([
         loadErrori([...new Set(lastIds)]),
@@ -139,6 +140,7 @@ function Carta({ c, data, now, covers }: { c: Course; data: Dati; now: Date; cov
   const full = data.materials.find((m) => m.scenarioId === c.scenarioId) ?? null
   const material = full ? materialForCourse(full, model) : null
   const attempts = data.attempts.filter((a) => inCourse(c, a))
+  const last = daSolo(attempts)[0] ?? attempts[0]
   const review = reviewFor(material, attempts, data.errors)
   const quizToDo = model && model.entryQuiz.length > 0 && !data.entryQuiz.some((q) => q.course_id === model.courseId)
   const card = cartaStudente({
@@ -147,7 +149,8 @@ function Carta({ c, data, now, covers }: { c: Course; data: Dati; now: Date; cov
     quizQuestions: quizToDo ? model.entryQuiz.length : null,
     review: review?.items ?? [],
     meetings: data.meetings.filter((m) => m.class_id === c.classId),
-    lastOutcome: attempts[0] ? outcomeOf(attempts[0]) : null,
+    // La simulazione è da fare finché non c'è una prova senza guida (RF-50).
+    lastOutcome: last ? outcomeOf(last) : null,
     now,
   })
   const base = courseBase(c)

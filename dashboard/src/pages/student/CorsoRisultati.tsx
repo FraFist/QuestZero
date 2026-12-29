@@ -9,7 +9,8 @@ import { useCorso } from './corsoContesto'
 import { lessonLink } from '../../lib/navigation'
 import { formatDuration } from '../../lib/format'
 import { whenAt } from '../../lib/quando'
-import { erroriProva, esitoProva, nomeProva, traguardi } from '../../lib/classeStudente'
+import { erroriProva, esitoProva, guidaFatta, passiDaRipassare, provaPrecedente, titoloProva, traguardi } from '../../lib/classeStudente'
+import { daSolo } from '../../lib/guida'
 import type { AttemptOverview } from '../../lib/results'
 import { FIcona } from '../../components/formatore/FIcona'
 import { Finestra } from '../../components/formatore/Finestra'
@@ -18,13 +19,11 @@ const tempo = (a: AttemptOverview) => (a.completion_time_ms != null ? formatDura
 const maiuscola = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function CorsoRisultati() {
-  const { attempts, errors, material, progress, quiz, model, course, base } = useCorso()
+  const { attempts, errors, helps, material, progress, quiz, model, course, base } = useCorso()
   const [now] = useState(() => new Date())
   const [aperta, setAperta] = useState<number | null>(null)
   const back = `${base}/risultati`
-  // Numero della prova nella classe: 1 è la più vecchia.
-  const n = (i: number) => attempts.length - i
-  const finished = attempts.filter((a) => a.ended_at)
+  const finished = daSolo(attempts).filter((a) => a.ended_at)
   const record = Math.max(0, ...finished.map((a) => a.points_total ?? 0))
   const tr = traguardi({
     material,
@@ -36,8 +35,13 @@ export function CorsoRisultati() {
   })
 
   const v = aperta !== null ? attempts[aperta] : null
-  const w = aperta !== null ? (attempts[aperta + 1] ?? null) : null
-  const ve = v ? erroriProva(material, errors.filter((e) => e.attempt_id === v.attempt_id)) : []
+  const w = v ? provaPrecedente(attempts, v) : null
+  // Cosa ripassare: gli errori della prova o, con la guida, i passi in cui è servito aiuto (RF-50).
+  const ve = !v
+    ? []
+    : v.guided
+      ? passiDaRipassare(material, helps.filter((h) => h.attempt_id === v.attempt_id))
+      : erroriProva(material, errors.filter((e) => e.attempt_id === v.attempt_id)).map((x) => ({ ...x, detail: '' }))
   const riga = (label: string, f: (a: AttemptOverview) => string | number) =>
     v && (
       <tr>
@@ -50,6 +54,11 @@ export function CorsoRisultati() {
   return (
     <div className="f-rz">
       <h2 className="f-rz-h">Prove nel visore</h2>
+      {guidaFatta(attempts) && (
+        <p className="f-rz-g">
+          <strong>Hai completato la guida.</strong> Ora prova senza: la simulazione risulta da fare finché non finisci una prova senza guida.
+        </p>
+      )}
       {attempts.length === 0 ? (
         <div className="f-rz-v">
           <p>
@@ -79,18 +88,18 @@ export function CorsoRisultati() {
                 <tr key={a.attempt_id ?? i}>
                   <td>
                     <button type="button" aria-haspopup="dialog" onClick={() => setAperta(i)}>
-                      <strong>{nomeProva(n(i))}</strong>
+                      <strong>{titoloProva(attempts, a)}</strong>
                       <span>{maiuscola(whenAt(a.started_at ?? '', now))}</span>
                     </button>
                   </td>
                   <td>
-                    <span className={e.ok ? 'f-rz-e' : 'f-rz-e f-rz-no'}>{e.text}</span>
+                    <span className={e.ok ? 'f-rz-e' : 'f-rz-e f-rz-no'}>{a.guided ? e.text.replace('Con la guida, ', '').replace(/^./, (c) => c.toUpperCase()) : e.text}</span>
                   </td>
                   <td className="f-rz-pc">{tempo(a)}</td>
-                  <td>{a.errors_total ?? '—'}</td>
+                  <td>{a.guided ? '—' : (a.errors_total ?? '—')}</td>
                   <td className="f-rz-pc">
-                    {a.points_total ?? '—'}
-                    {finished.length > 1 && a.ended_at && a.points_total === record && record > 0 && <small>il tuo record</small>}
+                    {a.guided ? '—' : (a.points_total ?? '—')}
+                    {finished.length > 1 && !a.guided && a.ended_at && a.points_total === record && record > 0 && <small>il tuo record</small>}
                   </td>
                 </tr>
               )
@@ -119,7 +128,7 @@ export function CorsoRisultati() {
             <div className="f-fc">
               <div>
                 <h2 id="f-pv-tit">
-                  {nomeProva(n(aperta))}: {esitoProva(v).text.toLowerCase()}
+                  {v.guided ? esitoProva(v).text : `${titoloProva(attempts, v)}: ${esitoProva(v).text.toLowerCase()}`}
                 </h2>
                 <p className="f-gr">
                   {v.scenario_name ?? 'Scenario'}, {whenAt(v.started_at ?? '', now)}
@@ -134,15 +143,21 @@ export function CorsoRisultati() {
                 <tr>
                   <td />
                   <th scope="col">Questa prova</th>
-                  {w && <th scope="col">{nomeProva(n(aperta + 1))}</th>}
+                  {w && <th scope="col">{titoloProva(attempts, w)}</th>}
                 </tr>
               </thead>
               <tbody>
                 {riga('Tempo', tempo)}
-                {riga('Obiettivi raggiunti', (a) => (a.objectives_total ? `${a.objectives_completed ?? 0} su ${a.objectives_total}` : '—'))}
-                {riga('Errori', (a) => a.errors_total ?? '—')}
-                {riga('Punti', (a) => a.points_total ?? '—')}
-                {riga('Livello', (a) => a.level ?? '—')}
+                {riga(v.guided ? 'Passi fatti' : 'Obiettivi raggiunti', (a) => (a.objectives_total ? `${a.objectives_completed ?? 0} su ${a.objectives_total}` : '—'))}
+                {v.guided ? (
+                  riga('Aiuti ricevuti', (a) => a.helps_total)
+                ) : (
+                  <>
+                    {riga('Errori', (a) => a.errors_total ?? '—')}
+                    {riga('Punti', (a) => a.points_total ?? '—')}
+                    {riga('Livello', (a) => a.level ?? '—')}
+                  </>
+                )}
               </tbody>
             </table>
             {ve.length > 0 ? (
@@ -157,7 +172,8 @@ export function CorsoRisultati() {
                         </span>
                         <span>
                           <strong>{x.text}</strong>
-                          <span className="f-rz-n">{x.lesson ? x.lesson.title : 'Nessuna lezione collegata'}</span>
+                          {x.detail && <span className="f-rz-n">{x.detail}</span>}
+                          {(x.lesson || !v.guided) && <span className="f-rz-n">{x.lesson ? x.lesson.title : 'Nessuna lezione collegata'}</span>}
                         </span>
                         <span className="f-rz-m">{x.lesson?.minutes ? `${x.lesson.minutes} min` : ''}</span>
                       </>
@@ -174,10 +190,10 @@ export function CorsoRisultati() {
                   })}
                 </ul>
               </>
-            ) : (v.errors_total ?? 0) > 0 ? (
-              <p className="f-errp">Errori della prova non caricati: controlla la connessione e ricarica la pagina.</p>
+            ) : (v.guided ? v.helps_total : (v.errors_total ?? 0)) > 0 ? (
+              <p className="f-errp">{v.guided ? 'Aiuti' : 'Errori'} della prova non caricati: controlla la connessione e ricarica la pagina.</p>
             ) : v.ended_at ? (
-              <p className="f-rz-ok">Nessun errore in questa prova: non c’è niente da ripassare.</p>
+              <p className="f-rz-ok">{v.guided ? 'La guida è bastata: nessun altro aiuto.' : 'Nessun errore in questa prova: non c’è niente da ripassare.'}</p>
             ) : null}
           </>
         )}
