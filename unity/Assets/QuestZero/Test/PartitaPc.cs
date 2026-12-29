@@ -85,7 +85,11 @@ namespace QuestZero.Vr.Tests
 
                 static Vector3 Centro(Button b) => ((RectTransform)b.transform).TransformPoint(((RectTransform)b.transform).rect.center);
 
-                IEnumerator SulPannello(string etichetta) => ClicSu(Centro(Pulsante(etichetta)));
+                IEnumerator SulPannello(string etichetta)
+                {
+                    _pc.Guarda(Centro(Pulsante(etichetta)));
+                    yield return ClicSu(Centro(Pulsante(etichetta)));
+                }
 
                 IEnumerator SulTelefono(string etichetta) =>
                     Clic(Giocatore.Attuale.Testa.GetComponent<Camera>().WorldToScreenPoint(Centro(Pulsante(etichetta))));
@@ -96,6 +100,17 @@ namespace QuestZero.Vr.Tests
                     var b = t[0].bounds;
                     foreach (var x in t) b.Encapsulate(x.bounds);
                     return b.center;
+                }
+
+                /// <summary>Il codice della sessione dalla tastiera, con uno sbaglio corretto.</summary>
+                public IEnumerator Codice(string codice)
+                {
+                    yield return SulPannello("Entra in una sessione");
+                    yield return Attendi(() => Testi().Contains("Inserisci il codice"));
+                    yield return Tasto(Key.Digit7);
+                    yield return Tasto(Key.Backspace);
+                    foreach (var c in codice) yield return Tasto(c == '0' ? Key.Digit0 : Key.Digit1 + (c - '1'));
+                    yield return Attendi(() => !Testi().Contains("Inserisci il codice"));
                 }
 
                 public IEnumerator Gioca()
@@ -235,6 +250,13 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, variante);
             using (var pc = new Partita.Pc(p)) yield return pc.Gioca();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF11_IlCodiceSiScriveDallaTastiera()
+        {
+            using (var pc = new Partita.Pc(new Partita(this, "banco-1"))) yield return pc.Codice(ServerFinto.Codice);
+            Assert.AreEqual(1, Server.Abbinamenti, Testi());
         }
     }
 }

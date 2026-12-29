@@ -18,7 +18,7 @@ namespace QuestZero.Vr
     /// </summary>
     public sealed class ComandiPc : MonoBehaviour
     {
-        const float Occhi = 1.65f, Abbassato = 0.95f, Braccio = 2.4f;
+        const float Occhi = 1.65f, Abbassato = 0.95f, Braccio = 2.8f;
 
         Giocatore _g;
         CharacterController _corpo;
@@ -82,6 +82,14 @@ namespace QuestZero.Vr
             _tocco.SetParent(transform, false);
             Riparti();
             _g.Spostato += Riparti;
+            Testa(); // senza visore la testa parte da terra: il pannello d'ingresso torna davanti agli occhi
+            var ingresso = FindFirstObjectByType<Ingresso>();
+            if (ingresso == null) return;
+            ingresso.Ricentra(_g.Testa);
+            _ingresso = ingresso;
+            ingresso.CodiceCompleto += _ => _conCodice = true;
+            ingresso.Riprendi += () => _conCodice = true;
+            ingresso.Prova += () => _conCodice = false;
         }
 
         void Riparti()
@@ -113,7 +121,7 @@ namespace QuestZero.Vr
             var m = Mouse.current;
             if (k == null || m == null) return;
             if (_telefono && !InMano) MettiViaTelefono(); // la telefonata è finita
-            ScegliFuoco(k);
+            if (!ScriviCodice(k)) ScegliFuoco(k);
             if (k.escapeKey.wasPressedThisFrame) _libero = !_libero;
             if (k.hKey.wasPressedThisFrame) _nascosto = !_nascosto;
             var fermo = _libero || _telefono;
@@ -156,8 +164,18 @@ namespace QuestZero.Vr
                 if (k[Key.Digit1 + i].wasPressedThisFrame || k[Key.Numpad1 + i].wasPressedThisFrame) _gestore.ScegliSituazione(_gestore.Scenario.Situazioni[i].Id);
         }
 
+        bool ScriviCodice(Keyboard k)
+        {
+            if (_ingresso == null) return false;
+            for (var i = 0; i < 10; i++)
+                if ((k[i == 0 ? Key.Digit0 : Key.Digit1 + i - 1].wasPressedThisFrame || k[Key.Numpad0 + i].wasPressedThisFrame) && _ingresso.Tasto(i)) return true;
+            return k.backspaceKey.wasPressedThisFrame && _ingresso.Tasto(-1);
+        }
+
+        Ingresso _ingresso;
+        bool _conCodice; // allora che cosa brucia lo decide il formatore
         GestoreScenario _gestore;
-        bool Scelta => _gestore != null && _gestore.Scenario != null && !_gestore.InCorso && _gestore.Pratica == null;
+        bool Scelta => !_conCodice && _gestore != null && _gestore.Scenario != null && !_gestore.InCorso && _gestore.Pratica == null;
 
         void Testa()
         {
@@ -235,20 +253,46 @@ namespace QuestZero.Vr
 
         XRBaseInteractable Cerca(Ray r, out Vector3 dove, out Collega collega)
         {
+            dove = default;
+            collega = null;
+            var fermo = dove;
             // Prima quello che sta proprio al centro, poi con un po' di tolleranza per le cose piccole.
-            foreach (var largo in new[] { 0, 0.07f })
+            foreach (var largo in new[] { 0, 0.09f })
             {
                 var colpi = largo == 0 ? Physics.RaycastAll(r, Braccio, ~0, QueryTriggerInteraction.Collide)
                     : Physics.SphereCastAll(r, largo, Braccio, ~0, QueryTriggerInteraction.Collide);
+                XRBaseInteractable primo = null;
+                var limite = Braccio;
                 foreach (var h in colpi.OrderBy(h => h.distance))
                 {
+                    if (h.distance > limite) break;
                     if (Mio(h.collider)) continue;
+                    if (primo != null)
+                    {
+                        // Appena dietro c'è una cosa da prendere, come il cuneo sotto la porta: vince lei.
+                        var dietro = h.collider.GetComponentInParent<XRGrabInteractable>();
+                        if (dietro == null || !dietro.isActiveAndEnabled || !dietro.colliders.Contains(h.collider)) continue;
+                        dove = h.distance > 0 ? h.point : h.collider.ClosestPoint(r.origin);
+                        return dietro;
+                    }
                     dove = h.distance > 0 ? h.point : h.collider.ClosestPoint(r.origin);
                     collega = h.collider.GetComponentInParent<Collega>();
                     if (collega != null) return null;
                     var o = h.collider.GetComponentsInParent<XRBaseInteractable>().FirstOrDefault(x => x.isActiveAndEnabled && x.colliders.Contains(h.collider));
-                    if (o != null) return o;
+                    if (o is XRGrabInteractable) return o;
+                    if (o != null)
+                    {
+                        primo = o;
+                        fermo = dove;
+                        limite = Mathf.Min(Braccio, h.distance + 0.45f);
+                        continue;
+                    }
                     if (!h.collider.isTrigger && largo == 0) break;
+                }
+                if (primo != null)
+                {
+                    dove = fermo;
+                    return primo;
                 }
             }
             dove = default;
@@ -386,7 +430,7 @@ namespace QuestZero.Vr
             GUI.matrix = Matrix4x4.Scale(Vector3.one * Mathf.Max(0.8f, Screen.height / 900f));
             var largo = Screen.width / GUI.matrix.m00;
             var alto = Screen.height / GUI.matrix.m00;
-            if (Scelta || Keyboard.current != null && Keyboard.current.f1Key.isPressed)
+            if (_gestore == null || !_gestore.InCorso && _gestore.Pratica == null || Keyboard.current != null && Keyboard.current.f1Key.isPressed)
             {
                 _elenco ??= new GUIStyle(_stile) { alignment = TextAnchor.UpperLeft, richText = true };
                 GUI.color = new Color(0, 0, 0, 0.6f);

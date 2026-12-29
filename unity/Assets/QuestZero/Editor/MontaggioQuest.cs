@@ -120,9 +120,8 @@ namespace QuestZero.Vr.EditorTools
                 Sicurezza(fermi, new Vector3(34.74f, 3, -d), 90);
             }
             // Punto di raccolta
-            var palo = Forma(fermi, PrimitiveType.Cylinder, new Vector3(-8, 1.25f, 8.9f), new Vector3(0.07f, 1.25f, 0.07f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
-            palo.gameObject.AddComponent<CapsuleCollider>();
-            Cartello(fermi, "raccolta", new Vector3(-8, 2.2f, 8.85f), 0, 1.4f, 0.7f);
+            Cartello(fermi, "raccolta", new Vector3(-10.5f, 2.49f, 8.5f), -45, 1.4f, 0.7f);
+            Esterno(magazzino);
         }
 
         /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
@@ -353,6 +352,72 @@ namespace QuestZero.Vr.EditorTools
             m.RecalculateBounds();
             if (m.triangles.Length == 0) Object.DestroyImmediate(f.gameObject);
             else f.sharedMesh = m;
+        }
+
+        /// <summary>Piazzale, facciata, recinzione e dintorni (ESTERNO.md) al posto della lastra provvisoria, che resta come pavimento.</summary>
+        static void Esterno(Transform magazzino)
+        {
+            var vecchio = magazzino.GetComponentsInChildren<Transform>(true).First(t => t.name == "02_Piazzale");
+            foreach (var r in vecchio.GetComponentsInChildren<Renderer>(true).Where(r => r.GetComponent<TextMesh>() == null)) Object.DestroyImmediate(r);
+            foreach (var t in vecchio.GetComponentsInChildren<TextMesh>(true)) t.gameObject.SetActive(false);
+
+            const string cartella = Radice + "/Modelli/Esterno";
+            var o = Figlio(magazzino, "Esterno");
+            var m = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(cartella + "/Esterno.fbx"), o);
+            PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var rete = new Bounds();
+            foreach (var r in m.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                r.sharedMaterials = r.sharedMaterials.Select(x =>
+                {
+                    var nome = x.name.Split('.')[0];
+                    var y = IncendioEditor.MaterialeModello(cartella, nome);
+                    if (nome == "Rete_Recinzione" && !y.IsKeywordEnabled("_ALPHATEST_ON"))
+                    {
+                        var i = (TextureImporter)AssetImporter.GetAtPath($"{cartella}/{nome}_Colore.png");
+                        i.alphaIsTransparency = true;
+                        i.mipMapsPreserveCoverage = true;
+                        i.SaveAndReimport();
+                        y.SetFloat("_AlphaClip", 1);
+                        y.SetFloat("_Cutoff", 0.5f);
+                        y.SetFloat("_Cull", 0);
+                        y.EnableKeyword("_ALPHATEST_ON");
+                        y.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+                        EditorUtility.SetDirty(y);
+                    }
+                    return y;
+                }).ToArray();
+                if (!r.sharedMaterials.Any(x => x.name == "Rete_Recinzione")) continue;
+                // Un muro invisibile lungo ogni pezzo di rete.
+                var c = Figlio(o, "Recinzione").gameObject.AddComponent<BoxCollider>();
+                c.center = r.bounds.center;
+                c.size = Vector3.Max(r.bounds.size, new Vector3(0.2f, 2.5f, 0.2f));
+                rete.Encapsulate(r.bounds);
+            }
+            foreach (var l in magazzino.GetComponentsInChildren<Light>(true).Where(l => l.type == LightType.Directional)) l.transform.rotation = Quaternion.Euler(44, 235, 0);
+            Debug.Log($"Esterno: {m.GetComponentsInChildren<MeshRenderer>(true).Length} pezzi, recinto {rete}");
+        }
+
+        /// <summary>Il cielo con i capannoni all'orizzonte.</summary>
+        public static Material Cielo()
+        {
+            var file = Materiali + "/Cielo.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(file);
+            if (m != null) return m;
+            const string immagine = Radice + "/Modelli/Esterno/Cielo_Panorama.png";
+            var i = (TextureImporter)AssetImporter.GetAtPath(immagine);
+            i.maxTextureSize = 4096;
+            i.mipmapEnabled = false;
+            i.wrapModeU = TextureWrapMode.Repeat;
+            i.wrapModeV = TextureWrapMode.Clamp;
+            i.SaveAndReimport();
+            m = new Material(Shader.Find("Skybox/Panoramic"));
+            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(immagine));
+            m.SetFloat("_Mapping", 1);
+            m.SetFloat("_Rotation", 0);
+            m.EnableKeyword("_MAPPING_LATITUDE_LONGITUDE_LAYOUT");
+            AssetDatabase.CreateAsset(m, file);
+            return m;
         }
 
         /// <summary>La campata al centro di ogni fila può bruciare: non si unisce alle altre.</summary>

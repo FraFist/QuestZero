@@ -248,7 +248,7 @@ namespace QuestZero.Vr.Tests
                 regista.SelectEnter((IXRSelectInteractor)altra, (IXRSelectInteractable)spina);
                 yield return null;
                 Assert.IsTrue(!finoInFondo || M.Completato("preparare-mezzo"));
-                Davanti(Fuoco, tipo == "CO2" ? 1.8f : 4, 0.1f, true);
+                Davanti(Fuoco, tipo == "CO2" ? 1.8f : M.Situazione.Id == "solvente-versato" ? 5 : 4, 0.1f, true);
                 mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
                 mano.transform.LookAt(Fuoco + Vector3.up * 0.12f);
                 yield return null;
@@ -295,22 +295,26 @@ namespace QuestZero.Vr.Tests
                 Object.Destroy(altra.gameObject);
                 // Si cammina: il tubo resta dov'è passata la mano.
                 var da = Giocatore.Attuale.transform.position;
-                Davanti(Fuoco, 4.5f, 0.1f, true);
-                var arrivo = new Vector3(Testa.x, 0, Testa.z);
+                var arrivo = new Vector3(Fuoco.x, 0, Fuoco.z);
                 var angoli = new Vector3[64];
                 var quanti = Object.FindFirstObjectByType<PercorsiFuga>().Cerca(new Vector3(da.x, 0, da.z), arrivo, angoli);
                 Assert.Greater(quanti, 1, $"{_variante}: dal naspo non si arriva al fuoco");
-                for (var i = 1; i < quanti; i++)
+                var arrivati = false;
+                for (var i = 1; i < quanti && !arrivati; i++)
                 {
                     var tratto = angoli[i] - angoli[i - 1];
-                    for (var m = 0f; m < tratto.magnitude; m += 0.4f)
+                    for (var m = 0f; m < tratto.magnitude && !arrivati; m += 0.4f)
                     {
                         var qui = angoli[i - 1] + tratto.normalized * m;
+                        qui.y = 0;
+                        arrivati = Vector3.Distance(qui, arrivo) < 5 && GettoLibero(qui + Vector3.up * 1.6f, Fuoco);
+                        if (arrivati) arrivo = qui;
                         Vai(qui.x, qui.z, tratto);
                         mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
                         yield return null;
                     }
                 }
+                Assert.IsTrue(arrivati, $"{_variante}: dal naspo il fuoco non è mai a tiro");
                 Vai(arrivo.x, arrivo.z, Vector3.ProjectOnPlane(Fuoco - arrivo, Vector3.up));
                 mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
                 mano.transform.LookAt(Fuoco + Vector3.up * 0.12f);

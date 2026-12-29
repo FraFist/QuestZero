@@ -149,6 +149,14 @@ namespace QuestZero.Vr
             pulsante.onClick.AddListener(() => voce.Azione());
         }
 
+        /// <summary>Dal PC: il codice si scrive anche con la tastiera. Da 0 a 9, -1 cancella. False se adesso non si scrive.</summary>
+        public bool Tasto(int n)
+        {
+            if (!isActiveAndEnabled || !codice.activeSelf || !tastierino.interactable) return false;
+            (n < 0 ? cancella : cifre[n]).onClick.Invoke();
+            return true;
+        }
+
         void Cifra(int n)
         {
             if (_cifre.Length >= caselle.Length) return;

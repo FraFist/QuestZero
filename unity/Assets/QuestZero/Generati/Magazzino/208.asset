@@ -15,10 +15,10 @@ Mesh:
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 6
+    vertexCount: 4
     localAABB:
-      m_Center: {x: 34.800003, y: 4.25, z: -24.8}
-      m_Extent: {x: 0.060001373, y: 4.25, z: 10}
+      m_Center: {x: 23.75, y: 4.25, z: -34.85}
+      m_Extent: {x: 0.7250004, y: 0.119999886, z: 0}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,10 +35,10 @@ Mesh:
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200030004000500
+  m_IndexBuffer: 000001000200010000000300
   m_VertexData:
     serializedVersion: 3
-    m_VertexCount: 6
+    m_VertexCount: 4
     m_Channels:
     - stream: 0
       offset: 0
@@ -96,8 +96,8 @@ Mesh:
       offset: 0
       format: 0
       dimension: 0
-    m_DataSize: 240
-    _typelessdata: a5700b4200000841cccc6cc1000000000000803f000000000000803d0000803d16807e3f0c33e03ea5700b420000084133330bc2000000000000803f000000000000803d0000803daf9bc43b0c33e03ec3f50a420000084133330bc2000000000000803f000000000000803d0000803da69bc43bed29dd3ea5700b420000000033330bc20000803f00000000000000000000803d0000803d1c807e3fa69bc43ba5700b420000084133330bc20000803f00000000000000000000803d0000803d0f807e3f7e17da3ea5700b4200000841cccc6cc10000803f00000000000000000000803d0000803da69bc43b7e17da3e
+    m_DataSize: 160
+    _typelessdata: 3333b841f628844066660bc20000000000000000000080bf00000000000000001c807e3fa69bc43bcdccc3410ad78b4066660bc20000000000000000000080bf0000803f0000803fa69bc43ba89f2d3ecdccc341f628844066660bc20000000000000000000080bf0000803f00000000faa1c43ba69bc43b3333b8410ad78b4066660bc20000000000000000000080bf000000000000803f0f807e3fa89f2d3e
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 34.800003, y: 4.25, z: -24.8}
-    m_Extent: {x: 0.060001373, y: 4.25, z: 10}
+    m_Center: {x: 23.75, y: 4.25, z: -34.85}
+    m_Extent: {x: 0.7250004, y: 0.119999886, z: 0}
   m_MeshUsageFlags: 0
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
