@@ -39,6 +39,8 @@ Se si prende un mezzo diverso ma adatto, la guida lo accetta: cartello della sic
 2. altrimenti `accompagna`, con le frecce che passano da quella porta se c'è;
 3. `esci` compare solo se il collega risulta già in salvo e si è ancora dentro.
 
+I `casi` cambiano solo i campi che scrivono, gli altri restano quelli del cartello. Vince il primo caso valido.
+
 ## Aiuti che crescono
 I tempi sono in `tempi` (secondi) e ripartono a ogni cartello. Il conto si ferma mentre si va nella direzione giusta, si tiene in mano l'oggetto giusto, si spruzza o si è al telefono.
 
