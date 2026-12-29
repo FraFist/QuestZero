@@ -110,7 +110,7 @@ namespace QuestZero.Vr.Tests
             Time.timeScale = 1;
             yield return null;
             Assert.Greater(Object.FindFirstObjectByType<FrecceEsodo>().Visibili, 3);
-            Foto("c-frecce-verdi");
+            Foto("c-frecce-verdi", GameObject.Find("Frecce verdi").transform.GetChild(2).position);
             yield return p.Spegni("Polvere", false);
             Assert.IsTrue(Gestore.FuocoAcceso);
             Foto("c-getto-sul-fuoco-esteso");
