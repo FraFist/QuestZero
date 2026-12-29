@@ -76,6 +76,7 @@ namespace QuestZero.Vr.Tests
         private protected static void Usa(Azionabile o, float distanza = 0.5f)
         {
             Assert.IsNotNull(o, "Oggetto non trovato o spento");
+            Physics.SyncTransforms();
             var c = o.GetComponent<Collider>().bounds;
             o.Usa(c.center + (Giocatore.Attuale.Testa.position - c.center).normalized * (c.extents.magnitude + distanza));
         }
