@@ -166,6 +166,28 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
+        public IEnumerator RF2_OgniPostazioneDiEstintoriSiRaggiungeEHaIlSuo()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Giro();
+            var percorsi = Object.FindFirstObjectByType<PercorsiFuga>();
+            foreach (var posto in Gestore.Scenario.Postazioni.Where(x => x.Key.StartsWith("PE")))
+            {
+                Assert.LessOrEqual(posto.Value.Count, 2, posto.Key);
+                foreach (var a in posto.Value)
+                    Assert.IsNotNull(GameObject.Find($"Estintore_{(a == "co2" ? "CO2" : a == "polvere" ? "Polvere" : "Schiuma")} {posto.Key}"), posto.Key + " " + a);
+                var e = GameObject.Find("Estintore_Polvere " + posto.Key).transform;
+                var davanti = e.position - e.forward * 1.1f;
+                if (davanti.y < 2) Assert.Greater(percorsi.Cerca(new Vector3(10.8f, 0, -11.5f), new Vector3(davanti.x, 0, davanti.z), new Vector3[64]), 1, posto.Key + " non si raggiunge");
+                Vai(e.position.x - e.forward.x * 2.2f, e.position.z - e.forward.z * 2.2f, e.forward);
+                if (davanti.y < 2) Foto("estintori-" + posto.Key);
+            }
+            var fuori = new Vector3(10.8f, 0, -12.4f);
+            Vai(fuori.x, fuori.z, Vector3.forward);
+            Foto("porta-aperta");
+        }
+
+        [UnityTest]
         public IEnumerator RF2_LaSerrandaScendeColPulsanteERisaleSeCeQualcuno()
         {
             yield return new Partita(this, "banco-1").Giro();
