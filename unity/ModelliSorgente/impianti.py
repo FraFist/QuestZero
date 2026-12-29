@@ -1,6 +1,7 @@
 """Naspo in cassetta, quadri elettrici, pulsante d'allarme. Uso: python impianti.py [naspo|quadro|quadro_generale|quadro_bruciato|pulsante]"""
 import sys, math
 from qz import *
+from imballaggi import etichetta_uv
 
 ROSSO = "#9b1810"
 
@@ -12,7 +13,7 @@ def naspo():
     rosso = Mat("vernice", ROSSO, 0, .33, var=.05, usura=(.25, "#43100c", 0, .6), sporco=.4, grana=.12, scala_grana=330, spigolo=.002)
     interno = Mat("interno", "#8a1610", 0, .42, var=.08, sporco=.7, grana=.12, scala_grana=330)
     ant = Mat("anta", ROSSO, 0, .33, var=.05, usura=(.25, "#43100c", 0, .6), sporco=.4, grana=.12, scala_grana=330, spigolo=.002,
-              decal=[dict(file="iso_F002", pos=(-W / 2 + .098, 0, .262), dim=(.125, .125), ruvido=.4), dict(file="naspo_istr", pos=(.075, 0, .262), dim=(.166, .1245), ruvido=.4),
+              decal=[dict(file="iso_F002", pos=(-W / 2 + .098, 0, .262), dim=(.125, .125), ruvido=.4),
                      dict(file="naspo_targa", pos=(.13, 0, -.315), dim=(.15, .03), ruvido=.4)])
     gomma = Mat("tubo", "#161617", 0, .62, var=.15, sporco=.75, col_sporco="#3b352e", grana=.2, scala_grana=600)
     disco = Mat("disco", "#a81a11", 0, .36, var=.05, usura=(.3, "#43100c", 0, .6), sporco=.5, grana=.1, scala_grana=330)
@@ -98,6 +99,9 @@ def naspo():
         a.add("Cassetta", cil(.005, .055, (-W / 2 + .001, yp - .001, s * .24 - .0275), "z", 10, .001), acciaio)
     cor = [(x, yp - .0010, z) for x, z in rett(fw, fh, .02, 4, (0, fz))]
     a.add("Sportello", spazza([(-.007, -.002), (.007, -.002), (.007, .002), (.004, .0045), (-.004, .0045), (-.007, .002)], cor, su=(0, -1, 0), chiuso=True), nero, .7)
+    # istruzioni: lastrina a parte, con piu' spazio nella texture perche' si leggono da vicino
+    ist = Mat("istruzioni", "#8f130d", 0, .4, var=0, sporco=.05); q = box((.176, .0006, .132), (.075, yp - .0020, .262), 0)
+    a.add("Sportello", q, ist, 3.4); etichetta_uv(a.nodi["Sportello"]["pezzi"][-1], ist, "naspo_istr", .176, .132)
     a.nodo("Vetro", (0, yp, fz), "Sportello", extra="QZ_Vetro")
     a.add("Vetro", box((fw - .004, .002, fh - .004), (0, yp + .001, fz)))
     a.add("Sportello", box((.030, .006, .085), (W / 2 - .032, yp - .004, .19), .003, 2), nero, .9)
