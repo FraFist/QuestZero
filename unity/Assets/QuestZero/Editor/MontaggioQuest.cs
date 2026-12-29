@@ -224,6 +224,7 @@ namespace QuestZero.Vr.EditorTools
             var percorsi = effetti.GetComponent<PercorsiFuga>();
             IncendioEditor.Imposta(effetti.GetComponent<SceltaFuoco>(), "punti", punti);
             IncendioEditor.Imposta(conseguenze, "uscite", uscite);
+            var pt1 = PortaPT1(vivo, gioco);
             IncendioEditor.Imposta(percorsi, "apribili", vivo.oggetti.SelectMany(o => o.movimenti).Select(m => m.parte).Where(p => p != null).Distinct().ToArray());
             // Tutto il piazzale fino al punto di raccolta: il collega ci arriva a piedi.
             var zona = new SerializedObject(percorsi);
@@ -259,7 +260,7 @@ namespace QuestZero.Vr.EditorTools
             var dati = new SerializedObject(regia);
             var porte = dati.FindProperty("porte");
             porte.arraySize = 2;
-            Porta(porte.GetArrayElementAtIndex(0), "PT1", new[] { Indice(vivo, new Vector3(10, 1, -9.86f)) }, new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)), new Vector3(10.8f, 0, -9.06f),
+            Porta(porte.GetArrayElementAtIndex(0), "PT1", pt1, new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)), new Vector3(10.8f, 0, -9.06f),
                 PulsantePorta(gioco, "PT1", 12.05f, -9.06f));
             Porta(porte.GetArrayElementAtIndex(1), "PT2", new[] { Indice(vivo, new Vector3(23.75f, 1, -7.06f)) }, new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f),
                 PulsantePorta(gioco, "PT2", 21.1f, -7.06f));
@@ -284,18 +285,51 @@ namespace QuestZero.Vr.EditorTools
             p.FindPropertyRelative("soglia").vector3Value = soglia;
         }
 
-        /// <summary>Segnaposto del pulsante che sgancia la porta tagliafuoco, sui due lati del muro.</summary>
+        /// <summary>Il pulsante che sgancia la porta tagliafuoco, sui due lati del muro.</summary>
         static Azionabile[] PulsantePorta(Transform gioco, string sigla, float x, float z) => new[] { -1, 1 }.Select(lato =>
         {
             var o = Figlio(gioco, "Pulsante porta " + sigla);
             o.SetPositionAndRotation(new Vector3(x, 1.2f, z + lato * Muro), Quaternion.Euler(0, lato < 0 ? 0 : 180, 0));
-            Forma(o, PrimitiveType.Cube, new Vector3(0, 0, -0.02f), new Vector3(0.1f, 0.14f, 0.04f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
-            Forma(o, PrimitiveType.Cylinder, new Vector3(0, 0, -0.045f), new Vector3(0.055f, 0.01f, 0.055f), "Verde segnale", new Color(0, 0.42f, 0.24f)).localRotation = Quaternion.Euler(90, 0, 0);
-            Scritta(o, "PORTA TAGLIAFUOCO", new Vector3(0, 0.1f, -0.002f), 0, 0.3f, 0.035f, new Color(0.1f, 0.1f, 0.1f));
+            Pezzo(o, "Pulsante_Chiusura_Porta", Vector3.zero, 0, 1);
             return Sensore(o, new Vector3(0, 0, -0.04f), new Vector3(0.14f, 0.18f, 0.1f));
         }).ToArray();
 
         /// <summary>La porta più vicina a un punto: in elenco hanno quasi tutte lo stesso nome.</summary>
+        /// <summary>Al posto dell'anta unica della scena mette la porta a due ante, nello stesso vano di 1,60 m.</summary>
+        static int[] PortaPT1(AmbienteMagazzino a, Transform gioco)
+        {
+            var prima = Indice(a, new Vector3(10, 1, -9.86f));
+            var vecchia = a.oggetti[prima];
+            vecchia.movimenti[0].parte.gameObject.SetActive(false);
+            var o = IncendioEditor.Modello("Porta_Tagliafuoco", out _).transform;
+            o.name = NomePT1;
+            o.SetParent(gioco, false);
+            var nuove = new[] { ("Anta_Destra", 90f), ("Anta_Sinistra", -90f) }.Select(x =>
+            {
+                var anta = IncendioEditor.Trova(o, x.Item1);
+                var b = Ingombro(anta.gameObject); // da chiusa, le misure sono quelle vere
+                var c = anta.gameObject.AddComponent<BoxCollider>();
+                c.center = b.center - anta.position;
+                c.size = b.size;
+                Debug.Log($"{x.Item1}: centro {b.center}, misure {b.size}");
+                anta.gameObject.AddComponent<XRSimpleInteractable>().colliders.Add(c);
+                return new AmbienteMagazzino.Oggetto
+                {
+                    nome = vecchia.nome, sensori = new Collider[] { c }, iniziale = true, secondi = vecchia.secondi,
+                    movimenti = new[] { new AmbienteMagazzino.Movimento { parte = anta, rotazione = true, rotAperta = new Vector3(0, x.Item2, 0), ingombro = c } },
+                };
+            }).ToArray();
+            // Il maniglione guarda gli imballaggi: si spinge e le ante si aprono verso il magazzino, nel verso della fuga.
+            o.SetPositionAndRotation(new Vector3(10.8f, 0, -9.06f), Quaternion.Euler(0, 180, 0));
+            foreach (var n in nuove) n.movimenti[0].parte.localRotation = Quaternion.Euler(n.movimenti[0].rotAperta);
+            a.oggetti[prima] = nuove[0];
+            a.oggetti = a.oggetti.Append(nuove[1]).ToArray();
+            EditorUtility.SetDirty(a);
+            return new[] { prima, a.oggetti.Length - 1 };
+        }
+
+        const string NomePT1 = "Porta tagliafuoco PT1";
+
         static int Indice(AmbienteMagazzino a, Vector3 dove)
         {
             var i = Enumerable.Range(0, a.oggetti.Length).Where(n => a.oggetti[n].nome.Contains("porta") || a.oggetti[n].nome.Contains("serranda"))
@@ -491,15 +525,23 @@ namespace QuestZero.Vr.EditorTools
                 {
                     Scatole(t, new Vector3(-0.45f, 0, 0.15f), 8, 0.62f), Scatole(t, new Vector3(0.4f, 0, 0.1f), 125, 0.5f), Scatole(t, new Vector3(0.02f, 0, -0.36f), 200, 0.45f),
                 });
-            foreach (var c in new[] { ("PT1", new Vector3(10.09f, 0, -10.5f), 90f), ("PT2", new Vector3(22.2f, 0, -7.06f), 0f) })
+            // Il cuneo del modello, sotto l'anta aperta, diventa una cosa da prendere.
+            var zeppa = IncendioEditor.Trova(gioco.Find(NomePT1), "Cuneo");
+            var sotto = Ingombro(zeppa.gameObject).center;
+            Debug.Log($"Cuneo in {sotto}, figlio di {zeppa.parent.name}");
+            zeppa.SetParent(null, true);
+            foreach (var c in new[] { ("PT1", new Vector3(sotto.x, 0, sotto.z), 0f), ("PT2", new Vector3(22.2f, 0, -7.06f), 0f) })
             {
                 var serranda = c.Item1 == "PT2";
                 yield return Nuovo("portaBloccata", c.Item1, "segnalare-porta-tagliafuoco", c.Item2, c.Item3, 0.3f, serranda ? new Bounds(new Vector3(1.55f, 1, 0), new Vector3(4.6f, 2.4f, 0.9f)) : default, t => new[]
                 {
                     serranda
                         ? Scatole(t, Vector3.zero, 0, 0.7f)
-                        : Mobile(t, "Cuneo", new Vector3(0, 0.035f, 0), 0, o =>
-                            Forma(o, PrimitiveType.Cube, Vector3.zero, new Vector3(0.24f, 0.05f, 0.09f), "Legno cuneo", new Color(0.7f, 0.42f, 0.12f)).localRotation = Quaternion.Euler(0, 0, 14)),
+                        : Mobile(t, "Cuneo", Vector3.zero, 0, o =>
+                        {
+                            zeppa.position -= new Vector3(sotto.x, 0, sotto.z);
+                            zeppa.SetParent(o, true);
+                        }),
                 });
             }
             foreach (var p in PostiEstintori.Where(p => string.CompareOrdinal(p.Key, "PE5") <= 0))
@@ -869,12 +911,11 @@ namespace QuestZero.Vr.EditorTools
             var so = new SerializedObject(t);
             var righe = so.FindProperty("righe");
             var nomi = Usciti.Append(NomeCollega).ToArray();
-            IncendioEditor.Trova(o, "Assente_Tu").gameObject.SetActive(false); // "Tu" è già segnato e non si tocca
+            IncendioEditor.Trova(o, "Presente_Tu").gameObject.SetActive(true); // è già segnato e non si tocca
             righe.arraySize = nomi.Length;
             for (var i = 0; i < nomi.Length; i++)
             {
                 var targa = IncendioEditor.Trova(o, "Nome_" + nomi[i]);
-                IncendioEditor.Trova(o, "Assente_" + nomi[i]).gameObject.SetActive(false); // si segna solo chi c'è
                 var segno = IncendioEditor.Trova(o, "Presente_" + nomi[i]).gameObject;
                 segno.SetActive(false);
                 var riga = righe.GetArrayElementAtIndex(i);
