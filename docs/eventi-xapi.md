@@ -91,7 +91,7 @@ Il partecipante ha fatto una scelta in un punto di decisione.
 ```json
 { "choiceId": "tipo-estintore", "optionId": "co2", "correct": true, "pointsAwarded": 15, "pointsTotal": 45 }
 ```
-Se la scelta è sbagliata (`correct: false`, `pointsAwarded: 0`) il client invia **anche** un `error.committed` con `relatedChoiceId`.
+Se la scelta è sbagliata (`correct: false`, `pointsAwarded: 0`) il client invia **anche** un `error.committed` con `relatedChoiceId`. Eccezione (dalla 0.10): se la stessa scelta ha già prodotto quel codice di errore, il client può non ripeterlo, così due risposte inutili nella stessa telefonata contano come un errore solo.
 
 ### `error.committed` (RF-12, RF-13, RF-18)
 Un errore di sicurezza. `errorCode` deve essere stabile tra versioni dello scenario, perché la dashboard ci calcola gli errori più frequenti (RF-18).
