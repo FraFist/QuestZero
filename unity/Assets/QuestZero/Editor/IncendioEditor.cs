@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using Object = UnityEngine.Object;
 
@@ -188,7 +189,9 @@ namespace QuestZero.Vr.EditorTools
             var arco = new GameObject("Arco");
             arco.transform.SetParent(o.transform, false);
             arco.AddComponent<LineRenderer>().sharedMaterial = Mat("Arco");
-            Imposta(o.AddComponent<ConseguenzeIncendio>(), "arco", arco.AddComponent<ArcoElettrico>());
+            var conseguenze = o.AddComponent<ConseguenzeIncendio>();
+            Imposta(conseguenze, "arco", arco.AddComponent<ArcoElettrico>());
+            Imposta(conseguenze, "percorsi", o.AddComponent<PercorsiFuga>());
             Imposta(o.AddComponent<VeloVista>(), "velo", Mat("Velo"));
             Salva(o);
         }
@@ -358,6 +361,8 @@ namespace QuestZero.Vr.EditorTools
             p.attachTransform = attacco;
             p.movementType = XRBaseInteractable.MovementType.Instantaneous;
             p.throwOnDetach = false;
+            p.useDynamicAttach = false;
+            p.farAttachMode = InteractableFarAttachMode.Near; // anche preso con il raggio, arriva in mano
             p.colliders.Add(forma);
             return p;
         }

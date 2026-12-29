@@ -63,6 +63,26 @@ namespace QuestZero.Vr
             return px * px + pz * pz < raggio * raggio;
         }
 
+        /// <summary>
+        /// Vero se le fiamme sono in mezzo a un percorso a piedi, dato dai suoi angoli. Vicino al fuoco conta solo se
+        /// ci si va incontro: chi spruzza la CO2 da mezzo metro e può andarsene di lato ha la via libera.
+        /// </summary>
+        public static bool PercorsoNelFuoco(Vector3[] angoli, int quanti, Vector3 fuoco, float raggio)
+        {
+            if (quanti < 2) return false;
+            float dx = angoli[0].x - fuoco.x, dz = angoli[0].z - fuoco.z;
+            var largo = Mathf.Min(raggio, Mathf.Sqrt(dx * dx + dz * dz) * 0.7f);
+            for (var i = 1; i < quanti; i++)
+            {
+                if (PassaDalFuoco(angoli[i - 1], angoli[i], fuoco, largo)) return true;
+                // Un angolo dentro il cerchio non è "in mezzo" a nessuno dei due tratti.
+                if (i == quanti - 1) break;
+                float ax = angoli[i].x - fuoco.x, az = angoli[i].z - fuoco.z;
+                if (ax * ax + az * az < largo * largo) return true;
+            }
+            return false;
+        }
+
         /// <summary>Quota del fumo, dal soffitto (0) alla più bassa (1).</summary>
         public static float QuotaFumo(float soffitto, float minima, float quantita) =>
             Mathf.Lerp(soffitto, minima, quantita);

@@ -15,6 +15,8 @@ namespace QuestZero.Vr
         [SerializeField] FumoAmbiente fumo;
         [Tooltip("Uscite: il nome dell'oggetto è la sigla della pianta (U1, U2…). Quella invasa dal fumo si esclude da sola")]
         [SerializeField] Transform[] uscite = new Transform[0];
+        [Tooltip("Percorsi a piedi verso le uscite; senza, vale la linea dritta")]
+        [SerializeField] PercorsiFuga percorsi;
         [Tooltip("Metri dal fuoco entro cui la via di fuga conta")]
         [SerializeField] float vicinoAlFuoco = 6;
 
@@ -22,8 +24,10 @@ namespace QuestZero.Vr
         const float SecondiVerifica = 3;
 
         GestoreScenario _gestore;
-        float _senzaFuga, _guardato;
-        bool _spento, _verificato;
+        readonly Vector3[] _angoli = new Vector3[64];
+        Transform _uscita;
+        float _senzaFuga, _guardato, _prossimoCalcolo;
+        bool _spento, _verificato, _chiusa;
 
         protected override void OnEnable()
         {
@@ -47,7 +51,9 @@ namespace QuestZero.Vr
         protected override void Ripristina()
         {
             _senzaFuga = _guardato = 0;
-            _spento = _verificato = false;
+            _spento = _verificato = _chiusa = false;
+            _prossimoCalcolo = 0;
+            _uscita = null;
         }
 
         void SuErrore(ErroreAvvenuto errore)
@@ -126,43 +132,64 @@ namespace QuestZero.Vr
             Verifica(fuoco);
         }
 
-        /// <summary>Errore solo se le fiamme stanno tra chi spruzza e tutte le uscite libere, per almeno 2 secondi.</summary>
+        /// <summary>
+        /// Errore se per almeno 2 secondi le fiamme stanno tra chi spruzza e l'uscita libera più vicina a piedi
+        /// (Appendice A; dispensa, cap. 3).
+        /// </summary>
         void ViaDiFuga(FuocoVr fuoco, Erogatore getto)
         {
             var chi = Giocatore.Attuale.Testa.position;
-            var centro = fuoco.transform.position;
             if (getto == null || !fuoco.Visibile || uscite.Length == 0 ||
-                Vector3.ProjectOnPlane(chi - centro, Vector3.up).magnitude > vicinoAlFuoco || UscitaLibera(chi, fuoco))
+                Vector3.ProjectOnPlane(chi - fuoco.transform.position, Vector3.up).magnitude > vicinoAlFuoco)
             {
                 _senzaFuga = 0;
                 return;
             }
+            if (Time.time >= _prossimoCalcolo)
+            {
+                _prossimoCalcolo = Time.time + 0.25f; // il percorso non cambia a ogni fotogramma
+                _chiusa = FuocoInMezzo(chi, fuoco);
+            }
             var prima = _senzaFuga;
-            _senzaFuga += Time.deltaTime;
+            _senzaFuga = _chiusa ? _senzaFuga + Time.deltaTime : 0;
             if (prima < SecondiSenzaFuga && _senzaFuga >= SecondiSenzaFuga)
                 _gestore.SegnalaErrore("via-di-fuga-non-garantita");
         }
 
-        bool UscitaLibera(Vector3 chi, FuocoVr fuoco)
+        bool FuocoInMezzo(Vector3 chi, FuocoVr fuoco)
         {
             string invasa = null;
             _gestore.Motore?.Variante?.Punti.TryGetValue("uscitaInvasa", out invasa);
+            var piedi = new Vector3(chi.x, Giocatore.Attuale.transform.position.y, chi.z);
+            var corta = float.MaxValue;
+            var inMezzo = false;
             foreach (var u in uscite)
-                if (u != null && u.name != invasa && !Mira.PassaDalFuoco(chi, u.position, fuoco.transform.position, fuoco.Raggio + 0.6f))
-                    return true;
-            return false;
+            {
+                if (u == null || u.name == invasa) continue;
+                var angoli = percorsi != null ? percorsi.Cerca(piedi, u.position, _angoli) : 0;
+                float metri = 0;
+                if (angoli == 0) // senza percorso a piedi vale la linea dritta, ma solo se non c'è di meglio
+                {
+                    _angoli[0] = piedi;
+                    _angoli[1] = u.position;
+                    angoli = 2;
+                    metri = 1000;
+                }
+                for (var i = 1; i < angoli; i++) metri += Vector3.Distance(_angoli[i - 1], _angoli[i]);
+                if (metri >= corta) continue;
+                corta = metri;
+                _uscita = u;
+                inMezzo = Mira.PercorsoNelFuoco(_angoli, angoli, fuoco.transform.position, fuoco.Raggio + 0.6f);
+            }
+            return inMezzo;
         }
 
-        /// <summary>Le fiamme si allungano verso l'uscita più vicina.</summary>
+        /// <summary>Le fiamme si allungano verso l'uscita che resta chiusa.</summary>
         void ChiudiPassaggio(FuocoVr fuoco)
         {
-            Transform vicina = null;
+            if (_uscita == null) return;
             var centro = fuoco.transform.position;
-            foreach (var u in uscite)
-                if (u != null && (vicina == null || (u.position - centro).sqrMagnitude < (vicina.position - centro).sqrMagnitude))
-                    vicina = u;
-            if (vicina == null) return;
-            var verso = Vector3.ProjectOnPlane(vicina.position - centro, Vector3.up).normalized;
+            var verso = Vector3.ProjectOnPlane(_uscita.position - centro, Vector3.up).normalized;
             for (var i = 0; i < 3; i++) fuoco.AggiungiFocolaio(centro + verso * (fuoco.Raggio + 0.4f + i * 0.6f));
         }
 

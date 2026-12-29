@@ -52,6 +52,23 @@ namespace QuestZero.Vr.Tests
             Assert.AreEqual(chiusa, Mira.PassaDalFuoco(new Vector3(0, 1.7f, chi), new Vector3(0, 0, uscita), Fuoco, 1));
 
         [Test]
+        public void ContaIlPercorsoAPiediENonLaLineaDritta()
+        {
+            // Uscita a sinistra in linea d'aria, ma un muro obbliga a passare dal fuoco.
+            var attraverso = new[] { new Vector3(0, 0, 2), new Vector3(0, 0, 8), new Vector3(-6, 0, 8) };
+            Assert.IsTrue(Mira.PercorsoNelFuoco(attraverso, 3, Fuoco, 1));
+            var attorno = new[] { new Vector3(0, 0, 2), new Vector3(-4, 0, 2), new Vector3(-6, 0, 8) };
+            Assert.IsFalse(Mira.PercorsoNelFuoco(attorno, 3, Fuoco, 1));
+            Assert.IsTrue(Mira.PercorsoNelFuoco(new[] { new Vector3(0, 0, 2), Fuoco, new Vector3(-6, 0, 5) }, 3, Fuoco, 1),
+                "angolo dentro le fiamme");
+        }
+
+        [TestCase(3, 4, false)] // se ne va di lato
+        [TestCase(0, 12, true)] // deve scavalcare le fiamme
+        public void DaVicinoContaSoloSeSiVaIncontroAlleFiamme(float x, float z, bool chiusa) =>
+            Assert.AreEqual(chiusa, Mira.PercorsoNelFuoco(new[] { new Vector3(0, 0, 4), new Vector3(x, 0, z) }, 2, Fuoco, 1.5f));
+
+        [Test]
         public void ChiSiAbbassaVedeMeglio()
         {
             var quota = Mira.QuotaFumo(5, 1.2f, 1);
