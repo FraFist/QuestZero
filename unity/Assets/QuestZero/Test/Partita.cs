@@ -200,7 +200,10 @@ namespace QuestZero.Vr.Tests
                 yield return null;
                 // Preso dalla cintura e portato davanti agli occhi.
                 var regista = Object.FindFirstObjectByType<XRInteractionManager>();
+                Assert.IsTrue(G.InCorso && !M.Completato("chiamare-soccorsi"), $"Il telefono non serve più: in corso {G.InCorso}, percorso {M.Percorso}, errori {M.Errori}");
                 var presa = Telefono.GetComponentInChildren<PresaVicina>();
+                Assert.IsNotNull(presa, "Telefono assente");
+                Assert.IsNotNull(presa.attachTransform, "Telefono senza punto di presa");
                 var mano = Mano(presa.attachTransform.position);
                 regista.SelectEnter((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
                 var testa = Giocatore.Attuale.Testa;
