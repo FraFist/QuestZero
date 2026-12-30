@@ -134,7 +134,9 @@ namespace QuestZero.Vr.EditorTools
             {
                 var o = Figlio(fermi, "Presa " + s);
                 o.SetPositionAndRotation(Posto(punti[s]), Quaternion.Euler(0, Giro.TryGetValue(s, out var g) ? g : 0, 0));
-                Forma(o, PrimitiveType.Cube, new Vector3(-0.72f, 0.22f, -0.02f), new Vector3(0.12f, 0.44f, 0.07f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f)); // torretta della presa
+                // La canalina che porta la corrente alla presa: dal pavimento al piano del banco, o lungo il muro.
+                Forma(o, PrimitiveType.Cube, s == "CR" ? new Vector3(ColonnaPresa(s), 1.3f, 0.19f) : new Vector3(ColonnaPresa(s), 0.41f, 0.1f),
+                    s == "CR" ? new Vector3(0.14f, 2.6f, 0.2f) : new Vector3(0.14f, 0.82f, 0.08f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
             }
             Rifiuti(magazzino);
             Taniche(magazzino);
@@ -259,6 +261,19 @@ namespace QuestZero.Vr.EditorTools
             l.enabled = false;
         }
 
+        /// <summary>Dove sta la presa di ogni ciabatta: sulla canalina, un po' più grande del vero perché si riconosca.</summary>
+        const float ScalaPresa = 1.4f;
+        static float ColonnaPresa(string sigla) => sigla == "OP" ? -0.42f : -0.55f; // non dietro la gamba del banco
+        static Vector3 PostoPresa(string sigla) => new Vector3(ColonnaPresa(sigla), 0.2998f * ScalaPresa, sigla == "CR" ? 0.09f : 0.06f) /* dietro al cavo della ciabatta */;
+
+        static Transform Presa(string sigla)
+        {
+            var o = IncendioEditor.Modello("Presa_Parete", out _).transform;
+            CaviEditor.SenzaTubo(o, "Presa_Parete", 0.05f);
+            IncendioEditor.Trova(o, "Cavo").position = o.TransformPoint(new Vector3(0, -0.008f, -0.092f)); // il cavo parte dalla spina
+            return o;
+        }
+
         // Una ciabatta e delle scatole diverse per posto, come consiglia la nota dei modelli.
         static readonly Dictionary<string, string> Tipo = new Dictionary<string, string>
         {
@@ -271,15 +286,26 @@ namespace QuestZero.Vr.EditorTools
             var o = Figlio(gioco, "Ciabatta " + sigla);
             o.SetPositionAndRotation(Posto(punto), Quaternion.Euler(0, Giro.TryGetValue(sigla, out var g) ? g : 0, 0));
             var stretto = sigla == "BE" || sigla == "BR" || sigla == "CR";
-            var posto = new Vector3(stretto ? 0.38f : 0.42f, 0, 0);
+            var posto = new Vector3((stretto ? 0.38f : 0.42f) + (Tipo[sigla] == "C" ? 0.11f : 0), 0, 0); // la ciabatta deve restare in vista
             var scala = stretto ? 0.62f : 0.78f;
             var intero = Figlio(o, "Intero");
             var tipo = Tipo[sigla];
             var scatole = "Scatoloni_" + tipo;
             var ciabatta = Pezzo(intero, "Ciabatta_" + tipo, Vector3.zero, 0, 1);
+            var strade = ApparecchiEditor.Strade(sigla, false);
+            CaviEditor.Ordina(ciabatta, $"Ciabatta_{tipo}_{sigla}", o, strade);
+            ApparecchiEditor.Metti(o, sigla, false);
+            var presa = Presa(sigla);
+            presa.name = "Presa inserita";
+            presa.SetParent(o, false);
+            presa.localPosition = PostoPresa(sigla);
+            presa.localScale = Vector3.one * ScalaPresa;
+            // Un solo cavo dalla presa alla ciabatta, senza capi liberi.
+            Vector3 uno = o.InverseTransformPoint(IncendioEditor.Trova(presa, "Cavo").position), due = o.InverseTransformPoint(IncendioEditor.Trova(ciabatta, "Cavo").position);
+            CaviEditor.Filo(presa, sigla, new[] { uno, uno + new Vector3(0, -0.14f, -0.03f), Vector3.Lerp(uno, due, 0.6f) + new Vector3(0, 0.03f - Vector3.Lerp(uno, due, 0.6f).y, -0.03f), due }.Select(x => presa.InverseTransformPoint(o.TransformPoint(x))).ToArray(), Materiale("Scuro", new Color(0.09f, 0.09f, 0.1f)));
             Pezzo(intero, scatole, posto, 0, scala);
             var bruciato = Figlio(o, "Bruciato");
-            Pezzo(bruciato, $"Ciabatta_{tipo}_Bruciata", Vector3.zero, 0, 1);
+            CaviEditor.Ordina(Pezzo(bruciato, $"Ciabatta_{tipo}_Bruciata", Vector3.zero, 0, 1), $"Ciabatta_{tipo}_Bruciata_{sigla}", o, strade, true);
             Pezzo(bruciato, scatole + "_Bruciati", posto, 0, scala);
             bruciato.gameObject.SetActive(false);
             var b = o.gameObject.AddComponent<OggettoBruciabile>();
@@ -653,7 +679,7 @@ namespace QuestZero.Vr.EditorTools
                         var c = Misure(scaffale);
                         var etichetta = pezzi.Where(r => r.name.StartsWith("Etichetta")).OrderBy(r => Vector3.Distance(r.bounds.center, c.center)).First().bounds;
                         etichetta.center = new Vector3(c.center.x, 0, etichetta.center.z);
-                        Pezzo(o, "Scaffaletto_Minuteria", new Vector3(c.center.x, b.min.y, c.center.z), Fronte(c, etichetta), 1);
+                        CaviEditor.Svuota(Pezzo(o, "Scaffaletto_Minuteria", new Vector3(c.center.x, b.min.y, c.center.z), Fronte(c, etichetta), 1));
                     }
                 Debug.Log($"Arredo vero {t.name}: {b.center}, {b.size}, {pezzi.Length} pezzi tolti");
                 foreach (var r in pezzi) Object.DestroyImmediate(r);
@@ -753,6 +779,13 @@ namespace QuestZero.Vr.EditorTools
                 var pulsantiera = IncendioEditor.Trova(m, "Comando");
                 if ((Ingombro(pulsantiera.gameObject).center.z - m.position.z) * fronte < 0) m.rotation = Quaternion.Euler(0, 180, 0);
                 var pc = Ingombro(pulsantiera.gameObject).center - m.position;
+                if (serranda)
+                {
+                    // Lo stesso cartello dell'altro lato: si capisce che è lo stesso comando.
+                    var scatola = Ingombro(pulsantiera.gameObject);
+                    var muro = fronte < 0 ? scatola.max.z - 0.006f : scatola.min.z + 0.006f;
+                    Cartello(fermi, "chiudi_porta", new Vector3(scatola.center.x, scatola.max.y + 0.13f, muro), fronte < 0 ? 0 : 180, 0.36f, 0.15f);
+                }
                 foreach (var x in vecchi.Where(x => x.name.StartsWith("Cassonetto") || x.name == "Guida laterale")) Object.DestroyImmediate(x);
                 if (serranda && Vector3.Distance(pc, comando) < 0.2f)
                     foreach (var x in vecchi.Where(x => x != null && (x.name == "Comando" || x.name == "Tasto"))) Object.DestroyImmediate(x);
@@ -1231,7 +1264,7 @@ namespace QuestZero.Vr.EditorTools
             Porta(porte.GetArrayElementAtIndex(0), "PT1", pt1, new Bounds(new Vector3(11.81f, 2, -4.53f), new Vector3(11.5f, 4, 9.06f)), new Vector3(10.8f, 0, -9.06f),
                 PulsantePorta(gioco, "PT1", 12.05f, -9.06f));
             Porta(porte.GetArrayElementAtIndex(1), "PT2", new[] { Indice(vivo, new Vector3(23.75f, 1, -7.06f)) }, new Bounds(new Vector3(23.56f, 2, -3.53f), new Vector3(12, 4, 7.06f)), new Vector3(23.75f, 0, -7.06f),
-                PulsantePorta(gioco, "PT2", 21.1f, -7.06f));
+                PulsantePorta(gioco, "PT2", 21.35f, -7.06f));
             vivo.oggetti[Indice(vivo, new Vector3(23.75f, 1, -7.06f))].secondi = 3; // la serranda scende piano
             var spie = porte.GetArrayElementAtIndex(0).FindPropertyRelative("spie");
             spie.arraySize = 2;
@@ -1266,8 +1299,10 @@ namespace QuestZero.Vr.EditorTools
         {
             var o = Figlio(gioco, "Pulsante porta " + sigla);
             o.SetPositionAndRotation(new Vector3(x, 1.2f, z + lato * Muro), Quaternion.Euler(0, lato < 0 ? 0 : 180, 0));
-            Pezzo(o, "Pulsante_Chiusura_Porta", Vector3.zero, 0, 1);
-            return Sensore(o, new Vector3(0, 0, -0.04f), new Vector3(0.14f, 0.18f, 0.1f));
+            var p = Pezzo(o, "Pulsante_Chiusura_Porta", Vector3.zero, 0, 1.6f);
+            CaviEditor.SenzaTubo(p, "Pulsante_Chiusura_Porta", 0.08f);
+            Cartello(gioco, "chiudi_porta", o.position + Vector3.up * 0.26f, o.eulerAngles.y, 0.36f, 0.15f);
+            return Sensore(o, new Vector3(0, 0, -0.05f), new Vector3(0.2f, 0.26f, 0.14f));
         }).ToArray();
 
         /// <summary>La porta più vicina a un punto: in elenco hanno quasi tutte lo stesso nome.</summary>
@@ -1346,6 +1381,7 @@ namespace QuestZero.Vr.EditorTools
             o.name = "Pulsante allarme " + sigla;
             o.transform.SetParent(gioco, false);
             o.transform.SetPositionAndRotation(posto, Quaternion.Euler(0, gradi, 0));
+            o.transform.localScale = Vector3.one * 1.35f;
             var spia = IncendioEditor.Trova(o.transform, "Spia").GetComponent<Renderer>();
             var spenta = Materiale("Spia rossa spenta", new Color(0.18f, 0.02f, 0.02f));
             spia.sharedMaterial = spenta;
@@ -1477,30 +1513,40 @@ namespace QuestZero.Vr.EditorTools
                 return p;
             }
             foreach (var s in Ciabatte)
-                yield return Nuovo("multipresa", s, "segnalare-multipresa", Posto(punti[s]), Giro.TryGetValue(s, out var g) ? g : 0, 0.1f, default, t =>
+            {
+                var qui = Nuovo("multipresa", s, "segnalare-multipresa", Posto(punti[s]), Giro.TryGetValue(s, out var g) ? g : 0, 0.1f, default, t =>
                 {
-                    Pezzo(t, "Ciabatta_A_Sovraccarica", new Vector3(-0.1f, 0, -0.24f), 14, 1);
-                    FumoLeggero(t, new Vector3(-0.1f, 0.08f, -0.24f));
+                    CaviEditor.Ordina(Pezzo(t, "Ciabatta_A_Sovraccarica", new Vector3(0.02f, 0, -0.2f), 8, 1), "Ciabatta_A_Sovraccarica_" + s, t, ApparecchiEditor.Strade(s, true));
+                    ApparecchiEditor.Metti(t, s, true);
+                    FumoLeggero(t, new Vector3(0.02f, 0.08f, -0.2f));
                     var ciabatta = t.Find("Ciabatta_A_Sovraccarica");
-                    var presa = IncendioEditor.Modello("Presa_Parete", out _).transform;
+                    var presa = Presa(s);
                     var tolta = IncendioEditor.Trova(presa, "Spina");
-                    var spina = Mobile(t, "Spina", new Vector3(-0.72f, 0.32f, -0.055f), 0, o => tolta.SetParent(o, true));
+                    var spina = Mobile(t, "Spina", PostoPresa(s), 0, o => tolta.SetParent(o, true));
+                    spina.transform.localScale = Vector3.one * ScalaPresa;
                     presa.SetParent(t, false);
-                    presa.localPosition = new Vector3(-0.72f, 0.32f, -0.055f);
+                    presa.localPosition = PostoPresa(s);
+                    presa.localScale = Vector3.one * ScalaPresa;
                     // Si afferra la spina, non il cavo che scende a terra.
                     var afferra = spina.GetComponent<BoxCollider>();
                     afferra.center = new Vector3(0, -0.008f, -0.07f);
                     afferra.size = new Vector3(0.08f, 0.08f, 0.09f);
                     var filo = Figlio(t, "Filo").gameObject;
                     var linea = filo.AddComponent<LineRenderer>();
-                    linea.widthMultiplier = 0.009f;
+                    linea.widthMultiplier = 0.011f;
                     linea.sharedMaterial = Materiale("Scuro", new Color(0.09f, 0.09f, 0.1f));
+                    linea.generateLightingData = true;
                     var cavo = filo.AddComponent<Cavo>();
                     IncendioEditor.Imposta(cavo, "da", IncendioEditor.Trova(ciabatta, "Cavo"));
                     IncendioEditor.Imposta(cavo, "a", IncendioEditor.Trova(spina.transform, "Cavo"));
-                    IncendioEditor.Imposta(cavo, "lungo", 0.5f);
+                    IncendioEditor.Imposta(cavo, "lungo", 1.05f);
                     return new[] { spina };
                 });
+                // Qui c'è già la ciabatta di sempre: una sola per posto.
+                var normale = gioco.Find("Ciabatta " + s);
+                IncendioEditor.Imposta(qui, "nascosti", new Object[] { normale.Find("Intero").GetChild(0).gameObject, normale.Find("Presa inserita").gameObject });
+                yield return qui;
+            }
             foreach (var r in Ingombri)
             {
                 var nuovo = Nuovo("rifiuti", r.Sigla, "segnalare-rifiuti", Vector3.zero, 0, 0, Passaggio, t => Rifiuti(t, r.Sigla));

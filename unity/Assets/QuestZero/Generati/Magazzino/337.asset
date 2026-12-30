@@ -15,10 +15,10 @@ Mesh:
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 6
+    vertexCount: 4
     localAABB:
-      m_Center: {x: 30.4, y: 4.25, z: -34.820004}
-      m_Extent: {x: 4.3999996, y: 4.25, z: 0}
+      m_Center: {x: 26.18, y: 1.37, z: -34.969997}
+      m_Extent: {x: 0.07500076, y: 0.03250003, z: 0}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,10 +35,10 @@ Mesh:
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200030004000500
+  m_IndexBuffer: 000001000200010000000300
   m_VertexData:
     serializedVersion: 3
-    m_VertexCount: 6
+    m_VertexCount: 4
     m_Channels:
     - stream: 0
       offset: 0
@@ -49,19 +49,19 @@ Mesh:
       format: 0
       dimension: 3
     - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
       offset: 24
       format: 0
-      dimension: 4
-    - stream: 0
-      offset: 0
-      format: 0
-      dimension: 0
-    - stream: 0
-      offset: 40
-      format: 0
       dimension: 2
     - stream: 0
-      offset: 48
+      offset: 32
       format: 0
       dimension: 2
     - stream: 0
@@ -96,8 +96,8 @@ Mesh:
       offset: 0
       format: 0
       dimension: 0
-    m_DataSize: 336
-    _typelessdata: 0000f44100000000af470bc20000000000000000000080bf0000803f0000000000000000000080bf0000744100000000a69bc43b8448563f0000d04100000000af470bc20000000000000000000080bf0000803f0000000000000000000080bf0000504100000000c5a1c43b7bd5a03e0000d04100000841af470bc20000000000000000000080bf0000803f0000000000000000000080bf000050410000884004657e3f7ad5a03e33330b4200000000af470bc20000000000000000000080bf0000803f0000000000000000000080bf33338b4100000000a69bc43b0bc39d3ecdcc004200000000af470bc20000000000000000000080bf0000803f0000000000000000000080bfcdcc8041000000005da2c43ba69bc43bcdcc004200000841af470bc20000000000000000000080bf0000803f0000000000000000000080bfcdcc80410000884005657e3fa69bc43b
+    m_DataSize: 160
+    _typelessdata: 0ad7d0413333ab3f47e10bc20000000000000000000080bf00000000000000001c807e3fa69bc43b3e0ad2411f85b33f47e10bc20000000000000000000080bf0000803f0000803fa69bc43b494ede3e3e0ad2413333ab3f47e10bc20000000000000000000080bf0000803f0000000059a2c43ba89bc43b0ad7d0411f85b33f47e10bc20000000000000000000080bf000000000000803f0f807e3f494ede3e
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 30.4, y: 4.25, z: -34.820004}
-    m_Extent: {x: 4.3999996, y: 4.25, z: 0}
+    m_Center: {x: 26.18, y: 1.37, z: -34.969997}
+    m_Extent: {x: 0.07500076, y: 0.03250003, z: 0}
   m_MeshUsageFlags: 0
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 

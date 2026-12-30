@@ -247,7 +247,7 @@ namespace QuestZero.Vr.Tests
                     var guida = Object.FindFirstObjectByType<GuidaScena>();
                     var raccolta = Object.FindFirstObjectByType<PuntoRaccolta>();
                     var frecce = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "Freccia" && t.childCount > 0).ToArray();
-                    var limite = Time.realtimeSinceStartup + 700;
+                    var limite = Time.realtimeSinceStartup + (Time.captureFramerate > 0 ? 3000 : 700); // le riprese vanno più lente
                     var visti = new System.Collections.Generic.List<string>();
                     var angoli = new Vector3[64];
                     var ultimo = "";
@@ -815,6 +815,35 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, variante);
             using (var pc = new Partita.Pc(p)) yield return pc.Gioca();
+        }
+
+        /// <summary>Prese, ciabatte e pulsanti visti da chi gioca, in piedi e chinato (RF-2).</summary>
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF2_FotoDaVicino()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Apri();
+            yield return new WaitForSeconds(2);
+            var camera = Giocatore.Attuale.Testa.GetComponent<Camera>();
+            var era = camera.fieldOfView;
+            foreach (var (nome, dove) in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+                .Where(t => t.name.StartsWith("Presa ") || t.name.StartsWith("Pulsante ") || t.name.StartsWith("Comando") || t.name.StartsWith("Montacarichi_Pulsantiera") || t.GetComponent<QuadroElettrico>() != null)
+                .GroupBy(t => t.name).SelectMany(g => g.Take(2).Select((t, i) => (g.Key + (i > 0 ? "-b" : ""), t))).ToArray())
+            {
+                var presa = nome.StartsWith("Presa ");
+                var c = presa ? dove.TransformPoint(new Vector3(-0.3f, 0.12f, -0.15f)) : dove.position;
+                var via = presa || nome.StartsWith("Pulsante") ? -dove.forward : Vector3.ProjectOnPlane(-dove.forward, Vector3.up).normalized;
+                Vai(c.x + via.x * 1.3f, c.z + via.z * 1.3f, -via);
+                yield return null;
+                Foto("vicino-" + nome.Replace(' ', '-'), c);
+                camera.fieldOfView = 32;
+                Foto("vicino-" + nome.Replace(' ', '-') + "-zoom", c);
+                camera.fieldOfView = era;
+                if (!presa || nome.Contains("inserita")) continue;
+                camera.fieldOfView = 48;
+                Foto("vicino-" + nome.Replace(' ', '-') + "-sopra", dove.TransformPoint(new Vector3(nome.EndsWith("OP") ? 0.1f : nome.EndsWith("BE") || nome.EndsWith("BR") || nome.EndsWith("CR") ? -0.1f : -0.4f, 0.95f, 0.2f)));
+                camera.fieldOfView = era;
+            }
         }
 
         /// <summary>Le frecce non fanno giri inutili: tra l'atrio delle corsie e ogni cosa da usare la strada è quasi diritta.</summary>

@@ -121,6 +121,33 @@ namespace QuestZero.Vr.Tests
         }
 
         [UnityTest]
+        public IEnumerator RF2_SeIlCollegaRestaIndietroAlTelefonoRisultaDentro()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Giro();
+            yield return p.Allarme();
+            yield return p.Tocca();
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(Gestore.Stato("collega-con-me"), "Accanto a chi gioca è con lui");
+            Vai(31.35f, -21, Vector3.back);
+            yield return new WaitForSeconds(1);
+            Assert.Greater(Vector3.Distance(p.Collega.transform.position, Giocatore.Attuale.transform.position), 12);
+            Assert.IsFalse(Gestore.Stato("collega-con-me"), "A più di 12 metri è rimasto indietro");
+            var telefono = Object.FindFirstObjectByType<Telefono>();
+            var visto = false;
+            yield return p.Chiamata(sbaglia: _ =>
+            {
+                visto |= p.Vera(telefono) == "Sì, un collega è ancora dentro.";
+                return false;
+            });
+            Assert.IsTrue(visto, "Fra le risposte c'è che è ancora dentro, ed è quella vera");
+            Assert.AreEqual(0, Gestore.Motore.Errori);
+            Vai(p.Collega.transform.position.x + 1.2f, p.Collega.transform.position.z, Vector3.left);
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(Gestore.Stato("collega-con-me"), "Tornando da lui si riparte insieme");
+        }
+
+        [UnityTest]
         public IEnumerator RF2_ChiEsceParlandoAlTelefonoHaChiamatoMaNonHaDettoTutto()
         {
             var p = new Partita(this, "banco-1");
