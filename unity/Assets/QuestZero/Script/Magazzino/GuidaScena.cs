@@ -108,7 +108,7 @@ namespace QuestZero.Vr
         }
 
         /// <summary>Il segno sopra l'oggetto da raggiungere: guarda sempre chi gioca e da lontano non rimpicciolisce troppo.</summary>
-        void LateUpdate()
+        void Segnale()
         {
             var serve = _mostrato != null && _oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina" or "base-fuoco" or "punto-spento" or "cerchio-pratica" or "uscita") &&
                         !(_g.Pratica == null && _g.Guida.Spiega);
@@ -424,6 +424,7 @@ namespace QuestZero.Vr
 
         void LateUpdate()
         {
+            Segnale();
             if (polso.gameObject.activeSelf)
             {
                 // Sopra il pannello del polso sinistro.

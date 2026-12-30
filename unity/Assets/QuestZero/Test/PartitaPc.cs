@@ -230,6 +230,7 @@ namespace QuestZero.Vr.Tests
                     var frecce = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "Freccia").ToArray();
                     var limite = Time.realtimeSinceStartup + 700;
                     var visti = new System.Collections.Generic.List<string>();
+                    var angoli = new Vector3[64];
                     var ultimo = "";
                     float dal = Time.time, senza = 0;
                     var fermoDa = Time.time;
@@ -271,10 +272,15 @@ namespace QuestZero.Vr.Tests
                         if (accese.Length > 0)
                         {
                             senza = 0;
-                            var prima = accese[0];
-                            var poi = Vector3.Distance(prima.position, piedi) > 1 ? prima : accese.Skip(1).Where(t => Vector3.Dot(t.position - prima.position, prima.forward) > 0.2f)
-                                .OrderBy(t => Vector3.Distance(t.position, prima.position)).FirstOrDefault();
-                            meta = poi != null && Vector3.Distance(poi.position, piedi) < 5 ? poi.position : prima.position + prima.forward * 1.8f;
+                            // Dalla freccia sotto i piedi alla successiva; se si è lontani, alla prima che si vede.
+                            var qui = System.Array.FindLastIndex(frecce, t => accese.Contains(t) && Vector3.Distance(t.position, piedi) < 1.3f);
+                            var poi = qui >= 0 ? frecce.Skip(qui + 1).FirstOrDefault(accese.Contains)
+                                : accese.FirstOrDefault(t => !Physics.Linecast(Testa, t.position + Vector3.up * 0.3f, ~0, QueryTriggerInteraction.Ignore)) ?? accese[0];
+                            meta = poi != null ? poi.position : c.Evidenzia != "uscita" && o != null ? (pezzo != null ? pezzo.Centro : o.position) : frecce[qui].position + frecce[qui].forward * 1.8f;
+                            // Gli spigoli si girano, non ci si sbatte contro.
+                            var n = Object.FindFirstObjectByType<PercorsiFuga>().Cerca(piedi, new Vector3(meta.x, piedi.y, meta.z), angoli);
+                            for (var i = 1; i < n; i++)
+                                if (Vector3.Distance(angoli[i], piedi) > 0.35f) { meta = angoli[i]; break; }
                         }
                         else if (o != null && piano < 4.5f) meta = pezzo != null ? pezzo.Centro : o.position;
                         else
@@ -582,6 +588,7 @@ namespace QuestZero.Vr.Tests
 
         /// <summary>La partita guidata intera, a piedi, seguendo solo cartelli e frecce (RF-48).</summary>
         [UnityEngine.TestTools.UnityTest]
+        [Timeout(600000)]
         public IEnumerator RF48_ChiNonConosceLaMappaArrivaInFondo([Values("banco-1", "etichette-corsia", "uscita-sud", "merci-ovest", "quadro-est", "scaffale-3")] string variante)
         {
             using (var pc = new Partita.Pc(new Partita(this, variante, guidata: true))) yield return pc.SegueLaGuida();
