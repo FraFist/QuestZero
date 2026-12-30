@@ -107,6 +107,7 @@ namespace QuestZero.Vr
             _tocco.SetParent(transform, false);
             Riparti();
             _g.Spostato += Riparti;
+            if (AutoProva.Argomento("-autoprova") != null) gameObject.AddComponent<AutoProva>();
             Testa(); // senza visore la testa parte da terra: il pannello d'ingresso torna davanti agli occhi
             var ingresso = FindFirstObjectByType<Ingresso>();
             if (ingresso == null) return;
@@ -183,10 +184,13 @@ namespace QuestZero.Vr
             if (k.rKey.wasPressedThisFrame) TogliSicura();
             if (k.fKey.wasPressedThisFrame) PremiPolso();
             if (k.pKey.wasPressedThisFrame && _gestore != null) _gestore.Interrompi(); // sempre disponibile (RNF-16)
-            Spruzza(m.rightButton.isPressed || _sinistroSpruzza);
+            Spruzza(m.rightButton.isPressed || _sinistroSpruzza || TieniPremuto);
         }
 
         bool _sinistroSpruzza;
+
+        /// <summary>Controllo automatico del programma: la leva tenuta senza mouse.</summary>
+        public bool TieniPremuto { get; set; }
 
         /// <summary>Estintore o naspo in mano: null se non c'è.</summary>
         Erogatore Getto => InMano && !_telefono ? _preso.GetComponentInParent<Erogatore>() : null;
@@ -402,7 +406,7 @@ namespace QuestZero.Vr
             Lascia();
         }
 
-        void Lascia()
+        public void Lascia()
         {
             Spruzza(false);
             if (InMano) _regista.SelectExit((IXRSelectInteractor)_mano, (IXRSelectInteractable)_preso);
