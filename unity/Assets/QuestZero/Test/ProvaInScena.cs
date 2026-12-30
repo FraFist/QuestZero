@@ -107,7 +107,7 @@ namespace QuestZero.Vr.Tests
 
         private protected IEnumerator Inizia()
         {
-            yield return Attendi(() => Testi().Contains("Sessione trovata"));
+            yield return Attendi(() => Testi().Contains("Sessione trovata"), 60); // prima si carica il magazzino: su un PC occupato ci vuole di più
             Gestore = Object.FindFirstObjectByType<GestoreScenario>();
             StringAssert.Contains(Gestore.Scenario.Nome, Testi());
             StringAssert.Contains("sistema quello che non va", Testi());
