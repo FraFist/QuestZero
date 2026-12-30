@@ -90,6 +90,8 @@ Se fuori non si fa nulla per 3 minuti, la partita si chiude da sola con i due er
 - **vaga** («Dal magazzino, venite subito!»): non è uno sbaglio, l'operatore insiste. Se non si sa rispondere si può andare a guardare: la linea resta aperta;
 - **non vera**: l'operatore si fida e va avanti. Vale `chiamata-incompleta`, una volta sola, e i soccorsi arrivano tardi e nel posto sbagliato.
 
+Il fuoco a metà fra piccolo e grande (intensità da 0,35 a 0,65) accetta tutte e due le risposte. Se il collega è già stato raggiunto la risposta vera è «Un collega è con me, stiamo uscendo». Al sito un dato falso arriva solo come `error.committed`, senza `choice.made`.
+
 L'indirizzo è inventato. Dopo 12 secondi di silenzio l'operatore ripete la domanda. Il corso cita anche le indicazioni sul percorso, ma solo per i luoghi difficili da trovare: qui non servono.
 
 Prima l'allarme e poi i soccorsi è l'ordine del corso, ma chiamare il 115 prima dell'allarme non è un errore (N). Dare l'allarme, o togliere la tensione, quando il getto è già cominciato invece è un errore (A). Gli altri passi si possono fare in ordine diverso, se non è pericoloso.

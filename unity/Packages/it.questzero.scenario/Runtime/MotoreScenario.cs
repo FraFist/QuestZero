@@ -61,6 +61,10 @@ namespace QuestZero.Scenario
     {
         public const string FuocoAcceso = "fuoco-acceso";
         public const string FuocoEsteso = "fuoco-esteso";
+        /// <summary>Né piccolo né grande: a occhio si può dire in tutti e due i modi.</summary>
+        public const string FuocoMedio = "fuoco-medio";
+        /// <summary>Il collega è stato raggiunto e viene con chi gioca, dentro o fuori. Lo accende anche la regia, a passo finito.</summary>
+        public const string CompagnoCon = "collega-con-me";
         public const string FuocoGeneralizzato = "fuoco-generalizzato";
         public const string FuocoSpento = "fuoco-spento";
         public const string EstintoreScarico = "estintore-scarico";
@@ -261,7 +265,7 @@ namespace QuestZero.Scenario
         public IReadOnlyList<Risposta> Risposte(Opzione dato)
         {
             const int Massimo = 4;
-            var tutte = dato.Risposte.Where(r => !r.Escludi.Any(_stati.Contains)).ToList();
+            var tutte = dato.Risposte.Where(r => r.SiPropone(_stati)).ToList();
             var vaghe = tutte.Where(r => r.Insiste != null).ToList();
             var nette = tutte.Where(r => r.Insiste == null).OrderBy(Caso).ToList();
             var posti = Massimo - vaghe.Count;
@@ -304,6 +308,13 @@ namespace QuestZero.Scenario
                 Errore = scelta.SeIncompleta, Effetti = new Effetti { Imposta = Array.Empty<string>(), Togli = Array.Empty<string>() },
             }));
             return true;
+        }
+
+        /// <summary>Lo riferisce la scena: il collega viene con chi gioca, oppure è rimasto indietro.</summary>
+        public void Compagno(bool conMe)
+        {
+            if (!InCorso || Stato(CompagnoCon) == conMe || !conMe && _scenario.Obiettivi.Any(o => Completato(o.Id) && o.Effetti.Imposta.Contains(CompagnoCon))) return; // in salvo, resta così
+            Azione(() => Cambia(CompagnoCon, conMe));
         }
 
         /// <summary>Chiude una scelta multipla, per esempio quando si riaggancia il telefono.</summary>
@@ -680,7 +691,8 @@ namespace QuestZero.Scenario
             // Cambiare una risposta giusta con un'altra giusta non raddoppia i punti.
             var punti = Guidata || opzione.Corretta && !scelta.Multipla && !_scelteConPunti.Add(scelta.Id) ? 0 : opzione.Punti;
             Punti += punti;
-            if (opzione.Corretta || !Guidata) _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
+            // Un dato falso al telefono è solo un errore: con l'etichetta del dato, nel sito sembrerebbe sbagliato quello vero.
+            if (opzione.Corretta || !Guidata && scelta.Commiato == null) _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
             Annuncia(() => SceltaFatta?.Invoke(scelta, opzione));
             if (scelta.Multipla) _opzioniPrese.Add((scelta.Id, opzione.Id));
             else if (opzione.Corretta && !scelta.Riapribile || scelta.Definitiva) _scelteFatte.Add(scelta.Id);
@@ -864,6 +876,7 @@ namespace QuestZero.Scenario
             if (Stato(FuocoGeneralizzato)) return;
             Fuoco = Math.Max(0, Math.Min(1, Fuoco + differenza));
             Cambia(FuocoEsteso, Fuoco >= f.SogliaEsteso);
+            Cambia(FuocoMedio, Math.Abs(Fuoco - f.SogliaEsteso) <= 0.15 + 1e-9);
             if (Fuoco >= 1 - 1e-9)
             {
                 Fuoco = 1;

@@ -70,7 +70,12 @@ namespace QuestZero.Scenario
         /// <summary>Con uno di questi stati non si propone: sarebbe vera solo a metà.</summary>
         internal IReadOnlyList<string> Escludi;
 
-        internal bool Vera(ICollection<string> stati) => Insiste == null && !Falsa && Se.Vale(stati) && (UnoDi.Count == 0 || UnoDi.Any(stati.Contains));
+        internal bool Vera(ICollection<string> stati) => Insiste == null && !Falsa && Se.Vale(stati) && (UnoDi.Count == 0 || Uno(UnoDi, stati));
+        internal bool SiPropone(ICollection<string> stati) => !Uno(Escludi, stati);
+
+        /// <summary>Almeno uno vale; "!stato" vale quando lo stato è spento.</summary>
+        static bool Uno(IEnumerable<string> tra, ICollection<string> stati) =>
+            tra.Any(t => t.StartsWith("!") ? !stati.Contains(t.Substring(1)) : stati.Contains(t));
     }
 
     public sealed class Scelta
@@ -251,7 +256,7 @@ namespace QuestZero.Scenario
         static readonly string[] StatiAutomatici =
         {
             MotoreScenario.FuocoAcceso, MotoreScenario.FuocoEsteso, MotoreScenario.FuocoGeneralizzato,
-            MotoreScenario.FuocoSpento, MotoreScenario.EstintoreScarico,
+            MotoreScenario.FuocoSpento, MotoreScenario.FuocoMedio, MotoreScenario.EstintoreScarico,
             MotoreScenario.FuocoBraci, MotoreScenario.GettoAttivo, MotoreScenario.GettoCorto, MotoreScenario.GettoVicino,
         };
 
