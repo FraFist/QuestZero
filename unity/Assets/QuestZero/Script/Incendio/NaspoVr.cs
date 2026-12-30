@@ -55,6 +55,7 @@ namespace QuestZero.Vr
         public bool ValvolaAperta => _aperta;
         public bool InMano => _mano != null;
         public Transform Valvola => valvola;
+        public Transform Lancia => presaLancia.transform;
 
         /// <summary>«Fallo per me»: la valvola si apre da sola.</summary>
         public void ApriDaSolo() => _aperta = true;
@@ -215,6 +216,11 @@ namespace QuestZero.Vr
             var libero = Vector3.Distance(ultimo, p) * 1.15f;
             var metri = libero;
             for (var i = 1; i < _posati; i++) metri += Vector3.Distance(_terra[i - 1], _terra[i]);
+            if (_mano != null && metri > lunghezzaTubo * 0.9f && Time.time > _prossimaTesa)
+            {
+                _prossimaTesa = Time.time + 0.5f;
+                Tendi();
+            }
             Srotolato = Mathf.Min(metri, lunghezzaTubo);
 
             var punti = tubo.Punti;
@@ -235,6 +241,44 @@ namespace QuestZero.Vr
                 Prese.Vibra(_mano, 0.7f, 0.2f);
                 presaLancia.interactionManager.SelectExit(_mano, presaLancia);
             }
+        }
+
+        float _prossimaTesa;
+        static readonly RaycastHit[] Colpi = new RaycastHit[16];
+
+        /// <summary>
+        /// Quasi finito, il tubo si tende: taglia i giri inutili di chi lo porta e resta appoggiato solo agli ostacoli.
+        /// La lancia scappa di mano quando il tubo è davvero finito, non per la strada fatta.
+        /// </summary>
+        void Tendi()
+        {
+            var prima = new Vector3[_posati];
+            System.Array.Copy(_terra, prima, _posati);
+            var quanti = 2;
+            for (var a = 1; a < prima.Length - 1;)
+            {
+                var b = prima.Length - 1;
+                while (b > a + 1 && !Libero(prima[a], prima[b])) b--;
+                var tratti = Mathf.Max(1, Mathf.FloorToInt(Vector3.Distance(prima[a], prima[b]) / Passo));
+                for (var i = 1; i <= tratti && quanti < _terra.Length; i++) _terra[quanti++] = Vector3.Lerp(prima[a], prima[b], i / (float)tratti);
+                a = b;
+            }
+            _posati = Mathf.Min(quanti, _terra.Length);
+        }
+
+        /// <summary>Tra due punti a terra non c'è niente che tenga il tubo: chi gioca e la lancia non contano.</summary>
+        bool Libero(Vector3 da, Vector3 a)
+        {
+            if (Mathf.Abs(da.y - a.y) > 0.05f) return false;
+            var su = Vector3.up * 0.15f;
+            var n = Physics.SphereCastNonAlloc(da + su, 0.08f, (a - da).normalized, Colpi, Vector3.Distance(da, a), Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (n == Colpi.Length) return false;
+            for (var i = 0; i < n; i++)
+            {
+                var c = Colpi[i].collider.transform;
+                if (!c.IsChildOf(transform) && !c.IsChildOf(presaLancia.transform) && (Giocatore.Attuale == null || !c.IsChildOf(Giocatore.Attuale.transform))) return false;
+            }
+            return true;
         }
 
         /// <summary>I piedi di chi gioca; senza giocatore si cerca il pavimento sotto il punto.</summary>

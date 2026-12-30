@@ -27,8 +27,9 @@ namespace QuestZero.Vr.Tests
             string _nome, _cartello;
             int _n;
             public Func<string> Cartello;
+            Func<bool> _via;
 
-            public static Ripresa Comincia(string nome)
+            public static Ripresa Comincia(string nome, Func<bool> via = null)
             {
                 var r = new GameObject("Ripresa").AddComponent<Ripresa>();
                 DontDestroyOnLoad(r.gameObject);
@@ -39,8 +40,8 @@ namespace QuestZero.Vr.Tests
                 r._ffmpeg = Process.Start(new ProcessStartInfo("ffmpeg",
                     $"-v error -y -f rawvideo -pix_fmt rgb24 -s {Largo}x{Alto} -r {Fps} -i - -vf vflip -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \"{r._nome}.mp4\"")
                 { UseShellExecute = false, RedirectStandardInput = true, CreateNoWindow = true });
-                Time.captureFramerate = Fps;
-                r.Segui(1);
+                r._via = via;
+                if (via == null) r.Segui(1);
                 r.StartCoroutine(r.Gira());
                 return r;
             }
@@ -57,6 +58,10 @@ namespace QuestZero.Vr.Tests
             IEnumerator Gira()
             {
                 var fine = new WaitForEndOfFrame();
+                // Il collegamento con il codice va a tempo vero: si riprende da quando la partita comincia.
+                while (_via != null && !_via()) yield return null;
+                if (_via != null) Segui(1);
+                Time.captureFramerate = Fps;
                 while (true)
                 {
                     yield return Application.isBatchMode ? null : fine;
@@ -100,7 +105,7 @@ namespace QuestZero.Vr.Tests
         public IEnumerator PartitaGuidata([Values("banco-1", "uscita-sud", "scaffale-3")] string variante)
         {
             SoloSeRichiesto();
-            var r = Ripresa.Comincia("guidata-" + variante);
+            var r = Ripresa.Comincia("guidata-" + variante, () => Gestore != null && Gestore.InCorso);
             r.Cartello = () => Gestore == null || !Gestore.InCorso ? null : Gestore.Cartello?.Id;
             try
             {
