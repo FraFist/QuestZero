@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
@@ -12,6 +13,12 @@ namespace QuestZero.Vr
 
         public override bool IsSelectableBy(IXRSelectInteractor mano) =>
             base.IsSelectableBy(mano) && Prese.Libera(this, mano) && Prese.Vicina(this, mano, distanzaMassima);
+
+        protected override void OnSelectEntered(SelectEnterEventArgs a)
+        {
+            base.OnSelectEntered(a);
+            Prese.NonSpinge(this);
+        }
     }
 
     static class Prese
@@ -34,8 +41,9 @@ namespace QuestZero.Vr
         {
             var corpo = Giocatore.Attuale == null ? null : Giocatore.Attuale.GetComponentInChildren<CharacterController>();
             if (corpo == null) return;
-            foreach (var c in oggetto.colliders)
-                if (c != null) Physics.IgnoreCollision(corpo, c);
+            // Tutti i pezzi, non solo quello che si afferra: anche la spina e la lancia di un estintore.
+            foreach (var c in oggetto.GetComponentsInChildren<Collider>())
+                if (c.enabled) Physics.IgnoreCollision(corpo, c);
         }
 
         public static void Vibra(IXRSelectInteractor mano, float forza, float secondi)

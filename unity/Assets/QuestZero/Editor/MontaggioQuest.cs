@@ -5,6 +5,7 @@ using Newtonsoft.Json.Linq;
 using QuestZero.Scenario;
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -47,11 +48,48 @@ namespace QuestZero.Vr.EditorTools
         };
 
         // Dove si mette il mucchio che ostacola il passaggio, davanti ai rifiuti che stanno al loro posto.
-        static readonly (string Sigla, Vector3 Posto, float Gradi)[] Ingombri =
+        // I rifiuti del giro stanno davanti a un'uscita di sicurezza, quella più vicina al cumulo con la stessa sigla.
+        static readonly (string Sigla, string Uscita)[] Ingombri = { ("RF1", "U3"), ("RF2", "U2"), ("RF3", "U5"), ("RF4", "U4") };
+        /// <summary>Il passaggio da liberare: dalla soglia a due metri dentro, largo più della porta.</summary>
+        static readonly Bounds Passaggio = new Bounds(new Vector3(0, 1, 0.1f), new Vector3(2, 2.4f, 2));
+
+        static PezzoMobile[] Rifiuti(Transform t, string _) => new[]
         {
-            ("RF1", new Vector3(8.6f, 0, -32.9f), 20), ("RF2", new Vector3(32, 0, -14.6f), 75),
-            ("RF3", new Vector3(9.9f, 0, -1.5f), 160), ("RF4", new Vector3(28, 0, -32.9f), 200),
+            Scatole(t, new Vector3(-0.52f, 0, 0.1f), 8, 0.8f), Scatole(t, new Vector3(0.45f, 0, 0.2f), 125, 0.72f),
+            Scatole(t, new Vector3(0.05f, 0, -0.5f), 200, 0.62f), Scatola(t, "B", new Vector3(0, 0, 0.45f), 30),
         };
+
+        static PezzoMobile[] SottoSerranda(Transform t) => new[]
+        {
+            Scatole(t, Vector3.zero, 0, 0.7f), Scatole(t, new Vector3(1.35f, 0, 0.1f), 70, 0.8f), Scatola(t, "A", new Vector3(2.5f, 0, -0.1f), 15),
+        };
+
+        static void DavantiA(Transform o, Transform uscita) =>
+            o.SetPositionAndRotation(new Vector3(uscita.position.x, 0, uscita.position.z) - uscita.forward * 0.6f, uscita.rotation);
+
+        /// <summary>Rimette davanti alle uscite e sotto la serranda i rifiuti di una scena già pronta: niente luci da ricalcolare.</summary>
+        public static void RifaiPericoli()
+        {
+            var scena = EditorSceneManager.OpenScene("Assets/QuestZero/Scene/incendio-magazzino.unity");
+            var pericoli = Object.FindObjectsByType<PericoloGiro>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var uscite = GameObject.Find("Uscite dello scenario").transform;
+            foreach (var p in pericoli.Where(p => p.Chiave == "rifiuti" || p.Chiave == "portaBloccata" && p.Sigla == "PT2"))
+            {
+                var segno = p.transform.Find("Segno");
+                foreach (Transform f in segno.Cast<Transform>().ToArray()) Object.DestroyImmediate(f.gameObject);
+                var so = new SerializedObject(p);
+                if (p.Chiave == "rifiuti")
+                {
+                    DavantiA(p.transform, uscite.Find(Ingombri.First(i => i.Sigla == p.Sigla).Uscita));
+                    so.FindProperty("spazio").boundsValue = Passaggio;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                IncendioEditor.Imposta(p, "pezzi", p.Chiave == "rifiuti" ? Rifiuti(segno, p.Sigla) : SottoSerranda(segno));
+                Debug.Log($"Pericolo rifatto: {p.name} in {p.transform.position}");
+            }
+            EditorSceneManager.SaveScene(scena);
+            AssetDatabase.SaveAssets();
+        }
 
         static readonly string[] Ciabatte = { "BI1", "BI2", "BI3", "OP", "BE", "BR", "CR" };
         static readonly Dictionary<string, float> Giro = new Dictionary<string, float> { ["BR"] = 90, ["CR"] = 270,
@@ -128,6 +166,34 @@ namespace QuestZero.Vr.EditorTools
             Uffici(magazzino, fermi, vivo);
             Metallo(magazzino, fermi);
             Montacarichi(fermi, vivo);
+            Riempi(fermi);
+        }
+
+        /// <summary>Gli arredi di docs/scenari/arredi.json: stesse coordinate di punti.json, un urto a scatola per chi sta a terra.</summary>
+        static void Riempi(Transform fermi)
+        {
+            var o = Figlio(fermi, "Arredi in piu'");
+            var quanti = 0;
+            foreach (var p in JObject.Parse(File.ReadAllText("../docs/scenari/arredi.json")).Properties().Where(p => p.Value is JObject))
+            {
+                var a = (JObject)p.Value;
+                var nome = (string)a["modello"];
+                var posto = Posto(a, (float)a["y"]);
+                var t = (string)a["versione"] == "lontano" ? Leggero(o, nome, posto, (float)a["gradi"]) : Pezzo(o, nome, posto, (float)a["gradi"], 1);
+                t.name = p.Name + " " + nome;
+                quanti++;
+                if ((string)a["acceso"] is string parte)
+                {
+                    IncendioEditor.Trova(t, parte); // se manca lo dice subito
+                    foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name != parte).ToArray()) Object.DestroyImmediate(r);
+                }
+                if (!(a["blocco"] is JArray b) || nome == "Cartelli_Zona" || nome == "Bacheca_Sicurezza") continue;
+                var misure = Ingombro(t.gameObject);
+                var urto = Figlio(o, "Urto " + p.Name).gameObject.AddComponent<BoxCollider>();
+                urto.transform.position = new Vector3((float)b[0] + (float)b[2] / 2, misure.center.y, -(float)b[1] - (float)b[3] / 2);
+                urto.size = new Vector3((float)b[2], misure.size.y, (float)b[3]);
+            }
+            Debug.Log("Arredi in piu': " + quanti);
         }
 
         /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
@@ -640,8 +706,18 @@ namespace QuestZero.Vr.EditorTools
             var o = Figlio(fermi, "Superfici");
             var tutti = magazzino.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.activeInHierarchy).ToArray();
             foreach (var r in tutti.Where(r => r.name.StartsWith("Pavimento_34"))) Riveste(o, r, Superficie("Pavimento_Cemento"), 5.8f);
-            var muri = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Parete|Architrave)_") && r.bounds.max.y > 6).ToArray();
-            foreach (var r in muri) Riveste(o, r, Superficie("Muro_Pannelli"), 2);
+            var muri = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Parete|Architrave)_")).ToArray();
+            foreach (var r in muri)
+            {
+                var b = r.bounds;
+                Riveste(o, r, Superficie("Muro_Pannelli"), 2);
+                if (b.min.y > 0.1f) continue;
+                // Zoccolo alto un metro, appena sporgente dal muro.
+                b.SetMinMax(new Vector3(b.min.x, 0, b.min.z), new Vector3(b.max.x, 1, b.max.z));
+                b.Expand(new Vector3(b.size.x < b.size.z ? 0.012f : 0, 0, b.size.x < b.size.z ? 0 : 0.012f));
+                Rivestito(o, b, Superficie("Muro_Zoccolo"), new Vector2(4, 1));
+            }
+            foreach (var r in tutti.Where(r => r != null && r.name.StartsWith("Copertura"))) Riveste(o, r, Superficie("Soffitto_Lamiera"), 2);
 
             var segni = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Pedoni_[1-8]|Asse_carrelli|Attraversamento_[1-9]|Passaggio soppalco)$")).ToArray();
             Debug.Log($"Superfici: {muri.Length} muri, segni {string.Join(", ", segni.Select(r => r.name))}");
@@ -704,6 +780,11 @@ namespace QuestZero.Vr.EditorTools
         {
             var b = vecchio.bounds;
             Object.DestroyImmediate(vecchio);
+            Rivestito(padre, b, m, Vector2.one * metri);
+        }
+
+        static void Rivestito(Transform padre, Bounds b, Material m, Vector2 metri)
+        {
             var v = new List<Vector3>();
             var n = new List<Vector3>();
             var uv = new List<Vector2>();
@@ -1238,10 +1319,11 @@ namespace QuestZero.Vr.EditorTools
                     return new[] { spina };
                 });
             foreach (var r in Ingombri)
-                yield return Nuovo("rifiuti", r.Sigla, "segnalare-rifiuti", r.Posto, r.Gradi, 0, new Bounds(new Vector3(0, 1, 0), new Vector3(1.9f, 2.4f, 1.4f)), t => new[]
-                {
-                    Scatole(t, new Vector3(-0.45f, 0, 0.15f), 8, 0.62f), Scatole(t, new Vector3(0.4f, 0, 0.1f), 125, 0.5f), Scatole(t, new Vector3(0.02f, 0, -0.36f), 200, 0.45f),
-                });
+            {
+                var nuovo = Nuovo("rifiuti", r.Sigla, "segnalare-rifiuti", Vector3.zero, 0, 0, Passaggio, t => Rifiuti(t, r.Sigla));
+                DavantiA(nuovo.transform, GameObject.Find("Uscite dello scenario").transform.Find(r.Uscita));
+                yield return nuovo;
+            }
             // Il cuneo del modello, sotto l'anta aperta, diventa una cosa da prendere.
             var zeppa = IncendioEditor.Trova(gioco.Find(NomePT1), "Cuneo");
             var sotto = Ingombro(zeppa.gameObject).center;
@@ -1250,11 +1332,9 @@ namespace QuestZero.Vr.EditorTools
             foreach (var c in new[] { ("PT1", new Vector3(sotto.x, 0, sotto.z), 0f), ("PT2", new Vector3(22.2f, 0, -7.06f), 0f) })
             {
                 var serranda = c.Item1 == "PT2";
-                yield return Nuovo("portaBloccata", c.Item1, "segnalare-porta-tagliafuoco", c.Item2, c.Item3, 0.3f, serranda ? new Bounds(new Vector3(1.55f, 1, 0), new Vector3(4.6f, 2.4f, 0.9f)) : default, t => new[]
+                yield return Nuovo("portaBloccata", c.Item1, "segnalare-porta-tagliafuoco", c.Item2, c.Item3, 0.3f, serranda ? new Bounds(new Vector3(1.55f, 1, 0), new Vector3(4.6f, 2.4f, 0.9f)) : default, t => serranda ? SottoSerranda(t) : new[]
                 {
-                    serranda
-                        ? Scatole(t, Vector3.zero, 0, 0.7f)
-                        : Mobile(t, "Cuneo", Vector3.zero, 0, o =>
+                        Mobile(t, "Cuneo", Vector3.zero, 0, o =>
                         {
                             zeppa.position -= new Vector3(sotto.x, 0, sotto.z);
                             zeppa.SetParent(o, true);

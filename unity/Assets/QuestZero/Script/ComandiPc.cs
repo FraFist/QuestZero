@@ -171,6 +171,10 @@ namespace QuestZero.Vr
         }
 
         bool _sinistroSpruzza;
+        XRGrabInteractable _forma;
+        float _grande;
+        bool _piatto;
+        Vector3 _scarto;
 
         /// <summary>Controllo automatico del programma: la leva tenuta senza mouse.</summary>
         public bool TieniPremuto { get; set; }
@@ -249,6 +253,7 @@ namespace QuestZero.Vr
         void Mano()
         {
             var t = _g.Testa;
+            Cintura();
             if (_sinistra != null) _sinistra.SetPositionAndRotation(t.TransformPoint(-0.24f, -0.26f, 0.5f), t.rotation);
             if (_destra != null) _destra.SetPositionAndRotation(t.TransformPoint(0.24f, -0.3f, 0.45f), t.rotation);
             if (_occupato) return;
@@ -260,11 +265,43 @@ namespace QuestZero.Vr
             }
             if (InMano && _preso.GetComponentInParent<Erogatore>() != null)
             {
-                o.position = t.TransformPoint(0.2f, -0.35f, 0.4f);
+                // In basso a destra, abbastanza avanti da vederlo.
+                o.position = t.TransformPoint(0.27f, -0.2f, 0.62f);
                 o.LookAt(Mira());
+            }
+            else if (InMano)
+            {
+                // Il centro dell'oggetto sta in basso a destra; più è grande, più sta lontano. Il mirino resta libero.
+                if (_forma != _preso)
+                {
+                    _forma = _preso;
+                    var b = _preso.GetComponent<Collider>() is Collider c ? c.bounds : new Bounds(_preso.transform.position, Vector3.one * 0.1f);
+                    _grande = Mathf.Max(b.size.x, b.size.y, b.size.z);
+                    var c3 = _preso.GetComponent<BoxCollider>();
+                    _piatto = c3 != null && c3.size.z < 0.05f && c3.size.x > 0.15f && c3.size.y > 0.15f;
+                    _scarto = Quaternion.Inverse(o.rotation) * (b.center - o.position);
+                    if (_scarto.magnitude > 0.6f) _scarto = Vector3.zero;
+                }
+                // Un foglio si tiene davanti a sé e si legge; una scatola resta dritta.
+                var giro = _piatto ? t.rotation * Quaternion.Euler(15, 0, 0) : Quaternion.Euler(0, _giro, 0);
+                var posto = _piatto ? t.TransformPoint(0.26f, -0.16f, 0.55f)
+                    : t.TransformPoint(0.2f + _grande * 0.12f, -0.17f - _grande * 0.42f, 0.5f + _grande * 0.6f);
+                o.SetPositionAndRotation(posto - giro * _scarto, giro);
             }
             else o.SetPositionAndRotation(t.TransformPoint(0.05f, -0.3f, 0.65f), Quaternion.Euler(0, _giro, 0));
         }
+
+        /// <summary>Con mouse e tastiera il telefono si prende con T: appeso alla cintura coprirebbe quello che si ha davanti.</summary>
+        void Cintura()
+        {
+            _tel = _tel != null ? _tel : FindFirstObjectByType<Telefono>();
+            if (_tel == null) return;
+            var visibile = _telefono || _gestore != null && _gestore.Cartello?.Evidenzia == "telefono";
+            foreach (var r in _tel.GetComponentsInChildren<Renderer>()) r.forceRenderingOff = !visibile;
+            foreach (var c in _tel.GetComponentsInChildren<Canvas>()) c.enabled = visibile;
+        }
+
+        Telefono _tel;
 
         Vector3 Mira()
         {
@@ -405,7 +442,7 @@ namespace QuestZero.Vr
         {
             Spruzza(false);
             if (InMano) _regista.SelectExit((IXRSelectInteractor)_mano, (IXRSelectInteractable)_preso);
-            _preso = null;
+            _preso = _forma = null;
         }
 
         public void PrendiTelefono()

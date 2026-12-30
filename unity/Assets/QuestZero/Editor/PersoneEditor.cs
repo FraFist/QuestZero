@@ -26,6 +26,8 @@ namespace QuestZero.Vr.EditorTools
             return i;
         }
 
+        // Il file delle animazioni a riposo non è a T: con le sue misure testa e gamba sinistra restavano girate in ogni clip.
+        // Nel suo .meta lo scheletro dell'avatar ha perciò le misure del collega, che a T lo è davvero: non rifarlo da zero.
         static AnimatorController Clip()
         {
             var file = Modelli + "Persone_Animazioni/Persone_Animazioni.fbx";

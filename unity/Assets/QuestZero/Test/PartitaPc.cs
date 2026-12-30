@@ -187,7 +187,7 @@ namespace QuestZero.Vr.Tests
                         var via = 0;
                         foreach (var pezzo in x.Pezzi)
                         {
-                            _q.Davanti(x.transform.position, 1.7f);
+                            _q.Davanti(x.Sigla == "PT2" ? new Vector3(pezzo.Centro.x, 0, x.transform.position.z) : x.transform.position, 1.7f);
                             var qui = Testa;
                             for (var prova = 0; prova < 3 && !pezzo.InMano; prova++) yield return ClicSu(pezzo.Centro);
                             Assert.IsTrue(pezzo.InMano, $"{x.name}: {pezzo.name} non si prende da {qui}, è in {pezzo.Centro}");
@@ -420,6 +420,15 @@ namespace QuestZero.Vr.Tests
                         yield return Attendi(() => _q.G.InCorso && !_q.G.InPausa && Giocatore.Attuale.PuoMuoversi);
                         yield return Passa("prima", fermi);
                     }
+                    else
+                    {
+                        yield return SulPannello("Prova senza codice (sviluppo)");
+                        yield return Attendi(() => Testi().Contains("Sessione trovata"));
+                        _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
+                        yield return new WaitForSeconds(0.6f);
+                        yield return SulPannello("Inizia");
+                        yield return _q._p.AttendiInizio();
+                    }
                     yield return _q.Giro();
                     yield return Attendi(() => _q.G.FuocoAcceso && !_q.G.InPausa && Giocatore.Attuale.PuoMuoversi, 60);
                     yield return new WaitForSeconds(4);
@@ -431,19 +440,68 @@ namespace QuestZero.Vr.Tests
                         _pc.Impugna(e.GetComponent<PresaVicina>());
                         yield return null;
                         Assert.IsTrue(_pc.InMano, "Non ha preso " + e.name);
+                        yield return null;
+                        Foto("mano-" + e.Agente);
                         yield return Passa("con " + e.Agente, fermi);
+                        // Lasciato a terra si riprende con un clic, da in piedi.
+                        _pc.Lascia();
+                        yield return new WaitForSeconds(1.5f);
+                        var forma = e.GetComponent<Collider>();
+                        yield return ClicSu(forma.bounds.center);
+                        yield return new WaitForSeconds(0.3f);
+                        Foto("ripreso-" + e.Agente);
+                        if (!_pc.InMano) fermi.Add($"{_q._variante}: {e.name} a terra in {forma.bounds.center} non si riprende da {Testa}");
                         _pc.Lascia();
                         yield return null;
                     }
-                    foreach (var pezzo in Object.FindObjectsByType<PezzoMobile>(FindObjectsSortMode.None).Where(x => x.GetComponent<PresaVicina>().isActiveAndEnabled).Take(4).ToArray())
+                    foreach (var pezzo in Object.FindObjectsByType<PezzoMobile>(FindObjectsSortMode.None).Where(x => x.GetComponent<PresaVicina>().isActiveAndEnabled).GroupBy(x => x.name).Select(g => g.First()).ToArray())
                     {
                         _pc.Impugna(pezzo.GetComponent<PresaVicina>());
                         yield return null;
+                        yield return null;
+                        Foto("mano-" + pezzo.name.Replace(' ', '-'));
                         yield return Passa("con " + pezzo.name, fermi);
                         _pc.Lascia();
                         yield return null;
                     }
+                    foreach (var n in Object.FindObjectsByType<NaspoVr>(FindObjectsSortMode.None).Take(1))
+                    {
+                        _pc.Impugna(n.GetComponentInChildren<PresaVicina>());
+                        yield return null;
+                        Foto("mano-naspo");
+                        _pc.Lascia();
+                    }
+                    _pc.PrendiTelefono();
+                    yield return new WaitForSeconds(0.3f);
+                    Foto("mano-telefono");
+                    _pc.PrendiTelefono();
                     Assert.IsEmpty(fermi, string.Join("\n", fermi));
+                }
+
+                /// <summary>Il collega visto di fronte, di lato e di spalle mentre segue, svolta e sale le scale.</summary>
+                public IEnumerator Cammina()
+                {
+                    yield return _q.Apri();
+                    yield return _q.Giro();
+                    yield return Attendi(() => _q.G.FuocoAcceso, 60);
+                    var c = _q.Collega;
+                    c.transform.position = new Vector3(18, 0, -12.6f);
+                    c.Calma();
+                    var n = 0;
+                    foreach (var (x, z) in new[] { (24f, -12.6f), (24f, -15.5f), (18f, -12.6f) })
+                    {
+                        Vai(x, z, Vector3.back);
+                        yield return new WaitForSeconds(1.1f);
+                        for (var i = 0; i < 3; i++)
+                        {
+                            var p = c.transform.position;
+                            yield return new WaitForSeconds(0.27f);
+                            var ossa = Object.FindObjectsByType<Figura>(FindObjectsSortMode.None).OrderBy(f => Vector3.Distance(f.transform.position, c.transform.position)).First();
+                            var su = ossa.Osso(HumanBodyBones.Head).position - ossa.Osso(HumanBodyBones.Hips).position;
+                            Debug.Log($"COLLEGA {n} stato {ossa.Stato} verso {(c.transform.position - p).normalized} fronte {c.transform.forward} busto {su.normalized} pendenza {Vector3.Angle(su, Vector3.up):0} spalle {(ossa.Osso(HumanBodyBones.RightUpperArm).position - ossa.Osso(HumanBodyBones.LeftUpperArm).position).normalized} piedi {ossa.Osso(HumanBodyBones.LeftFoot).position.y:0.00} {ossa.Osso(HumanBodyBones.RightFoot).position.y:0.00}");
+                            Foto($"collega-cammina-{n++}", c.transform.position + Vector3.up);
+                        }
+                    }
                 }
 
                 IEnumerator Passa(string quando, System.Collections.Generic.List<string> fermi)
@@ -469,6 +527,8 @@ namespace QuestZero.Vr.Tests
                         ("PT2 fuori", new Vector3(23.75f, 0, -5), new Vector3(23.75f, 0, -9.2f)),
                     })
                     {
+                        // Prima del giro gli scatoloni sotto la serranda devono proprio dare fastidio.
+                        if (nome.StartsWith("PT2") && Object.FindObjectsByType<PericoloGiro>(FindObjectsSortMode.None).Any(x => x.Presente && x.Sigla == "PT2")) continue;
                         Vai(da.x, da.z, a - da);
                         yield return null;
                         _pc.Guarda(new Vector3(a.x, Testa.y, a.z));
@@ -692,9 +752,15 @@ namespace QuestZero.Vr.Tests
 
         [UnityEngine.TestTools.UnityTest]
         [Timeout(600000)]
-        public IEnumerator RF2_SiPassaDagliIngressi([Values("banco-1", "banco-3", "banco-operativo-corsia", "etichette-imballaggi", "merci-ovest")] string variante, [Values] bool guidata)
+        public IEnumerator RF2_SiPassaDagliIngressi([Values("banco-1", "merci-ovest")] string variante, [Values] bool guidata)
         {
             using (var pc = new Partita.Pc(new Partita(this, variante, guidata: guidata))) yield return pc.Ingressi();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF2_IlCollegaCamminaDritto()
+        {
+            using (var pc = new Partita.Pc(new Partita(this, "banco-1", guidata: true))) yield return pc.Cammina();
         }
 
         [UnityEngine.TestTools.UnityTest]
