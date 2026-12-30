@@ -43,7 +43,7 @@ namespace QuestZero.Vr
         Vector3 _fuoco;
         const float ChiusuraAutomatica = 6;
 
-        bool _avvisato, _fuori, _uscito, _salvo, _cominciato, _tardi;
+        bool _avvisato, _fuori, _uscito, _salvo, _cominciato, _tardi, _giaFuori;
         float _aspetta;
         Transform _uscita;
 
@@ -74,7 +74,7 @@ namespace QuestZero.Vr
 
         protected override void Ripristina()
         {
-            _fuori = _uscito = _salvo = _cominciato = _tardi = false;
+            _fuori = _uscito = _salvo = _cominciato = _tardi = _giaFuori = false;
             _aspetta = 0;
             _uscita = null;
             fumoCabina.SetActive(false);
@@ -91,6 +91,12 @@ namespace QuestZero.Vr
             fumoUscita.gameObject.SetActive(invasa != null);
             if (invasa != null) fumoUscita.transform.SetPositionAndRotation(invasa.position - invasa.forward * 1.2f, invasa.rotation);
         }
+
+        /// <summary>
+        /// Dalla stessa parte della porta tagliafuoco dove è scoppiato l'incendio: si esce passando la porta e chiudendola
+        /// alle spalle, non da un'uscita accanto al fuoco con la porta spalancata sul magazzino.
+        /// </summary>
+        public bool DallaParteDelFuoco(Vector3 punto) => Punto("porta") is string porta && Dentro(porta, punto) && Dentro(porta, _fuoco);
 
         bool Dentro(string porta, Vector3 punto)
         {
@@ -138,8 +144,9 @@ namespace QuestZero.Vr
         /// <summary>Prima dell'incendio si poteva uscire: le porte rimaste aperte si richiudono, e così dopo essere usciti.</summary>
         void RichiudiUscite(Vector3 testa)
         {
+            // Oltre i quattro metri: con un clic si apre da quasi tre, e non deve richiudersi in faccia.
             foreach (var o in ambiente.oggetti)
-                if (o.Aperto && VersoFuori(o) && Vector3.Distance(o.movimenti[0].parte.position, testa) > 2.5f &&
+                if (o.Aperto && VersoFuori(o) && Vector3.Distance(o.movimenti[0].parte.position, testa) > 4 &&
                     Vector3.Distance(o.movimenti[0].parte.position, collega.transform.position) > 2) ambiente.Usa(o);
         }
 
@@ -186,7 +193,7 @@ namespace QuestZero.Vr
             if (!_cominciato)
             {
                 _cominciato = true;
-                _fuori = !edificio.Contains(testa); // chi è già fuori non è ancora "uscito"
+                _fuori = _giaFuori = !edificio.Contains(testa); // chi è già fuori non è ancora "uscito": prima deve rientrare
             }
             var porta = Punto("porta");
             if (porta != null)
@@ -268,7 +275,7 @@ namespace QuestZero.Vr
             var dentro = muri.Contains(testa);
             if (_fuori && dentro)
             {
-                _fuori = false;
+                _fuori = _giaFuori = false;
                 if (_uscito) _g.SegnalaErrore("rientro-prima-cessato-allarme");
             }
             else if (!_fuori && !dentro)
@@ -280,7 +287,7 @@ namespace QuestZero.Vr
             }
             // Rientrato: fumo denso davanti agli occhi, si può solo tornare fuori.
             if (!_fuori && _uscito && !Guidata && VeloVista.Attuale != null) VeloVista.Attuale.Tieni(0.75f);
-            if (!_fuori || _uscito) return;
+            if (!_fuori || _giaFuori || _uscito) return;
             if (!_salvo && collega.Calmo)
             {
                 // Ti segue: gli si lascia il tempo di passare la porta.

@@ -192,13 +192,13 @@ namespace QuestZero.Vr
             for (var i = 0; i < 3; i++) fuoco.AggiungiFocolaio(centro + verso * (fuoco.Raggio + 0.4f + i * 0.6f));
         }
 
-        /// <summary>Restare 3 secondi a guardare il punto spento, da vicino, vale come controllo delle braci.</summary>
+        /// <summary>Restare 3 secondi a guardare il punto spento, anche da dove si è spruzzato, vale come controllo delle braci.</summary>
         void Verifica(FuocoVr fuoco)
         {
             if (!_spento || _verificato) return;
             var testa = Giocatore.Attuale.Testa;
             var verso = fuoco.transform.position - testa.position;
-            if (verso.magnitude > 5 || Vector3.Angle(testa.forward, verso) > 35)
+            if (Vector3.ProjectOnPlane(verso, Vector3.up).magnitude > 6 || Vector3.Angle(testa.forward, verso) > 35)
             {
                 _guardato = 0;
                 return;

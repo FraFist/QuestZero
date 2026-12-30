@@ -67,7 +67,12 @@ namespace QuestZero.Vr
             return new Vector3(t.x, Giocatore.Attuale.transform.position.y, t.z);
         }
 
-        /// <summary>L'uscita libera più vicina a piedi, con il percorso scritto in "strada"; null se non ce n'è.</summary>
+        RegiaMagazzino regia;
+
+        /// <summary>
+        /// L'uscita libera più vicina a piedi, con il percorso scritto in "strada"; null se non ce n'è. Se c'è una porta
+        /// tagliafuoco da chiudere la strada passa da lì.
+        /// </summary>
         public Transform Uscita(Vector3 da, Vector3[] strada, out int quanti)
         {
             var v = Incendio.Gestore.Motore?.Variante;
@@ -76,14 +81,18 @@ namespace QuestZero.Vr
             v?.Punti.TryGetValue("innesco", out innesco);
             var brucia = fuoco.Posto(innesco);
             var corta = float.MaxValue;
+            if (regia == null) regia = FindFirstObjectByType<RegiaMagazzino>();
             quanti = 0;
             Transform scelta = null;
             foreach (var u in uscite)
             {
                 if (u.name == invasa) continue;
-                var n = percorsi.Cerca(da, u.position, _angoli);
+                // Fino a due metri oltre la soglia: chi è già sulla porta deve andare avanti, non tornare al punto interno.
+                var n = percorsi.Cerca(da, u.position + u.forward * 2.5f, _angoli);
+                if (n < 2) n = percorsi.Cerca(da, u.position, _angoli);
                 if (n < 2) continue;
                 float metri = Mira.PercorsoNelFuoco(_angoli, n, brucia, 2) ? 1000 : 0; // attraverso le fiamme solo se non c'è altro
+                if (regia.DallaParteDelFuoco(u.position)) metri += 500;
                 for (var i = 1; i < n; i++) metri += Vector3.Distance(_angoli[i - 1], _angoli[i]);
                 if (metri >= corta) continue;
                 corta = metri;
