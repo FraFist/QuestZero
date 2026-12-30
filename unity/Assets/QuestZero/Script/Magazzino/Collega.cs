@@ -125,6 +125,7 @@ namespace QuestZero.Vr
                 if (_toccato >= 0.5f) Calma();
             }
             Posa(fermo);
+            Incendio.Gestore.Motore?.Compagno(Calmo);
         }
 
         bool Segui(float dt)

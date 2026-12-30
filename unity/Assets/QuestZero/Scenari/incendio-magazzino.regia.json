@@ -124,7 +124,8 @@
       "seSaltato": "collega-abbandonato",
       "sequenza": false,
       "istruzione": "Raggiungi il collega in difficoltà, toccagli una spalla e portalo in salvo con te.",
-      "conseguenza": "Il collega è uscito con te."
+      "conseguenza": "Il collega è uscito con te.",
+      "imposta": ["collega-con-me"]
     },
     "chiudere-porte": {
       "fase": "evacuazione",
@@ -188,13 +189,14 @@
             {"testo": "C'è stato un infortunio.", "falsa": true},
             {"testo": "È un disastro, fate presto!", "insiste": "Stiamo arrivando. Mi dica che cosa succede di preciso."}
           ]},
-        "persone-coinvolte": {"etichetta": "Chi è in difficoltà: un collega", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano che c'era una persona da aiutare.",
+        "persone-coinvolte": {"etichetta": "Chi è in difficoltà: un collega", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano se c'era qualcuno da cercare.",
           "domanda": "C'è qualcuno in pericolo?",
-          "conseguenzaSbagliata": "Hai detto che non c'era nessuno dentro, ma un collega era ancora nel magazzino.",
+          "conseguenzaSbagliata": "Hai detto che eri solo, ma c'era anche un collega.",
           "risposte": [
-            {"testo": "Sì, un collega è ancora dentro.", "se": ["!fatto:assistere-collega"]},
-            {"testo": "No, siamo usciti tutti.", "se": ["fatto:assistere-collega"]},
-            {"testo": "No, qui ci sono solo io.", "falsa": true, "escludi": ["fatto:assistere-collega"]},
+            {"testo": "Sì, un collega è ancora dentro.", "se": ["!collega-con-me"], "escludi": ["collega-con-me"]},
+            {"testo": "Un collega è con me, stiamo uscendo.", "se": ["collega-con-me"], "escludi": ["!collega-con-me", "fatto:raggiungere-uscita"]},
+            {"testo": "No, siamo usciti tutti.", "se": ["collega-con-me"], "escludi": ["!collega-con-me", "!fatto:raggiungere-uscita"]},
+            {"testo": "No, qui ci sono solo io.", "falsa": true},
             {"testo": "Non lo so.", "insiste": "C'era qualcuno al lavoro con lei? Se non l'ha visto uscire, per noi è ancora dentro."}
           ]},
         "reparto-coinvolto": {"etichetta": "In quale reparto brucia", "corretta": true, "punti": 2, "conseguenza": "I soccorsi non hanno perso tempo a cercare il punto.",
@@ -222,8 +224,8 @@
           "domanda": "Quanto è esteso l'incendio?",
           "conseguenzaSbagliata": "Hai descritto un fuoco diverso da quello vero: è arrivata una squadra non adatta.",
           "risposte": [
-            {"testo": "È piccolo, brucia un punto solo.", "se": ["!fuoco-esteso", "!fuoco-spento"]},
-            {"testo": "È grande, un estintore non basta.", "se": ["fuoco-esteso"]},
+            {"testo": "È ancora piccolo.", "se": ["!fuoco-spento"], "unoDi": ["!fuoco-esteso", "fuoco-medio"]},
+            {"testo": "È grande.", "unoDi": ["fuoco-esteso", "fuoco-medio"]},
             {"testo": "È spento, ma può ripartire.", "se": ["fuoco-spento"]},
             {"testo": "C'è tanto fumo.", "insiste": "E le fiamme? Mi dica quanto sono grandi."}
           ]},

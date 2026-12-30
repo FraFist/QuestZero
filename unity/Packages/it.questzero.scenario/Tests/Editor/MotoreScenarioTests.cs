@@ -141,7 +141,8 @@ namespace QuestZero.Scenario.Tests
             Assert.IsTrue(_motore.Completato("chiamare-soccorsi"));
             CollectionAssert.AreEqual(new[] { "chiamata-incompleta" }, _avvisi.Select(a => a.Codice).ToArray());
             Assert.AreEqual(5, _avvisi[0].Conseguenza.Split('\n').Length);
-            Assert.AreEqual(5, _registro.Eventi.Count(e => e.StartsWith("scelta informazioni-chiamata") && e.Contains("sbagliata")), string.Join("\n", _registro.Eventi));
+            Assert.AreEqual(1, _registro.Eventi.Count(e => e.StartsWith("scelta informazioni-chiamata")), "Al sito arriva solo il dato vero");
+            Assert.AreEqual(1, _registro.Eventi.Count(e => e.StartsWith("errore chiamata-incompleta informazioni-chiamata")), string.Join("\n", _registro.Eventi));
         }
 
         [Test]
@@ -149,10 +150,32 @@ namespace QuestZero.Scenario.Tests
         {
             Nuovo("ciabatta-imballaggi");
             Esegui("giro allarme");
-            string Stadio() => _scenario.Scelte.First(s => s.Id == "informazioni-chiamata").Opzioni.First(o => o.Id == "stadio-evento").Risposte.Single(_motore.Vera).Testo;
-            StringAssert.Contains("piccolo", Stadio());
-            Tempo(150);
-            StringAssert.Contains("grande", Stadio());
+            string Stadio() => Vere("stadio-evento");
+            Assert.AreEqual("È ancora piccolo.", Stadio());
+            while (_motore.Fuoco < 0.36) Tempo(1);
+            Assert.AreEqual("È ancora piccolo.|È grande.", Stadio());
+            while (_motore.Fuoco < 0.64) Tempo(1);
+            Assert.AreEqual("È ancora piccolo.|È grande.", Stadio());
+            while (_motore.Fuoco < 0.67) Tempo(1);
+            Assert.AreEqual("È grande.", Stadio());
+        }
+
+        string Vere(string dato) => string.Join("|", _motore.Risposte(
+            _scenario.Scelte.First(s => s.Id == "informazioni-chiamata").Opzioni.First(o => o.Id == dato)).Where(_motore.Vera).Select(r => r.Testo).OrderBy(x => x));
+
+        [Test]
+        public void ChiCeInPericoloDipendeDaDoveEIlCollega()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("giro allarme");
+            Assert.AreEqual("Sì, un collega è ancora dentro.", Vere("persone-coinvolte"));
+            _motore.Compagno(true);
+            Assert.AreEqual("Un collega è con me, stiamo uscendo.", Vere("persone-coinvolte"));
+            _motore.Compagno(false);
+            Assert.AreEqual("Sì, un collega è ancora dentro.", Vere("persone-coinvolte"));
+            Esegui("collega"); // ha già passato la porta tagliafuoco, ma si è ancora nel magazzino
+            _motore.Compagno(false);
+            Assert.AreEqual("Un collega è con me, stiamo uscendo.", Vere("persone-coinvolte"));
         }
 
         // --- Quando scoppia ---

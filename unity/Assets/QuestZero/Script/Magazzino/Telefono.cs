@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using QuestZero.Scenario;
 using TMPro;
 using UnityEngine;
@@ -174,6 +175,12 @@ namespace QuestZero.Vr
             else if (_saluta)
             {
                 if (tace > Saluto) Riaggancia(); // ha tutti i dati, chiude l'operatore
+            }
+            else if (!_risposte.SequenceEqual(Incendio.Gestore.Motore.Risposte(_chiede)))
+            {
+                // Mentre si legge è cambiato qualcosa, per esempio il collega adesso è qui: si vedono le frasi di adesso.
+                _risposte = Incendio.Gestore.Motore.Risposte(_chiede);
+                Mostra();
             }
             else if (tace > Silenzio) Parla(_detto.StartsWith("Mi sente? ") ? _detto : "Mi sente? " + _detto);
         }
