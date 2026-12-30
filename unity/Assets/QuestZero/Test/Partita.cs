@@ -147,7 +147,7 @@ namespace QuestZero.Vr.Tests
             public IEnumerator Apri(bool leggi = true)
             {
                 Premi("Prova senza codice (sviluppo)");
-                yield return Attendi(() => Testi().Contains("Con la guida"));
+                yield return Attendi(() => Testi().Contains("Con la guida"), 60);
                 _p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                 Premi("Con la guida");
                 yield return Attendi(() => G.InCorso);

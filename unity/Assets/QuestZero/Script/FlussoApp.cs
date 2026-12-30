@@ -183,7 +183,7 @@ namespace QuestZero.Vr
         async Awaitable<bool> CaricaScenario(string scenarioId)
         {
             if (_gestore != null && _gestore.Scenario.Id == scenarioId) return true;
-            ingresso.MostraAttesa("Connessione in corso…");
+            ingresso.MostraAttesa("Caricamento del magazzino…");
             if (_gestore != null)
             {
                 var vecchia = _gestore.gameObject.scene;
