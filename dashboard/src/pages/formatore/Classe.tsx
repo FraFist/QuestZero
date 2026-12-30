@@ -6,7 +6,7 @@
 // Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Il pennello sul
 // banner cambia colore e disegno (punto 4). Annunci e foto arrivano nei passi successivi: fino ad
 // allora i loro pulsanti non ci sono.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../../lib/supabase'
 import { tutteLeRighe } from '../../lib/righe'
@@ -48,6 +48,7 @@ import { Annunci, DataTile } from '../../components/formatore/Annunci'
 import { loadPosts } from '../../lib/annunciData'
 import { loadClassPeople, loadErrori } from '../../lib/studentData'
 import { persone, type Persona as PersonaClasse } from '../../lib/partecipanti'
+import { NuovoStudente } from '../../components/formatore/NuovoStudente'
 import { ProfiloPersona, RigaPersona } from '../../components/formatore/Persone'
 import type { Annuncio } from '../../lib/annunci'
 
@@ -596,6 +597,7 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
   const [aggiungi, setAggiungi] = useState<'studente' | 'formatore' | null>(null)
   const [scelto, setScelto] = useState('')
   const [colleghi, setColleghi] = useState<{ id: string; name: string }[] | null | undefined>(undefined)
+  const [nuovo, setNuovo] = useState(false)
   const [aperta, setAperta] = useState<PersonaClasse | null>(null)
   const [togli, setTogli] = useState<{ kind: 'studente' | 'formatore'; id: string; name: string } | null>(null)
   const [errore, setErrore] = useState<string | null>(null)
@@ -606,6 +608,7 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
   )
   const shown = dati.members.filter((m) => matchesWords(testoRicerca(m), cerca))
   const trainers = dati.trainers ?? []
+  const principale = trainers.find((t) => t.principale)?.name
 
   function apri(kind: 'studente' | 'formatore') {
     setErrore(null)
@@ -658,7 +661,7 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
     principale: false,
   })
 
-  const scegli = (label: string, empty: string, options: { id: string; label: string }[]) => (
+  const scegli = (label: string, empty: string, options: { id: string; label: string }[], altro?: ReactNode) => (
     <div className="f-aggiungi">
       <select className="f-campo" aria-label={label} value={scelto} onChange={(e) => setScelto(e.target.value)}>
         <option value="">{empty}</option>
@@ -671,7 +674,13 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
       <button className="f-btn" type="button" disabled={!scelto} onClick={() => void add()}>
         Aggiungi
       </button>
+      {altro}
     </div>
+  )
+  const nuovoStudente = (
+    <button className="f-btn f-due" type="button" onClick={() => setNuovo(true)}>
+      Crea un nuovo studente
+    </button>
   )
 
   return (
@@ -680,6 +689,9 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
         <p className="f-errp" role="alert">
           {errore}
         </p>
+      )}
+      {!canEdit && (
+        <p className="f-gr f-gn-pr">Solo {principale ? `${principale}, formatore principale,` : 'il formatore principale'} può aggiungere o togliere persone da questa classe.</p>
       )}
       <section className="f-gn-g" aria-labelledby="f-gn-fo">
         <div className="f-gn-h">
@@ -713,11 +725,14 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
             {trainers.map((p, i) => (
               <RigaPersona key={p.id ?? i} p={p} sotto={p.principale && trainers.length > 1 ? 'Formatore principale' : undefined} onOpen={() => setAperta(p)}>
                 {!p.principale && p.id && (canEdit || p.id === me) && (
-                  <Menu label={`Azioni per ${p.name}`}>
-                    <button type="button" className="f-rosso" onClick={() => setTogli({ kind: 'formatore', id: p.id!, name: p.name })}>
-                      {p.id === me ? 'Esci dalla classe' : 'Togli dalla classe'}
-                    </button>
-                  </Menu>
+                  <button
+                    className="f-gn-x"
+                    type="button"
+                    aria-label={p.id === me ? 'Esci dalla classe' : `Togli ${p.name} dalla classe`}
+                    onClick={() => setTogli({ kind: 'formatore', id: p.id!, name: p.name })}
+                  >
+                    {p.id === me ? 'Esci' : 'Togli'}
+                  </button>
                 )}
               </RigaPersona>
             ))}
@@ -747,18 +762,16 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
         {aggiungi === 'studente' &&
           attiva &&
           (dati.others.length === 0 ? (
-            <p className="f-gr f-gn-av">
-              Tutti i tuoi studenti sono già in questa classe. Per registrarne uno nuovo vai su{' '}
-              <Link className="f-link" to="/studenti">
-                Studenti
-              </Link>
-              .
-            </p>
+            <div className="f-aggiungi">
+              <p className="f-gr">{dati.members.length === 0 ? 'Non hai ancora studenti.' : 'Tutti i tuoi studenti sono già in questa classe.'}</p>
+              {nuovoStudente}
+            </div>
           ) : (
             scegli(
               'Studente da aggiungere',
               'Scegli uno studente',
               dati.others.map((s) => ({ id: s.id, label: nomeCompleto(s) ? `${nomeCompleto(s)}, ${s.code}` : s.code })),
+              nuovoStudente,
             )
           ))}
         {dati.members.length === 0 ? (
@@ -787,12 +800,17 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
                     <button type="button" onClick={() => navigate(`/studenti/${m.id}`)}>
                       Apri scheda
                     </button>
-                    {canEdit && (
-                      <button type="button" className="f-rosso" onClick={() => setTogli({ kind: 'studente', id: m.id, name: etichetta(m) })}>
-                        Togli dalla classe
-                      </button>
-                    )}
                   </Menu>
+                  {canEdit && (
+                    <button
+                      className="f-gn-x"
+                      type="button"
+                      aria-label={`Togli ${etichetta(m)} dalla classe`}
+                      onClick={() => setTogli({ kind: 'studente', id: m.id, name: etichetta(m) })}
+                    >
+                      Togli
+                    </button>
+                  )}
                 </RigaPersona>
               )
             })}
@@ -808,6 +826,21 @@ function Partecipanti({ dati, canEdit, attiva, me, reload }: { dati: Dati; canEd
           </Link>
         )}
       </ProfiloPersona>
+
+      <Finestra open={nuovo} onClose={() => setNuovo(false)} labelledBy="f-nst-tit" closeOnBackdrop={false}>
+        {nuovo && (
+          <NuovoStudente
+            classes={[cls]}
+            defaultClass={cls.id}
+            onCancel={() => setNuovo(false)}
+            onDone={(_code, message) => {
+              setNuovo(false)
+              avviso(message)
+              reload()
+            }}
+          />
+        )}
+      </Finestra>
 
       <Finestra open={togli !== null} onClose={() => setTogli(null)} labelledBy="f-tog-tit">
         {togli && (
