@@ -142,7 +142,7 @@ Se il visore fatica, togliere in quest'ordine: rilevatori di fumo (8 mila triang
 Controllo: `python docs/scenari/verifica_arredi.py unity/Assets/QuestZero/Scenari` (accanto a `punti.json` e `percorsi_varianti.py`). Se si sposta un oggetto, si aggiorna `blocco` e si rilancia.
 
 ## Passaggio finale sull'estetica (30/12)
-Posizioni in `docs/scenari/arredi_estetica.json`: 130 righe nello stesso formato di `arredi.json` (stesse regole, nomi diversi: la funzione che monta il primo elenco va bene anche per questo). Campi in più: `ordine` (importanza, 1-4), `sostituisce` (oggetto della scena da togliere), `tinta` (colore di base del materiale, in una copia per ogni auto). Collisore solo dove c'è `blocco`. In tutto circa 29 mila triangoli: 8 mila l'ordine 1, 8 mila l'ordine 2, 100 l'ordine 3, 12 mila l'ordine 4.
+Posizioni in `docs/scenari/arredi_estetica.json`: 124 righe nello stesso formato di `arredi.json` (stesse regole, nomi diversi: la funzione che monta il primo elenco va bene anche per questo). Campi in più: `ordine` (importanza, 1-4), `sostituisce` (oggetto della scena da togliere), `tinta` (colore di base del materiale, in una copia per ogni auto). Collisore solo dove c'è `blocco`. In tutto circa 29 mila triangoli: 8 mila l'ordine 1, 8 mila l'ordine 2, 100 l'ordine 3, 12 mila l'ordine 4.
 
 **Se manca tempo, montare in quest'ordine e fermarsi dove capita.**
 
@@ -161,10 +161,10 @@ Righe con `ordine` 1: `Sedia_Operativa` al posto delle tre sedie sottili; `Ogget
 
 ### 2. Muri e soffitti
 `Finestra_Nastro_Interna` dove la facciata ha già le finestre: il pezzo `Cielo` va reso un po' luminoso (emissione 0,6-1 con la stessa texture `_Colore`), così i muri alti non sembrano ciechi. Poi quadretti prese con tubi, passerelle dei cavi sotto il soppalco, manifesti, piante, e `Cartello_Corsia` con le lettere A-F in testa alle scaffalature: due righe per cartello, il pannello e la lettera.
-In `arredi.json` è cambiata una sola riga: `PU3` (cartello Area pausa) scende di 12 cm, altrimenti la finestra ne copre il bordo.
+In `arredi.json` sono cambiate cinque righe, da rimontare: `PU3` (cartello Area pausa) scende di 12 cm, e gli aerotermi `AE1`-`AE4` si spostano di 40-70 cm di lato, così i loro tubi non attraversano le finestre.
 
 ### 3. Segni a terra e d'uso
-`Decalcomanie`: fogli di 2 triangoli con un solo materiale, **Alpha Clipping 0,5**, ombre spente; nelle mipmap accendere «Preserve Coverage». `acceso` sceglie il segno. Frecce, STOP, 5 km/h, numeri delle scaffalature, tratteggio davanti ai quadri; poi rattoppi, impronte, strisciate, scrostature, colature.
+`Decalcomanie`: fogli di 2 triangoli con un solo materiale, **Alpha Clipping 0,5**, ombre spente; nelle mipmap accendere «Preserve Coverage». `acceso` sceglie il segno. Frecce, STOP, 5 km/h, tratteggio davanti ai quadri; poi rattoppi, impronte, strisciate, scrostature, colature. I numeri `Baia_1`-`Baia_6` restano nel foglio ma non si montano: le scaffalature si riconoscono dalle lettere A-F dei cartelli.
 
 ### 4. Esterno
 Due insegne, tre auto (una sola mesh, colori diversi), panchina, bancali contro la facciata, siepe dietro la recinzione. Percorsi verdi, punto di raccolta, corsia dei soccorsi e piazzola di manovra restano liberi. `Siepe_Modulo` usa una texture che si ripete: Wrap Mode Repeat.
