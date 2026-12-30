@@ -80,11 +80,14 @@ def pianta(a, nodo, x, y, m, R):
     fo = [Mat("foglia%d" % k, c, 0, .45, var=.18, scala_var=9, sporco=.1) for k, c in enumerate(("#2f5a2c", "#456f33"))]
     for i in range(15):
         g = i * 2.4 + R.uniform(-.2, .2); l = R.uniform(.55, 1.0); ap = R.uniform(.25, .75); lar = R.uniform(.05, .075)
-        bm = bmesh.new(); vs = []
-        for t, k in ((0, .15), (.35, .8), (.7, 1), (1, 0)):
+        bm = bmesh.new(); an = []   # foglia chiusa: due bordi e una costola 1 cm piu' sotto
+        for t, k in ((0, .15), (.35, .8), (.7, 1)):
             r = .04 + ap * l * t * t * .9; z = .28 + l * (t - .30 * ap * t * t)
-            for s in ((-1, 1) if k else (0,)): vs.append(bm.verts.new((x + r * math.cos(g) - s * lar * k * math.sin(g), min(y + r * math.sin(g) + s * lar * k * math.cos(g), -.02), z)))
-        for f in ((0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 6)): bm.faces.new([vs[q] for q in f]); bm.faces.new([bm.verts.new(vs[q].co - Vector((0, 0, .0015))) for q in f[::-1]])
+            an.append([bm.verts.new((x + r * math.cos(g) - q * lar * k * math.sin(g), min(y + r * math.sin(g) + q * lar * k * math.cos(g), -.02), z - b)) for q, b in ((-1, 0), (1, 0), (0, .012))])
+        r = .04 + ap * l * .9; pu = bm.verts.new((x + r * math.cos(g), min(y + r * math.sin(g), -.02), .28 + l * (1 - .30 * ap))); bm.faces.new(an[0][::-1])
+        for u, v in zip(an, an[1:]): [bm.faces.new((u[q], u[(q + 1) % 3], v[(q + 1) % 3], v[q])) for q in range(3)]
+        for q in range(3): bm.faces.new((an[2][q], an[2][(q + 1) % 3], pu))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         a.add(nodo, qz._obj(bm), fo[i % 2], .9)
 
 
@@ -175,13 +178,13 @@ def rollo():
     for x in (-.33, .33):
         for y in (-.28, .28): a.add("Roll", cil(.055, .032, (x - .016, y, .057), "x", 20), m["nero"], .7); cassa(a, "Roll", (.05, .06, .07), (x, y, .135), z, .5)
     for s in (-1, 1):
-        x = s * .385; f([(x, -.34, .20), (x, -.34, 1.74), (x, .34, 1.74), (x, .34, .20)], .013)
+        x = s * .385; [f([(x, y, .20), (x, y, 1.752)], .013) for y in (-.34, .34)]; f([(x, -.34, 1.74), (x, .34, 1.74)], .012)
         for y in (-.17, 0, .17): f([(x, y, .20), (x, y, 1.74)], .006)
         for h in (.60, 1.0, 1.40): f([(x, -.34, h), (x, .34, h)], .006)
     for h in (.60, 1.0, 1.40, 1.72): f([(-.385, .34, h), (.385, .34, h)], .007)
     for x in (-.19, 0, .19): f([(x, .34, .20), (x, .34, 1.72)], .006)
     et = Mat("etichetta", "#e4e3dc", 0, .5, sporco=.1)
-    for i, (x, y, h, w, d, k) in enumerate(((-.18, 0, .203, .36, .56, .34), (.19, .02, .203, .34, .52, .40), (-.10, .01, .545, .50, .50, .30), (.24, .06, .605, .22, .40, .22), (-.02, .02, .848, .60, .46, .28))):
+    for i, (x, y, h, w, d, k) in enumerate(((-.18, 0, .203, .36, .56, .34), (.19, .02, .203, .34, .52, .40), (-.17, .01, .544, .37, .52, .303), (.19, .0, .604, .33, .50, .243), (-.02, .02, .848, .60, .46, .28))):
         cassa(a, "Roll", (w, d, k), (x, y, h + k / 2), mat_cartone(i % 4), .9); cassa(a, "Roll", (w + .001, .05, k + .001), (x, y, h + k / 2), Mat("nastro", "#8d6a35", 0, .25), .6); cassa(a, "Roll", (.10, .001, .07), (x + w * .2, y - d / 2 - .0006, h + k * .6), et, 1.2)
     a.tutto(ao_dist=.15, viste=[dict(az=-28, el=16)])
 
@@ -190,7 +193,7 @@ def paracolonna():
     """Protezione gialla e nera attorno ai pilastri da 40 cm: 46 cm di lato, alta 1,20. Origine a terra al centro del pilastro."""
     a, m = nuovo("Paracolonna"); a.nodo("Protezione"); L = .46
     for k in range(4):
-        q = lastra([(-L / 2, 0), (L / 2, 0), (L / 2, 1.2), (-L / 2, 1.2)], .029, (0, -L / 2 + .029, 0)); q.data.transform(Ro(k * math.pi / 2, 4, "Z")); a.add("Protezione", q, Mat("fianco", "#c9960f", 0, .5, sporco=.4), .4)
+        w = L / 2 - .0292 * (k % 2); q = lastra([(-w, 0), (w, 0), (w, 1.2), (-w, 1.2)], .029, (0, -L / 2 + .029, 0)); q.data.transform(Ro(k * math.pi / 2, 4, "Z")); a.add("Protezione", q, Mat("fianco", "#c9960f", 0, .5, sporco=.4), .4)
         et = Mat("strisce%d" % k, "#ffffff", 0, .5, usura=(.3, "#6d6a60", .3, .6), sporco=.45); q = box((1.2, .0012, L), (0, 0, 0)); etichetta_uv(q, et, "strisce", 1.2, .10 * L / .10 / 1.0)
         q.data.transform(Ro(k * math.pi / 2, 4, "Z") @ T((0, -L / 2 - .0008, .60)) @ Ro(math.pi / 2, 4, "Y")); a.add("Protezione", q, et, .9)
     a.tutto(ao_dist=.1, viste=[dict(az=-28, el=16)])
