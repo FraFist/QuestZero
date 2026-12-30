@@ -91,6 +91,19 @@ namespace QuestZero.Vr.Tests
             HaSbagliato("liquido-proiettato");
         }
 
+        /// <summary>Anche accanto all'uscita est, da un posto libero, polvere e schiuma spengono; la CO2 lo abbassa soltanto.</summary>
+        [UnityTest]
+        public IEnumerator RF2_GliEstintoriSulCartone([Values("uscita-est", "uscita-est-corsia")] string variante, [Values("Polvere", "Schiuma", "CO2")] string tipo)
+        {
+            var p = new Partita(this, variante);
+            yield return Comincia(p);
+            var prima = Gestore.Motore.Fuoco;
+            yield return p.Spegni(tipo, tipo != "CO2", tipo == "CO2" ? "PE9" : null); // al PE8, accanto alla carta, la CO2 non c'è
+            UnityEngine.Debug.Log($"CARTONE {variante} {tipo}: fuoco {prima:0.00} -> {Gestore.Motore.Fuoco:0.00}, acceso {Gestore.FuocoAcceso}");
+            if (tipo == "CO2") Assert.Less(Gestore.Motore.Fuoco, prima, "Il getto arriva sul fuoco");
+            else Assert.IsFalse(Gestore.FuocoAcceso);
+        }
+
         [UnityTest]
         public IEnumerator RF2_LAcquaSulQuadroInTensioneFaLArco()
         {
