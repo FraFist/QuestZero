@@ -1,0 +1,12 @@
+{
+  "name": "QuestZero.Vr.Tests",
+  "rootNamespace": "QuestZero.Vr.Tests",
+  "references": [
+    "QuestZero.Vr", "QuestZero.Scenario", "QuestZero.Tracciamento", "QuestZero.Tracciamento.Unity", "Unity.XR.Interaction.Toolkit", "Unity.XR.CoreUtils",
+    "Unity.TextMeshPro", "Unity.InputSystem", "Unity.XR.OpenXR", "UnityEngine.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

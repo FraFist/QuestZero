@@ -1,0 +1,9 @@
+{
+  "name": "QuestZero.Vr",
+  "rootNamespace": "QuestZero.Vr",
+  "references": [
+    "QuestZero.Scenario", "QuestZero.Tracciamento", "QuestZero.Tracciamento.Unity",
+    "Unity.XR.Interaction.Toolkit", "Unity.XR.CoreUtils", "Unity.InputSystem", "Unity.TextMeshPro", "UnityEngine.UI"
+  ],
+  "autoReferenced": true
+}

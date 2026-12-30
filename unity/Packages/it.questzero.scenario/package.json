@@ -1,0 +1,11 @@
+{
+  "name": "it.questzero.scenario",
+  "version": "0.1.0",
+  "displayName": "QuestZero - Scenario",
+  "description": "Motore degli scenari: obiettivi, scelte, errori, punti, livello ed esito, letti da file JSON.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1",
+    "it.questzero.tracciamento": "0.1.0"
+  }
+}

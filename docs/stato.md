@@ -1,10 +1,10 @@
 # Stato del progetto
 
-Aggiornato al **16/12/2026**. Serve a chi riprende il lavoro (anche in una nuova chat): cosa c'è, cosa manca, cosa è stato deciso.
+Aggiornato al **30/12/2026**. Serve a chi riprende il lavoro (anche in una nuova chat): cosa c'è, cosa manca, cosa è stato deciso.
 Documenti di riferimento: [`requisiti.md`](requisiti.md), [`eventi-xapi.md`](eventi-xapi.md) (contratto, bozza 0.8), [`guida-unity.md`](guida-unity.md). Comandi e regole di lavoro: [`../CLAUDE.md`](../CLAUDE.md).
 
 ## In una riga
-Il **backend** (Supabase) è completo e testato; la **dashboard** ha tutte le pagine di formatore, studente e amministratore e gira in locale; dal 16/12 c'è anche la **formazione ibrida** (area di studio dello studente, debriefing, riepilogo per l'azienda con CSV e PDF, xAPI leggibile dai gestionali) e le **classi** del formatore; il **client Unity** è da scrivere (intanto c'è il visore finto). Online il backend c'è (migrazioni 1–10; la 11, la 12 e la nuova funzione `events` vanno pubblicate, passaggio manuale 1) ma va riempito con i dati iniziali (passaggi manuali più sotto); la dashboard non è ancora pubblicata.
+Il **backend** (Supabase) e la **dashboard** sono completi, testati e online, con la formazione ibrida, le classi, i cinque incendi e la modalità guidata; la **simulazione** Unity è finita nella versione per PC Windows (rilascio v1.0), da provare sul visore. La dashboard va su `dashboard.questzero.it` (passaggi manuali 9 e 10).
 
 ## Fatto
 
@@ -107,8 +107,8 @@ Strumenti in `backend/scripts/`: `npm run demo:utenti` (formatori e amministrato
 13. **Facoltativo, xAPI verso il gestionale di un'azienda**: `npx supabase secrets set XAPI_ACTOR_HOMEPAGE=<indirizzo del gestionale>` se i codici partecipante sono gli username di quel gestionale.
 
 ### Da sviluppare
-- **Dashboard**, ancora da fare: pubblicazione su `dashboard.questzero.it` (passaggio manuale 10); ritocchi grafici e di organizzazione dopo la prima simulazione vera. L'amministratore crea formatori e studenti dalla dashboard (pagine Formatori e Studenti, RF-35).
-- **Client Unity** (`unity/`): seguire `guida-unity.md` e il contratto.
+- **Dashboard**: collegare `dashboard.questzero.it` (passaggio manuale 10) e la posta degli inviti (9). L'amministratore crea formatori e studenti dalla dashboard (pagine Formatori e Studenti, RF-35).
+- **Simulazione** (`unity/`, Unity 6000.3.31f1): i cinque incendi, con e senza guida, sono giocabili su PC. Mancano la prova su Quest (leggibilità, comfort, 72 fps, RNF-2), con la scena da alleggerire, e la revisione dei contenuti da parte di un esperto (D2).
 - **Non implementato** (non richiesto finora): aggiungere l'email in un secondo momento a uno studente registrato con il solo codice.
 
 ## Decisioni prese
