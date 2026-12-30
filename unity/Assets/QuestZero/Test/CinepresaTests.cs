@@ -944,7 +944,7 @@ namespace QuestZero.Vr.Tests
             var scia = GetComponent<ParticleSystemRenderer>().velocityScale;
             var n = ps.GetParticles(_p);
             for (var i = 0; i < n; i++)
-                if (_visti.Add(_p[i].randomSeed)) _p[i].position += _p[i].velocity * scia;
+                if (_visti.Add(_p[i].randomSeed)) _p[i].position += _p[i].velocity * scia * 0.35f;
             ps.SetParticles(_p, n);
         }
     }
