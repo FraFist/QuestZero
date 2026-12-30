@@ -280,6 +280,12 @@ namespace QuestZero.Vr.Tests
                             continue;
                         }
                         Assert.Less(Time.time - dal, 150, "Fermo troppo a lungo: " + Dove());
+                        if (c.Id == "liquido-proiettato") // «fai qualche passo indietro»
+                        {
+                            _pc.Guarda(_q.Fuoco);
+                            yield return Tasto(Key.S, 1.2f);
+                            continue;
+                        }
                         var o = guida.Oggetto;
                         var fuoco = c.Evidenzia is "base-fuoco" or "punto-spento";
                         var piano = o == null ? 99 : Vector3.ProjectOnPlane(o.position - Testa, Vector3.up).magnitude;
@@ -341,6 +347,8 @@ namespace QuestZero.Vr.Tests
                             senza = 0;
                             meta = porta.position + porta.forward * 2;
                         }
+                        // Vicino al fuoco le frecce finiscono e a terra c'è il cerchio di dove fermarsi.
+                        else if (fuoco && guida.Sosta != Vector3.zero && Vector3.ProjectOnPlane(guida.Sosta - Testa, Vector3.up).magnitude is > 0.4f and < 4.5f) meta = guida.Sosta;
                         else if (o != null && piano < 4.5f) meta = pezzo != null ? pezzo.Centro : o.position;
                         else
                         {
