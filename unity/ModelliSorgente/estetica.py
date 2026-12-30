@@ -39,7 +39,8 @@ def sedia():
     r2 = bmesh.ops.duplicate(g, geom=list(g.faces) + list(g.edges) + list(g.verts)); [v.co.__setitem__(1, .010) for v in r2["geom"] if isinstance(v, bmesh.types.BMVert)]; bmesh.ops.reverse_faces(g, faces=[f for f in r2["geom"] if isinstance(f, bmesh.types.BMFace)]); o = qz._obj(g); [v.co.__setitem__(1, v.co.y - .019) for v in o.data.vertices]; a.add("Seduta", curvo(o), rete, 1)
     a.add("Seduta", curvo(lastra(rett(.30, .15, .05, 5, c=(0, .43)), .050, (0, .005, 0), r=.018, seg=1), .035), tes, .9); qz.LEGGERO = True
     for s in (-1, 1): a.add("Seduta", posa(box((.022, .016, .12), (s * .07, .0, .325)), I), pla, .5)
-    a.add("Seduta", spazza(rett(.075, .020), [(0, .08, .435), (0, .24, .435), (0, .305, .475), (0, .330, .62), (0, .325, .80)], su=(1, 0, 0)), pla, .8)
+    a.add("Seduta", spazza(rett(.075, .020), [(0, .08, .435), (0, .195, .435), (0, .235, .475), (0, .218, .595), (0, .243, .76), (0, .262, .875)], su=(1, 0, 0)), pla, .8)   # segue lo schienale e lo tocca
+    a.add("Seduta", spazza(rett(.050, .020), [(-.205, .204, .86), (-.11, .245, .86), (0, .259, .86), (.11, .245, .86), (.205, .204, .86)], su=(0, 0, 1)), pla, .8)
     for s in (-1, 1): a.add("Seduta", spazza(rett(.050, .018), [(s * .12, .03, .440), (s * .29, .03, .445), (s * .305, .03, .52), (s * .300, .03, .655)], su=(0, 1, 0)), pla, .7); cassa(a, "Seduta", (.085, .27, .030), (s * .300, .0, .668), pla, .9, .010)
     a.add("Seduta", tubo([(.10, -.06, .440), (.29, -.08, .432)], .006, 8, liscio=False), m["acc"], .5); a.tutto(ao_dist=.12, viste=[dict(az=-32, el=16), dict(az=150, el=16)])
 

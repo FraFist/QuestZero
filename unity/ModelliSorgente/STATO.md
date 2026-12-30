@@ -34,6 +34,6 @@ Modelli e texture fatti da noi con gli script. Carattere Inter: SIL OFL.
 - Grafiche e simboli dei cartelli disegnati da noi.
 
 ## 30/12, quinta consegna: estetica
-- 13 modelli nuovi (`estetica.py`), 5 superfici e un foglio di decalcomanie (`superfici_uffici.py`), 130 posizioni in `docs/scenari/arredi_estetica.json`.
+- 13 modelli nuovi (`estetica.py`), 5 superfici e un foglio di decalcomanie (`superfici_uffici.py`), 124 posizioni in `docs/scenari/arredi_estetica.json`.
 - Verificati: 51 varianti superabili in pianta con tutti e due gli elenchi, spazio davanti a uscite e presidi, percorsi esterni, contatti con la scena (f3b4630) e con il primo elenco, facce dei modelli, immagini d'insieme. Non provato in Unity.
 - Tutto disegnato da noi; targhe e insegna sono inventate.
