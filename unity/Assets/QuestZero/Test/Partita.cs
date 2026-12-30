@@ -73,16 +73,17 @@ namespace QuestZero.Vr.Tests
             }
 
             /// <summary>La mano è più bassa e di lato rispetto agli occhi: un pilastro può coprire il fuoco solo a lei.</summary>
-            static bool GettoLibero(Vector3 occhi, Vector3 fuoco)
+            internal static bool GettoLibero(Vector3 occhi, Vector3 fuoco)
             {
                 var giro = Quaternion.LookRotation(fuoco + Vector3.up * 0.1f - occhi);
                 var mano = occhi + giro * DallaTesta;
                 var verso = fuoco + Vector3.up * 0.12f - mano;
                 // L'ultimo metro è occupato da ciò che brucia.
-                return !Physics.SphereCast(mano, 0.15f, verso, out _, verso.magnitude - 1.1f, ~0, QueryTriggerInteraction.Ignore);
+                return !Physics.CheckSphere(mano, 0.15f, ~0, QueryTriggerInteraction.Ignore) && // la mano non sta dentro un muro
+                       !Physics.SphereCast(mano, 0.15f, verso, out _, verso.magnitude - 1.1f, ~0, QueryTriggerInteraction.Ignore);
             }
 
-            static readonly Vector3 DallaTesta = new Vector3(0.27f, -0.2f, 0.62f);
+            internal static readonly Vector3 DallaTesta = new Vector3(0.27f, -0.2f, 0.62f);
 
             /// <summary>Un posto da cui si può ancora uscire senza passare dal fuoco, lontano dall'uscita piena di fumo.</summary>
             bool Sicuro(Vector3 piedi)

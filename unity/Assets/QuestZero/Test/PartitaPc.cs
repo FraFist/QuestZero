@@ -256,7 +256,8 @@ namespace QuestZero.Vr.Tests
                     float dal = Time.time, senza = 0;
                     var fermoDa = Time.time;
                     var dovEra = Testa;
-                    string Dove() => $"cartello «{ultimo}» in {Testa}, oggetto {(guida.Oggetto != null ? guida.Oggetto.name + " " + guida.Oggetto.position : "nessuno")}, collega {_q.Collega.transform.position} calmo {_q.Collega.Calmo}, visti: {string.Join(", ", visti)}";
+                    string Dove() => $"cartello «{ultimo}» in {Testa}, oggetto {(guida.Oggetto != null ? guida.Oggetto.name + " " + guida.Oggetto.position : "nessuno")}, collega {_q.Collega.transform.position} calmo {_q.Collega.Calmo}, getto {Getto()}, visti: {string.Join(", ", visti)}";
+                    string Getto() => Erogatore.Attivo == null ? "chiuso" : $"{Erogatore.Attivo.Bersaglio} a {Erogatore.Attivo.Distanza:0.0} m, arriva in {Erogatore.Attivo.PuntoColpito}, sosta {guida.Sosta}, troppo esteso {Incendio.Logica?.Generalizzato}";
                     while (_q.G.InCorso)
                     {
                         Assert.Less(Time.realtimeSinceStartup, limite, "Tempo finito: " + Dove());

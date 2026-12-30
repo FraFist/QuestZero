@@ -125,7 +125,7 @@ namespace QuestZero.Vr
                 PuntoColpito = urto.point;
                 metri = urto.distance;
                 Persona(urto.collider);
-                if (Bersaglio != null && DavantiAlFuoco(urto.point, da, fuoco)) Bersaglio = null;
+                if (Bersaglio != null && DavantiAlFuoco(urto, da, fuoco)) Bersaglio = null;
                 if (metri > 0.3f && !inutile) getto.Deposita(urto.point, urto.normal, dt);
             }
             else Persona(null);
@@ -147,10 +147,13 @@ namespace QuestZero.Vr
         }
 
         /// <summary>Vero se il getto si è fermato contro qualcosa prima di arrivare al fuoco.</summary>
-        static bool DavantiAlFuoco(Vector3 urto, Vector3 da, FuocoVr fuoco)
+        internal static bool DavantiAlFuoco(RaycastHit colpo, Vector3 da, FuocoVr fuoco)
         {
+            var urto = colpo.point;
             var c = fuoco.transform.position;
-            var margine = fuoco.Raggio + 0.6f; // gli oggetti che bruciano sporgono dalla base
+            // Ciò che brucia non fa da riparo al suo fuoco: il banco e il cartone restano larghi mentre le fiamme si abbassano.
+            var oggetto = colpo.collider.GetComponentInParent<OggettoBruciabile>();
+            var margine = fuoco.Raggio + (oggetto != null && oggetto.Innesco ? 1.1f : 0.9f);
             var urtoLontano = new Vector2(urto.x - c.x, urto.z - c.z).magnitude;
             var fatto = new Vector2(urto.x - da.x, urto.z - da.z).magnitude;
             var tutto = new Vector2(c.x - da.x, c.z - da.z).magnitude;
