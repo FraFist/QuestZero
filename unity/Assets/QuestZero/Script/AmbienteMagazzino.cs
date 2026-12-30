@@ -230,8 +230,10 @@ namespace QuestZero.Vr
                 var n = Mathf.MoveTowards(o.Progresso, o.Aperto ? 1 : 0, Time.deltaTime / Mathf.Max(0.08f, o.secondi));
                 if (Mathf.Approximately(n, o.Progresso)) continue;
                 var prima = o.Progresso;
+                var addosso = Urto(o);
                 Applica(o, n);
-                if (!Urta(o)) continue;
+                // Chi sta appoggiato alla porta la spinge: si ferma solo l'anta che gli viene contro.
+                if (Urto(o) <= addosso + 0.0005f) continue;
                 Applica(o, prima);
                 // La serranda che scende su qualcuno risale; le ante si fermano e basta.
                 if (!o.Aperto && o.movimenti.Any(m => m.lamella != null)) o.Aperto = true;
@@ -253,10 +255,12 @@ namespace QuestZero.Vr
             if (o.schermo != null) o.schermo.sharedMaterial = o.Aperto ? o.acceso : o.spento;
         }
 
-        bool Urta(Oggetto o)
+        /// <summary>Di quanti metri il pezzo che si muove entra nello spazio di chi gioca; 0 se non lo tocca.</summary>
+        float Urto(Oggetto o)
         {
             var altezza = Mathf.Max(0.8f, _origine.CameraInOriginSpaceHeight);
             var centro = Piedi + Vector3.up * (altezza / 2);
+            var urto = 0f;
             foreach (var m in o.movimenti)
             {
                 var c = m.ingombro;
@@ -264,10 +268,10 @@ namespace QuestZero.Vr
                 var scala = c.transform.lossyScale;
                 var meta = Vector3.Scale(c.size, scala) / 2;
                 var p = c.transform.InverseTransformPoint(centro) - c.center;
-                if (Mathf.Abs(p.x) * scala.x < meta.x + 0.32f && Mathf.Abs(p.z) * scala.z < meta.z + 0.32f &&
-                    Mathf.Abs(centro.y - c.transform.TransformPoint(c.center).y) < altezza / 2 + meta.y) return true;
+                if (Mathf.Abs(centro.y - c.transform.TransformPoint(c.center).y) >= altezza / 2 + meta.y) continue;
+                urto = Mathf.Max(urto, Mathf.Min(meta.x + 0.32f - Mathf.Abs(p.x) * scala.x, meta.z + 0.32f - Mathf.Abs(p.z) * scala.z));
             }
-            return false;
+            return urto;
         }
 
         // --- Montacarichi ---

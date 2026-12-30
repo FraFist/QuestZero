@@ -251,6 +251,8 @@ namespace QuestZero.Vr.Tests
                     var visti = new System.Collections.Generic.List<string>();
                     var angoli = new Vector3[64];
                     var ultimo = "";
+                    var diario = 0f;
+                    var urti = 0;
                     float dal = Time.time, senza = 0;
                     var fermoDa = Time.time;
                     var dovEra = Testa;
@@ -258,6 +260,11 @@ namespace QuestZero.Vr.Tests
                     while (_q.G.InCorso)
                     {
                         Assert.Less(Time.realtimeSinceStartup, limite, "Tempo finito: " + Dove());
+                        if (Time.realtimeSinceStartup > diario)
+                        {
+                            diario = Time.realtimeSinceStartup + 6;
+                            Debug.Log($"NOVIZIO {_q._variante} grado {_q.G.Guida.Grado} frecce {frecce.Count(t => t.gameObject.activeInHierarchy)} fermo {Time.time - fermoDa:0} {Dove()} DAVANTI " + Davanti());
+                        }
                         // Le schede si chiudono da sole; il novizio chiede aiuto finché non vede le frecce, mai «Fallo per me».
                         if (_q.G.Guida.Pulsante != null && _q.G.Guida.Grado != QuestZero.Scenario.GradoAiuto.Strada) _q.G.Guida.ChiediAiuto();
                         var c = _q.G.Cartello;
@@ -303,6 +310,12 @@ namespace QuestZero.Vr.Tests
                             for (var i = 1; i < n; i++)
                                 if (Vector3.Distance(angoli[i], piedi) > 0.35f) { meta = angoli[i]; break; }
                         }
+                        else if (c.Evidenzia == "uscita" && Porta(piedi) is Transform porta)
+                        {
+                            // Le frecce finiscono a un metro dalla porta: si attraversa la soglia.
+                            senza = 0;
+                            meta = porta.position + porta.forward * 2;
+                        }
                         else if (o != null && piano < 4.5f) meta = pezzo != null ? pezzo.Centro : o.position;
                         else
                         {
@@ -325,7 +338,7 @@ namespace QuestZero.Vr.Tests
                             InputSystem.QueueStateEvent(_tasti, new KeyboardState());
                             yield return Clic();
                             yield return new WaitForSeconds(1.2f);
-                            yield return Tasto(Time.frameCount % 2 == 0 ? Key.A : Key.D, 0.35f);
+                            yield return Tasto(urti / 2 % 2 == 0 ? Key.A : Key.D, 0.35f + 0.3f * (urti++ % 4)); // anche attorno a uno scatolone lasciato in mezzo
                             fermoDa = Time.time;
                         }
                         yield return null;
@@ -334,6 +347,67 @@ namespace QuestZero.Vr.Tests
                     Assert.IsTrue(Fatto("raggiungere-uscita") && Fatto("informare-vigili-del-fuoco"), "Non è arrivato in fondo: " + Dove());
                     Debug.Log("Novizio " + _q._variante + ": " + string.Join(", ", visti));
                 }
+
+                /// <summary>Da ogni uscita di sicurezza si esce a piedi: clic sulla porta, anche standole addosso, e avanti.</summary>
+                public IEnumerator EsceDaTutte()
+                {
+                    yield return _q.Apri();
+                    var fermi = new System.Collections.Generic.List<string>(); // U5 all'inizio è ostruita dai rifiuti del giro
+                    foreach (var u in GameObject.Find("Uscite dello scenario").transform.Cast<Transform>().ToArray())
+                        foreach (var metri in new[] { 1.5f, 0.05f })
+                        {
+                            Vai(u.position.x - u.forward.x * metri, u.position.z - u.forward.z * metri, u.forward);
+                            yield return new WaitForSeconds(0.5f);
+                            // Come chi non sa: cammina contro la porta, poi clic, poi avanti.
+                            if (metri < 1) yield return Tasto(Key.W, 0.8f);
+                            var a = Testa;
+                            var mira = new Ray(a, Giocatore.Attuale.Testa.forward);
+                            var davanti = string.Join(", ", Physics.SphereCastAll(mira, 0.09f, 2.8f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => h.distance).Take(6).Select(h => $"{h.collider.transform.parent?.name}/{h.collider.name} {h.distance:0.00}{(h.collider.isTrigger ? " t" : "")}"));
+                            yield return Clic();
+                            yield return new WaitForSeconds(1.6f);
+                            yield return Tasto(Key.W, 2);
+                            var fuori = Vector3.Dot(Testa - u.position, u.forward);
+                            Foto($"uscita-{u.name}-{(metri < 1 ? "addosso" : "lontano")}");
+                            Debug.Log($"USCITA {u.name} da {metri}: arrivato a {fuori:0.00} m oltre, in {Testa}; davanti: {davanti}");
+                            if (fuori < 0.8f && u.name != "U5") fermi.Add($"{u.name} da {metri}: {fuori:0.00}, davanti {davanti}");
+                        }
+                    Assert.IsEmpty(fermi, string.Join("\n", fermi));
+                }
+
+                /// <summary>Con la guida: il primo clic avvisa e basta, dopo tre secondi la porta si apre e si esce.</summary>
+                public IEnumerator EsceDa(string sigla, bool addosso)
+                {
+                    yield return _q.Apri();
+                    yield return _q.Giro();
+                    yield return Attendi(() => _q.G.FuocoAcceso && !_q.G.InPausa && Giocatore.Attuale.PuoMuoversi, 60);
+                    var u = GameObject.Find("Uscite dello scenario").transform.Find(sigla);
+                    var metri = addosso ? 0.05f : 1.5f;
+                    Vai(u.position.x - u.forward.x * metri, u.position.z - u.forward.z * metri, u.forward);
+                    yield return new WaitForSeconds(1.5f);
+                    if (addosso) yield return Tasto(Key.W, 0.8f);
+                    yield return Clic();
+                    yield return new WaitForSeconds(0.5f);
+                    Assert.IsNotNull(_q.G.Cartello, "La porta avvisa: " + Davanti());
+                    yield return new WaitForSeconds(3.2f);
+                    yield return Clic();
+                    yield return new WaitForSeconds(1.6f);
+                    var porta = Davanti();
+                    yield return Tasto(Key.W, 2);
+                    Assert.IsTrue(Vector3.Dot(Testa - u.position, u.forward) > 0.8f || _q.G.Motore.Completato("raggiungere-uscita"), $"Non si esce: {Testa} {porta}");
+                }
+
+                static string Davanti()
+                {
+                    var ambiente = Object.FindFirstObjectByType<AmbienteMagazzino>();
+                    var porta = ambiente.oggetti.Where(o => o.movimenti.Length > 0 && o.movimenti[0].parte != null).OrderBy(o => Vector3.Distance(o.movimenti[0].parte.position, Testa)).First();
+                    var t = Giocatore.Attuale.Testa;
+                    var colpi = Physics.SphereCastAll(t.position, 0.09f, t.forward, 1.5f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => h.distance);
+                    return $"{porta.nome} aperta {porta.Aperto} {porta.Progresso:0.0} a {Vector3.Distance(porta.movimenti[0].parte.position, Testa):0.0}; verso {t.forward}: " +
+                        string.Join(", ", colpi.Select(h => $"{h.collider.transform.parent?.name}/{h.collider.name} {h.distance:0.00}{(h.collider.isTrigger ? " t" : "")}"));
+                }
+
+                static Transform Porta(Vector3 piedi) => GameObject.Find("Uscite dello scenario").transform.Cast<Transform>()
+                    .OrderBy(u => Vector3.Distance(u.position, piedi)).FirstOrDefault(u => Vector3.Distance(u.position, piedi) < 2.2f);
 
                 IEnumerator Gesto(QuestZero.Scenario.Cartello c, Transform o, PezzoMobile pezzo, PuntoRaccolta raccolta, GuidaScena guida)
                 {
@@ -603,7 +677,8 @@ namespace QuestZero.Vr.Tests
                     yield return Tasto(Key.W, 7);
                     Foto("pc-13-soppalco");
                     Assert.Greater(Giocatore.Attuale.transform.position.y, 3.9f, $"Le scale si salgono: fermo a {Giocatore.Attuale.transform.position}");
-                    Assert.Less(chiuse * passo * passo, 12, "Metri quadri in cui non si entra: vedi Build/rapporti/piante.txt");
+                    Assert.Less(chiuse * passo * passo, 15, // vani chiusi della pianta, più gli angoli dietro ai mobili
+                         "Metri quadri in cui non si entra: vedi Build/rapporti/piante.txt");
                 }
 
                 IEnumerator Estintore()
@@ -755,6 +830,18 @@ namespace QuestZero.Vr.Tests
         public IEnumerator RF2_SiPassaDagliIngressi([Values("banco-1", "merci-ovest")] string variante, [Values] bool guidata)
         {
             using (var pc = new Partita.Pc(new Partita(this, variante, guidata: guidata))) yield return pc.Ingressi();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF48_ConLaGuidaSiEsceAlSecondoClic([Values("U1", "U3", "U6")] string uscita, [Values] bool addosso)
+        {
+            using (var pc = new Partita.Pc(new Partita(this, "banco-1", guidata: true))) yield return pc.EsceDa(uscita, addosso);
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF2_SiEsceDaTutteLeUscite()
+        {
+            using (var pc = new Partita.Pc(new Partita(this, "banco-1"))) yield return pc.EsceDaTutte();
         }
 
         /// <summary>Le stanze viste ad altezza occhi: ogni zona ha i suoi arredi e la vista non è tappata.</summary>

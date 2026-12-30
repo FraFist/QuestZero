@@ -15,6 +15,8 @@ namespace QuestZero.Vr
         [Tooltip("Porte che si possono aprire e cose che si spostano: non chiudono un percorso")]
         [SerializeField] Transform[] apribili = new Transform[0];
 
+        const int Piazzale = 3;
+
         NavMeshData _dati;
         NavMeshDataInstance _mappa;
         NavMeshPath _percorso;
@@ -34,6 +36,15 @@ namespace QuestZero.Vr
 
             var forme = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(zona, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, esclusi, forme);
+            // Dal piazzale si passa solo quando serve uscire: tra due punti interni la strada resta dentro.
+            NavMesh.SetAreaCost(Piazzale, 30);
+            var fuori = new Bounds(new Vector3(17.4f, 2, -17.4f), new Vector3(35.4f, 8, 35.4f));
+            foreach (var lato in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+                forme.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.ModifierBox, area = Piazzale, size = lato.x != 0 ? new Vector3(20, 12, 80) : new Vector3(80, 12, 20),
+                    transform = Matrix4x4.Translate(fuori.center + lato * (fuori.extents.x + 10)),
+                });
             var chi = NavMesh.GetSettingsByIndex(0);
             chi.agentRadius = 0.3f;
             chi.agentHeight = 1.8f;
@@ -56,13 +67,22 @@ namespace QuestZero.Vr
             return buono && Mathf.Abs(posto.y - piedi.y) < 1;
         }
 
+        static bool Dentro(Vector3 p) => p.x > 0 && p.x < 34.8f && p.z < 0 && p.z > -34.8f;
+
+        /// <summary>Un quadro appeso a un muro esterno è più vicino al piazzale che al pavimento: chi è dentro ci arriva da dentro.</summary>
+        static bool Vicino(Vector3 p, out NavMeshHit posto, float metri)
+        {
+            return Dentro(p) && NavMesh.SamplePosition(p, out posto, metri, ~(1 << Piazzale)) || NavMesh.SamplePosition(p, out posto, metri, NavMesh.AllAreas);
+        }
+
         /// <summary>Angoli del percorso a piedi, scritti in "angoli". 0 se non si arriva.</summary>
         public int Cerca(Vector3 da, Vector3 a, Vector3[] angoli)
         {
-            if (!NavMesh.SamplePosition(da, out var qui, 1.5f, NavMesh.AllAreas) ||
-                !NavMesh.SamplePosition(a, out var la, 2, NavMesh.AllAreas) ||
-                !NavMesh.CalculatePath(qui.position, la.position, NavMesh.AllAreas, _percorso) ||
-                _percorso.status != NavMeshPathStatus.PathComplete) return 0;
+            if (!Vicino(da, out var qui, 1.5f) || !Vicino(a, out var la, 2)) return 0;
+            // Tra due punti del piazzale si gira attorno all'edificio: rientrare a incendio in corso è un errore.
+            if (!Dentro(da) && !Dentro(a) && NavMesh.CalculatePath(qui.position, la.position, 1 << Piazzale, _percorso) &&
+                _percorso.status == NavMeshPathStatus.PathComplete) return _percorso.GetCornersNonAlloc(angoli);
+            if (!NavMesh.CalculatePath(qui.position, la.position, NavMesh.AllAreas, _percorso) || _percorso.status != NavMeshPathStatus.PathComplete) return 0;
             return _percorso.GetCornersNonAlloc(angoli);
         }
 
@@ -94,7 +114,7 @@ namespace QuestZero.Vr
                 }
                 return giro; // nessun giro possibile: niente frecce, mai attraverso il fuoco
             }
-            if (NavMesh.SamplePosition(da, out var qui, 3, NavMesh.AllAreas) && NavMesh.SamplePosition(a, out var la, 5, NavMesh.AllAreas) &&
+            if (Vicino(da, out var qui, 3) && Vicino(a, out var la, 5) &&
                 NavMesh.CalculatePath(qui.position, la.position, NavMesh.AllAreas, _percorso) && (n = _percorso.GetCornersNonAlloc(angoli)) > 1) return n;
             angoli[0] = da;
             angoli[1] = new Vector3(a.x, da.y, a.z);
