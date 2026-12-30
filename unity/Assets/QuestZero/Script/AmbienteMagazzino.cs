@@ -114,7 +114,6 @@ namespace QuestZero.Vr
                 });
             }
             gestore.Iniziato += Ripristina;
-            gestore.Preparazione += Ripristina;
             LightProbes.TetrahedralizeAsync(); // la scena si aggiunge a un'altra: senza, porte e mani restano senza luce
             Ripristina();
         }
@@ -144,7 +143,6 @@ namespace QuestZero.Vr
         void OnDestroy()
         {
             gestore.Iniziato -= Ripristina;
-            gestore.Preparazione -= Ripristina;
         }
 
         void Collega(Collider sensore, Action azione) =>

@@ -16,7 +16,7 @@ T                prendi o metti via il telefono
 R                togli la sicura all'estintore
 G                lascia quello che hai in mano
 Clic tenuto      con estintore o naspo in mano: spruzza (va bene anche il tasto destro)
-F                Salta o Fallo per me, con la guida
+F                chiedi aiuto, con la guida
 P                interrompi la partita
 F1               rivedi i comandi
 Esc              libera il mouse

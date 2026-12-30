@@ -118,7 +118,7 @@ namespace QuestZero.Vr
         bool VersoFuori(AmbienteMagazzino.Oggetto o) => o.movimenti.Length > 0 && o.movimenti.Any(m => m.parte != null && uscite.Any(u =>
             Mathf.Abs(u.position.y - m.parte.position.y) < 2.5f && new Vector2(u.position.x - m.parte.position.x, u.position.z - m.parte.position.z).magnitude < 1.7f));
 
-        /// <summary>La porta d'uscita resta chiusa finché manca un passo, e dopo essere usciti: il cartello dice perché.</summary>
+        /// <summary>Se manca un passo la porta d'uscita avvisa una volta, poi si apre lo stesso; dopo essere usciti resta chiusa.</summary>
         bool Trattenuta()
         {
             var codice = _uscito ? "rientro-prima-cessato-allarme" : Impedimento();
@@ -298,7 +298,7 @@ namespace QuestZero.Vr
             if (Guidata && Impedimento() is string manca)
             {
                 if (!_avvisato) _g.SegnalaErrore(manca);
-                _avvisato = true; // da qui si può solo tornare dentro a finire
+                _avvisato = true; // si può tornare dentro a finire; chi resta fuori dopo l'avviso è uscito
                 return;
             }
             _uscito = true;
