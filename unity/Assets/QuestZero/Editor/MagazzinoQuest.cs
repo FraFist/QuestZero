@@ -423,7 +423,7 @@ namespace QuestZero.Vr.EditorTools
                 d.sharedMaterial = materiale;
                 if (cella >= 1000 && cella < 1000 + Quadri.Length && padre == null)
                     Accesi.Add(new LuciSicurezza.Acceso { cosa = d, quadro = Quadri[cella - 1000], acceso = materiale, spento = schermi[materiale] });
-                d.shadowCastingMode = padre == null ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                d.shadowCastingMode = padre == null && materiale.name != "Decalcomanie" ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 if (padre == null)
                 {
                     if (AssetDatabase.GetAssetPath(materiale).Contains("/Modelli/Esterno/")) d.scaleInLightmap = 0.35f; // grande e visto da lontano

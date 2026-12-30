@@ -13,6 +13,21 @@ namespace QuestZero.Vr.Tests
     {
         static GuidaScena Guida => Object.FindFirstObjectByType<GuidaScena>();
 
+        [UnityTest, Timeout(900000)]
+        public IEnumerator RF48_DopoLaGuidaSiGiocaDaSoli()
+        {
+            var prima = new Partita(this, "etichette-imballaggi", guidata: true);
+            yield return prima.Apri();
+            yield return prima.Giro();
+            yield return prima.FinoAllaFine();
+            var sola = new Partita(this, "banco-2");
+            Premi("<b>Prova da solo</b>");
+            yield return new WaitForSeconds(2);
+            Assert.IsFalse(Gestore.Motore.Guidata);
+            yield return sola.Giro();
+            yield return sola.FinoAllaFine();
+        }
+
         [UnityTest]
         public IEnumerator RF48_OgniFaseSiSpiegaPoiSiGiocaDaSoli([Values("banco-1", "etichette-corsia")] string variante)
         {

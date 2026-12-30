@@ -167,19 +167,26 @@ namespace QuestZero.Vr.EditorTools
             Metallo(magazzino, fermi);
             Montacarichi(fermi, vivo);
             Avvolgibili(fermi, vivo);
-            Riempi(fermi);
+            Riempi(magazzino, fermi, "arredi");
+            Riempi(magazzino, fermi, "arredi_estetica");
         }
 
-        /// <summary>Gli arredi di docs/scenari/arredi.json: stesse coordinate di punti.json, un urto a scatola per chi sta a terra.</summary>
-        static void Riempi(Transform fermi)
+        /// <summary>Gli arredi di docs/scenari/arredi.json e arredi_estetica.json: stesse coordinate di punti.json, un urto a scatola per chi sta a terra.</summary>
+        static void Riempi(Transform magazzino, Transform fermi, string elenco)
         {
-            var o = Figlio(fermi, "Arredi in piu'");
+            var o = Figlio(fermi, elenco);
             var quanti = 0;
-            foreach (var p in JObject.Parse(File.ReadAllText("../docs/scenari/arredi.json")).Properties().Where(p => p.Value is JObject))
+            foreach (var p in JObject.Parse(File.ReadAllText($"../docs/scenari/{elenco}.json")).Properties().Where(p => p.Value is JObject))
             {
                 var a = (JObject)p.Value;
                 var nome = (string)a["modello"];
                 var posto = Posto(a, (float)a["y"]);
+                if ((string)a["sostituisce"] is string via)
+                {
+                    var vecchia = fermi.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x != null && x.name == via);
+                    if (vecchia != null) Object.DestroyImmediate(vecchia.gameObject);
+                    else Debug.LogError($"{p.Name}: non trovo {via} da sostituire");
+                }
                 var t = (string)a["versione"] == "lontano" ? Leggero(o, nome, posto, (float)a["gradi"]) : Pezzo(o, nome, posto, (float)a["gradi"], 1);
                 t.name = p.Name + " " + nome;
                 quanti++;
@@ -188,13 +195,52 @@ namespace QuestZero.Vr.EditorTools
                     IncendioEditor.Trova(t, parte); // se manca lo dice subito
                     foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name != parte).ToArray()) Object.DestroyImmediate(r);
                 }
+                if (a["tinta"] != null) Tinta(t, (string)a["tinta"]);
+                foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
+                    if (nome == "Decalcomanie") r.sharedMaterial = Ritagliato(r.sharedMaterial);
+                    else if (r.name == "Cielo") r.sharedMaterial = Luminoso(r.sharedMaterial, 0.8f);
                 if (!(a["blocco"] is JArray b) || nome == "Cartelli_Zona" || nome == "Bacheca_Sicurezza") continue;
                 var misure = Ingombro(t.gameObject);
                 var urto = Figlio(o, "Urto " + p.Name).gameObject.AddComponent<BoxCollider>();
                 urto.transform.position = new Vector3((float)b[0] + (float)b[2] / 2, misure.center.y, -(float)b[1] - (float)b[3] / 2);
                 urto.size = new Vector3((float)b[2], misure.size.y, (float)b[3]);
             }
-            Debug.Log("Arredi in piu': " + quanti);
+            Debug.Log($"Arredi, {elenco}: {quanti}");
+        }
+
+        static Material Copia(Material m, string nome)
+        {
+            var percorso = Path.GetDirectoryName(AssetDatabase.GetAssetPath(m)).Replace('\\', '/') + "/" + nome + ".mat";
+            var c = AssetDatabase.LoadAssetAtPath<Material>(percorso);
+            if (c != null) return c;
+            c = new Material(m);
+            AssetDatabase.CreateAsset(c, percorso);
+            return c;
+        }
+
+        /// <summary>Lo stesso modello in un altro colore, con una copia del materiale.</summary>
+        static void Tinta(Transform t, string colore)
+        {
+            if (!ColorUtility.TryParseHtmlString(colore, out var c)) throw new System.FormatException("Tinta sbagliata: " + colore);
+            foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name != "Vetro"))
+            {
+                var m = Copia(r.sharedMaterial, r.sharedMaterial.name + "_" + colore.Substring(1));
+                m.SetColor("_BaseColor", c);
+                EditorUtility.SetDirty(m);
+                r.sharedMaterial = m;
+            }
+        }
+
+        /// <summary>Il cielo dietro le finestre alte: splende un po', se no i muri sembrano ciechi.</summary>
+        static Material Luminoso(Material m, float quanto)
+        {
+            var c = Copia(m, m.name + "_Cielo");
+            c.EnableKeyword("_EMISSION");
+            c.SetTexture("_EmissionMap", m.GetTexture("_BaseMap"));
+            c.SetColor("_EmissionColor", Color.white * quanto);
+            c.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+            EditorUtility.SetDirty(c);
+            return c;
         }
 
         /// <summary>Plafoniera sul muro verso cui guarda; la luce conta solo nelle serie con la tensione tolta.</summary>
@@ -589,6 +635,7 @@ namespace QuestZero.Vr.EditorTools
                 else if (sedia)
                 {
                     var s = Pezzo(o, "Sedia_Ufficio", terra, t.eulerAngles.y + 180, 1);
+                    s.name = t.name;
                     IncendioEditor.Trova(s, "Seduta").localRotation = Quaternion.Euler(0, new[] { 14, -11, 18 }[sedie++ % 3], 0);
                 }
                 else if (t.name == "Armadio manutenzione")
@@ -747,7 +794,19 @@ namespace QuestZero.Vr.EditorTools
         static Material Superficie(string nome, bool ritagliata = false)
         {
             var m = IncendioEditor.MaterialeModello(CartellaSuperfici, nome);
-            if (!ritagliata || m.IsKeywordEnabled("_ALPHATEST_ON")) return m;
+            return ritagliata ? Ritagliato(m) : m;
+        }
+
+        static Material Ritagliato(Material m)
+        {
+            if (m.IsKeywordEnabled("_ALPHATEST_ON")) return m;
+            var i = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(m.GetTexture("_BaseMap")));
+            if (!i.mipMapsPreserveCoverage)
+            {
+                i.alphaIsTransparency = true;
+                i.mipMapsPreserveCoverage = true;
+                i.SaveAndReimport();
+            }
             m.SetFloat("_AlphaClip", 1);
             m.SetFloat("_Cutoff", 0.5f);
             m.EnableKeyword("_ALPHATEST_ON");
@@ -773,12 +832,17 @@ namespace QuestZero.Vr.EditorTools
                 b.Expand(new Vector3(b.size.x < b.size.z ? 0.012f : 0, 0, b.size.x < b.size.z ? 0 : 0.012f));
                 Rivestito(o, b, Superficie("Muro_Zoccolo"), new Vector2(4, 1));
             }
-            // Il piano di sopra, ufficio compreso: stesso cemento, a lastre più piccole.
-            foreach (var r in tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Soppalco|Solaio)")).ToArray())
+            // Il piano di sopra: cemento di sotto e sui bordi, vinile dove si cammina.
+            var solai = tutti.Where(r => r != null && r.enabled && Mathf.Abs(r.bounds.center.y - 3.955f) < 0.02f && Mathf.Abs(r.bounds.size.y - 0.25f) < 0.02f && r.bounds.size.x * r.bounds.size.z > 0.1f).ToArray();
+            Debug.Log($"Solai: {string.Join(", ", solai.Select(r => r.name))}");
+            foreach (var r in solai)
             {
-                Debug.Log($"Solaio: {r.name} {r.bounds}");
+                var b = r.bounds;
                 Riveste(o, r, Superficie("Pavimento_Cemento"), 4.1f);
+                Lastra(o, new Vector3(b.min.x, b.max.y + 0.003f, b.min.z), Vector3.right * b.size.x, Vector3.forward * b.size.z, Vector3.up, Superficie("Pavimento_Vinile"), Vector2.one * 2);
             }
+            Ufficio(o);
+            Servizi(o);
             foreach (var r in tutti.Where(r => r != null && r.name.StartsWith("Copertura"))) Riveste(o, r, Superficie("Soffitto_Lamiera"), 2);
 
             var segni = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Pedoni_[1-8]|Asse_carrelli|Attraversamento_[1-9]|Passaggio soppalco)$")).ToArray();
@@ -797,6 +861,52 @@ namespace QuestZero.Vr.EditorTools
             // Il verde: lungo 2,4 m, largo quanto il percorso.
             foreach (var x in new[] { 1.25f, 33.55f, 22.7f, 24.8f }) Steso(o, new Rect(x - 1.05f, 13.12f, 2.1f, 1.56f), 0.014f, verde, new Vector2(1, 1), false);
             foreach (var x in new[] { 3.85f, 31.35f }) Steso(o, new Rect(x - 0.73f, 32.35f, 1.46f, 2.2f), 0.014f, verde, new Vector2(1, 1), true);
+        }
+
+        /// <summary>L'ufficio del soppalco: moquette, muri con la fascia blu in basso e controsoffitto a pannelli.</summary>
+        static void Ufficio(Transform o)
+        {
+            const float ovest = 7.103f, est = 15.697f, nord = -0.123f, sud = -5.997f, giu = 4.08f, su = 6.78f;
+            var muro = Superficie("Muro_Ufficio");
+            var metri = new Vector2(4, 2.7f);
+            Lastra(o, new Vector3(ovest, giu + 0.007f, sud), Vector3.right * (est - ovest), Vector3.forward * (nord - sud), Vector3.up, Superficie("Moquette_Ufficio"), Vector2.one * 2);
+            Lastra(o, new Vector3(ovest, 6.757f, sud), Vector3.right * (est - ovest), Vector3.forward * (nord - sud), Vector3.down, Superficie("Controsoffitto"), Vector2.one * 1.2f);
+            Lastra(o, new Vector3(ovest, giu, nord), Vector3.right * (est - ovest), Vector3.up * (su - giu), Vector3.back, muro, metri);
+            Lastra(o, new Vector3(ovest, giu, sud), Vector3.forward * (nord - sud), Vector3.up * (su - giu), Vector3.right, muro, metri);
+            Lastra(o, new Vector3(est, giu, sud), Vector3.forward * (nord - sud), Vector3.up * (su - giu), Vector3.left, muro, metri);
+            Lastra(o, new Vector3(ovest, giu, sud), Vector3.right * (10 - ovest), Vector3.up * (su - giu), Vector3.forward, muro, metri);
+            Lastra(o, new Vector3(11.6f, giu, sud), Vector3.right * (est - 11.6f), Vector3.up * (su - giu), Vector3.forward, muro, metri);
+            Lastra(o, new Vector3(10, 6.22f, sud), Vector3.right * 1.6f, Vector3.up * (su - 6.22f), Vector3.forward, muro, metri, new Vector2(0, 6.22f - giu)); // sopra la porta
+        }
+
+        /// <summary>Piastrelle dei servizi fino a 2,1 m, un centimetro davanti al muro.</summary>
+        static void Servizi(Transform o)
+        {
+            const float ovest = 0.072f, est = 3.988f, nord = -0.132f, sud = -8.988f, alto = 2.1f;
+            var m = Superficie("Piastrelle_Servizi");
+            var metri = Vector2.one * 1.2f;
+            Lastra(o, new Vector3(ovest, 0, nord), Vector3.right * (est - ovest), Vector3.up * alto, Vector3.back, m, metri);
+            Lastra(o, new Vector3(ovest, 0, sud), Vector3.forward * (nord - sud), Vector3.up * alto, Vector3.right, m, metri);
+            Lastra(o, new Vector3(est, 0, sud), Vector3.forward * (nord - sud), Vector3.up * alto, Vector3.left, m, metri);
+            Lastra(o, new Vector3(ovest, 0, sud), Vector3.right * (1.2f - ovest), Vector3.up * alto, Vector3.forward, m, metri);
+            Lastra(o, new Vector3(2.8f, 0, sud), Vector3.right * (est - 2.8f), Vector3.up * alto, Vector3.forward, m, metri);
+        }
+
+        /// <summary>Un foglio piano da un angolo lungo due lati, visibile dalla parte di "verso"; la texture si ripete ogni "metri".</summary>
+        static void Lastra(Transform padre, Vector3 angolo, Vector3 lungo, Vector3 alto, Vector3 verso, Material m, Vector2 metri, Vector2 inizio = default)
+        {
+            var mesh = new Mesh { name = "Lastra" };
+            mesh.vertices = new[] { angolo, angolo + lungo, angolo + lungo + alto, angolo + alto };
+            mesh.normals = Enumerable.Repeat(verso, 4).ToArray();
+            // Chi guarda il muro vede la texture diritta, non allo specchio.
+            var specchio = Vector3.Dot(Vector3.Cross(alto, lungo), verso) < 0;
+            var fine = inizio + new Vector2(lungo.magnitude, alto.magnitude);
+            float da = (specchio ? fine.x : inizio.x) / metri.x, fino = (specchio ? inizio.x : fine.x) / metri.x;
+            mesh.uv = new[] { new Vector2(da, inizio.y / metri.y), new Vector2(fino, inizio.y / metri.y), new Vector2(fino, fine.y / metri.y), new Vector2(da, fine.y / metri.y) };
+            mesh.triangles = specchio ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
+            var o = Figlio(padre, "Lastra");
+            o.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            o.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
 
         /// <summary>Strisce sul bordo dell'unione dei rettangoli: niente righe dove due percorsi si incontrano né lungo i muri.</summary>

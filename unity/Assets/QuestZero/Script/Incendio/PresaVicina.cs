@@ -14,6 +14,23 @@ namespace QuestZero.Vr
         public override bool IsSelectableBy(IXRSelectInteractor mano) =>
             base.IsSelectableBy(mano) && Prese.Libera(this, mano) && Prese.Vicina(this, mano, distanzaMassima);
 
+        Transform _padre;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            _padre = transform.parent;
+        }
+
+        /// <summary>
+        /// In mano l'oggetto si stacca dal suo posto e la libreria non ce lo rimette se nel frattempo il posto si è spento
+        /// (il telefono, a fine chiamata): nella partita dopo non si trovava più.
+        /// </summary>
+        void LateUpdate()
+        {
+            if (_padre != null && transform.parent != _padre && !isSelected) transform.SetParent(_padre, true);
+        }
+
         protected override void OnSelectEntered(SelectEnterEventArgs a)
         {
             base.OnSelectEntered(a);
