@@ -5614,6 +5614,22 @@ label.f-carica {
 .f-gn .f-aggiungi {
   margin: 14px 0;
 }
+.f-gn-pr {
+  margin-bottom: 24px;
+}
+/* Togliere una persona dalla classe: sempre visibile, con conferma (RF-31, RF-46) */
+.f-gn-x {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--g);
+}
+.f-gn-x:hover {
+  color: var(--t);
+  background: rgb(20 20 22 / 0.045);
+}
 /* Allenamento da casa nel browser (RF-47): interruttore nella scheda Lezioni del formatore */
 .f-alb {
   display: flex;

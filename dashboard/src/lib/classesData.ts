@@ -63,8 +63,14 @@ export async function addMember(classId: string, participantId: string): Promise
 }
 
 export async function removeMember(classId: string, participantId: string): Promise<boolean> {
-  const { error } = await supabase.from('class_members').delete().eq('class_id', classId).eq('participant_id', participantId)
-  return !error
+  // Senza permesso il database non dà errore ma non toglie nessuno: si controlla la riga tolta.
+  const { data, error } = await supabase
+    .from('class_members')
+    .delete()
+    .eq('class_id', classId)
+    .eq('participant_id', participantId)
+    .select('participant_id')
+  return !error && (data ?? []).length === 1
 }
 
 /**
