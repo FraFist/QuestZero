@@ -608,7 +608,7 @@ namespace QuestZero.Vr.EditorTools
                 // Le luci di Paola contano su un chiarore uniforme che dentro un edificio chiuso non esiste:
                 // qui il chiarore nasce dai rimbalzi, quindi le lampade devono essere forti come quelle vere.
                 var cabina = l.range < 4;
-                l.intensity *= l.type == LightType.Spot ? 14 : cabina ? 1 : 3;
+                l.intensity *= l.type == LightType.Spot ? 24 : cabina ? 1 : l.transform.position.y > 4 ? 1 : 3; // l'ufficio è piccolo e chiaro
                 l.range *= cabina ? 1 : 2;
                 if (l.type == LightType.Spot)
                 {

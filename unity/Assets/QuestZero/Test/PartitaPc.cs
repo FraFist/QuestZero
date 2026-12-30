@@ -757,6 +757,31 @@ namespace QuestZero.Vr.Tests
             using (var pc = new Partita.Pc(new Partita(this, variante, guidata: guidata))) yield return pc.Ingressi();
         }
 
+        /// <summary>Le stanze viste ad altezza occhi: ogni zona ha i suoi arredi e la vista non è tappata.</summary>
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF2_FotoDelleZone()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Apri();
+            var arredi = GameObject.Find("Arredi in piu'");
+            Assert.IsNotNull(arredi, "Mancano gli arredi in più");
+            foreach (var (nome, da, a) in new[]
+            {
+                ("servizi", new Vector3(1.9f, 1.65f, -7.8f), new Vector3(2, 1, -3)), ("imballaggi", new Vector3(16, 1.65f, -7.6f), new Vector3(11, 1, -3)),
+                ("imballaggi-2", new Vector3(8, 1.65f, -1.2f), new Vector3(13, 1, -7.5f)), ("fondo", new Vector3(4, 1.65f, -30), new Vector3(10, 1.6f, -34)),
+                ("corsia", new Vector3(12, 1.65f, -14), new Vector3(12.5f, 2.2f, -30)), ("corridoio", new Vector3(2, 1.65f, -11.5f), new Vector3(20, 1.5f, -11)),
+                ("ricevimento", new Vector3(30.6f, 1.65f, -7.5f), new Vector3(33.5f, 1, -1)), ("ricarica", new Vector3(18.6f, 1.65f, -6.2f), new Vector3(25, 1, -1.5f)),
+                ("pausa", new Vector3(6, 5.73f, -11), new Vector3(1, 4.9f, -8)), ("ufficio", new Vector3(8, 5.73f, -5.2f), new Vector3(13, 5, -1.5f)),
+                ("deposito", new Vector3(28, 5.73f, -9), new Vector3(34, 5, -8.5f)), ("spedizioni", new Vector3(24, 1.65f, -22), new Vector3(27.5f, 1.2f, -33)),
+            })
+            {
+                yield return null;
+                var t = Giocatore.Attuale.Testa;
+                t.position = da;
+                Foto("zona-" + nome, a);
+            }
+        }
+
         [UnityEngine.TestTools.UnityTest]
         public IEnumerator RF2_IlCollegaCamminaDritto()
         {

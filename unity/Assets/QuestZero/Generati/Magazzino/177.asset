@@ -11,14 +11,14 @@ Mesh:
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
-    indexCount: 6
+    indexCount: 3
     topology: 0
     baseVertex: 0
     firstVertex: 0
-    vertexCount: 4
+    vertexCount: 3
     localAABB:
-      m_Center: {x: 3.85, y: 0.014, z: -33.449997}
-      m_Extent: {x: 0.73, y: 0, z: 1.1000004}
+      m_Center: {x: 34.8, y: -0.1, z: -17.4}
+      m_Extent: {x: 0, y: 0.1, z: 17.4}
   m_Shapes:
     vertices: []
     shapes: []
@@ -35,10 +35,10 @@ Mesh:
   m_KeepVertices: 1
   m_KeepIndices: 1
   m_IndexFormat: 0
-  m_IndexBuffer: 000001000200000002000300
+  m_IndexBuffer: 000001000200
   m_VertexData:
     serializedVersion: 3
-    m_VertexCount: 4
+    m_VertexCount: 3
     m_Channels:
     - stream: 0
       offset: 0
@@ -96,8 +96,8 @@ Mesh:
       offset: 0
       format: 0
       dimension: 0
-    m_DataSize: 224
-    _typelessdata: 14ae47404260653c666601c2000000000000803f000000000000000000000000000080bf000080bf00000000000000001c807e3fd59bc43b5c8f92404260653c666601c2000000000000803f000000000000000000000000000080bf000080bf000000000000803f19807e3f9069293f5c8f92404260653c33330ac2000000000000803f000000000000000000000000000080bf000080bf0000803f0000803fa69bc43b9069293f14ae47404260653c33330ac2000000000000803f000000000000000000000000000080bf000080bf0000803f00000000439dc43ba69bc43b
+    m_DataSize: 168
+    _typelessdata: 33330b42cdcc4cbe000000000000803f000000000000000000000000000000000000803f000080bf00000000cb3d0dbda69bc43ba69bc43b33330b42cdcc4cbe33330bc20000803f000000000000000000000000000000000000803f000080bfffffbfc0cb3d0dbd1c807e3fa69bc43b33330b420000000033330bc20000803f000000000000000000000000000000000000803f000080bfffffbfc0000000001c807e3f35593f3c
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 3.85, y: 0.014, z: -33.449997}
-    m_Extent: {x: 0.73, y: 0, z: 1.1000004}
+    m_Center: {x: 34.8, y: -0.1, z: -17.4}
+    m_Extent: {x: 0, y: 0.1, z: 17.4}
   m_MeshUsageFlags: 0
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 
