@@ -9,7 +9,7 @@ namespace QuestZero.Vr
     /// </summary>
     public sealed class Collega : ParteIncendio
     {
-        const float Vicino = 1.5f, Lontano = 8, Passo = 1.7f, Svelto = 2.5f, Tocco = 0.15f;
+        const float Vicino = 1.5f, Lontano = 12, Passo = 1.7f, Svelto = 2.5f, Tocco = 0.15f;
 
         [Tooltip("Padre degli oggetti vuoti con le sigle")]
         [SerializeField] Transform punti;
@@ -22,7 +22,7 @@ namespace QuestZero.Vr
 
         readonly Vector3[] _angoli = new Vector3[64];
         Stato _stato;
-        float _colpito, _annuisce, _velocita, _prossimo, _toccato;
+        float _colpito, _annuisce, _velocita, _prossimo, _toccato, _perso;
         int _quanti, _verso;
 
         public bool Calmo => _stato == Stato.Segue;
@@ -132,7 +132,17 @@ namespace QuestZero.Vr
             var chi = Giocatore.Attuale;
             var piedi = new Vector3(chi.Testa.position.x, chi.transform.position.y, chi.Testa.position.z);
             var manca = Piano(piedi - transform.position).magnitude;
-            if (manca < Vicino || manca > Lontano) return false;
+            // Con la guida viene sempre, e se resta tagliato fuori ricompare alle spalle: la partita non si blocca mai.
+            var guidata = Incendio.Gestore.Motore?.Guidata == true;
+            _perso = guidata && (manca > 14 || _quanti < 2 && manca > 4) ? _perso + dt : 0;
+            if (_perso > 3 && percorsi.Alle(piedi, -Piano(chi.Testa.forward).normalized * 3, out var dietro))
+            {
+                transform.position = dietro;
+                _perso = 0;
+                _quanti = 0;
+                return true;
+            }
+            if (manca < Vicino || manca > Lontano && !guidata) return false;
             if (Time.time >= _prossimo)
             {
                 _prossimo = Time.time + 0.4f;
@@ -140,7 +150,7 @@ namespace QuestZero.Vr
                 _verso = 1;
             }
             if (_verso >= _quanti) return false;
-            var passo = (manca > 4 ? Svelto : Passo) * dt;
+            var passo = (manca > 4 ? guidata ? Svelto * 1.3f : Svelto : Passo) * dt;
             var verso = Piano(_angoli[_verso] - transform.position);
             if (verso.magnitude < 0.15f)
             {

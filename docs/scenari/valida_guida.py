@@ -9,7 +9,7 @@ assert g['scenarioId']==c['scenarioId']==r['scenarioId']
 assert list(g['passi'])==O,'ogni passo del catalogo ha i suoi cartelli, nello stesso ordine'
 t=g['tempi'];assert 0<t['suggerimento']<t['strada'] and t['spiegazione']>0 and t['pausa']>=0
 assert [p for f in g['fasi'] for p in f['passi']]==O,'le fasi contengono tutti i passi, nello stesso ordine'
-MAX={'testo':90,'perche':110,'semplice':110}
+MAX={'promemoria':40,'testo':90,'perche':110,'semplice':110}
 MAX_FASE={'titolo':25,'situazione':130,'obiettivo':170,'perche':170,'fine':120,'lasciata':130}
 def testi(x,dove,MAX=MAX):
     for k,m in MAX.items():
@@ -17,6 +17,7 @@ def testi(x,dove,MAX=MAX):
         if v is None: continue
         assert v.strip()==v and v and len(v)<=m,(dove,k,len(v))
         assert not re.search(r'frecce verdi|pulsante laterale|grilletto|levetta',v.lower()),(dove,'la guida non spiega i comandi e non usa le frecce verdi',v)
+        assert not re.search(r'frecc|cerchio',v.lower()),(dove,'le frecce e il cerchio possono mancare: il testo dice dove andare senza nominarli',v)
         assert not re.search(r'\b(giusto|sbagliat|bravo|punti|superat)',v.lower()),(dove,'niente esito in partita',v)
 def varianti(x):
     """Il cartello come si vede in ogni incendio: vince il primo caso valido."""
@@ -27,6 +28,7 @@ def varianti(x):
             if q['se']==['situazione:'+s]: y={**y,**q};break
         yield s,y
 visti=set()
+assert all(k+str(i) in g['luoghi'] for k in ('AL','U') for i in range(1,8)),'la scena scrive il pulsante di allarme e l\'uscita più vicini'
 for p,cartelli in g['passi'].items():
     assert cartelli,p
     for x in cartelli:
@@ -34,6 +36,7 @@ for p,cartelli in g['passi'].items():
         for s,y in varianti(x):
             testi(y,(p,s));assert y['testo'] and y['evidenzia'],(p,s)
             assert y['perche'] and y['semplice'],(p,s)
+            assert ('promemoria' in y)==(x is cartelli[0]),(p,s,'il promemoria sta nel primo cartello del passo')
             # Ogni punto da raggiungere ha un nome, in tutte le varianti.
             for v in r['situazioni'][s]['varianti']:
                 q=v['punti'].get(y.get('dove'),y.get('dove'))

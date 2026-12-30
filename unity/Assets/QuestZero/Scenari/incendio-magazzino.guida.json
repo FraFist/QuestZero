@@ -99,79 +99,93 @@
     "PE8": "sul muro sud",
     "PE9": "sul muro est, vicino all'uscita U2",
     "N1": "sul muro ovest, vicino all'uscita U1",
-    "N2": "sul muro est, a metà degli scaffali"
+    "N2": "sul muro est, a metà degli scaffali",
+    "AL1": "sulla parete fra gli imballaggi e il magazzino",
+    "AL2": "vicino all'uscita U1",
+    "AL3": "sul muro est, vicino all'uscita U2",
+    "AL4": "sul muro sud, vicino all'uscita U4",
+    "AL5": "al piano di sopra, lato ovest",
+    "AL6": "al piano di sopra, lato est",
+    "AL7": "nella ricarica carrelli, vicino all'uscita U7",
+    "U1": "all'uscita U1, sul muro ovest",
+    "U2": "all'uscita U2, sul muro est",
+    "U3": "all'uscita U3, sul muro sud, lato ovest",
+    "U4": "all'uscita U4, sul muro sud, lato est",
+    "U5": "all'uscita U5, nel reparto imballaggi",
+    "U6": "all'uscita U6, sul muro nord, lato est",
+    "U7": "all'uscita U7, sul muro nord, al centro"
   },
   "passi": {
     "segnalare-multipresa": [
-      { "id": "stacca-spina", "testo": "Trova la ciabatta con troppe spine e staccala.", "perche": "Ha troppe spine attaccate: si scalda e può prendere fuoco.", "semplice": "Afferra la spina vicino alla presa e tirala via.", "evidenzia": "multipresa", "dove": "multipresa" }
+      { "id": "stacca-spina", "promemoria": "Stacca la ciabatta con troppe spine", "testo": "Trova la ciabatta con troppe spine e staccala.", "perche": "Ha troppe spine attaccate: si scalda e può prendere fuoco.", "semplice": "Afferra la spina vicino alla presa e tirala via.", "evidenzia": "multipresa", "dove": "multipresa" }
     ],
     "segnalare-rifiuti": [
-      { "id": "sposta-rifiuti", "testo": "Sposta i rifiuti che bloccano il passaggio.", "perche": "In un'emergenza chi esce ci inciampa, e il cartone brucia.", "semplice": "Prendi i pezzi uno alla volta e lasciali fuori dal passaggio segnato a terra.", "evidenzia": "rifiuti", "dove": "rifiuti" }
+      { "id": "sposta-rifiuti", "promemoria": "Libera il passaggio dai rifiuti", "testo": "Sposta i rifiuti che bloccano il passaggio.", "perche": "In un'emergenza chi esce ci inciampa, e il cartone brucia.", "semplice": "Prendi i pezzi uno alla volta e lasciali fuori dal passaggio segnato a terra.", "evidenzia": "rifiuti", "dove": "rifiuti" }
     ],
     "segnalare-porta-tagliafuoco": [
-      { "id": "libera-porta", "testo": "Togli ciò che tiene bloccata la porta tagliafuoco.", "perche": "In un incendio deve potersi chiudere, per fermare fuoco e fumo.", "semplice": "Prendi l'oggetto illuminato e portalo lontano dalla porta.", "evidenzia": "portaBloccata", "dove": "portaBloccata" }
+      { "id": "libera-porta", "promemoria": "Libera la porta tagliafuoco", "testo": "Togli ciò che tiene bloccata la porta tagliafuoco.", "perche": "In un incendio deve potersi chiudere, per fermare fuoco e fumo.", "semplice": "Prendi l'oggetto illuminato e portalo lontano dalla porta.", "evidenzia": "portaBloccata", "dove": "portaBloccata" }
     ],
     "segnalare-estintore-coperto": [
-      { "id": "libera-estintore", "testo": "Sposta le scatole davanti all'estintore.", "perche": "Un estintore si deve vedere e prendere subito.", "semplice": "Prendi le scatole una alla volta e lasciale più in là.", "evidenzia": "estintoreCoperto", "dove": "estintoreCoperto" }
+      { "id": "libera-estintore", "promemoria": "Libera l'estintore coperto", "testo": "Sposta le scatole davanti all'estintore.", "perche": "Un estintore si deve vedere e prendere subito.", "semplice": "Prendi le scatole una alla volta e lasciale più in là.", "evidenzia": "estintoreCoperto", "dove": "estintoreCoperto" }
     ],
     "dare-allarme": [
-      { "id": "premi-allarme", "testo": "Premi il pulsante rosso di allarme più vicino.", "perche": "Prima di tutto si avvisano gli altri.", "semplice": "Segui le frecce azzurre fino alla scatola rossa sul muro e premi al centro.", "evidenzia": "pulsante-allarme",
+      { "id": "premi-allarme", "promemoria": "Premi il pulsante di allarme", "testo": "Premi il pulsante rosso di allarme più vicino.", "perche": "Prima di tutto si avvisano gli altri.", "semplice": "È una scatola rossa sul muro, ad altezza del petto: premi al centro.", "evidenzia": "pulsante-allarme",
         "casi": [
           { "se": ["situazione:scaffalatura-estesa"], "perche": "Il fuoco è troppo grande per un estintore: si dà l'allarme e si esce." }
         ] }
     ],
     "chiamare-soccorsi": [
-      { "id": "componi-numero", "testo": "Prendi il telefono alla cintura e chiama il 115.", "perche": "Sono i Vigili del Fuoco. Va bene anche il 112.", "semplice": "Tocca 1, 1, 5 e poi il tasto verde.", "evidenzia": "telefono" },
+      { "id": "componi-numero", "promemoria": "Chiama il 115", "testo": "Prendi il telefono alla cintura e chiama il 115.", "perche": "Sono i Vigili del Fuoco. Va bene anche il 112.", "semplice": "Tocca 1, 1, 5 e poi il tasto verde.", "evidenzia": "telefono" },
       { "id": "dai-informazioni", "testo": "Tocca una alla volta le frasi da dire.", "perche": "I soccorsi devono sapere dove andare e che cosa trovano.", "semplice": "Tocca tutte e sei le frasi, in qualsiasi ordine. Poi la chiamata si chiude da sola.", "evidenzia": "telefono" }
     ],
     "togliere-tensione": [
-      { "id": "abbassa-leva", "testo": "Togli la corrente: abbassa la leva del quadro elettrico.", "perche": "La ciabatta che brucia è in tensione: non si tocca. Si stacca da qui, lontano dal fuoco, poi si spegne.", "semplice": "Tocca lo sportello per aprirlo, poi tocca la leva per abbassarla.", "evidenzia": "quadro", "dove": "quadro",
+      { "id": "abbassa-leva", "promemoria": "Togli la corrente dal quadro", "testo": "Togli la corrente: abbassa la leva del quadro elettrico.", "perche": "La ciabatta che brucia è in tensione: non si tocca. Si stacca da qui, lontano dal fuoco, poi si spegne.", "semplice": "Tocca lo sportello per aprirlo, poi tocca la leva per abbassarla.", "evidenzia": "quadro", "dove": "quadro",
         "casi": [
-          { "se": ["situazione:quadro-elettrico"], "testo": "Togli la corrente da qui, dal quadro generale.", "perche": "Il quadro che brucia non si tocca: si stacca la corrente a monte.", "evidenzia": "quadro-generale", "dove": "QG" }
+          { "se": ["situazione:quadro-elettrico"], "promemoria": "Togli la corrente dal quadro generale", "testo": "Togli la corrente da qui, dal quadro generale.", "perche": "Il quadro che brucia non si tocca: si stacca la corrente a monte.", "evidenzia": "quadro-generale", "dove": "QG" }
         ] }
     ],
     "raggiungere-estintore": [
-      { "id": "prendi-mezzo", "testo": "Prendi l'estintore a polvere.", "perche": "Spegne il cartone e si può usare vicino agli impianti elettrici.", "semplice": "Segui le frecce azzurre, afferra l'estintore illuminato e sollevalo dal supporto.", "evidenzia": "mezzo", "mezzo": "polvere", "dove": "estintori",
+      { "id": "prendi-mezzo", "promemoria": "Prendi l'estintore a polvere", "testo": "Prendi l'estintore a polvere.", "perche": "Spegne il cartone e si può usare vicino agli impianti elettrici.", "semplice": "È appeso al muro, sotto il cartello rosso: afferralo e sollevalo dal supporto.", "evidenzia": "mezzo", "mezzo": "polvere", "dove": "estintori",
         "casi": [
-          { "se": ["situazione:cartone-uscita"], "testo": "Prendi la lancia del naspo, il tubo rosso arrotolato.", "perche": "L'acqua spegne il cartone e raffredda le braci. Qui non c'è corrente vicino.", "semplice": "Segui le frecce azzurre fino alla cassetta rossa e afferra la punta del tubo.", "mezzo": "naspo", "dove": "naspo" },
-          { "se": ["situazione:solvente-versato"], "testo": "Prendi l'estintore a schiuma.", "perche": "Copre il liquido che brucia e gli toglie l'aria. L'acqua lo spargerebbe.", "mezzo": "schiuma" },
-          { "se": ["situazione:quadro-elettrico"], "testo": "Prendi l'estintore a CO2.", "perche": "Non conduce la corrente e non rovina il quadro.", "mezzo": "co2" }
+          { "se": ["situazione:cartone-uscita"], "promemoria": "Prendi il naspo", "testo": "Prendi la lancia del naspo, il tubo rosso arrotolato.", "perche": "L'acqua spegne il cartone e raffredda le braci. Qui non c'è corrente vicino.", "semplice": "È nella cassetta rossa a muro: afferra la punta del tubo.", "mezzo": "naspo", "dove": "naspo" },
+          { "se": ["situazione:solvente-versato"], "promemoria": "Prendi l'estintore a schiuma", "testo": "Prendi l'estintore a schiuma.", "perche": "Copre il liquido che brucia e gli toglie l'aria. L'acqua lo spargerebbe.", "mezzo": "schiuma" },
+          { "se": ["situazione:quadro-elettrico"], "promemoria": "Prendi l'estintore a CO2", "testo": "Prendi l'estintore a CO2.", "perche": "Non conduce la corrente e non rovina il quadro.", "mezzo": "co2" }
         ] }
     ],
     "preparare-mezzo": [
-      { "id": "togli-sicura", "testo": "Togli la spina di sicurezza.", "perche": "Finché c'è, l'estintore non spruzza.", "semplice": "Con l'altra mano afferra l'anello vicino alla maniglia e tira.", "evidenzia": "spina",
+      { "id": "togli-sicura", "promemoria": "Togli la sicura all'estintore", "testo": "Togli la spina di sicurezza.", "perche": "Finché c'è, l'estintore non spruzza.", "semplice": "Con l'altra mano afferra l'anello vicino alla maniglia e tira.", "evidenzia": "spina",
         "casi": [
-          { "se": ["situazione:cartone-uscita"], "testo": "Apri la valvola, poi porta la lancia verso il fuoco.", "perche": "Senza valvola aperta l'acqua non arriva. Camminando il tubo si srotola.", "semplice": "Gira la valvola sul muro, poi cammina verso il fuoco con la lancia in mano.", "evidenzia": "valvola" }
+          { "se": ["situazione:cartone-uscita"], "promemoria": "Apri la valvola del naspo", "testo": "Apri la valvola, poi porta la lancia verso il fuoco.", "perche": "Senza valvola aperta l'acqua non arriva. Camminando il tubo si srotola.", "semplice": "Gira la valvola sul muro, poi cammina verso il fuoco con la lancia in mano.", "evidenzia": "valvola" }
         ] }
     ],
     "spegnere-incendio": [
-      { "id": "spruzza", "testo": "Spruzza alla base del fuoco, con l'uscita alle spalle.", "perche": "Brucia ciò che sta sotto, non la fiamma.", "semplice": "Mettiti nel cerchio azzurro e punta in basso, dove il fuoco tocca l'oggetto.", "evidenzia": "base-fuoco",
+      { "id": "spruzza", "promemoria": "Spruzza alla base del fuoco", "testo": "Spruzza alla base del fuoco, con l'uscita alle spalle.", "perche": "Brucia ciò che sta sotto, non la fiamma.", "semplice": "Avvicinati finché il getto ci arriva e punta in basso, dove il fuoco tocca l'oggetto.", "evidenzia": "base-fuoco",
         "casi": [
-          { "se": ["situazione:solvente-versato"], "testo": "Spruzza alla base del fuoco, da almeno 3 metri.", "perche": "Da più vicino il getto fa schizzare il liquido acceso." },
-          { "se": ["situazione:quadro-elettrico"], "testo": "Avvicinati e spruzza alla base del fuoco.", "perche": "Il getto della CO2 è corto: arriva a circa 2 metri.", "semplice": "Mettiti nel cerchio azzurro e punta in basso. Tieni il cono dall'impugnatura: il gas è gelido." }
+          { "se": ["situazione:solvente-versato"], "testo": "Spruzza alla base del fuoco, da almeno 3 metri.", "perche": "Da più vicino il getto fa schizzare il liquido acceso.", "semplice": "Resta ad almeno 3 metri e punta in basso, dove il liquido brucia." },
+          { "se": ["situazione:quadro-elettrico"], "testo": "Avvicinati e spruzza alla base del fuoco.", "perche": "Il getto della CO2 è corto: arriva a circa 2 metri.", "semplice": "Mettiti a circa 2 metri e punta in basso. Tieni il cono dall'impugnatura: il gas è gelido." }
         ] }
     ],
     "verificare-spegnimento": [
-      { "id": "guarda-braci", "testo": "Aspetta e guarda il punto spento.", "perche": "Se sono rimaste braci, il fuoco può ripartire.", "semplice": "Se c'è polvere nell'aria, aspetta che si diradi. Poi guarda il punto illuminato per qualche secondo.", "evidenzia": "punto-spento" }
+      { "id": "guarda-braci", "promemoria": "Controlla che non riparta", "testo": "Aspetta e guarda il punto spento.", "perche": "Se sono rimaste braci, il fuoco può ripartire.", "semplice": "Se c'è polvere nell'aria, aspetta che si diradi. Poi guarda il punto illuminato per qualche secondo.", "evidenzia": "punto-spento" }
     ],
     "assistere-collega": [
-      { "id": "tocca-spalla", "testo": "Tocca la spalla del tuo collega.", "perche": "È spaventato e da solo non esce.", "semplice": "Segui le frecce azzurre e appoggia la mano sulla spalla del collega.", "evidenzia": "collega", "dove": "collega",
+      { "id": "tocca-spalla", "promemoria": "Fai uscire il collega con te", "testo": "Tocca la spalla del tuo collega.", "perche": "È spaventato e da solo non esce.", "semplice": "Vai fino al collega e appoggia la mano sulla sua spalla.", "evidenzia": "collega", "dove": "collega",
         "casi": [
           { "se": ["situazione:scaffalatura-estesa"], "perche": "Questo fuoco non si riesce a spegnere: si esce subito, insieme." }
         ] },
-      { "id": "accompagna", "testo": "Andate insieme verso l'uscita: il collega viene con te.", "perche": "Dal fumo si esce camminando bassi, e mai con il montacarichi.", "semplice": "Cammina piano lungo le frecce. Se il collega resta indietro, aspettalo.", "evidenzia": "uscita" }
+      { "id": "accompagna", "testo": "Andate insieme verso l'uscita: il collega viene con te.", "perche": "Dal fumo si esce camminando bassi, e mai con il montacarichi.", "semplice": "Cammina verso l'uscita libera più vicina. Se il collega resta indietro, aspettalo.", "evidenzia": "uscita" }
     ],
     "chiudere-porte": [
-      { "id": "chiudi-porta", "testo": "Siete passati tutti e due: chiudi la porta tagliafuoco.", "perche": "Così il fumo resta dall'altra parte.", "semplice": "Premi il pulsante sul muro accanto alla porta.", "evidenzia": "porta", "dove": "porta" }
+      { "id": "chiudi-porta", "promemoria": "Chiudi la porta tagliafuoco", "testo": "Siete passati tutti e due: chiudi la porta tagliafuoco.", "perche": "Così il fumo resta dall'altra parte.", "semplice": "Premi il pulsante sul muro accanto alla porta.", "evidenzia": "porta", "dove": "porta" }
     ],
     "raggiungere-uscita": [
-      { "id": "esci", "testo": "Esci dall'uscita libera più vicina.", "perche": "Mai con il montacarichi: può bloccarsi.", "semplice": "Cammina lungo le frecce azzurre fino all'aperto.", "evidenzia": "uscita" }
+      { "id": "esci", "promemoria": "Esci da un'uscita libera", "testo": "Esci dall'uscita libera più vicina.", "perche": "Mai con il montacarichi: può bloccarsi.", "semplice": "Vai a piedi fino alla porta e prosegui all'aperto.", "evidenzia": "uscita" }
     ],
     "fare-appello": [
-      { "id": "segna-presenti", "testo": "Segna sul tabellone i colleghi che vedi qui fuori.", "perche": "Così si sa se qualcuno è rimasto dentro.", "semplice": "Guarda chi c'è al punto di raccolta e tocca il suo nome. Il tuo è già segnato.", "evidenzia": "tabellone" }
+      { "id": "segna-presenti", "promemoria": "Segna i presenti sul tabellone", "testo": "Segna sul tabellone i colleghi che vedi qui fuori.", "perche": "Così si sa se qualcuno è rimasto dentro.", "semplice": "Guarda chi c'è al punto di raccolta e tocca il suo nome. Il tuo è già segnato.", "evidenzia": "tabellone" }
     ],
     "informare-vigili-del-fuoco": [
-      { "id": "stacca-planimetria", "testo": "Prendi la planimetria.", "perche": "I Vigili del Fuoco non conoscono il magazzino.", "semplice": "Afferra il foglio illuminato con la pianta dell'edificio.", "evidenzia": "planimetria" },
+      { "id": "stacca-planimetria", "promemoria": "Dai la planimetria al caposquadra", "testo": "Prendi la planimetria.", "perche": "I Vigili del Fuoco non conoscono il magazzino.", "semplice": "Afferra il foglio illuminato con la pianta dell'edificio.", "evidenzia": "planimetria" },
       { "id": "consegna-planimetria", "testo": "Dai la planimetria al caposquadra.", "perche": "Così sa da dove entrare e dov'è il fuoco.", "semplice": "Avvicina il foglio alla sua mano tesa.", "evidenzia": "caposquadra" }
     ]
   },

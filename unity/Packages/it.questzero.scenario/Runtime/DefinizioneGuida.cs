@@ -13,6 +13,8 @@ namespace QuestZero.Scenario
         public string Testo, Perche;
         /// <summary>Al posto di Perche quando si vedono anche le frecce.</summary>
         public string Semplice;
+        /// <summary>Il passo in due parole, per l'elenco della fase: solo nel primo cartello di ogni passo.</summary>
+        public string Promemoria;
         /// <summary>Voce di "punti" della variante, o sigla di "luoghi", per dire dov'è; null se non serve.</summary>
         internal string Dove;
         /// <summary>Oggetto da illuminare: lo trova la scena (docs/scenari/guida.md).</summary>
@@ -96,6 +98,7 @@ namespace QuestZero.Scenario
                 "i tempi degli aiuti devono crescere");
             Verifica(d.Passi.Count == s.Obiettivi.Count && s.Obiettivi.All(o => d.Passi.TryGetValue(o.Id, out var c) && c.Count > 0),
                 "ogni passo del catalogo deve avere i suoi cartelli");
+            Verifica(d.Passi.Values.All(c => Forme(c[0]).All(x => !string.IsNullOrWhiteSpace(x.Promemoria))), "ogni passo deve avere il suo promemoria");
             Verifica(d.Fasi.SelectMany(f => f.Passi).SequenceEqual(s.Obiettivi.Select(o => o.Id)),
                 "le fasi devono contenere tutti i passi del catalogo, nello stesso ordine");
             var dove = d.Passi.Values.SelectMany(c => c).SelectMany(Forme).Select(c => c.Dove).Where(x => x != null).Distinct().ToList();
@@ -180,12 +183,12 @@ namespace QuestZero.Scenario
 
         static Cartello Uno(JToken o, bool passo)
         {
-            DefinizioneScenario.SoloCampi(o, "id", "testo", "perche", "semplice", "dove", "evidenzia", "mezzo");
+            DefinizioneScenario.SoloCampi(o, "id", "testo", "perche", "semplice", "dove", "evidenzia", "mezzo", "promemoria");
             var c = new Cartello
             {
                 Id = DefinizioneScenario.Testo(o, "id"), Testo = DefinizioneScenario.Testo(o, "testo"),
                 Perche = (string)o["perche"], Semplice = (string)o["semplice"], Dove = (string)o["dove"],
-                Evidenzia = (string)o["evidenzia"], Mezzo = (string)o["mezzo"],
+                Evidenzia = (string)o["evidenzia"], Mezzo = (string)o["mezzo"], Promemoria = (string)o["promemoria"],
             };
             Verifica(!passo || c.Perche != null && c.Semplice != null && c.Evidenzia != null,
                 c.Id + ": servono perche, semplice ed evidenzia");

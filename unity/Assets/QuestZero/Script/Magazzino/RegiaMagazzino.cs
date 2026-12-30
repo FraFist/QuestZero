@@ -53,7 +53,7 @@ namespace QuestZero.Vr
         {
             ambiente.PuoUsare = PuoUsare;
             // Si sbaglia ad andare verso la porta, non a passare lì vicino con il naspo.
-            fumoUscita.GetComponent<ZonaPericolo>().Stringi = 1;
+            fumoUscita.GetComponentInChildren<ZonaPericolo>(true).Stringi = 1.2f;
             foreach (var p in porte)
                 foreach (var b in p.pulsanti) b.Usato += () => Muovi(p, !Aperta(p.sigla));
             ambiente.MontacarichiFermo += acceso =>
@@ -130,7 +130,7 @@ namespace QuestZero.Vr
         {
             var fatti = new List<string>();
             var testa = Giocatore.Attuale.Testa.position;
-            if (collega.Calmo && Vector3.Distance(collega.transform.position, testa) < 6) fatti.Add("assistere-collega");
+            if (collega.Calmo) fatti.Add("assistere-collega");
             if (Punto("porta") is string porta && !Aperta(porta)) fatti.Add("chiudere-porte");
             return _g.Motore.Impedimento("raggiungere-uscita", fatti.ToArray());
         }
@@ -288,6 +288,11 @@ namespace QuestZero.Vr
                 _aspetta += Time.deltaTime;
                 if (vicino) Salvo();
                 else if (_aspetta < 8 && Vector3.Distance(collega.transform.position, testa) < 18) return;
+                else if (Guidata)
+                {
+                    collega.Fuori(_uscita.position);
+                    Salvo();
+                }
             }
             ControllaPorta();
             if (Guidata && Impedimento() is string manca)

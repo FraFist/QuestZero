@@ -119,7 +119,7 @@ namespace QuestZero.Scenario
                 if (_fase == null || Scheda != null || !_motore.InCorso) return null;
                 var passi = PassiDi(_fase).Where(p => _motore.Completato(p) || _motore.DaFare.Any(o => o.Id == p));
                 return $"<b>{Titolo(_fase)}</b>\n" + string.Join("\n", passi.Select(p =>
-                    _motore.Completato(p) ? $"<color=#8FE3A5>{_motore.Etichetta(p)}: fatto</color>" : _motore.Etichetta(p)));
+                    _motore.Completato(p) ? $"<color=#8FE3A5>{_motore.Etichetta(p)}: fatto</color>" : Adatta(_testi.Passi[p][0]).Promemoria));
             }
         }
 
@@ -146,7 +146,8 @@ namespace QuestZero.Scenario
             _pausa = 0;
             var fino = prossima == null ? _fasi.Count : _fasi.ToList().IndexOf(prossima);
             foreach (var f in _fasi.Take(fino).Where(f => prossima != null || PassiDi(f).Any(_motore.Completato)))
-                if (_commentate.Add(f.Id)) _schede.Enqueue(Commento(f));
+                if (_commentate.Add(f.Id))
+                    foreach (var pagina in Commento(f)) _schede.Enqueue(pagina);
             if (prossima != null)
             {
                 var f = _motore.Adatta(prossima);
@@ -162,16 +163,17 @@ namespace QuestZero.Scenario
             Cambiato?.Invoke();
         }
 
-        SchedaFase Commento(Fase f)
+        /// <summary>Di solito una scheda; se aiuti e sbagli sono tanti, continua in quella dopo.</summary>
+        IEnumerable<SchedaFase> Commento(Fase f)
         {
             var passi = PassiDi(f).ToList();
             var righe = SchedaFinale.ComeAndata(passi.Where(_motore.Completato).Select(p => (p, _motore.Etichetta(p))), _aiuti);
             var sbagli = _aiuti.Where(a => a.Sbaglio != null && f.Passi.Contains(a.Passo)).GroupBy(a => a.Sbaglio.Id).Select(g => g.First().Sbaglio)
                 .Take(2).Select(x => $"<b>{x.Testo}</b> {x.Perche}").ToList();
-            if (sbagli.Count > 0) righe.Add("<b>Da ricordare</b>\n" + string.Join("\n", sbagli));
+            var ricorda = sbagli.Count > 0 ? "<b>Da ricordare</b>\n" + string.Join("\n", sbagli) + "\n\n" : "";
             var testo = _motore.Adatta(f);
-            righe.Add(passi.All(_motore.Completato) ? testo.Fine : testo.Lasciata ?? testo.Fine);
-            return new SchedaFase { Titolo = "Com'è andata: " + f.Titolo, Testo = string.Join("\n\n", righe), Pulsante = "Avanti" };
+            righe.Add(ricorda + (passi.All(_motore.Completato) ? testo.Fine : testo.Lasciata ?? testo.Fine));
+            return SchedaFinale.InPagine(righe).Select(t => new SchedaFase { Titolo = "Com'è andata: " + f.Titolo, Testo = t, Pulsante = "Avanti" });
         }
 
         /// <summary>Scritta del pulsante di aiuto; null = nessun pulsante. A ogni pressione si vede qualcosa in più.</summary>

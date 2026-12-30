@@ -14,8 +14,8 @@ La partita normale non cambia in nulla: niente schede, niente cartelli, niente g
 | Punto di raccolta | appello, planimetria | uguale |
 
 1. **Prima**: il gioco si ferma (`Guida.Scheda`). Una scheda dice che cosa succede, che cosa fare e perché. Il fuoco e il tempo del motore aspettano, chi gioca non cammina. «Inizia» la chiude.
-2. **Durante**: si gioca da soli, in qualsiasi ordine. Resta in vista solo il promemoria (`Guida.Promemoria`): fase, passi fatti e da fare. Nessun cartello, nessuna freccia.
-3. **Dopo**: finito l'ultimo passo, dopo `pausa` secondi una scheda dice com'è andata: passi fatti senza aiuti, con un suggerimento, seguendo le frecce o dalla guida; gli sbagli da ricordare; una frase da portarsi via. Poi la fase successiva. Il commento dell'ultima fase è nella scheda finale.
+2. **Durante**: si gioca da soli, in qualsiasi ordine. Resta in vista solo il promemoria (`Guida.Promemoria`): fase, passi fatti e da fare, detti per l'incendio in corso (`promemoria`: «Prendi l'estintore a polvere», «Togli la corrente dal quadro»). Nessun cartello, nessuna freccia.
+3. **Dopo**: finito l'ultimo passo, dopo `pausa` secondi una scheda dice com'è andata: passi fatti senza aiuti, con un suggerimento, seguendo le frecce o dalla guida; gli sbagli da ricordare; una frase da portarsi via. Se supera 11 righe continua in una seconda scheda. Poi la fase successiva. Il commento dell'ultima fase è nella scheda finale.
 4. **Scheda finale**: passi e aiuti. Niente «superato», punti o livello. Pulsanti «Prova da solo» (in evidenza) e «Ripeti con la guida».
 
 Ogni partita, guidata o no, è un tentativo a sé nella stessa sessione. «Prova da solo» non chiede un codice nuovo; vale la regola che il punto dell'incendio non si ripete.
@@ -28,6 +28,8 @@ Arriva da solo se per un po' non si va avanti (`tempi`, in secondi), oppure subi
 | Subito | «Aiuto» | Solo il promemoria |
 | `suggerimento` | «Mostrami dove» | Un cartello: che cosa fare, perché, dove (`luoghi`) |
 | `strada` | «Fallo per me» | In più frecce a terra, contorno dell'oggetto, cerchio dove mettersi, due mani che ripetono il gesto; `semplice` al posto di `perche` |
+
+I testi non nominano mai frecce e cerchio, che possono mancare se la strada passa dal fuoco: dicono che cosa fare, e la riga «Dove» dice sempre la zona. Per il pulsante di allarme e per l'uscita la zona è quella del più vicino e la scrive la scena (`luoghi`, AL1–AL7 e U1–U7).
 
 «Fallo per me» non parte mai da solo. Completa il passo intero e resta segnato come aiuto. Telefono: dice le frasi mancanti e chiude. Fuoco: si spegne. Collega: comincia a seguire. Uscita: dissolvenza e si riparte fuori, collega compreso.
 
@@ -114,4 +116,4 @@ In `docs/requisiti.md` nel ramo del sito, che ha la versione più recente.
 - Nomi degli aiuti: «Spiegazione più semplice», «Gesto mostrato», «Passo fatto dalla guida», «Sbaglio spiegato», «Gesto pericoloso fermato».
 
 ## Controllo
-`python docs/scenari/valida_guida.py unity/Assets/QuestZero/Scenari` controlla che le fasi contengano tutti i passi, che ogni passo abbia i suoi cartelli, che ogni punto da raggiungere abbia un nome in `luoghi`, che i testi siano corti e senza esito, che il mezzo nominato sia il migliore della regia e si trovi davvero nella postazione vicina di ogni variante, e che ogni errore sia fermato, spiegato o dichiarato non possibile. Va rilanciato quando cambiano catalogo, regia o postazioni.
+`python docs/scenari/valida_guida.py unity/Assets/QuestZero/Scenari` controlla che le fasi contengano tutti i passi, che ogni passo abbia i suoi cartelli, che ogni punto da raggiungere abbia un nome in `luoghi`, che i testi siano corti, senza esito e senza frecce, che il mezzo nominato sia il migliore della regia e si trovi davvero nella postazione vicina di ogni variante, e che ogni errore sia fermato, spiegato o dichiarato non possibile. Va rilanciato quando cambiano catalogo, regia o postazioni.
