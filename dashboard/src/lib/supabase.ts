@@ -2,6 +2,7 @@
 // Indirizzo e chiave arrivano da .env.local (vedi .env.example): niente valori nel codice.
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from './database.types'
+import { leggiLink, ricordaPassword } from './linkEmail'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -12,19 +13,11 @@ if (!url || !anonKey) {
   )
 }
 
-// Link dell'email di invito (o di recupero): Supabase riporta qui con "#...&type=invite" nell'indirizzo.
-// Va letto PRIMA di creare il client, che poi pulisce l'indirizzo. Si ricorda finché la password
-// non è stata scelta, anche se la pagina viene ricaricata.
-const PASSWORD_FLAG = 'qz-imposta-password'
-const linkType = new URLSearchParams(window.location.hash.slice(1)).get('type')
-if (linkType === 'invite' || linkType === 'recovery') sessionStorage.setItem(PASSWORD_FLAG, '1')
-
-export function mustSetPassword(): boolean {
-  return sessionStorage.getItem(PASSWORD_FLAG) === '1'
-}
-export function passwordSet(): void {
-  sessionStorage.removeItem(PASSWORD_FLAG)
-}
+// Link delle email di invito e di recupero: va letto PRIMA di creare il client, che poi pulisce l'indirizzo.
+const link = leggiLink(window.location.hash)
+if (link.tipo) ricordaPassword(link.tipo)
+/** Link scaduto o già usato: la pagina di accesso lo spiega finché non si entra o se ne chiede un altro. */
+export const avvisoLink = { testo: link.errore }
 
 export const supabase = createClient<Database>(url, anonKey)
 

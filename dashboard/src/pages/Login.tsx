@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { Navigate, useNavigate } from 'react-router'
 import { DURATA_USCITA, avviaUscita, fineUscita, inUscita } from '../lib/uscita'
-import { supabase } from '../lib/supabase'
+import { avvisoLink, supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth-context'
 import { loginErrorMessage } from '../lib/messages'
 import logoBianco from '../assets/questzero-orizzontale-bianco.svg'
@@ -84,7 +84,12 @@ export function Login() {
           {/* key: al cambio di modulo il contenuto si ricrea e la sua entrata si anima */}
           <div className="targa-contenuto" key={mode}>
             {mode === 'accesso' ? (
-              <ModuloAccesso onForgot={() => setMode('recupero')} />
+              <ModuloAccesso
+                onForgot={() => {
+                  avvisoLink.testo = null
+                  setMode('recupero')
+                }}
+              />
             ) : (
               <ModuloRecupero onBack={() => setMode('accesso')} />
             )}
@@ -109,6 +114,7 @@ function ModuloAccesso({ onForgot }: { onForgot: () => void }) {
     setSending(true)
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     setSending(false)
+    avvisoLink.testo = null
     if (!error) {
       avviaUscita()
       return
@@ -165,9 +171,9 @@ function ModuloAccesso({ onForgot }: { onForgot: () => void }) {
         <button className="btn btn-primario" type="submit" disabled={sending || !email || !password}>
           {sending ? 'Accesso in corso…' : 'Accedi'}
         </button>
-        {error && (
+        {(error ?? avvisoLink.testo) && (
           <p className="stato-modulo errore" role="alert">
-            {error}
+            {error ?? avvisoLink.testo}
           </p>
         )}
       </form>

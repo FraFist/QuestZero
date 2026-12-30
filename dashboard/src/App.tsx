@@ -1,10 +1,11 @@
 // Pagine e permessi: senza login si va a /login; con il login il ruolo (profiles.role)
 // decide quale insieme di pagine si vede. I dati restano comunque protetti dalla RLS.
-import { useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './lib/AuthProvider'
 import { useAuth } from './lib/auth-context'
-import { mustSetPassword, supabase } from './lib/supabase'
+import { supabase } from './lib/supabase'
+import { ascoltaPassword, dimenticaPassword, passwordDaScegliere } from './lib/linkEmail'
 import { Layout } from './components/Layout'
 import { Classi as FClassi } from './pages/formatore/Classi'
 import { Sessioni as FSessioni } from './pages/formatore/Sessioni'
@@ -84,8 +85,13 @@ function RedirectWithSearch({ to }: { to: string }) {
 
 function Pages() {
   const auth = useAuth()
-  // Arrivati dal link di invito: prima si sceglie la password (RF-20).
-  const [needsPassword, setNeedsPassword] = useState(mustSetPassword)
+  // Arrivati dal link di invito o di recupero: prima si sceglie la password (RF-20).
+  const daScegliere = useSyncExternalStore(ascoltaPassword, passwordDaScegliere)
+
+  // Sessione chiusa (anche con "Annulla"): il link non vale più e si torna al login normale.
+  useEffect(() => {
+    if (auth.status === 'signed_out') dimenticaPassword()
+  }, [auth.status])
 
   if (auth.status === 'loading') {
     return <div className="caricamento">Caricamento…</div>
@@ -136,7 +142,7 @@ function Pages() {
     )
   }
 
-  if (needsPassword) return <ImpostaPassword onDone={() => setNeedsPassword(false)} />
+  if (daScegliere) return <ImpostaPassword tipo={daScegliere} />
 
   const role = auth.profile.role
   return (
