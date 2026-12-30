@@ -239,7 +239,7 @@ namespace QuestZero.Vr.Tests
                 /// Chi non conosce la mappa: legge solo il cartello e va dove portano le frecce a terra, con i tasti. Se le frecce
                 /// mancano o non portano all'oggetto, la prova si ferma e dice dove.
                 /// </summary>
-                public IEnumerator SegueLaGuida()
+                public IEnumerator SegueLaGuida(bool lascia = false)
                 {
                     yield return new WaitForSeconds(0.5f);
                     yield return _q.Apri();
@@ -247,7 +247,7 @@ namespace QuestZero.Vr.Tests
                     var guida = Object.FindFirstObjectByType<GuidaScena>();
                     var raccolta = Object.FindFirstObjectByType<PuntoRaccolta>();
                     var frecce = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "Freccia" && t.childCount > 0).ToArray();
-                    var limite = Time.realtimeSinceStartup + (Time.captureFramerate > 0 ? 3000 : 700); // le riprese vanno più lente
+                    var limite = Time.realtimeSinceStartup + (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("QZ_VIDEO")) ? 700 : 3000); // le riprese vanno più lente
                     var visti = new System.Collections.Generic.List<string>();
                     var angoli = new Vector3[64];
                     var ultimo = "";
@@ -286,6 +286,30 @@ namespace QuestZero.Vr.Tests
                         var pezzo = Object.FindObjectsByType<PericoloGiro>(FindObjectsSortMode.None).FirstOrDefault(x => x.Presente && x.Chiave == c.Evidenzia)?.Pezzi
                             .FirstOrDefault(p => o != null && p.transform == o);
                         if (pezzo != null) piano = Vector3.ProjectOnPlane(pezzo.Centro - Testa, Vector3.up).magnitude;
+                        if (lascia && c.Id == "spruzza" && _pc.InMano)
+                        {
+                            lascia = false;
+                            yield return Tasto(Key.G);
+                            yield return new WaitForSeconds(1);
+                            Assert.IsFalse(_pc.InMano);
+                            Assert.AreNotEqual(FuocoVr.Attuale.transform, guida.Oggetto, "La guida indica il mezzo a terra, non il fuoco");
+                            Foto($"novizio-{_q._variante}-mezzo-a-terra", guida.Oggetto.position);
+                            continue;
+                        }
+                        // Il mezzo è caduto: la guida indica quello, prima del fuoco.
+                        if (c.Id == "spruzza" && !_pc.InMano && o != null && FuocoVr.Attuale != null && o != FuocoVr.Attuale.transform)
+                        {
+                            fuoco = false;
+                            if (piano < 1.7f)
+                            {
+                                Debug.Log($"NOVIZIO riprende {o.name}");
+                                InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                                yield return null;
+                                yield return ClicSu(o.GetComponentInChildren<Collider>().bounds.center);
+                                yield return new WaitForSeconds(0.5f);
+                                continue;
+                            }
+                        }
                         if (c.Evidenzia is "telefono" or "spina" || c.Evidenzia != "uscita" && piano < (c.Evidenzia == "tabellone" ? 1.9f : 1.7f) || fuoco && piano < 6 && GettoLibero(Testa, _q.Fuoco))
                         {
                             InputSystem.QueueStateEvent(_tasti, new KeyboardState());
@@ -447,7 +471,11 @@ namespace QuestZero.Vr.Tests
                             yield return new WaitForSeconds(0.4f);
                             break;
                         case "spruzza":
-                            for (var fine = Time.time + 4; Time.time < fine && Vector3.ProjectOnPlane(guida.Sosta - Testa, Vector3.up).magnitude > 0.5f;)
+                            // Al cerchio si va dritti solo se in mezzo non c'è il fuoco: altrimenti si spruzza da qui, il getto arriva.
+                            var verso = Vector3.ProjectOnPlane(guida.Sosta - Testa, Vector3.up);
+                            var alFuoco = Vector3.ProjectOnPlane(_q.Fuoco - Testa, Vector3.up);
+                            var passa = Vector3.Distance(alFuoco, verso.normalized * Mathf.Clamp(Vector3.Dot(alFuoco, verso.normalized), 0, verso.magnitude)) > 1.8f;
+                            for (var fine = Time.time + 4; passa && Time.time < fine && Vector3.ProjectOnPlane(guida.Sosta - Testa, Vector3.up).magnitude > 0.5f;)
                             {
                                 _pc.Guarda(new Vector3(guida.Sosta.x, Testa.y, guida.Sosta.z));
                                 InputSystem.QueueStateEvent(_tasti, new KeyboardState(Key.W));
@@ -671,6 +699,7 @@ namespace QuestZero.Vr.Tests
                             testo.AppendLine();
                         }
                     }
+                    System.IO.Directory.CreateDirectory("Build/rapporti");
                     System.IO.File.WriteAllText("Build/rapporti/piante.txt", testo.ToString());
                     Vai(5.05f, -11.2f, Vector3.forward);
                     yield return null;
@@ -944,6 +973,40 @@ namespace QuestZero.Vr.Tests
         public IEnumerator RF2_SiEntraInTutteLeStanze()
         {
             using (var pc = new Partita.Pc(new Partita(this, "banco-1"))) yield return pc.Stanze();
+        }
+
+        /// <summary>Se il mezzo cade di mano mentre si deve spruzzare, la guida porta a riprenderlo e la partita arriva in fondo.</summary>
+        [UnityEngine.TestTools.UnityTest, Timeout(900000)]
+        public IEnumerator RF48_IlMezzoCadutoSiRiprende([Values("uscita-sud", "banco-1")] string variante)
+        {
+            using (var pc = new Partita.Pc(new Partita(this, variante, guidata: true))) yield return pc.SegueLaGuida(lascia: true);
+        }
+
+        /// <summary>Ogni estintore del magazzino si guarda da vicino da più lati, senza niente davanti.</summary>
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF2_OgniEstintoreEATiro()
+        {
+            yield return new Partita(this, "banco-1").Giro();
+            Physics.SyncTransforms();
+            var male = new System.Collections.Generic.List<string>();
+            foreach (var e in Object.FindObjectsByType<EstintoreVr>(FindObjectsSortMode.None))
+            {
+                var centro = e.GetComponentsInChildren<Collider>().First(c => c.enabled).bounds.center;
+                int posti = 0, liberi = 0;
+                for (var gradi = 0; gradi < 360; gradi += 10)
+                    foreach (var metri in new[] { 1f, 1.5f, 2f })
+                    {
+                        var piedi = new Vector3(centro.x, centro.y > 3.7f ? 4.08f : 0, centro.z) + Quaternion.Euler(0, gradi, 0) * Vector3.forward * metri;
+                        if (piedi.x < 0.3f || piedi.x > 34.5f || piedi.z > -0.3f || piedi.z < -34.5f) continue;
+                        if (Physics.CheckCapsule(piedi + Vector3.up * 0.5f, piedi + Vector3.up * 1.6f, 0.28f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                        posti++;
+                        var occhi = piedi + Vector3.up * 1.65f;
+                        if (Physics.Raycast(occhi, centro - occhi, out var urto, 3, ~0, QueryTriggerInteraction.Ignore) && urto.collider.GetComponentInParent<EstintoreVr>() == e) liberi++;
+                    }
+                Debug.Log($"ESTINTORE {e.name} in {e.transform.position}: a tiro da {liberi} posti su {posti}");
+                if (liberi < 5) male.Add($"{e.name}: {liberi} posti su {posti}");
+            }
+            Assert.IsEmpty(male, string.Join("\n", male));
         }
 
         [UnityEngine.TestTools.UnityTest]

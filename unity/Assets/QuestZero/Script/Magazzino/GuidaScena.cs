@@ -57,6 +57,8 @@ namespace QuestZero.Vr
         Cartello _mostrato;
         Vector3 _davanti, _sosta;
         string _mezzo;
+        Component _caduto; // l'ultimo mezzo tenuto in mano
+        bool _riprendi; // si deve spruzzare ma il mezzo è a terra
         bool _visibile, _vicino, _procede, _sostaTrovata, _avanza;
         float _prossimo, _strada, _posato, _guarda, _visto;
 
@@ -208,6 +210,11 @@ namespace QuestZero.Vr
             var sigla = _mostrato.Evidenzia == "uscita" ? esodo.Uscita(Piedi, _angoli, out _)?.name
                 : _mostrato.Evidenzia == "pulsante-allarme" && _oggetto != null ? _oggetto.name.Split(' ')[^1] : null;
             if (sigla != null && _g.TestiGuida.Luoghi.TryGetValue(sigla, out var vicino)) dove = vicino;
+            if (_riprendi)
+            {
+                comando.text = _caduto is NaspoVr ? "Prima riprendi da terra la lancia del naspo." : "Prima riprendi da terra l'estintore.";
+                return;
+            }
             comando.text = !_g.Guida.Spiega && dove != null ? "Dove: " + dove : "";
         }
 
@@ -262,8 +269,12 @@ namespace QuestZero.Vr
                 case "planimetria": o = raccolta.Planimetria; break;
                 case "caposquadra": if (raccolta.Arrivati) o = raccolta.Mano; break;
             }
+            // Il mezzo è a terra, o il tubo del naspo è scappato di mano: prima del fuoco si indica quello.
+            _riprendi = _mostrato.Evidenzia == "base-fuoco" && InMano == null && NaspoInMano == null && _caduto != null &&
+                        !(_caduto is EstintoreVr e0 && e0.GetComponentInChildren<Erogatore>().Scarico);
+            if (_riprendi) o = _caduto is NaspoVr n0 ? n0.Lancia : _caduto;
             _oggetto = o == null ? null : o is EstintoreVr e1 && _mostrato.Evidenzia == "spina" ? e1.Spina : o is NaspoVr n1 && _mostrato.Evidenzia == "valvola" ? n1.Valvola : o.transform;
-            var senza = !Strada || _oggetto == null || _mostrato.Evidenzia is "innesco" or "base-fuoco" or "punto-spento";
+            var senza = !Strada && !_riprendi || _oggetto == null || !_riprendi && _mostrato.Evidenzia is "innesco" or "base-fuoco" or "punto-spento";
             Contorno(senza ? null : _mostrato.Evidenzia == "caposquadra" ? raccolta.Planimetria.transform : _oggetto);
         }
 
@@ -358,14 +369,14 @@ namespace QuestZero.Vr
             if (_oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina"))
             {
                 var c = Centro();
-                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile && _mostrato.Evidenzia is not ("innesco" or "base-fuoco" or "punto-spento") ? FuocoVr.Attuale : null;
+                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile && (_riprendi || _mostrato.Evidenzia is not ("innesco" or "base-fuoco" or "punto-spento")) ? FuocoVr.Attuale : null;
                 quanti = percorsi.Indica(Piedi, new Vector3(c.x, c.y > 3.7f ? 4.08f : 0, c.z), _angoli, fuoco != null ? fuoco.transform.position : null, fuoco != null ? fuoco.Raggio : 0);
             }
             else if (uscita && esodo.Uscita(Piedi, _angoli, out quanti) == null) quanti = 0;
             for (var i = 1; i < quanti; i++) strada += Vector3.Distance(_angoli[i - 1], _angoli[i]);
             _avanza = _strada > 0 && strada > 0 && _strada - strada > 0.25f;
             _strada = strada;
-            if (Strada && strada > (uscita ? 1 : Lontano) && quanti > 1)
+            if ((Strada || _riprendi) && strada > (uscita ? 1 : Lontano) && quanti > 1)
             {
                 // Restano ferme finché si va dove dicono.
                 if (_avanza && frecce.Any(f => f.gameObject.activeSelf && Vector3.Distance(f.position, Piedi) < 2.5f)) return;
@@ -377,7 +388,7 @@ namespace QuestZero.Vr
         /// <summary>Dove mettersi per spruzzare: a portata, con il fuoco in vista e l'uscita libera alle spalle.</summary>
         void Cerchio()
         {
-            var serve = Strada && _mostrato.Evidenzia == "base-fuoco" && _oggetto != null;
+            var serve = Strada && !_riprendi && _mostrato.Evidenzia == "base-fuoco" && _oggetto != null;
             if (serve && !_sostaTrovata) serve = _sostaTrovata = TrovaSosta();
             cerchio.gameObject.SetActive(serve);
             if (serve) cerchio.position = _sosta + Vector3.up * 0.02f;
@@ -423,6 +434,7 @@ namespace QuestZero.Vr
             if (mezzo != _mezzo)
             {
                 _mezzo = mezzo;
+                if (mezzo != null) _caduto = InMano != null ? InMano : (Component)NaspoInMano;
                 _sostaTrovata = false;
                 guida.MezzoInMano(mezzo);
             }
