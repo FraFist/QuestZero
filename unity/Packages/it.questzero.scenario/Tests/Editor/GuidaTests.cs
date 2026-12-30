@@ -703,6 +703,19 @@ namespace QuestZero.Scenario.Tests
             Assert.IsTrue(_m.Completato("spegnere-incendio"));
         }
 
+        [TestCase("ciabatta-imballaggi", "polvere", "schiuma")]
+        [TestCase("quadro-elettrico", "co2", "naspo")]
+        [TestCase("solvente-versato", "schiuma", "naspo")]
+        [TestCase("cartone-uscita", "naspo", "co2")]
+        public void RF48_SiRiprendeSoloIlMezzoGiusto(string incendio, string giusto, string sbagliato)
+        {
+            Nuovo(incendio);
+            Giro();
+            Assert.AreEqual(giusto, _g.MezzoConsigliato.Mezzo);
+            Assert.IsTrue(_m.MezzoGiusto(giusto));
+            Assert.IsFalse(_m.MezzoGiusto(sbagliato));
+        }
+
         // --- Fermati e spiegati ---
 
         [TestCase("ciabatta-imballaggi", "schiuma", "estinguente-conduttivo-su-tensione")]

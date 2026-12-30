@@ -481,6 +481,10 @@ namespace QuestZero.Scenario
 
         // --- Solo per la modalità guidata ---
 
+        /// <summary>Vero se questo mezzo è una scelta giusta per ciò che brucia adesso.</summary>
+        public bool MezzoGiusto(string agenteId) => Situazione.Fuoco.Agenti.TryGetValue(agenteId, out var a) &&
+            (a.Scelta == null || Opzioni(a.Scelta).Any(o => o.Id == a.Opzione && o.Corretta));
+
         /// <summary>
         /// Perché questo estinguente non può uscire adesso; null se può. Vale prima di premere la leva e, dopo un getto
         /// fermato, finché non la si rilascia (FermaGetto).

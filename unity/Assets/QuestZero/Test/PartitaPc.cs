@@ -360,6 +360,8 @@ namespace QuestZero.Vr.Tests
                         else if (Time.time - fermoDa > 2)
                         {
                             // Davanti a qualcosa: una porta si apre con un clic, altrimenti si gira attorno di un passo.
+                            Debug.Log($"NOVIZIO urto {urti} in {Testa}, va verso {meta}, addosso: " + string.Join(", ", Physics.OverlapCapsule(piedi + Vector3.up * 0.1f, piedi + Vector3.up * 1.6f, 0.45f, ~0, QueryTriggerInteraction.Ignore)
+                                .Where(x => !x.transform.IsChildOf(Giocatore.Attuale.transform)).Select(x => $"{x.transform.parent?.name}/{x.name} ignorato {Physics.GetIgnoreCollision(Giocatore.Attuale.GetComponentInChildren<CharacterController>(), x)} {x.bounds.center:0.00} {x.bounds.size:0.00}")));
                             InputSystem.QueueStateEvent(_tasti, new KeyboardState());
                             yield return Clic();
                             yield return new WaitForSeconds(1.2f);
@@ -565,6 +567,15 @@ namespace QuestZero.Vr.Tests
                         Foto("mano-" + pezzo.name.Replace(' ', '-'));
                         yield return Passa("con " + pezzo.name, fermi);
                         _pc.Lascia();
+                        yield return null;
+                        // Lasciato in giro non chiude il passaggio, nemmeno dopo essersi allontanati; rimesso a posto sì.
+                        var corpo = Giocatore.Attuale.GetComponentInChildren<CharacterController>();
+                        var solido = pezzo.GetComponentsInChildren<Collider>().First(x => x.enabled);
+                        Vai(18, -12.6f, Vector3.back);
+                        yield return new WaitForSeconds(1.5f);
+                        if (!Physics.GetIgnoreCollision(corpo, solido)) fermi.Add($"{_q._variante}: {pezzo.name} lasciato a terra blocca chi cammina");
+                        pezzo.Rimetti();
+                        if (Physics.GetIgnoreCollision(corpo, solido)) fermi.Add($"{_q._variante}: {pezzo.name} al suo posto non ingombra");
                         yield return null;
                     }
                     foreach (var n in Object.FindObjectsByType<NaspoVr>(FindObjectsSortMode.None).Take(1))

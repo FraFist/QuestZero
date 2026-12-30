@@ -58,7 +58,7 @@ namespace QuestZero.Vr
         Vector3 _davanti, _sosta;
         string _mezzo;
         Component _caduto; // l'ultimo mezzo tenuto in mano
-        bool _riprendi; // si deve spruzzare ma il mezzo è a terra
+        bool _riprendi, _daTerra; // si deve spruzzare a mani vuote; il mezzo giusto è a terra
         bool _visibile, _vicino, _procede, _sostaTrovata, _avanza;
         float _prossimo, _strada, _posato, _guarda, _visto;
 
@@ -212,7 +212,8 @@ namespace QuestZero.Vr
             if (sigla != null && _g.TestiGuida.Luoghi.TryGetValue(sigla, out var vicino)) dove = vicino;
             if (_riprendi)
             {
-                comando.text = _caduto is NaspoVr ? "Prima riprendi da terra la lancia del naspo." : "Prima riprendi da terra l'estintore.";
+                comando.text = !_daTerra ? "Prima: " + _g.Guida.MezzoConsigliato.Testo
+                    : _caduto is NaspoVr ? "Prima riprendi da terra la lancia del naspo." : "Prima riprendi da terra l'estintore.";
                 return;
             }
             comando.text = !_g.Guida.Spiega && dove != null ? "Dove: " + dove : "";
@@ -235,6 +236,12 @@ namespace QuestZero.Vr
 
         EstintoreVr InMano => _estintori.FirstOrDefault(e => e.InMano);
         NaspoVr NaspoInMano => _naspi.FirstOrDefault(n => n.InMano);
+
+        static bool Vuoto(EstintoreVr e) => e.GetComponentInChildren<Erogatore>().Scarico;
+
+        Component DaPrendere(string agente) => agente == "naspo" ? (Component)NaspoGiusto
+            : _estintori.FirstOrDefault(e => e.Agente == agente && !Vuoto(e) && e.name.EndsWith(" " + Punto("estintori")))
+              ?? Vicino(_estintori.Where(e => e.Agente == agente && !Vuoto(e)));
 
         /// <summary>Quello previsto dalla versione; se non lo dice, il più vicino.</summary>
         NaspoVr NaspoGiusto => _naspi.FirstOrDefault(n => n.name.EndsWith(" " + Punto("naspo"))) ?? Vicino(_naspi);
@@ -259,8 +266,7 @@ namespace QuestZero.Vr
                 case "collega": o = collega; break;
                 case "telefono": o = telefono.Corpo; break;
                 case "mezzo":
-                    o = _mostrato.Mezzo == "naspo" ? (Component)NaspoGiusto
-                        : _estintori.FirstOrDefault(e => e.Agente == _mostrato.Mezzo && e.name.EndsWith(" " + Punto("estintori"))) ?? Vicino(_estintori.Where(e => e.Agente == _mostrato.Mezzo));
+                    o = DaPrendere(_mostrato.Mezzo);
                     break;
                 case "spina": o = InMano ?? Vicino(_estintori.Where(e => !e.SpinaTolta && e.Mosso)); break;
                 case "valvola": o = NaspoInMano ?? Vicino(_naspi); break;
@@ -270,9 +276,13 @@ namespace QuestZero.Vr
                 case "caposquadra": if (raccolta.Arrivati) o = raccolta.Mano; break;
             }
             // Il mezzo è a terra, o il tubo del naspo è scappato di mano: prima del fuoco si indica quello.
-            _riprendi = _mostrato.Evidenzia == "base-fuoco" && InMano == null && NaspoInMano == null && _caduto != null &&
-                        !(_caduto is EstintoreVr e0 && e0.GetComponentInChildren<Erogatore>().Scarico);
-            if (_riprendi) o = _caduto is NaspoVr n0 ? n0.Lancia : _caduto;
+            // Se quello lasciato è sbagliato per questo fuoco, o è scarico, si indica quello consigliato.
+            _riprendi = _mostrato.Evidenzia == "base-fuoco" && InMano == null && NaspoInMano == null;
+            if (_riprendi)
+            {
+                _daTerra = _caduto is NaspoVr ? _g.Motore.MezzoGiusto("naspo") : _caduto is EstintoreVr e0 && !Vuoto(e0) && _g.Motore.MezzoGiusto(e0.Agente);
+                o = !_daTerra ? DaPrendere(_g.Guida.MezzoConsigliato.Mezzo) : _caduto is NaspoVr n0 ? n0.Lancia : _caduto;
+            }
             _oggetto = o == null ? null : o is EstintoreVr e1 && _mostrato.Evidenzia == "spina" ? e1.Spina : o is NaspoVr n1 && _mostrato.Evidenzia == "valvola" ? n1.Valvola : o.transform;
             var senza = !Strada && !_riprendi || _oggetto == null || !_riprendi && _mostrato.Evidenzia is "innesco" or "base-fuoco" or "punto-spento";
             Contorno(senza ? null : _mostrato.Evidenzia == "caposquadra" ? raccolta.Planimetria.transform : _oggetto);
@@ -346,6 +356,7 @@ namespace QuestZero.Vr
         void Update()
         {
             if (_g.InCorso && _g.Motore.Guidata) Riferisci();
+            else if (!_g.InCorso) _caduto = null;
             if (_mostrato == null) return;
             if (Time.time < _prossimo) return;
             _prossimo = Time.time + 0.5f;
@@ -564,9 +575,11 @@ namespace QuestZero.Vr
                         var da = NaspoGiusto.transform.position;
                         var quanti = percorsi.Cerca(new Vector3(da.x, 0, da.z), Piedi, _angoli);
                         if (NaspoInMano == null && quanti > 1) NaspoGiusto.Stendi(_angoli, quanti);
+                        _caduto = NaspoGiusto;
                         break;
                     }
                     var e = _estintori.FirstOrDefault(x => x.Agente == fatto.Mezzo && x.name.EndsWith(" " + Punto("estintori")));
+                    if (e != null) _caduto = e;
                     if (e != null) e.Appoggia(Piedi + Vector3.ProjectOnPlane(Giocatore.Attuale.Testa.forward, Vector3.up).normalized * 0.7f);
                     break;
                 case "togli-sicura":

@@ -31,10 +31,14 @@ namespace QuestZero.Vr
             if (_padre != null && transform.parent != _padre && !isSelected) transform.SetParent(_padre, true);
         }
 
-        protected override void OnSelectEntered(SelectEnterEventArgs a)
+        /// <summary>
+        /// Prima della libreria: ciò che trova già tolto dagli urti non lo rimette. Se no uno scatolone posato vicino
+        /// torna solido appena ci si scosta e può chiudere il passaggio.
+        /// </summary>
+        protected override void OnSelectEntering(SelectEnterEventArgs a)
         {
-            base.OnSelectEntered(a);
             Prese.NonSpinge(this);
+            base.OnSelectEntering(a);
         }
     }
 
@@ -54,13 +58,13 @@ namespace QuestZero.Vr
         }
 
         /// <summary>Ciò che si ha in mano non deve bloccare la camminata di chi lo porta.</summary>
-        public static void NonSpinge(XRBaseInteractable oggetto)
+        public static void NonSpinge(XRBaseInteractable oggetto, bool ignora = true)
         {
             var corpo = Giocatore.Attuale == null ? null : Giocatore.Attuale.GetComponentInChildren<CharacterController>();
             if (corpo == null) return;
             // Tutti i pezzi, non solo quello che si afferra: anche la spina e la lancia di un estintore.
             foreach (var c in oggetto.GetComponentsInChildren<Collider>())
-                if (c.enabled) Physics.IgnoreCollision(corpo, c);
+                if (c.enabled && c.gameObject.activeInHierarchy) Physics.IgnoreCollision(corpo, c, ignora);
         }
 
         public static void Vibra(IXRSelectInteractor mano, float forza, float secondi)
