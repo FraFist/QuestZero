@@ -125,7 +125,9 @@ namespace QuestZero.Vr
                 if (_toccato >= 0.5f) Calma();
             }
             Posa(fermo);
-            Incendio.Gestore.Motore?.Compagno(Calmo);
+            // Chi resta troppo indietro si ferma e non è più con chi gioca: al telefono si può dire che è ancora dentro.
+            var motore = Incendio.Gestore.Motore;
+            motore?.Compagno(Calmo && (motore.Guidata || Piano(Giocatore.Attuale.Testa.position - transform.position).magnitude <= Lontano));
         }
 
         bool Segui(float dt)

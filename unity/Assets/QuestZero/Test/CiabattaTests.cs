@@ -7,7 +7,7 @@ namespace QuestZero.Vr.Tests
     /// <summary>Ogni posto in cui può bruciare la ciabatta si gioca dall'inizio alla fine senza errori (RF-2, RF-37).</summary>
     public class CiabattaTests : ProvaInScena
     {
-        static readonly string[] Varianti =
+        internal static readonly string[] Varianti =
         {
             "banco-1", "banco-1-ricarica", "banco-2", "banco-2-corsia", "banco-3", "banco-3-ricarica", "banco-operativo-corsia",
             "banco-operativo-ricarica", "etichette-corsia", "etichette-imballaggi", "ricevimento-uscita", "ricevimento-corsia",

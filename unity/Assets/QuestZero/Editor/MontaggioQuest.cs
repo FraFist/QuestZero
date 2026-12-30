@@ -821,7 +821,7 @@ namespace QuestZero.Vr.EditorTools
             var o = Figlio(fermi, "Superfici");
             var tutti = magazzino.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.activeInHierarchy).ToArray();
             foreach (var r in tutti.Where(r => r.name.StartsWith("Pavimento_34"))) Riveste(o, r, Superficie("Pavimento_Cemento"), 5.8f);
-            var muri = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Parete|Architrave)_")).ToArray();
+            var muri = tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Parete_|Architrave_|Architrave (PT|servizi))")).ToArray();
             foreach (var r in muri)
             {
                 var b = r.bounds;
@@ -841,6 +841,8 @@ namespace QuestZero.Vr.EditorTools
                 Riveste(o, r, Superficie("Pavimento_Cemento"), 4.1f);
                 Lastra(o, new Vector3(b.min.x, b.max.y + 0.003f, b.min.z), Vector3.right * b.size.x, Vector3.forward * b.size.z, Vector3.up, Superficie("Pavimento_Vinile"), Vector2.one * 2);
             }
+            foreach (var r in tutti.Where(r => r != null && r.enabled && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Ufficio (E|O|S1|S2)|Architrave ufficio)$")).ToArray())
+                Riveste(o, r, Superficie("Muro_Pannelli"), 2);
             Ufficio(o);
             Servizi(o);
             foreach (var r in tutti.Where(r => r != null && r.name.StartsWith("Copertura"))) Riveste(o, r, Superficie("Soffitto_Lamiera"), 2);
@@ -861,6 +863,7 @@ namespace QuestZero.Vr.EditorTools
             // Il verde: lungo 2,4 m, largo quanto il percorso.
             foreach (var x in new[] { 1.25f, 33.55f, 22.7f, 24.8f }) Steso(o, new Rect(x - 1.05f, 13.12f, 2.1f, 1.56f), 0.014f, verde, new Vector2(1, 1), false);
             foreach (var x in new[] { 3.85f, 31.35f }) Steso(o, new Rect(x - 0.73f, 32.35f, 1.46f, 2.2f), 0.014f, verde, new Vector2(1, 1), true);
+            Steso(o, new Rect(10.8f - 0.73f, 0.2f, 1.46f, 2.2f), 0.014f, verde, new Vector2(1, 1), true); // U5: il passaggio che i rifiuti RF3 non devono chiudere
         }
 
         /// <summary>L'ufficio del soppalco: moquette, muri con la fascia blu in basso e controsoffitto a pannelli.</summary>

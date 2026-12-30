@@ -246,7 +246,7 @@ namespace QuestZero.Vr.Tests
                     yield return Attendi(() => _q.G.InCorso);
                     var guida = Object.FindFirstObjectByType<GuidaScena>();
                     var raccolta = Object.FindFirstObjectByType<PuntoRaccolta>();
-                    var frecce = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "Freccia").ToArray();
+                    var frecce = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name == "Freccia" && t.childCount > 0).ToArray();
                     var limite = Time.realtimeSinceStartup + 700;
                     var visti = new System.Collections.Generic.List<string>();
                     var angoli = new Vector3[64];
@@ -817,6 +817,35 @@ namespace QuestZero.Vr.Tests
             using (var pc = new Partita.Pc(p)) yield return pc.Gioca();
         }
 
+        /// <summary>Le frecce non fanno giri inutili: tra l'atrio delle corsie e ogni cosa da usare la strada è quasi diritta.</summary>
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator RF48_LeStradeSonoCorte()
+        {
+            var p = new Partita(this, "banco-1");
+            yield return p.Apri();
+            yield return new WaitForSeconds(2);
+            var percorsi = Object.FindFirstObjectByType<PercorsiFuga>();
+            var angoli = new Vector3[64];
+            var male = new System.Collections.Generic.List<string>();
+            var mete = Object.FindObjectsByType<EstintoreVr>(FindObjectsSortMode.None).Select(e => (e.name, e.transform.position))
+                .Concat(Object.FindObjectsByType<QuadroElettrico>(FindObjectsSortMode.None).Select(q => (q.name, q.transform.position)))
+                .Concat(Object.FindObjectsByType<PezzoMobile>(FindObjectsSortMode.None).Select(q => (q.name, q.Centro)))
+                .Concat(GameObject.Find("Punti").GetComponentsInChildren<Transform>().Select(q => (q.name, q.position)))
+                .Where(x => x.Item2.y < 3 && x.Item2.x > 0 && x.Item2.x < 34.8f && x.Item2.z < 0 && x.Item2.z > -34.8f).ToArray();
+            foreach (var da in new[] { new Vector3(3.85f, 0, -21), new Vector3(31.35f, 0, -21) })
+                foreach (var (nome, dove) in mete)
+                {
+                    var n = percorsi.Cerca(da, dove, angoli);
+                    float metri = 0;
+                    for (var i = 1; i < n; i++) metri += Vector3.Distance(angoli[i - 1], angoli[i]);
+                    var diritta = Mathf.Abs(da.x - dove.x) + Mathf.Abs(da.z - dove.z);
+                    if (n > 1 && metri < diritta * 1.3f + 8) continue;
+                    male.Add($"{nome} {dove:0.0} da {da:0}: {metri:0} m invece di {diritta:0}, {string.Join(" ", angoli.Take(n).Select(a => a.ToString("0.0")))}");
+                }
+            Assert.IsEmpty(male, string.Join("\n", male.Take(12)));
+            Assert.Greater(mete.Length, 20);
+        }
+
         /// <summary>La partita guidata intera, a piedi, seguendo solo cartelli e frecce (RF-48).</summary>
         [UnityEngine.TestTools.UnityTest]
         [Timeout(600000)]
@@ -850,16 +879,22 @@ namespace QuestZero.Vr.Tests
         {
             var p = new Partita(this, "banco-1");
             yield return p.Apri();
-            var arredi = GameObject.Find("Arredi in piu'");
+            var arredi = GameObject.Find("arredi_estetica");
             Assert.IsNotNull(arredi, "Mancano gli arredi in più");
             foreach (var (nome, da, a) in new[]
             {
-                ("servizi", new Vector3(1.9f, 1.65f, -7.8f), new Vector3(2, 1, -3)), ("imballaggi", new Vector3(16, 1.65f, -7.6f), new Vector3(11, 1, -3)),
+                ("servizi", new Vector3(1.9f, 1.65f, -7.8f), new Vector3(2, 1, -3)), ("imballaggi", new Vector3(16.8f, 1.65f, -4.5f), new Vector3(11, 1, -3)),
                 ("imballaggi-2", new Vector3(8, 1.65f, -1.2f), new Vector3(13, 1, -7.5f)), ("fondo", new Vector3(4, 1.65f, -30), new Vector3(10, 1.6f, -34)),
                 ("corsia", new Vector3(12, 1.65f, -14), new Vector3(12.5f, 2.2f, -30)), ("corridoio", new Vector3(2, 1.65f, -11.5f), new Vector3(20, 1.5f, -11)),
-                ("ricevimento", new Vector3(30.6f, 1.65f, -7.5f), new Vector3(33.5f, 1, -1)), ("ricarica", new Vector3(18.6f, 1.65f, -6.2f), new Vector3(25, 1, -1.5f)),
+                ("ricevimento", new Vector3(30.2f, 1.65f, -12.6f), new Vector3(34, 1.1f, -9)), ("ricarica", new Vector3(18.6f, 1.65f, -6.2f), new Vector3(25, 1, -1.5f)),
                 ("pausa", new Vector3(6, 5.73f, -11), new Vector3(1, 4.9f, -8)), ("ufficio", new Vector3(8, 5.73f, -5.2f), new Vector3(13, 5, -1.5f)),
                 ("deposito", new Vector3(28, 5.73f, -9), new Vector3(34, 5, -8.5f)), ("spedizioni", new Vector3(24, 1.65f, -22), new Vector3(27.5f, 1.2f, -33)),
+                ("ufficio-2", new Vector3(14.8f, 5.73f, -0.9f), new Vector3(9, 5, -5.5f)), ("vetrata", new Vector3(12.8f, 5.73f, -10.5f), new Vector3(13.7f, 5.3f, -6)),
+                ("soppalco", new Vector3(17, 5.73f, -11.5f), new Vector3(28, 4.8f, -9.5f)), ("serranda", new Vector3(23.7f, 1.65f, -11.8f), new Vector3(23.7f, 1.6f, -6.5f)),
+                ("portone", new Vector3(23.7f, 1.65f, -28), new Vector3(23.7f, 1.9f, -34.8f)), ("estintori", new Vector3(14, 1.65f, -14.6f), new Vector3(14, 1, -12.2f)),
+                ("montacarichi", new Vector3(31.2f, 1.65f, -6.6f), new Vector3(33.3f, 1.2f, -5)), ("fuori-ovest", new Vector3(-17, 1.65f, 3), new Vector3(-2, 2, -14)),
+                ("fuori-auto", new Vector3(-4, 1.65f, -7), new Vector3(-10, 0.8f, -16)), ("fuori-sud", new Vector3(28, 1.65f, -41.5f), new Vector3(17, 2.5f, -35)),
+                ("scaffali", new Vector3(17, 1.65f, -13.9f), new Vector3(9, 2.2f, -17)), ("alto", new Vector3(33.5f, 5.73f, -12), new Vector3(6, 3, -30)),
             })
             {
                 yield return null;

@@ -195,7 +195,8 @@ namespace QuestZero.Vr.Tests
                 Assert.IsTrue(M.Completato("dare-allarme"));
             }
 
-            public IEnumerator Chiamata(int quante = 6)
+            /// <param name="sbaglia">Il testo di una domanda a cui rispondere il falso.</param>
+            public IEnumerator Chiamata(int quante = 6, Func<Opzione, bool> sbaglia = null)
             {
                 yield return null;
                 // Preso dalla cintura e portato davanti agli occhi.
@@ -219,7 +220,7 @@ namespace QuestZero.Vr.Tests
                 {
                     yield return Attendi(() => Telefono.Chiede != null);
                     StringAssert.Contains(Telefono.Chiede.Domanda, Testi());
-                    Premi(Vera(Telefono));
+                    Premi(sbaglia != null && sbaglia(Telefono.Chiede) ? Telefono.Risposte.First(x => !M.Vera(x) && x.Insiste == null).Testo : Vera(Telefono));
                     yield return null;
                 }
                 Scatta("telefonata", GameObject.Find("Telefono in mano").transform.position);
@@ -255,9 +256,11 @@ namespace QuestZero.Vr.Tests
                 Scatta("quadro");
             }
 
-            public IEnumerator Spegni(string tipo = "Polvere", bool finoInFondo = true)
+            /// <param name="postazione">Da dove si prende l'estintore, se non da quella prevista.</param>
+            /// <param name="metri">Da quanto lontano si spruzza, se non dalla distanza giusta.</param>
+            public IEnumerator Spegni(string tipo = "Polvere", bool finoInFondo = true, string postazione = null, float metri = 0)
             {
-                var o = GameObject.Find($"Estintore_{tipo} {Punto("estintori")}");
+                var o = GameObject.Find($"Estintore_{tipo} {postazione ?? Punto("estintori")}");
                 Davanti(o.transform.position, 1.8f);
                 yield return null;
                 Scatta("estintori");
@@ -272,7 +275,9 @@ namespace QuestZero.Vr.Tests
                 regista.SelectEnter((IXRSelectInteractor)altra, (IXRSelectInteractable)spina);
                 yield return null;
                 Assert.IsTrue(!finoInFondo || M.Completato("preparare-mezzo"));
-                Davanti(Fuoco, tipo == "CO2" ? 1.8f : M.Situazione.Id == "solvente-versato" ? 5 : 4, 0.1f, true);
+                // Chi sbaglia si mette dove può: un fuoco grande occupa anche i posti attorno.
+                var giusta = metri > 0 ? metri : tipo == "CO2" ? 1.8f : M.Situazione.Id == "solvente-versato" ? 5 : 4;
+                if (finoInFondo || !new[] { giusta, giusta + 1, giusta + 2, giusta - 0.7f }.Any(x => Davanti(Fuoco, x, 0.1f, true, true))) Davanti(Fuoco, giusta, 0.1f, true);
                 mano.transform.position = Testa + Giocatore.Attuale.Testa.rotation * DallaTesta;
                 mano.transform.LookAt(Fuoco + Vector3.up * 0.12f);
                 yield return null;
@@ -301,9 +306,9 @@ namespace QuestZero.Vr.Tests
             /// <summary>Lancia in mano, valvola aperta, tubo srotolato lungo la strada fino al fuoco, acqua (RF-2).</summary>
             bool ConNaspo => _variante.StartsWith("uscita-");
 
-            public IEnumerator Naspo()
+            public IEnumerator Naspo(bool finoInFondo = true, string quale = null)
             {
-                var n = GameObject.Find("Naspo " + Punto("naspo")).GetComponent<NaspoVr>();
+                var n = GameObject.Find("Naspo " + (quale ?? Punto("naspo"))).GetComponent<NaspoVr>();
                 Davanti(new Vector3(n.transform.position.x, 0, n.transform.position.z), 1.5f, 1.2f);
                 yield return null;
                 Scatta("naspo");
@@ -312,7 +317,7 @@ namespace QuestZero.Vr.Tests
                 var mano = Mano(presa.attachTransform.position);
                 regista.SelectEnter((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
                 yield return null;
-                Assert.IsTrue(M.Completato("raggiungere-estintore"));
+                Assert.IsTrue(!finoInFondo || M.Completato("raggiungere-estintore"));
                 var valvola = n.GetComponentsInChildren<PresaFissa>().First(x => x.transform == n.Valvola || x.transform.IsChildOf(n.Valvola));
                 var altra = Mano(n.Valvola.position);
                 regista.SelectEnter((IXRSelectInteractor)altra, (IXRSelectInteractable)valvola);
@@ -346,17 +351,18 @@ namespace QuestZero.Vr.Tests
                 mano.transform.LookAt(Fuoco + Vector3.up * 0.12f);
                 yield return null;
                 Assert.IsTrue(presa.isSelected, $"{_variante}: il tubo non arriva al fuoco ({n.Srotolato:0} m)");
-                Assert.IsTrue(M.Completato("preparare-mezzo"));
+                Assert.IsTrue(!finoInFondo || M.Completato("preparare-mezzo"));
                 Scatta("naspo-srotolato", n.transform.position);
                 presa.activated.Invoke(new ActivateEventArgs());
                 yield return new WaitForSeconds(1);
                 Scatta("getto-naspo");
-                var limite = Time.realtimeSinceStartup + 14;
+                var limite = Time.realtimeSinceStartup + (finoInFondo ? 14 : 2);
                 while (G.FuocoAcceso && Time.realtimeSinceStartup < limite) yield return null;
-                Assert.IsFalse(G.FuocoAcceso, $"{_variante}: fuoco {M.Fuoco:0.00}, getto su {Erogatore.Attivo?.Bersaglio ?? "niente"}");
+                if (finoInFondo) Assert.IsFalse(G.FuocoAcceso, $"{_variante}: fuoco {M.Fuoco:0.00}, getto su {Erogatore.Attivo?.Bersaglio ?? "niente"}");
                 presa.deactivated.Invoke(new DeactivateEventArgs());
                 regista.SelectExit((IXRSelectInteractor)mano, (IXRSelectInteractable)presa);
                 Object.Destroy(mano.gameObject);
+                if (!finoInFondo) yield break;
                 Davanti(Fuoco, 3);
                 yield return Attendi(() => M.Completato("verificare-spegnimento"), 12);
                 Scatta("spento");
