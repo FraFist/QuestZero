@@ -120,3 +120,23 @@ Parapetti della scena: i tratti non sono multipli di 1,15 m, quindi si scala ogn
 | 1,5 m | 1 | 1,304 | 1,500 m |
 
 Anche Banco_Imballaggi e Banco_Ricevimento ora hanno `Schermo` separato (figlio di `Banco`): disattivarlo quando manca la corrente, sotto resta il monitor nero. Nome, origine e misure dei banchi non cambiano; vanno riprese anche le tre texture, perché sono state ricalcolate.
+
+## Riempire il magazzino (30/12)
+Le posizioni sono in `docs/scenari/arredi.json`, 87 righe con le stesse coordinate di `punti.json`: in Unity posizione `(x, y, -d)`, rotazione Y = `gradi`, scala 1. `versione: "lontano"` = usare la mesh `_lontano`; `acceso` = l'unica parte da lasciare attiva (in `Cartelli_Zona`). `blocco` è l'ingombro in pianta, `piano` 1 è il soppalco (pavimento a 4,08 m).
+
+Un collisore a scatola basta a tutto ciò che ha `blocco`, tranne cartelli e bacheche; il resto (`y` alta) non ne ha bisogno. Tutto statico, niente ombre in tempo reale per tubi, canali, rilevatori e cartelli. In tutto circa 63 mila triangoli su tutta la mappa, nessuna trasparenza.
+
+| Modello | Triangoli | Note |
+|---|---|---|
+| Spogliatoio, Lavabo_Servizi, Angolo_Pulizia | 884, 392, 732 | Locale servizi. Origine a terra sul filo del muro |
+| Materiale_Imballo, Pallet_Cartoni_Piegati, Roll_Container | 1764, 372, 800 | Imballaggi |
+| Avvolgitrice_Pallet | 592 | Origine al centro del piatto. `Piatto` gira su Y, `Carrello` sale su Y (0-1,1 m): fermi vanno benissimo. Sopra c'è un pallet a 8 cm da terra |
+| Parete_Ufficio, Lavagna_Turni | 1328, 356 | Ufficio sul soppalco |
+| Distributori, Tavolo_Pausa | 552, 1084 | Area pausa sul soppalco. Senza corrente disattivare `Luce_Snack` e `Luce_Caffe` |
+| Bacheca_Sicurezza, Cartelli_Zona | 24, 24 a cartello | Origine sul muro, al centro del cartello |
+| Paracolonna | 96 | Attorno a 13 pilastri, senza collisore (sporge 3 cm). Non sul pilastro di AL3, per non coprire il pulsante |
+| Condotto_Aria, Aerotermo | 1452, 304 | Sotto il tetto e in alto sui muri |
+
+Se il visore fatica, togliere in quest'ordine: rilevatori di fumo (8 mila triangoli), specchi, tubo rosso, canali dell'aria.
+
+Controllo: `python docs/scenari/verifica_arredi.py unity/Assets/QuestZero/Scenari` (accanto a `punti.json` e `percorsi_varianti.py`). Se si sposta un oggetto, si aggiorna `blocco` e si rilancia.
