@@ -11,10 +11,25 @@ using Object = UnityEngine.Object;
 namespace QuestZero.Vr.EditorTools
 {
     /// <summary>Costruisce nella scena ciò che si vede solo nella partita guidata (RF-48).</summary>
-    static class GuidaEditor
+    public static class GuidaEditor
     {
         const string Cartella = "Assets/QuestZero/Generati/Guida";
         static readonly Color Azzurro = new Color(0.2f, 0.8f, 1);
+
+        /// <summary>Rifà solo la guida nella scena già pronta: niente luci da ricalcolare.</summary>
+        [MenuItem("QuestZero/Magazzino/Rifai solo la guida")]
+        public static void Rifai()
+        {
+            var scena = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/QuestZero/Scene/incendio-magazzino.unity");
+            var vecchia = Object.FindFirstObjectByType<GuidaScena>(FindObjectsInactive.Include);
+            var gioco = vecchia.transform.parent;
+            Object.DestroyImmediate(vecchia.gameObject);
+            Crea(gioco, Object.FindFirstObjectByType<RegiaMagazzino>(FindObjectsInactive.Include), gioco.GetComponentInChildren<PercorsiFuga>(true),
+                gioco.GetComponentInChildren<Collega>(true), gioco.GetComponentsInChildren<PericoloGiro>(true));
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scena);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Guida rifatta");
+        }
 
         public static void Crea(Transform gioco, RegiaMagazzino regia, PercorsiFuga percorsi, Collega collega, PericoloGiro[] pericoli)
         {

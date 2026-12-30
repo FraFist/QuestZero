@@ -355,7 +355,7 @@ namespace QuestZero.Vr
             if (_oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina"))
             {
                 var c = Centro();
-                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile ? FuocoVr.Attuale : null;
+                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile && _mostrato.Evidenzia is not ("base-fuoco" or "punto-spento") ? FuocoVr.Attuale : null;
                 quanti = percorsi.Indica(Piedi, new Vector3(c.x, c.y > 3.7f ? 4.08f : 0, c.z), _angoli, fuoco != null ? fuoco.transform.position : null, fuoco != null ? fuoco.Raggio : 0);
             }
             else if (uscita && esodo.Uscita(Piedi, _angoli, out quanti) == null) quanti = 0;
