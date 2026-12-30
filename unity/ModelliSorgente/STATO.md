@@ -32,3 +32,8 @@ Modelli e texture fatti da noi con gli script. Carattere Inter: SIL OFL.
 - 16 modelli nuovi (`riempimento.py`) e lista di 87 posizioni in `docs/scenari/arredi.json`, che riusa anche 12 modelli già consegnati.
 - Verificati: 51 varianti ancora superabili in pianta, spazio davanti a uscite, estintori, pulsanti, naspi, quadri, posti del collega e punti d'incendio, passaggi del soppalco, nessun contatto con gli oggetti della scena (letta dal ramo Unity f3b4630). Non provato in Unity.
 - Grafiche e simboli dei cartelli disegnati da noi.
+
+## 30/12, quinta consegna: estetica
+- 13 modelli nuovi (`estetica.py`), 5 superfici e un foglio di decalcomanie (`superfici_uffici.py`), 130 posizioni in `docs/scenari/arredi_estetica.json`.
+- Verificati: 51 varianti superabili in pianta con tutti e due gli elenchi, spazio davanti a uscite e presidi, percorsi esterni, contatti con la scena (f3b4630) e con il primo elenco, facce dei modelli, immagini d'insieme. Non provato in Unity.
+- Tutto disegnato da noi; targhe e insegna sono inventate.

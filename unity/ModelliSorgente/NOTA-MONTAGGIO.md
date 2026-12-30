@@ -140,3 +140,33 @@ Un collisore a scatola basta a tutto ciò che ha `blocco`, tranne cartelli e bac
 Se il visore fatica, togliere in quest'ordine: rilevatori di fumo (8 mila triangoli), specchi, tubo rosso, canali dell'aria.
 
 Controllo: `python docs/scenari/verifica_arredi.py unity/Assets/QuestZero/Scenari` (accanto a `punti.json` e `percorsi_varianti.py`). Se si sposta un oggetto, si aggiorna `blocco` e si rilancia.
+
+## Passaggio finale sull'estetica (30/12)
+Posizioni in `docs/scenari/arredi_estetica.json`: 130 righe nello stesso formato di `arredi.json` (stesse regole, nomi diversi: la funzione che monta il primo elenco va bene anche per questo). Campi in più: `ordine` (importanza, 1-4), `sostituisce` (oggetto della scena da togliere), `tinta` (colore di base del materiale, in una copia per ogni auto). Collisore solo dove c'è `blocco`. In tutto circa 29 mila triangoli: 8 mila l'ordine 1, 8 mila l'ordine 2, 100 l'ordine 3, 12 mila l'ordine 4.
+
+**Se manca tempo, montare in quest'ordine e fermarsi dove capita.**
+
+### 1. Superfici (nessun triangolo in più) e uffici
+Texture in `Modelli/Superfici`, da usare come le altre (Repeat, `_Maschera` con sRGB spento).
+
+| Superficie | Dove | Metri per ripetizione |
+|---|---|---|
+| `Moquette_Ufficio` | Pavimento dell'ufficio: x 7,1-15,7, d 0,1-6,0, quota 4,08 | 2 × 2 |
+| `Muro_Ufficio` | Le quattro facce interne dell'ufficio, da 4,08 a 6,78 | 4 × 2,7: si ripete solo in larghezza, in altezza una volta sola (la fascia blu sta in basso) |
+| `Controsoffitto` | Soffitto dell'ufficio, quota 6,76 | 1,2 × 1,2 |
+| `Pavimento_Vinile` | Tutto il resto del soppalco | 2 × 2 |
+| `Piastrelle_Servizi` | Pareti dei servizi (x 0-4, d 0-9) da terra a 2,1 m, al posto dello zoccolo, 1 cm davanti al muro; sopra resta il muro | 1,2 × 1,2 |
+
+Righe con `ordine` 1: `Sedia_Operativa` al posto delle tre sedie sottili; `Oggetti_Scrivania` (fogli, tazze, lampada, faldoni, cassettiera, cavi: `acceso` A, B o C) con l'origine sul piano della scrivania, il centro è libero per `Postazione_Computer`; `Vetrata_Veneziana` nella parete sud, sporge da tutte e due le facce; `Manifesti`; una pianta.
+
+### 2. Muri e soffitti
+`Finestra_Nastro_Interna` dove la facciata ha già le finestre: il pezzo `Cielo` va reso un po' luminoso (emissione 0,6-1 con la stessa texture `_Colore`), così i muri alti non sembrano ciechi. Poi quadretti prese con tubi, passerelle dei cavi sotto il soppalco, manifesti, piante, e `Cartello_Corsia` con le lettere A-F in testa alle scaffalature: due righe per cartello, il pannello e la lettera.
+In `arredi.json` è cambiata una sola riga: `PU3` (cartello Area pausa) scende di 12 cm, altrimenti la finestra ne copre il bordo.
+
+### 3. Segni a terra e d'uso
+`Decalcomanie`: fogli di 2 triangoli con un solo materiale, **Alpha Clipping 0,5**, ombre spente; nelle mipmap accendere «Preserve Coverage». `acceso` sceglie il segno. Frecce, STOP, 5 km/h, numeri delle scaffalature, tratteggio davanti ai quadri; poi rattoppi, impronte, strisciate, scrostature, colature.
+
+### 4. Esterno
+Due insegne, tre auto (una sola mesh, colori diversi), panchina, bancali contro la facciata, siepe dietro la recinzione. Percorsi verdi, punto di raccolta, corsia dei soccorsi e piazzola di manovra restano liberi. `Siepe_Modulo` usa una texture che si ripete: Wrap Mode Repeat.
+
+`verifica_arredi.py` ora controlla i due elenchi insieme, esterno compreso.

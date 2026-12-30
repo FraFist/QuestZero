@@ -1,4 +1,4 @@
-"""Prova che gli arredi di arredi.json non tolgano spazio a scenario ed evacuazione. Uso: python verifica_arredi.py <cartella Scenari>
+"""Prova che gli arredi di arredi.json e arredi_estetica.json non tolgano spazio a scenario ed evacuazione. Uso: python verifica_arredi.py <cartella Scenari>
 1) aggiunge gli ingombri a punti.json in una copia temporanea e rilancia percorsi_varianti.py (tutte le varianti restano superabili);
 2) controlla lo spazio libero davanti a uscite, porte, estintori, pulsanti, naspi, quadri, posti del collega, pericoli del giro e punti d'incendio;
 3) controlla i passaggi segnati a terra e, sul soppalco, che si arrivi dappertutto. Vale per la pianta, non per la scena Unity."""
@@ -8,6 +8,7 @@ from scipy.ndimage import label,distance_transform_edt
 qui=os.path.dirname(os.path.abspath(__file__));dati=os.path.abspath(sys.argv[1]);errori=[]
 P={k:v for k,v in json.load(open(qui+'/punti.json',encoding='utf-8')).items() if k[0]!='_'}
 A={k:v for k,v in json.load(open(qui+'/arredi.json',encoding='utf-8')).items() if k[0]!='_'}
+ALTRI={k:v for k,v in json.load(open(qui+'/arredi_estetica.json',encoding='utf-8')).items() if k[0]!='_'};errori+=[f'{k} e\' in tutti e due gli elenchi' for k in set(A)&set(ALTRI)];A.update(ALTRI)
 B={k:v['blocco'] for k,v in A.items() if 'blocco' in v}
 terra={k for k in B if A[k]['piano']==0};sopra=set(B)-terra
 def dist(b,p): return float(np.hypot(max(b[0]-p[0],0,p[0]-b[0]-b[2]),max(b[1]-p[1],0,p[1]-b[1]-b[3])))
@@ -37,6 +38,11 @@ PASSAGGI=[(0,13,34.8,1.8),(3,10.2,1.7,24.6),(30.5,10.2,1.7,24.6),(10,9,1.6,4),(3
 for k in terra:
     for q in PASSAGGI:
         if tocca(B[k],q) and A[k]['modello']!='Paracolonna': errori.append(f'{k} sul passaggio {q}')
+# 4) fuori: percorsi verdi, piazzola di manovra, punto di raccolta e corsia dei soccorsi (misure di ESTERNO.md)
+FUORI=[(-4,-4,42.8,2),(-4,-2,2,38.8),(36.8,-2,2,38.8),(-4,36.8,9,2),(30.3,36.8,8.5,2),(-8,-7,6,3),(-2,13,1.94,1.8),(34.86,13,1.94,1.8),(3,34.82,1.7,1.98),(30.5,34.82,1.7,1.98),(10,-2,1.6,2),(18.05,-2,1.6,2),(27,-2,1.6,2),(19,34.9,10,8.1),(-11,-9,6,6),(-12,-10,54.8,5)]
+for k in terra:
+    for q in FUORI:
+        if tocca(B[k],q): errori.append(f'{k} sul passaggio esterno {q}')
 L=sorted(B)
 for i,k in enumerate(L):
     for j in L[i+1:]:

@@ -82,7 +82,7 @@
  "UF4": {"modello": "Cestino_Pedale", "x": 10.1, "d": 2.6, "y": 4.08, "gradi": 0, "zona": "ufficio", "cosa": "Cestino", "piano": 1, "blocco": [9.88, 2.39, 0.45, 0.45]},
  "PU1": {"modello": "Distributori", "x": 0.11, "d": 9.3, "y": 4.08, "gradi": 270, "zona": "pausa", "cosa": "Distributori, acqua e cestino", "piano": 1, "blocco": [0.11, 8.04, 0.82, 2.41]},
  "PU2": {"modello": "Tavolo_Pausa", "x": 2.75, "d": 9.0, "y": 4.08, "gradi": 0, "zona": "pausa", "cosa": "Tavolo con quattro sedie", "piano": 1, "blocco": [1.87, 8.14, 1.75, 1.74]},
- "PU3": {"modello": "Cartelli_Zona", "x": 0.11, "d": 9.0, "y": 6.28, "gradi": 270, "acceso": "Pausa", "zona": "pausa", "cosa": "Cartello di zona", "piano": 1},
+ "PU3": {"modello": "Cartelli_Zona", "x": 0.11, "d": 9.0, "y": 6.16, "gradi": 270, "acceso": "Pausa", "zona": "pausa", "cosa": "Cartello di zona", "piano": 1},
  "PU4": {"modello": "Bacheca_Sicurezza", "x": 0.11, "d": 1.6, "y": 5.7, "gradi": 270, "zona": "pausa", "cosa": "Bacheca della sicurezza", "piano": 1, "blocco": [0.11, 0.77, 0.03, 1.66]},
  "DE1": {"modello": "Armadio_Metallico", "x": 34.3, "d": 8.6, "y": 4.08, "gradi": 90, "zona": "deposito soppalco", "cosa": "Armadio", "piano": 1, "blocco": [33.91, 8.13, 0.75, 0.95]},
  "DE2": {"modello": "Armadio_Metallico", "x": 34.3, "d": 9.6, "y": 4.08, "gradi": 90, "zona": "deposito soppalco", "cosa": "Armadio", "piano": 1, "blocco": [33.91, 9.13, 0.75, 0.95]},
