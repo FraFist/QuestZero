@@ -69,8 +69,8 @@ namespace QuestZero.Vr
         readonly Vector3[] _prima = new Vector3[64], _dopo = new Vector3[64];
 
         /// <summary>
-        /// Per le frecce della guida: attorno al fuoco se la strada diritta ci passa, e sempre almeno la direzione, anche
-        /// quando a piedi non si arriva fino in fondo.
+        /// Per le frecce della guida: attorno al fuoco se la strada diritta ci passa, 0 se un giro non c'è. Quando a piedi
+        /// non si arriva fino in fondo resta almeno la direzione.
         /// </summary>
         public int Indica(Vector3 da, Vector3 a, Vector3[] angoli, Vector3? fuoco, float raggio)
         {
@@ -92,7 +92,7 @@ namespace QuestZero.Vr
                     System.Array.Copy(_dopo, 1, angoli, p, d - 1);
                     giro = p + d - 1;
                 }
-                return giro > 0 ? giro : Cerca(da, a, angoli);
+                return giro; // nessun giro possibile: niente frecce, mai attraverso il fuoco
             }
             if (NavMesh.SamplePosition(da, out var qui, 3, NavMesh.AllAreas) && NavMesh.SamplePosition(a, out var la, 5, NavMesh.AllAreas) &&
                 NavMesh.CalculatePath(qui.position, la.position, NavMesh.AllAreas, _percorso) && (n = _percorso.GetCornersNonAlloc(angoli)) > 1) return n;
