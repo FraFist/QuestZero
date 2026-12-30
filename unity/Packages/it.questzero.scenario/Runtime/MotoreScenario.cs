@@ -61,6 +61,10 @@ namespace QuestZero.Scenario
     {
         public const string FuocoAcceso = "fuoco-acceso";
         public const string FuocoEsteso = "fuoco-esteso";
+        /// <summary>Né piccolo né grande: a occhio si può dire in tutti e due i modi.</summary>
+        public const string FuocoMedio = "fuoco-medio";
+        /// <summary>Il collega è stato raggiunto e viene con chi gioca, dentro o fuori. Lo accende anche la regia, a passo finito.</summary>
+        public const string CompagnoCon = "collega-con-me";
         public const string FuocoGeneralizzato = "fuoco-generalizzato";
         public const string FuocoSpento = "fuoco-spento";
         public const string EstintoreScarico = "estintore-scarico";
@@ -180,6 +184,7 @@ namespace QuestZero.Scenario
             _stati.Add("percorso:" + Percorso);
             if (variante == null) return;
             _stati.Add("variante:" + variante.Id);
+            if (variante.Innesco != null) _stati.Add("innesco:" + variante.Innesco);
             _stati.UnionWith(variante.Stati);
         }
 
@@ -243,6 +248,73 @@ namespace QuestZero.Scenario
             var opzione = OpzioniDisponibili(sceltaId).FirstOrDefault(o => o.Id == opzioneId);
             if (opzione != null) Azione(() => Registra(TrovaScelta(sceltaId), opzione));
             return opzione;
+        }
+
+        // --- Telefonata: l'operatore chiede un dato alla volta ---
+
+        /// <summary>Il prossimo dato che chiede l'operatore; null se li ha tutti o se la scelta non è una telefonata.</summary>
+        public Opzione Domanda(string sceltaId) =>
+            Disponibile(sceltaId) ? OpzioniDisponibili(sceltaId).FirstOrDefault(o => o.Domanda != null) : null;
+
+        public string TrovaCommiato(string sceltaId) => TrovaScelta(sceltaId).Commiato;
+
+        /// <summary>
+        /// Le frasi fra cui rispondere, al massimo quattro: quella vera adesso, quelle vaghe in fondo e altre plausibili.
+        /// L'ordine cambia con la variante, non durante la partita.
+        /// </summary>
+        public IReadOnlyList<Risposta> Risposte(Opzione dato)
+        {
+            const int Massimo = 4;
+            var tutte = dato.Risposte.Where(r => r.SiPropone(_stati)).ToList();
+            var vaghe = tutte.Where(r => r.Insiste != null).ToList();
+            var nette = tutte.Where(r => r.Insiste == null).OrderBy(Caso).ToList();
+            var posti = Massimo - vaghe.Count;
+            if (nette.Count > posti)
+                nette = nette.OrderByDescending(r => r.Vera(_stati)).Take(posti).OrderBy(Caso).ToList();
+            return nette.Concat(vaghe).ToList();
+        }
+
+        /// <summary>Per le prove automatiche: la risposta è quella giusta adesso. La scena non lo mostra mai.</summary>
+        public bool Vera(Risposta risposta) => risposta.Vera(_stati);
+
+        /// <summary>Sempre lo stesso numero per la stessa frase nella stessa variante, su ogni dispositivo.</summary>
+        uint Caso(Risposta r) => (Variante?.Id + "/" + r.Testo).Aggregate(2166136261, (h, c) => unchecked((h ^ c) * 16777619));
+
+        /// <summary>
+        /// Risponde all'operatore. Una frase vaga non registra nulla: si resta sulla stessa domanda. Una frase non vera
+        /// conta come dato sbagliato; con la guida invece si spiega e l'operatore richiede lo stesso dato.
+        /// </summary>
+        /// <returns>False se la domanda è ancora aperta.</returns>
+        public bool Rispondi(string sceltaId, string opzioneId, Risposta risposta)
+        {
+            var dato = Domanda(sceltaId);
+            if (dato == null || dato.Id != opzioneId) return false;
+            if (!dato.Risposte.Contains(risposta)) throw new ArgumentException($"Risposta sconosciuta: {sceltaId}/{opzioneId}");
+            if (risposta.Insiste != null) return false;
+            var scelta = TrovaScelta(sceltaId);
+            if (risposta.Vera(_stati))
+            {
+                Azione(() => Registra(scelta, dato));
+                return true;
+            }
+            if (Guidata)
+            {
+                Azione(() => Annuncia(() => SbaglioSpiegato?.Invoke(scelta.SeIncompleta)));
+                return false;
+            }
+            Azione(() => Registra(scelta, new Opzione
+            {
+                Id = dato.Id, Etichetta = dato.Etichetta, Corretta = false, Conseguenza = dato.ConseguenzaSbagliata,
+                Errore = scelta.SeIncompleta, Effetti = new Effetti { Imposta = Array.Empty<string>(), Togli = Array.Empty<string>() },
+            }));
+            return true;
+        }
+
+        /// <summary>Lo riferisce la scena: il collega viene con chi gioca, oppure è rimasto indietro.</summary>
+        public void Compagno(bool conMe)
+        {
+            if (!InCorso || Stato(CompagnoCon) == conMe || !conMe && _scenario.Obiettivi.Any(o => Completato(o.Id) && o.Effetti.Imposta.Contains(CompagnoCon))) return; // in salvo, resta così
+            Azione(() => Cambia(CompagnoCon, conMe));
         }
 
         /// <summary>Chiude una scelta multipla, per esempio quando si riaggancia il telefono.</summary>
@@ -551,8 +623,8 @@ namespace QuestZero.Scenario
         void Chiudi(Scelta scelta)
         {
             _scelteFatte.Add(scelta.Id);
-            if (scelta.SeIncompleta != null && !(scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == scelta.Id && x.Codice == scelta.SeIncompleta)) &&
-                OpzioniDisponibili(scelta.Id).Any(o => o.Corretta))
+            if (scelta.SeIncompleta != null && OpzioniDisponibili(scelta.Id).Any(o => o.Corretta) &&
+                !GiaDetto(scelta, scelta.SeIncompleta, scelta.ConseguenzaIncompleta))
             {
                 var e = _scenario.TrovaErrore(scelta.SeIncompleta);
                 Conta(e.Codice, e.Etichetta, scelta.ConseguenzaIncompleta, e.Critico, scelta.Id);
@@ -614,12 +686,13 @@ namespace QuestZero.Scenario
         void Registra(Scelta scelta, Opzione opzione)
         {
             _erogati.Add((opzione.Id, opzione.Errore));
-            // Due frasi inutili nella stessa telefonata sono una telefonata sbagliata, non due errori.
-            var giaDetto = scelta.ErroreUnaVolta && _errori.Any(x => x.Scelta == scelta.Id && x.Codice == opzione.Errore);
+            // Due dati sbagliati nella stessa telefonata sono una telefonata sbagliata, non due errori.
+            var giaDetto = GiaDetto(scelta, opzione.Errore, opzione.Conseguenza);
             // Cambiare una risposta giusta con un'altra giusta non raddoppia i punti.
             var punti = Guidata || opzione.Corretta && !scelta.Multipla && !_scelteConPunti.Add(scelta.Id) ? 0 : opzione.Punti;
             Punti += punti;
-            if (opzione.Corretta || !Guidata) _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
+            // Un dato falso al telefono è solo un errore: con l'etichetta del dato, nel sito sembrerebbe sbagliato quello vero.
+            if (opzione.Corretta || !Guidata && scelta.Commiato == null) _registro.SceltaEffettuata(scelta.Id, opzione.Id, opzione.Corretta, punti, Punti);
             Annuncia(() => SceltaFatta?.Invoke(scelta, opzione));
             if (scelta.Multipla) _opzioniPrese.Add((scelta.Id, opzione.Id));
             else if (opzione.Corretta && !scelta.Riapribile || scelta.Definitiva) _scelteFatte.Add(scelta.Id);
@@ -632,6 +705,16 @@ namespace QuestZero.Scenario
             }
             Applica(opzione.Effetti);
             if (opzione.Completa != null) Completa(opzione.Completa);
+        }
+
+        /// <summary>Errore già contato per questa scelta: non si conta di nuovo, ma la scheda finale spiega anche il nuovo motivo.</summary>
+        bool GiaDetto(Scelta scelta, string codice, string conseguenza)
+        {
+            if (codice == null || !scelta.ErroreUnaVolta) return false;
+            var prima = _errori.FirstOrDefault(x => x.Scelta == scelta.Id && x.Codice == codice);
+            if (prima == null) return false;
+            if (conseguenza != null && !prima.Conseguenza.Contains(conseguenza)) prima.Conseguenza += "\n" + conseguenza;
+            return true;
         }
 
         bool GiaContato(Errore errore) => !errore.Ripetibile && _errori.Any(e => e.Codice == errore.Codice);
@@ -793,6 +876,7 @@ namespace QuestZero.Scenario
             if (Stato(FuocoGeneralizzato)) return;
             Fuoco = Math.Max(0, Math.Min(1, Fuoco + differenza));
             Cambia(FuocoEsteso, Fuoco >= f.SogliaEsteso);
+            Cambia(FuocoMedio, Math.Abs(Fuoco - f.SogliaEsteso) <= 0.15 + 1e-9);
             if (Fuoco >= 1 - 1e-9)
             {
                 Fuoco = 1;

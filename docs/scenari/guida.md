@@ -2,7 +2,7 @@
 
 La stessa simulazione, con un istruttore che la spiega **una fase alla volta**. È per chi non ha mai seguito un corso: insegna la procedura, non i comandi. Dinamica scelta da Francesco il 30/12/2026 al posto dei cartelli passo per passo; **senza voce**, senza pratica iniziale. I testi stanno in `unity/Assets/QuestZero/Scenari/incendio-magazzino.guida.json`; seguono la dispensa del corso, ma nessun docente li ha rivisti. Tempi, distanze fuori dalla dispensa, tabellone e planimetria sono scelte di gioco: i cartelli non le presentano come regole.
 
-La partita normale non cambia in nulla: niente schede, niente cartelli, niente gesti fermati. Catalogo e regia restano uguali, quindi non serve una versione nuova dello scenario.
+La partita normale non cambia in nulla: niente schede, niente cartelli, niente gesti fermati. Il catalogo è lo stesso, quindi non serve una versione nuova dello scenario.
 
 ## Come procede
 | Fase | Passi | Nella scaffalatura |
@@ -19,6 +19,11 @@ La partita normale non cambia in nulla: niente schede, niente cartelli, niente g
 4. **Scheda finale**: passi e aiuti. Niente «superato», punti o livello. Pulsanti «Prova da solo» (in evidenza) e «Ripeti con la guida».
 
 Ogni partita, guidata o no, è un tentativo a sé nella stessa sessione. «Prova da solo» non chiede un codice nuovo; vale la regola che il punto dell'incendio non si ripete.
+
+## L'incendio si scopre da soli
+Finito il giro la guida commenta e lascia andare: «Fai ancora un giro del magazzino». Dopo 30 secondi scoppia l'incendio, ma **la guida non dice nulla** e quella riga resta uguale (`Guida.Cerca`). La fase 2 comincia solo quando chi gioca lo ha visto (`Guida.Scoperto`): lo riferisce la scena quando guarda per un momento le fiamme o il fumo che sale, senza niente in mezzo ed entro 25 metri, quando arriva a 4 metri o quando entra nel fumo. Vale anche se dà subito l'allarme o telefona.
+
+Se non lo trova, l'aiuto cresce con gli stessi tempi (`scoperta`): prima «Senti odore di fumo: cerca da dove viene», senza zona; poi la zona e le frecce. Un ultimo tocco del pulsante apre la fase 2 senza completare nessun passo: non si resta mai bloccati.
 
 ## L'aiuto
 Arriva da solo se per un po' non si va avanti (`tempi`, in secondi), oppure subito con il pulsante sul polso (tasto F sul PC). Riparte da zero a ogni passo. Il conto si ferma mentre si va verso l'oggetto, si spruzza, si è al telefono o la nuvola di polvere copre la vista.
@@ -41,6 +46,7 @@ I segni della guida sono **piatti e azzurri**, con un lampeggio lento, e non som
 | `quadro-generale` | QG |
 | `mezzo` | L'estintore del tipo `mezzo` nella postazione `punti.estintori`, o il naspo in `punti.naspo`: è la più vicina che ce l'ha |
 | `spina`, `valvola` | Del mezzo che si ha in mano, o del naspo scelto |
+| `innesco` | Il punto che brucia, mentre lo si cerca: solo frecce, niente contorno |
 | `base-fuoco` | Base dell'incendio, più un cerchio a terra dove mettersi: dentro `portata` del mezzo in mano, con l'uscita libera alle spalle. Con il solvente mai a meno di 3 metri, salvo la CO2 |
 | `uscita` | L'uscita libera più vicina, come `FrecceEsodo` |
 | `pulsante-allarme`, `telefono`, `punto-spento`, `tabellone`, `planimetria`, `caposquadra` | Il più vicino, se ce n'è più di uno |
@@ -79,7 +85,7 @@ Nella guidata non parte nessun errore: ogni sbaglio è un aiuto ricevuto. Il car
 ### Non si resta mai bloccati
 Chi esce anche se manca qualcosa passa oltre: la guida finisce i passi che da fuori non si possono più fare, li segna «fatti dalla guida» e la scena porta fuori il collega. Se il fuoco non è spento il percorso diventa quello dell'evacuazione, come nella partita normale: spegnere non risulta fatto, e il commento dice che uscire va bene. L'avviso vale 30 secondi: chi intanto fa altro viene avvisato di nuovo.
 
-**Spiegati: succede e si vede la conseguenza**, come nella partita normale. Con `chiamata-incompleta` però la linea non cade: si continua la stessa telefonata.
+**Spiegati: succede e si vede la conseguenza**, come nella partita normale. Con `chiamata-incompleta` però la linea non cade: si continua la stessa telefonata. Se un dato non è vero non viene preso, la guida lo spiega e l'operatore lo richiede.
 
 **Non possibili** (`nonPossibili`): con queste regole non capitano, quindi non hanno un cartello.
 

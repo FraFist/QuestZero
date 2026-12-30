@@ -16,6 +16,8 @@ namespace QuestZero.Vr
     public sealed class GuidaScena : MonoBehaviour
     {
         const float Lontano = 3, RaggioCerchio = 0.55f;
+        // Quando il fuoco si considera visto: da vicino, oppure guardato per un momento senza niente in mezzo.
+        const float VistoDaVicino = 4, VistoDaLontano = 25, AngoloVista = 35, VistoPer = 0.6f, OgniTanto = 0.2f;
 
         [SerializeField] RegiaMagazzino regia;
         [SerializeField] PercorsiFuga percorsi;
@@ -56,7 +58,7 @@ namespace QuestZero.Vr
         Vector3 _davanti, _sosta;
         string _mezzo;
         bool _visibile, _vicino, _procede, _sostaTrovata, _avanza;
-        float _prossimo, _strada, _posato;
+        float _prossimo, _strada, _posato, _guarda, _visto;
 
         public Transform Oggetto => _oggetto;
         public Vector3 Sosta => _sosta;
@@ -112,7 +114,7 @@ namespace QuestZero.Vr
         /// <summary>Il segno sopra l'oggetto da raggiungere: guarda sempre chi gioca e da lontano non rimpicciolisce troppo.</summary>
         void Segnale()
         {
-            var serve = _mostrato != null && _oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina" or "base-fuoco" or "punto-spento" or "uscita") && Strada;
+            var serve = _mostrato != null && _oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina" or "innesco" or "base-fuoco" or "punto-spento" or "uscita") && Strada;
             if (_segnale.gameObject.activeSelf != serve) _segnale.gameObject.SetActive(serve);
             if (!serve) return;
             var c = Centro();
@@ -255,13 +257,13 @@ namespace QuestZero.Vr
                     break;
                 case "spina": o = InMano ?? Vicino(_estintori.Where(e => !e.SpinaTolta && e.Mosso)); break;
                 case "valvola": o = NaspoInMano ?? Vicino(_naspi); break;
-                case "base-fuoco": case "punto-spento": o = FuocoVr.Attuale; break;
+                case "innesco": case "base-fuoco": case "punto-spento": o = FuocoVr.Attuale; break;
                 case "tabellone": o = tabellone; break;
                 case "planimetria": o = raccolta.Planimetria; break;
                 case "caposquadra": if (raccolta.Arrivati) o = raccolta.Mano; break;
             }
             _oggetto = o == null ? null : o is EstintoreVr e1 && _mostrato.Evidenzia == "spina" ? e1.Spina : o is NaspoVr n1 && _mostrato.Evidenzia == "valvola" ? n1.Valvola : o.transform;
-            var senza = !Strada || _oggetto == null || _mostrato.Evidenzia is "base-fuoco" or "punto-spento";
+            var senza = !Strada || _oggetto == null || _mostrato.Evidenzia is "innesco" or "base-fuoco" or "punto-spento";
             Contorno(senza ? null : _mostrato.Evidenzia == "caposquadra" ? raccolta.Planimetria.transform : _oggetto);
         }
 
@@ -307,7 +309,7 @@ namespace QuestZero.Vr
                 var centro = Centro();
                 var verso = Vector3.ProjectOnPlane(centro - Testa, Vector3.up).normalized;
                 var lato = Quaternion.Euler(0, 90, 0) * verso;
-                var scosta = _mostrato.Evidenzia == "base-fuoco" ? 1.3f : 0.62f;
+                var scosta = _mostrato.Evidenzia is "innesco" or "base-fuoco" ? 1.3f : 0.62f;
                 foreach (var s in new[] { 1, -1, 0 })
                 {
                     p = centro + lato * (scosta * s) - verso * 0.3f;
@@ -355,7 +357,7 @@ namespace QuestZero.Vr
             if (_oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina"))
             {
                 var c = Centro();
-                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile && _mostrato.Evidenzia is not ("base-fuoco" or "punto-spento") ? FuocoVr.Attuale : null;
+                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile && _mostrato.Evidenzia is not ("innesco" or "base-fuoco" or "punto-spento") ? FuocoVr.Attuale : null;
                 quanti = percorsi.Indica(Piedi, new Vector3(c.x, c.y > 3.7f ? 4.08f : 0, c.z), _angoli, fuoco != null ? fuoco.transform.position : null, fuoco != null ? fuoco.Raggio : 0);
             }
             else if (uscita && esodo.Uscita(Piedi, _angoli, out quanti) == null) quanti = 0;
@@ -414,6 +416,8 @@ namespace QuestZero.Vr
         void Riferisci()
         {
             var guida = _g.Guida;
+            if (guida.Cerca) Scopre();
+            else _visto = 0;
             var mezzo = InMano != null ? InMano.Agente : NaspoInMano != null ? "naspo" : null;
             if (mezzo != _mezzo)
             {
@@ -426,6 +430,36 @@ namespace QuestZero.Vr
             if (raccolta.Consegnata) return;
             if (raccolta.Planimetria.InMano) _g.CartelloFatto("stacca-planimetria");
             else guida.DaRifare("stacca-planimetria");
+        }
+
+        /// <summary>L'incendio lo trova chi gioca: solo quando lo vede davvero la guida ne parla.</summary>
+        void Scopre()
+        {
+            if (Time.time < _guarda) return;
+            _guarda = Time.time + OgniTanto;
+            var f = FuocoVr.Attuale;
+            if (f == null || !f.Visibile) return;
+            _visto = Vede(f) ? _visto + OgniTanto : 0;
+            if (_visto < VistoPer) return;
+            _visto = 0;
+            _g.Guida.Scoperto();
+        }
+
+        static bool Vede(FuocoVr f)
+        {
+            if (FumoAmbiente.AgliOcchi > 0.15f) return true;
+            var p = f.transform.position;
+            var metri = InPiano(p, Testa);
+            if (metri < VistoDaVicino + f.Raggio && Mathf.Abs(p.y - Piedi.y) < 2.5f) return true;
+            if (metri > VistoDaLontano) return false;
+            // La base, le fiamme e il fumo che sale: basta vederne uno.
+            foreach (var su in new[] { 0.3f, f.Altezza * 0.6f, f.Altezza + 1.2f })
+            {
+                var punto = p + Vector3.up * su;
+                if (Vector3.Angle(Giocatore.Attuale.Testa.forward, punto - Testa) > AngoloVista) continue;
+                if (!Physics.Linecast(Testa, punto, out var muro, ~0, QueryTriggerInteraction.Ignore) || Vector3.Distance(muro.point, punto) < f.Raggio + 0.5f) return true;
+            }
+            return false;
         }
 
         void LateUpdate()

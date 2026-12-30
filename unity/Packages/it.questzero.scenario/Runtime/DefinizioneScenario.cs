@@ -47,8 +47,35 @@ namespace QuestZero.Scenario
         /// <summary>Obiettivo che la scelta completa; null se nessuno.</summary>
         public string Completa;
         public Effetti Effetti;
+        /// <summary>Che cosa chiede l'operatore per avere questo dato; null se non è una domanda.</summary>
+        public string Domanda;
+        internal IReadOnlyList<Risposta> Risposte;
+        /// <summary>Per la scheda finale, se il dato detto non è vero.</summary>
+        internal string ConseguenzaSbagliata;
         internal Condizione Se;
         internal Casi<Opzione> Casi;
+    }
+
+    /// <summary>Una frase che si può rispondere a una domanda. È vera o no secondo ciò che succede in quel momento.</summary>
+    public sealed class Risposta
+    {
+        public string Testo;
+        /// <summary>Risposta vaga: non è uno sbaglio, ma l'operatore chiede ancora, con queste parole.</summary>
+        public string Insiste;
+        /// <summary>Mai vera in questo scenario.</summary>
+        internal bool Falsa;
+        internal Condizione Se;
+        /// <summary>Oltre a Se deve valere almeno uno di questi stati; vuoto = basta Se.</summary>
+        internal IReadOnlyList<string> UnoDi;
+        /// <summary>Con uno di questi stati non si propone: sarebbe vera solo a metà.</summary>
+        internal IReadOnlyList<string> Escludi;
+
+        internal bool Vera(ICollection<string> stati) => Insiste == null && !Falsa && Se.Vale(stati) && (UnoDi.Count == 0 || Uno(UnoDi, stati));
+        internal bool SiPropone(ICollection<string> stati) => !Uno(Escludi, stati);
+
+        /// <summary>Almeno uno vale; "!stato" vale quando lo stato è spento.</summary>
+        static bool Uno(IEnumerable<string> tra, ICollection<string> stati) =>
+            tra.Any(t => t.StartsWith("!") ? !stati.Contains(t.Substring(1)) : stati.Contains(t));
     }
 
     public sealed class Scelta
@@ -68,6 +95,8 @@ namespace QuestZero.Scenario
         public bool Riapribile;
         /// <summary>Lo stesso codice di errore conta una volta sola in tutta la scelta.</summary>
         public bool ErroreUnaVolta;
+        /// <summary>Che cosa dice l'operatore quando ha tutti i dati, uguale anche se qualcuno è sbagliato; null se non è una telefonata.</summary>
+        public string Commiato;
         public IReadOnlyList<Opzione> Opzioni;
         internal Condizione Se;
     }
@@ -227,7 +256,7 @@ namespace QuestZero.Scenario
         static readonly string[] StatiAutomatici =
         {
             MotoreScenario.FuocoAcceso, MotoreScenario.FuocoEsteso, MotoreScenario.FuocoGeneralizzato,
-            MotoreScenario.FuocoSpento, MotoreScenario.EstintoreScarico,
+            MotoreScenario.FuocoSpento, MotoreScenario.FuocoMedio, MotoreScenario.EstintoreScarico,
             MotoreScenario.FuocoBraci, MotoreScenario.GettoAttivo, MotoreScenario.GettoCorto, MotoreScenario.GettoVicino,
         };
 
@@ -365,7 +394,7 @@ namespace QuestZero.Scenario
             Scelte = Voci(c, "choices", r, "scelte", "id").Select(v =>
             {
                 SoloCampi(v.regia, "se", "multipla", "definitiva", "completa", "seIncompleta",
-                    "conseguenzaIncompleta", "riapribile", "erroreUnaVolta", "opzioni");
+                    "conseguenzaIncompleta", "riapribile", "erroreUnaVolta", "commiato", "opzioni");
                 var s = new Scelta
                 {
                     Id = v.id, Etichetta = Testo(v.catalogo, "label"), Se = LeggiCondizione(v.regia["se"]),
@@ -374,6 +403,7 @@ namespace QuestZero.Scenario
                     ConseguenzaIncompleta = (string)v.regia["conseguenzaIncompleta"],
                     Riapribile = (bool?)v.regia["riapribile"] ?? false,
                     ErroreUnaVolta = (bool?)v.regia["erroreUnaVolta"] ?? false,
+                    Commiato = (string)v.regia["commiato"],
                 };
                 Verifica(s.Multipla || (s.Completa == null && s.SeIncompleta == null),
                     s.Id + ": completa e seIncompleta valgono solo per le scelte multiple");
@@ -386,6 +416,8 @@ namespace QuestZero.Scenario
                 var regia = Campo(v.regia, "opzioni");
                 StessiId(regia, id, "opzioni di " + s.Id);
                 s.Opzioni = id.Select(o => LeggiOpzione(s.Id, o, regia[o])).ToList();
+                Verifica(s.Opzioni.All(o => (o.Domanda != null) == (s.Commiato != null)) && (s.Commiato == null || s.Multipla && s.SeIncompleta != null),
+                    s.Id + ": in una telefonata ogni dato ha la sua domanda, e servono commiato e seIncompleta");
                 return s;
             }).ToList();
         }
@@ -394,14 +426,19 @@ namespace QuestZero.Scenario
             ConCasi(regia, voce =>
             {
                 SoloCampi(voce, "etichetta", "corretta", "punti", "conseguenza", "errore", "completa",
-                    "imposta", "togli", "percorso", "se");
+                    "imposta", "togli", "percorso", "se", "domanda", "risposte", "conseguenzaSbagliata");
                 var o = new Opzione
                 {
                     Id = id, Etichetta = Testo(voce, "etichetta"), Corretta = (bool)Campo(voce, "corretta"),
                     Punti = (int?)voce["punti"] ?? 0, Conseguenza = Testo(voce, "conseguenza"),
                     Errore = (string)voce["errore"], Completa = (string)voce["completa"],
                     Effetti = LeggiEffetti(voce), Se = LeggiCondizione(voce["se"]),
+                    Domanda = (string)voce["domanda"], ConseguenzaSbagliata = (string)voce["conseguenzaSbagliata"],
+                    Risposte = (voce["risposte"] ?? new JArray()).Select(LeggiRisposta).ToList(),
                 };
+                Verifica(o.Domanda == null ? o.Risposte.Count == 0
+                        : o.Corretta && o.Risposte.Any(x => x.Insiste == null) && (o.ConseguenzaSbagliata != null || o.Risposte.Count(x => x.Insiste == null) == 1),
+                    $"{scelta}/{id}: una domanda vuole le sue risposte, e la conseguenza di quelle sbagliate");
                 Verifica(o.Corretta ? o.Errore == null : Errori.Any(e => e.Codice == o.Errore),
                     $"{scelta}/{id}: serve un codice di errore del catalogo solo se la scelta è sbagliata");
                 Verifica(o.Corretta || o.Punti == 0, $"{scelta}/{id}: una scelta sbagliata non dà punti");
@@ -409,6 +446,16 @@ namespace QuestZero.Scenario
                 if (o.Completa != null) _obiettiviCitati.Add(o.Completa);
                 return o;
             }, (o, casi) => o.Casi = casi);
+
+        Risposta LeggiRisposta(JToken r)
+        {
+            SoloCampi(r, "testo", "falsa", "se", "unoDi", "escludi", "insiste");
+            return new Risposta
+            {
+                Testo = Testo(r, "testo"), Insiste = (string)r["insiste"], Falsa = (bool?)r["falsa"] ?? false, Se = LeggiCondizione(r["se"]),
+                UnoDi = LeggiCondizione(r["unoDi"]).Termini, Escludi = LeggiCondizione(r["escludi"]).Termini,
+            };
+        }
 
         Situazione LeggiSituazione((string id, JToken catalogo, JToken regia) v, JToken livelli)
         {
@@ -591,6 +638,7 @@ namespace QuestZero.Scenario
                 case "fatto": return Obiettivi.Any(o => o.Id == nome);
                 case "situazione": return Situazioni.Any(s => s.Id == nome);
                 case "percorso": return Situazioni.Any(s => s.Percorsi.ContainsKey(nome));
+                case "innesco": return true; // non ogni catalogo brucia dappertutto: i nomi li controlla docs/scenari/valida_scenari.py
                 case "variante": return Situazioni.Any(s => s.Varianti.Any(v => v.Id == nome));
                 default: return false;
             }

@@ -164,6 +164,8 @@ namespace QuestZero.Vr
             if (InCorso) Motore.CompletaObiettivo(obiettivo);
         }
 
+        public bool Rispondi(string scelta, string dato, Risposta risposta) => InCorso && Motore.Rispondi(scelta, dato, risposta);
+
         public void Scegli(string scelta, string opzione)
         {
             if (InCorso) Motore.Scegli(scelta, opzione);

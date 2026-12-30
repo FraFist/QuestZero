@@ -59,6 +59,10 @@ namespace QuestZero.Scenario
         Fase _fase;
         string _mezzo;
         double _fermo, _restaSbaglio, _pausa;
+        bool _scoperto; // l'incendio: finché non lo si vede, la guida non ne parla
+
+        /// <summary>Brucia, ma chi gioca non se n'è ancora accorto.</summary>
+        public bool Cerca => !_scoperto && _motore.InCorso && _motore.Percorso != MotoreScenario.Controllo;
 
         /// <summary>Scheda che ferma il gioco: finché c'è, il motore non va avanti e chi gioca non cammina. Null = si gioca.</summary>
         public SchedaFase Scheda => _motore.InCorso && _schede.Count > 0 ? _schede.Peek() : null;
@@ -72,7 +76,7 @@ namespace QuestZero.Scenario
         public Cartello Prossimo => _delPasso;
         public GradoAiuto Grado { get; private set; }
         /// <summary>Dov'è il prossimo passo, in parole: es. "nel reparto imballaggi". Null se non è in un punto fisso.</summary>
-        public string Dove => _delPasso == null ? null : _testi.Luogo(_delPasso, _motore.Variante);
+        public string Dove => _delPasso == null || Cerca && Grado != GradoAiuto.Strada ? null : _testi.Luogo(_delPasso, _motore.Variante);
         public IReadOnlyList<Aiuto> Aiuti => _aiuti;
 
         /// <summary>Scheda, cartello, grado di aiuto o promemoria cambiati.</summary>
@@ -87,12 +91,14 @@ namespace QuestZero.Scenario
             if (!motore.Guidata) throw new ArgumentException("Il motore non è in modalità guidata");
             _testi = testi;
             _motore = motore;
+            _scoperto = motore.Percorso != MotoreScenario.Controllo;
             var passi = motore.TuttiIPassi.Select(o => o.Id).ToList();
             _fasi = testi.Fasi.Where(f => f.Passi.Any(passi.Contains)).ToList();
             motore.StatoCambiato += (_, __) => Aggiorna();
-            motore.SceltaFatta += (_, __) => Aggiorna();
-            motore.ObiettivoCompletato += _ =>
+            motore.SceltaFatta += (_, __) => Scoperto();
+            motore.ObiettivoCompletato += o =>
             {
+                if (o.Fase != MotoreScenario.Controllo) _scoperto = true; // ha già cominciato a reagire
                 if (Grado == GradoAiuto.Nessuno) _fermo = 0; // va avanti, anche in un altro ordine
                 Aggiorna();
                 Cambiato?.Invoke(); // il promemoria
@@ -116,7 +122,8 @@ namespace QuestZero.Scenario
         {
             get
             {
-                if (_fase == null || Scheda != null || !_motore.InCorso) return null;
+                if (Scheda != null || !_motore.InCorso) return null;
+                if (_fase == null) return _scoperto || _commentate.Count == 0 ? null : _testi.Scoperta.Promemoria; // uguale prima e dopo lo scoppio
                 var passi = PassiDi(_fase).Where(p => _motore.Completato(p) || _motore.DaFare.Any(o => o.Id == p));
                 return $"<b>{Titolo(_fase)}</b>\n" + string.Join("\n", passi.Select(p =>
                     _motore.Completato(p) ? $"<color=#8FE3A5>{_motore.Etichetta(p)}: fatto</color>" : Adatta(_testi.Passi[p][0]).Promemoria));
@@ -138,6 +145,7 @@ namespace QuestZero.Scenario
         /// <summary>Quando una fase è finita la commenta, e spiega la prossima.</summary>
         void CambiaFase(double secondi)
         {
+            if (Cerca) return;
             var daFare = _motore.DaFare.Select(o => o.Id).ToList();
             var prossima = _fasi.FirstOrDefault(f => f.Passi.Any(daFare.Contains));
             if (prossima == _fase) return;
@@ -177,7 +185,7 @@ namespace QuestZero.Scenario
         }
 
         /// <summary>Scritta del pulsante di aiuto; null = nessun pulsante. A ogni pressione si vede qualcosa in più.</summary>
-        public string Pulsante => Scheda != null || Spiega || _delPasso == null || _fase == null ? null
+        public string Pulsante => Scheda != null || Spiega || _delPasso == null || _fase == null && !Cerca ? null
             : Grado == GradoAiuto.Nessuno ? "Aiuto" : Grado == GradoAiuto.Suggerimento ? "Mostrami dove" : "Fallo per me";
 
         /// <summary>Pulsante di aiuto premuto. Funziona subito, senza aspettare i tempi.</summary>
@@ -195,6 +203,13 @@ namespace QuestZero.Scenario
         }
 
         // --- Che cosa riferisce la scena ---
+
+        /// <summary>Chi gioca ha visto il fuoco o il fumo, o ci è arrivato vicino: adesso la guida ne parla.</summary>
+        public void Scoperto()
+        {
+            if (_motore.Percorso != MotoreScenario.Controllo) _scoperto = true;
+            Aggiorna();
+        }
 
         /// <summary>Il gesto di un cartello è fatto ma il passo non è ancora finito: es. "tocca-spalla", "stacca-planimetria".</summary>
         public void Fatto(string cartello) => Segna(_fatti, cartello, true);
@@ -236,7 +251,7 @@ namespace QuestZero.Scenario
                 return;
             }
             CambiaFase(secondi);
-            if (_delPasso == null || _fase == null || Scheda != null || procede) return;
+            if (_delPasso == null || _fase == null && !Cerca || Scheda != null || procede) return;
             _fermo += secondi;
             var prima = Grado;
             if (Grado < GradoAiuto.Suggerimento && _fermo >= _testi.SuggerimentoS - 1e-9) Sali();
@@ -254,6 +269,11 @@ namespace QuestZero.Scenario
         public bool FalloPerMe()
         {
             if (Grado != GradoAiuto.Strada || _delPasso == null || !_motore.InCorso || Scheda != null) return false;
+            if (Cerca)
+            {
+                Scoperto();
+                return true;
+            }
             var cartello = _delPasso;
             var passo = Passo;
             _sbaglio = null;
@@ -314,6 +334,7 @@ namespace QuestZero.Scenario
         (string, Cartello) Trova()
         {
             var daFare = _motore.DaFare.Select(o => o.Id).ToList();
+            if (Cerca) return (daFare.FirstOrDefault(), Adatta(_testi.Scoperta));
             var compagno = _motore.PassoCompagno;
             foreach (var passo in daFare)
             {

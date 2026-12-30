@@ -212,9 +212,11 @@ namespace QuestZero.Vr.Tests
                 StringAssert.Contains("Numero inesistente", Testi());
                 Componi("115");
                 Assert.IsTrue(Telefono.InLinea);
-                foreach (var o in G.Scenario.Scelte.First(s => s.Id == Vr.Telefono.Chiamata).Opzioni.Take(quante).ToArray())
+                for (var i = 0; i < quante; i++)
                 {
-                    Premi(o.Etichetta);
+                    yield return Attendi(() => Telefono.Chiede != null);
+                    StringAssert.Contains(Telefono.Chiede.Domanda, Testi());
+                    Premi(Vera(Telefono));
                     yield return null;
                 }
                 Scatta("telefonata", GameObject.Find("Telefono in mano").transform.position);
@@ -222,6 +224,9 @@ namespace QuestZero.Vr.Tests
                 yield return null;
                 Object.Destroy(mano.gameObject);
             }
+
+            /// <summary>La risposta vera alla domanda di adesso.</summary>
+            public string Vera(Telefono t) => t.Risposte.First(r => M.Vera(r)).Testo;
 
             static Telefono Telefono => Object.FindFirstObjectByType<Telefono>();
 

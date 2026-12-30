@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
+using QuestZero.Scenario;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,13 +8,15 @@ using UnityEngine.UI;
 namespace QuestZero.Vr
 {
     /// <summary>
-    /// Telefono aziendale alla cintura: si prende in mano o si usa da lì, si compone il numero e si toccano le frasi
-    /// da dire. Non dice mai se una frase va bene o che cosa manca (RF-2).
+    /// Telefono aziendale alla cintura: si prende in mano o si usa da lì, si compone il numero e si risponde
+    /// all'operatore, che chiede un dato alla volta. Domande e risposte stanno nella regia. L'operatore si fida: non dice
+    /// mai se una risposta non è vera (RF-2), si vede quando arrivano i soccorsi.
     /// </summary>
     public sealed class Telefono : ParteIncendio
     {
         public const string Chiamata = "informazioni-chiamata";
-        const float Silenzio = 6;
+        const float Silenzio = 12, Squillo = 2.8f, Saluto = 4;
+        const int Prima = 2; // i due posti in alto dell'elenco servono alla domanda
 
         [SerializeField] PresaVicina presa;
         [SerializeField] GameObject corpo, tastiera, elenco;
@@ -21,11 +25,18 @@ namespace QuestZero.Vr
         [SerializeField] Button cancella, chiama, riaggancia;
 
         string _numero = "";
-        string[] _voci;
-        bool _inLinea;
+        Opzione _chiede;
+        IReadOnlyList<Risposta> _risposte;
+        string _detto; // l'ultima cosa detta dall'operatore
+        bool _inLinea, _risposto, _saluta;
         float _ultima;
+        Vector2 _schermoChiuso;
 
+        /// <summary>Da quando si chiama il numero giusto a quando si riaggancia.</summary>
         public bool InLinea => _inLinea;
+        /// <summary>Il dato chiesto adesso; null se l'operatore non sta aspettando una risposta.</summary>
+        public Opzione Chiede => _inLinea ? _chiede : null;
+        public IReadOnlyList<Risposta> Risposte => _risposte;
         /// <summary>Suona occupato, finché si tocca un altro tasto.</summary>
         public bool Occupato { get; private set; }
         public event System.Action<string> Suona;
@@ -49,13 +60,15 @@ namespace QuestZero.Vr
             for (var i = 0; i < frasi.Length; i++)
             {
                 var n = i;
-                frasi[i].onClick.AddListener(() => Di(n));
+                frasi[i].onClick.AddListener(() => Di(n - Prima));
             }
+            _schermoChiuso = schermo.rectTransform.sizeDelta;
         }
 
         protected override void Ripristina()
         {
-            _inLinea = false;
+            _inLinea = _risposto = _saluta = false;
+            _chiede = null;
             Componi("");
             Mostra();
         }
@@ -69,7 +82,7 @@ namespace QuestZero.Vr
 
         void Chiama()
         {
-            if (!Incendio.Gestore.InCorso || Incendio.Gestore.Motore.Percorso == Scenario.MotoreScenario.Controllo)
+            if (!Incendio.Gestore.InCorso || Incendio.Gestore.Motore.Percorso == MotoreScenario.Controllo)
             {
                 Componi("");
                 Occupato = true;
@@ -83,36 +96,46 @@ namespace QuestZero.Vr
                 Suona?.Invoke("telefono-inesistente");
                 return;
             }
-            var opzioni = Incendio.Gestore.Motore.Opzioni(Chiamata).ToArray();
-            _voci = opzioni.Select(o => o.Id).ToArray();
-            for (var i = 0; i < frasi.Length; i++)
-            {
-                frasi[i].gameObject.SetActive(i < _voci.Length);
-                if (i >= _voci.Length) continue;
-                frasi[i].interactable = !Incendio.Gestore.Motore.Presa(Chiamata, _voci[i]);
-                frasi[i].GetComponentInChildren<TMP_Text>(true).text = opzioni[i].Etichetta;
-            }
             _inLinea = true;
+            _risposto = _saluta = false;
+            _chiede = null;
             _ultima = Time.time;
-            schermo.text = _numero + ", pronto?";
+            Mostra();
+            schermo.text = _numero + "\n<size=60%>Sta chiamando…</size>";
+            Suona?.Invoke("telefono-libero");
+        }
+
+        /// <summary>L'operatore dice qualcosa e, se gli manca un dato, lo chiede.</summary>
+        void Parla(string prima = null)
+        {
+            _ultima = Time.time;
+            var motore = Incendio.Gestore.Motore;
+            _chiede = motore.Domanda(Chiamata);
+            _saluta = _chiede == null;
+            _risposte = _saluta ? new Risposta[0] : motore.Risposte(_chiede);
+            _detto = prima ?? (_saluta ? motore.TrovaCommiato(Chiamata) : _chiede.Domanda);
+            schermo.text = _detto;
             Mostra();
         }
 
-        void Di(int n)
+        /// <summary>Si risponde con la frase n: vaga, l'operatore insiste; altrimenti passa alla domanda dopo.</summary>
+        public void Di(int n)
         {
-            Incendio.Gestore.Scegli(Chiamata, _voci[n]);
-            frasi[n].interactable = false; // detta
-            _ultima = Time.time;
-            schermo.text = "Va bene.";
+            if (_chiede == null || n < 0 || n >= _risposte.Count) return;
+            var detta = _risposte[n];
+            var preso = Incendio.Gestore.Rispondi(Chiamata, _chiede.Id, detta);
+            if (!_inLinea) return;
+            Parla(preso ? null : detta.Insiste ?? "Mi ripeta, per favore. " + _chiede.Domanda);
         }
 
         /// <summary>Chiude la telefonata, se è aperta: con il tasto rosso, o uscendo dall'edificio.</summary>
         public void Riaggancia()
         {
-            var parlava = _inLinea;
-            _inLinea = false;
+            var parlava = _inLinea && _risposto;
+            _inLinea = _risposto = _saluta = false;
+            _chiede = null;
             Suona?.Invoke("telefono-chiudi");
-            if (parlava) Incendio.Gestore.Conferma(Chiamata);
+            if (parlava) Incendio.Gestore.Conferma(Chiamata); // prima che rispondano non è una telefonata
             Componi("");
             Mostra();
         }
@@ -121,6 +144,17 @@ namespace QuestZero.Vr
         {
             tastiera.SetActive(!_inLinea);
             elenco.SetActive(_inLinea);
+            // In linea la domanda prende anche il posto delle prime due frasi, che restano spente.
+            var due = (RectTransform)frasi[Prima].transform;
+            var su = (RectTransform)frasi[0].transform;
+            schermo.rectTransform.sizeDelta = _inLinea ? _schermoChiuso + new Vector2(0, su.anchoredPosition.y - due.anchoredPosition.y) : _schermoChiuso;
+            for (var i = 0; i < frasi.Length; i++)
+            {
+                var n = i - Prima;
+                var serve = _chiede != null && n >= 0 && n < _risposte.Count;
+                frasi[i].gameObject.SetActive(serve);
+                if (serve) frasi[i].GetComponentInChildren<TMP_Text>(true).text = _risposte[n].Testo;
+            }
         }
 
         void Update()
@@ -132,11 +166,23 @@ namespace QuestZero.Vr
                 return;
             }
             var tace = Time.time - _ultima;
-            if (frasi.Take(_voci.Length).All(f => !f.interactable))
+            if (!_risposto)
             {
-                if (tace > 1.5f) Riaggancia(); // detto tutto, chiude l'operatore
+                if (tace < Squillo) return;
+                _risposto = true;
+                Parla();
             }
-            else if (tace > Silenzio) schermo.text = "Mi dica altro.";
+            else if (_saluta)
+            {
+                if (tace > Saluto) Riaggancia(); // ha tutti i dati, chiude l'operatore
+            }
+            else if (!_risposte.SequenceEqual(Incendio.Gestore.Motore.Risposte(_chiede)))
+            {
+                // Mentre si legge è cambiato qualcosa, per esempio il collega adesso è qui: si vedono le frasi di adesso.
+                _risposte = Incendio.Gestore.Motore.Risposte(_chiede);
+                Mostra();
+            }
+            else if (tace > Silenzio) Parla(_detto.StartsWith("Mi sente? ") ? _detto : "Mi sente? " + _detto);
         }
 
         void LateUpdate()

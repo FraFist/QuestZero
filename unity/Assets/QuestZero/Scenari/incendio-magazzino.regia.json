@@ -124,7 +124,8 @@
       "seSaltato": "collega-abbandonato",
       "sequenza": false,
       "istruzione": "Raggiungi il collega in difficoltà, toccagli una spalla e portalo in salvo con te.",
-      "conseguenza": "Il collega è uscito con te."
+      "conseguenza": "Il collega è uscito con te.",
+      "imposta": ["collega-con-me"]
     },
     "chiudere-porte": {
       "fase": "evacuazione",
@@ -169,14 +170,76 @@
       "se": ["!percorso:controllo"],
       "completa": "chiamare-soccorsi",
       "seIncompleta": "chiamata-incompleta",
+      "commiato": "Ho tutto, la squadra parte. Non rischi: ci aspetti fuori.",
       "conseguenzaIncompleta": "Hai chiuso la telefonata prima di dare tutti i dati: i soccorsi devono sapere dove andare, che cosa brucia, a che punto è il fuoco e se ci sono persone in pericolo.",
       "opzioni": {
-        "indirizzo-e-telefono": {"etichetta": "Dove siamo e a quale numero richiamarci", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano dove andare e come richiamarti."},
-        "tipo-emergenza": {"etichetta": "Che cosa succede: un incendio", "corretta": true, "punti": 2, "conseguenza": "I soccorsi hanno mandato la squadra giusta."},
-        "persone-coinvolte": {"etichetta": "Chi è in difficoltà: un collega", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano che c'era una persona da aiutare."},
-        "reparto-coinvolto": {"etichetta": "In quale reparto brucia", "corretta": true, "punti": 2, "conseguenza": "I soccorsi non hanno perso tempo a cercare il punto."},
-        "stadio-evento": {"etichetta": "A che punto è il fuoco", "corretta": true, "punti": 2, "conseguenza": "I soccorsi hanno capito quanti mezzi servivano."},
-        "materiali-coinvolti": {"etichetta": "Che cosa sta bruciando", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano come spegnerlo e a che distanza fermarsi."}
+        "indirizzo-e-telefono": {"etichetta": "Dove siamo e a quale numero richiamarci", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano dove andare e come richiamarti.",
+          "domanda": "Vigili del Fuoco. Da dove chiama?",
+          "risposte": [
+            {"testo": "Magazzino QuestZero, via dell'Industria 12. Il numero è questo."},
+            {"testo": "Siamo in via dell'Industria 12.", "insiste": "Va bene. E se cade la linea, a che numero la richiamo?"},
+            {"testo": "Dal magazzino, venite subito!", "insiste": "Con calma. Mi dica la via e un numero per richiamarla."}
+          ]},
+        "tipo-emergenza": {"etichetta": "Che cosa succede: un incendio", "corretta": true, "punti": 2, "conseguenza": "I soccorsi hanno mandato la squadra giusta.",
+          "domanda": "Che cosa succede?",
+          "conseguenzaSbagliata": "Hai descritto un'altra emergenza: la squadra è partita con i mezzi sbagliati.",
+          "risposte": [
+            {"testo": "C'è un incendio."},
+            {"testo": "Si sente odore di gas.", "falsa": true},
+            {"testo": "C'è stato un infortunio.", "falsa": true},
+            {"testo": "È un disastro, fate presto!", "insiste": "Stiamo arrivando. Mi dica che cosa succede di preciso."}
+          ]},
+        "persone-coinvolte": {"etichetta": "Chi è in difficoltà: un collega", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano se c'era qualcuno da cercare.",
+          "domanda": "C'è qualcuno in pericolo?",
+          "conseguenzaSbagliata": "Hai detto che eri solo, ma c'era anche un collega.",
+          "risposte": [
+            {"testo": "Sì, un collega è ancora dentro.", "se": ["!collega-con-me"], "escludi": ["collega-con-me"]},
+            {"testo": "Un collega è con me, stiamo uscendo.", "se": ["collega-con-me"], "escludi": ["!collega-con-me", "fatto:raggiungere-uscita"]},
+            {"testo": "No, siamo usciti tutti.", "se": ["collega-con-me"], "escludi": ["!collega-con-me", "!fatto:raggiungere-uscita"]},
+            {"testo": "No, qui ci sono solo io.", "falsa": true},
+            {"testo": "Non lo so.", "insiste": "C'era qualcuno al lavoro con lei? Se non l'ha visto uscire, per noi è ancora dentro."}
+          ]},
+        "reparto-coinvolto": {"etichetta": "In quale reparto brucia", "corretta": true, "punti": 2, "conseguenza": "I soccorsi non hanno perso tempo a cercare il punto.",
+          "domanda": "In quale zona del magazzino?",
+          "conseguenzaSbagliata": "Hai indicato la zona sbagliata: i soccorsi hanno perso tempo a cercare il fuoco.",
+          "risposte": [
+            {"testo": "Nel reparto imballaggi.", "unoDi": ["innesco:BI1", "innesco:BI2", "innesco:BI3"], "escludi": ["innesco:OP"]},
+            {"testo": "Al banco operativo, davanti agli imballaggi.", "unoDi": ["innesco:OP"], "escludi": ["innesco:BI1", "innesco:BI2", "innesco:BI3"]},
+            {"testo": "Al banco etichette, in testa a uno scaffale.", "unoDi": ["innesco:BE"], "escludi": ["innesco:SA3"]},
+            {"testo": "Al banco ricevimento, sul muro est.", "unoDi": ["innesco:BR"], "escludi": ["innesco:RF2"]},
+            {"testo": "Vicino all'uscita U3, sul muro sud.", "unoDi": ["innesco:RF1"], "escludi": ["innesco:MT3"]},
+            {"testo": "Vicino all'uscita U2, sul muro est.", "unoDi": ["innesco:RF2"], "escludi": ["innesco:BR", "innesco:SA6"]},
+            {"testo": "Vicino all'uscita U4, sul muro sud.", "unoDi": ["innesco:RF4"], "escludi": ["innesco:MT3"]},
+            {"testo": "Fra gli scaffali, dal lato ovest.", "unoDi": ["innesco:SA1", "innesco:SA2"], "escludi": ["innesco:QZ1"]},
+            {"testo": "Fra gli scaffali, al centro.", "unoDi": ["innesco:SA3", "innesco:SA4"], "escludi": ["innesco:BE"]},
+            {"testo": "Fra gli scaffali, dal lato est.", "unoDi": ["innesco:SA5", "innesco:SA6"], "escludi": ["innesco:QZ2"]},
+            {"testo": "Fra i pallet in attesa, davanti agli scaffali.", "unoDi": ["innesco:MT1", "innesco:MT2"], "escludi": ["innesco:BE"]},
+            {"testo": "Vicino al portone merci, sul muro sud.", "unoDi": ["innesco:MT3"], "escludi": ["innesco:RF1", "innesco:RF4"]},
+            {"testo": "Al quadro elettrico sul muro ovest.", "unoDi": ["innesco:QZ1"], "escludi": ["innesco:SA1"]},
+            {"testo": "Al quadro elettrico sul muro est.", "unoDi": ["innesco:QZ2"], "escludi": ["innesco:SA6", "innesco:QM"]},
+            {"testo": "Al quadro del montacarichi.", "unoDi": ["innesco:QM"], "escludi": ["innesco:QZ2"]},
+            {"testo": "Non so dirle dove, è grande.", "insiste": "Mi serve un punto di riferimento. Vicino a che cosa brucia?"}
+          ]},
+        "stadio-evento": {"etichetta": "A che punto è il fuoco", "corretta": true, "punti": 2, "conseguenza": "I soccorsi hanno capito quanti mezzi servivano.",
+          "domanda": "Quanto è esteso l'incendio?",
+          "conseguenzaSbagliata": "Hai descritto un fuoco diverso da quello vero: è arrivata una squadra non adatta.",
+          "risposte": [
+            {"testo": "È ancora piccolo.", "se": ["!fuoco-spento"], "unoDi": ["!fuoco-esteso", "fuoco-medio"]},
+            {"testo": "È grande.", "unoDi": ["fuoco-esteso", "fuoco-medio"]},
+            {"testo": "È spento, ma può ripartire.", "se": ["fuoco-spento"]},
+            {"testo": "C'è tanto fumo.", "insiste": "E le fiamme? Mi dica quanto sono grandi."}
+          ]},
+        "materiali-coinvolti": {"etichetta": "Che cosa sta bruciando", "corretta": true, "punti": 2, "conseguenza": "I soccorsi sapevano come spegnerlo e a che distanza fermarsi.",
+          "domanda": "Che cosa sta bruciando?",
+          "conseguenzaSbagliata": "Hai detto un materiale sbagliato: i soccorsi si sono preparati per un altro fuoco.",
+          "risposte": [
+            {"testo": "Una ciabatta elettrica e degli scatoloni.", "se": ["situazione:ciabatta-imballaggi"]},
+            {"testo": "Cartone e rifiuti.", "se": ["situazione:cartone-uscita"], "escludi": ["situazione:ciabatta-imballaggi", "situazione:scaffalatura-estesa"]},
+            {"testo": "Una scaffalatura piena di merce.", "se": ["situazione:scaffalatura-estesa"]},
+            {"testo": "Del solvente uscito da una tanica.", "se": ["situazione:solvente-versato"]},
+            {"testo": "Un quadro elettrico.", "se": ["situazione:quadro-elettrico"]},
+            {"testo": "Non lo so, vedo solo fumo.", "insiste": "Se può guardare da lontano, senza rischi, mi dica che cosa brucia."}
+          ]}
       },
       "erroreUnaVolta": true
     },
@@ -490,10 +553,13 @@
       "regole": [
         {
           "se": ["percorso:controllo", "fatto:segnalare-multipresa", "fatto:segnalare-rifiuti", "fatto:segnalare-porta-tagliafuoco", "fatto:segnalare-estintore-coperto"],
-          "dopoS": 5,
+          "dopoS": 30,
           "percorso": "intervento"
         },
-        {"se": ["percorso:controllo"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-multipresa"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-rifiuti"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-porta-tagliafuoco"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-estintore-coperto"], "dopoS": 120, "percorso": "intervento"},
         {
           "se": ["!percorso:controllo", "!giro-valutato", "!fatto:segnalare-rifiuti", "!fatto:segnalare-porta-tagliafuoco", "!fatto:segnalare-estintore-coperto"],
           "dopoS": 0,
@@ -708,10 +774,13 @@
       "regole": [
         {
           "se": ["percorso:controllo", "fatto:segnalare-multipresa", "fatto:segnalare-rifiuti", "fatto:segnalare-porta-tagliafuoco", "fatto:segnalare-estintore-coperto"],
-          "dopoS": 5,
+          "dopoS": 30,
           "percorso": "intervento"
         },
-        {"se": ["percorso:controllo"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-multipresa"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-rifiuti"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-porta-tagliafuoco"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-estintore-coperto"], "dopoS": 120, "percorso": "intervento"},
         {
           "se": ["!percorso:controllo", "!giro-valutato", "!fatto:segnalare-rifiuti", "!fatto:segnalare-porta-tagliafuoco", "!fatto:segnalare-estintore-coperto"],
           "dopoS": 0,
@@ -926,10 +995,13 @@
       "regole": [
         {
           "se": ["percorso:controllo", "fatto:segnalare-multipresa", "fatto:segnalare-rifiuti", "fatto:segnalare-porta-tagliafuoco", "fatto:segnalare-estintore-coperto"],
-          "dopoS": 5,
+          "dopoS": 30,
           "percorso": "evacuazione"
         },
-        {"se": ["percorso:controllo"], "dopoS": 120, "percorso": "evacuazione"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-multipresa"], "dopoS": 120, "percorso": "evacuazione"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-rifiuti"], "dopoS": 120, "percorso": "evacuazione"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-porta-tagliafuoco"], "dopoS": 120, "percorso": "evacuazione"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-estintore-coperto"], "dopoS": 120, "percorso": "evacuazione"},
         {
           "se": ["!percorso:controllo", "!giro-valutato", "!fatto:segnalare-rifiuti", "!fatto:segnalare-porta-tagliafuoco", "!fatto:segnalare-estintore-coperto"],
           "dopoS": 0,
@@ -1093,10 +1165,13 @@
       "regole": [
         {
           "se": ["percorso:controllo", "fatto:segnalare-multipresa", "fatto:segnalare-rifiuti", "fatto:segnalare-porta-tagliafuoco", "fatto:segnalare-estintore-coperto"],
-          "dopoS": 5,
+          "dopoS": 30,
           "percorso": "intervento"
         },
-        {"se": ["percorso:controllo"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-multipresa"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-rifiuti"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-porta-tagliafuoco"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-estintore-coperto"], "dopoS": 120, "percorso": "intervento"},
         {
           "se": ["!percorso:controllo", "!giro-valutato", "!fatto:segnalare-rifiuti", "!fatto:segnalare-porta-tagliafuoco", "!fatto:segnalare-estintore-coperto"],
           "dopoS": 0,
@@ -1257,10 +1332,13 @@
       "regole": [
         {
           "se": ["percorso:controllo", "fatto:segnalare-multipresa", "fatto:segnalare-rifiuti", "fatto:segnalare-porta-tagliafuoco", "fatto:segnalare-estintore-coperto"],
-          "dopoS": 5,
+          "dopoS": 30,
           "percorso": "intervento"
         },
-        {"se": ["percorso:controllo"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-multipresa"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-rifiuti"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-porta-tagliafuoco"], "dopoS": 120, "percorso": "intervento"},
+        {"se": ["percorso:controllo", "!fatto:segnalare-estintore-coperto"], "dopoS": 120, "percorso": "intervento"},
         {
           "se": ["!percorso:controllo", "!giro-valutato", "!fatto:segnalare-rifiuti", "!fatto:segnalare-porta-tagliafuoco", "!fatto:segnalare-estintore-coperto"],
           "dopoS": 0,
