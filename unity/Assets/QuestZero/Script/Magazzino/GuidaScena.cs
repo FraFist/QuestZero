@@ -302,7 +302,8 @@ namespace QuestZero.Vr
             _davanti = Testa + avanti * 1.6f;
             var spiega = _g.Guida.Spiega;
             var sulCorpo = _mostrato.Evidenzia is "telefono" or "spina" || spiega;
-            var p = _davanti + Quaternion.Euler(0, 90, 0) * avanti * -0.25f;
+            // Dal PC il telefono sta al centro dello sguardo: il cartello si legge accanto.
+            var p = _davanti + Quaternion.Euler(0, 90, 0) * avanti * (ComandiPc.Attivo && _mostrato.Evidenzia == "telefono" ? -0.62f : -0.25f);
             _vicino = _oggetto != null && !sulCorpo && InPiano(Centro(), Testa) < Lontano + 0.7f;
             if (_vicino)
             {
@@ -465,8 +466,15 @@ namespace QuestZero.Vr
         void LateUpdate()
         {
             Segnale();
-            if (polso.gameObject.activeSelf)
+            if (polso.gameObject.activeSelf && ComandiPc.Attivo && cartello.gameObject.activeSelf)
             {
+                // Dal PC il polso sta davanti agli occhi e copriva il cartello: il pulsante sta appena sotto.
+                polso.SetPositionAndRotation(cartello.TransformPoint(new Vector3(0, -260, 0)), cartello.rotation);
+                polso.localScale = cartello.localScale * 1.2f;
+            }
+            else if (polso.gameObject.activeSelf)
+            {
+                polso.localScale = Vector3.one * 0.0006f;
                 // Sopra il pannello del polso sinistro.
                 if (_polsoVero == null)
                 {

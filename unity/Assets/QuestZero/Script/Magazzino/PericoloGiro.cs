@@ -23,6 +23,9 @@ namespace QuestZero.Vr
         [Tooltip("Si spegne quando il pericolo è sistemato: il fumo della ciabatta")]
         [SerializeField] GameObject fumo;
 
+        [Tooltip("Ciò che sta qui quando il pericolo è altrove: al suo posto si vede solo il pericolo")]
+        [SerializeField] GameObject[] nascosti = new GameObject[0];
+
         bool _sistemato;
 
         public string Chiave => chiave;
@@ -38,6 +41,12 @@ namespace QuestZero.Vr
         {
             _sistemato = true;
             segno.SetActive(false);
+            Scambia();
+        }
+
+        void Scambia()
+        {
+            foreach (var o in nascosti) o.SetActive(!segno.activeSelf);
         }
 
         void Update()
@@ -59,6 +68,7 @@ namespace QuestZero.Vr
             var v = Incendio.Gestore.Motore?.Variante;
             _sistemato = false;
             segno.SetActive(v != null && v.Punti.TryGetValue(chiave, out var dove) && dove == sigla);
+            Scambia();
             foreach (var p in pezzi) p.Rimetti();
             if (fumo != null) fumo.SetActive(true);
         }
