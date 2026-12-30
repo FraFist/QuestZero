@@ -146,5 +146,23 @@ namespace QuestZero.Vr.Tests
             Premi("Riprendi la sessione salvata");
             yield return Attendi(() => Testi().Contains("Informativa") || Testi().Contains("Sessione trovata"));
         }
+
+        /// <summary>Senza rete il codice viene rifiutato con un avviso, si può riprovare, e si gioca lo stesso senza codice.</summary>
+        [UnityTest]
+        public IEnumerator RF11_SenzaReteNonRestaBloccato()
+        {
+            Server.Dispose();
+            Premi("Entra in una sessione");
+            for (var i = 0; i < 2; i++)
+            {
+                Digita("123456");
+                yield return Attendi(() => Testi().Contains("Connessione assente"), 30);
+                Assert.IsTrue(GameObject.Find("Tasto 1").GetComponent<Button>().IsInteractable(), "Si deve poter riprovare");
+            }
+            Premi("Indietro");
+            yield return null;
+            yield return Comincia();
+            Assert.IsTrue(Gestore.InCorso);
+        }
     }
 }
