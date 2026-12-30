@@ -34,12 +34,15 @@ namespace QuestZero.Vr
 
         void Awake()
         {
-            Presa.selectEntered.AddListener(_ => Prese.NonSpinge(_presa));
             Presa.selectExited.AddListener(_ => GetComponent<Rigidbody>().isKinematic = false); // cade a terra
         }
 
         /// <summary>Di nuovo al suo posto, fermo, da prendere.</summary>
-        public void Rimetti() => Fissa(Presa == null ? null : _padre, _posto, _giro, true);
+        public void Rimetti()
+        {
+            Fissa(Presa == null ? null : _padre, _posto, _giro, true);
+            Prese.NonSpinge(_presa, false); // al suo posto ingombra di nuovo
+        }
 
         /// <summary>Lo prende qualcun altro: esce di mano e resta lì.</summary>
         public void Consegna(Transform a, Quaternion giro) => Fissa(a, Vector3.zero, giro, false);

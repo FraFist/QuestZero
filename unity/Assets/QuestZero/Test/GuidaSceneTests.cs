@@ -97,6 +97,27 @@ namespace QuestZero.Vr.Tests
             Assert.IsFalse(Gestore.Motore.Esito.Superato);
         }
 
+        /// <summary>Chi lascia il naspo davanti al solvente viene portato alla schiuma, non di nuovo all'acqua.</summary>
+        [UnityTest]
+        public IEnumerator RF48_IlMezzoSbagliatoNonSiRiprende()
+        {
+            var p = new Partita(this, "merci-ovest", guidata: true);
+            yield return p.Apri();
+            yield return p.Giro();
+            yield return p.Allarme();
+            yield return p.Chiamata();
+            yield return p.Naspo(false, "N1");
+            yield return Attendi(() => !Gestore.Guida.Spiega && Gestore.Cartello?.Evidenzia == "base-fuoco", 90);
+            yield return new WaitForSeconds(1);
+            var n = GameObject.Find("Naspo N1").GetComponent<NaspoVr>();
+            Assert.IsFalse(n.InMano);
+            Assert.AreNotEqual(n.Lancia, Guida.Oggetto, "Non fa riprendere l'acqua");
+            Assert.AreEqual("schiuma", Guida.Oggetto.GetComponentInParent<EstintoreVr>()?.Agente, Guida.Oggetto.name);
+            Assert.Greater(Guida.ContorniAccesi, 0);
+            StringAssert.Contains("schiuma", Testi());
+            Foto("mezzo-sbagliato-a-terra");
+        }
+
         [UnityTest]
         public IEnumerator RF48_IGestiPericolosiVengonoFermati()
         {

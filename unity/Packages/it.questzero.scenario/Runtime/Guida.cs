@@ -223,6 +223,9 @@ namespace QuestZero.Scenario
         /// </summary>
         public void Pronto(string passo, bool adesso) => Segna(_pronti, passo, adesso);
 
+        /// <summary>Il cartello che dice quale mezzo prendere per ciò che brucia.</summary>
+        public Cartello MezzoConsigliato => _motore.Adatta(_testi.Passi.Values.SelectMany(p => p).First(c => c.Id == "prendi-mezzo"));
+
         /// <summary>Mezzo in mano, anche diverso da quello consigliato; null se lasciato. Decide fra sicura e valvola.</summary>
         public void MezzoInMano(string agente)
         {
