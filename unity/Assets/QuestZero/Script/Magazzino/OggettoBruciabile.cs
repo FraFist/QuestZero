@@ -42,7 +42,8 @@ namespace QuestZero.Vr
             if (Incendio.Gestore != null) Incendio.Gestore.StatoCambiato -= SuStato;
         }
 
-        bool Innesco => Incendio.Gestore.Motore?.Variante != null &&
+        /// <summary>L'incendio di questa partita parte da qui.</summary>
+        public bool Innesco => Incendio.Gestore.Motore?.Variante != null &&
                         Incendio.Gestore.Motore.Variante.Punti.TryGetValue("innesco", out var dove) && dove == sigla;
 
         void SuStato(string stato, bool acceso)

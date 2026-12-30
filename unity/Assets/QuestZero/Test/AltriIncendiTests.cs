@@ -133,6 +133,45 @@ namespace QuestZero.Vr.Tests
             HaSbagliato("chiamata-incompleta");
         }
 
+        /// <summary>
+        /// Da ogni posto con il fuoco a tiro il getto conta, anche con le fiamme già basse: ciò che brucia non gli fa da
+        /// riparo. Un ostacolo vero in mezzo invece lo ferma.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RF2_IlGettoArrivaDaOgniLato([Values("uscita-sud", "uscita-est", "scaffale-1", "merci-ovest", "merci-est", "portone", "quadro-ovest", "quadro-est", "banco-1", "banco-operativo-corsia", "etichette-corsia", "ricevimento-corsia")] string variante)
+        {
+            var p = new Partita(this, variante);
+            yield return p.Giro();
+            UnityEngine.Physics.SyncTransforms();
+            var fuoco = FuocoVr.Attuale;
+            var base_ = p.Fuoco;
+            int posti = 0, fermati = 0;
+            var male = new System.Collections.Generic.List<string>();
+            var muro = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Cube);
+            muro.transform.localScale = new UnityEngine.Vector3(1, 3, 0.1f);
+            for (var gradi = 0; gradi < 360; gradi += 5)
+                foreach (var metri in new[] { 3f, 4f, 5f })
+                {
+                    muro.SetActive(false);
+                    var occhi = base_ + UnityEngine.Quaternion.Euler(0, gradi, 0) * UnityEngine.Vector3.forward * metri + UnityEngine.Vector3.up * 1.6f;
+                    if (UnityEngine.Physics.CheckCapsule(occhi - UnityEngine.Vector3.up * 1.1f, occhi, 0.28f, ~0, UnityEngine.QueryTriggerInteraction.Ignore) || !Partita.GettoLibero(occhi, base_)) continue;
+                    posti++;
+                    var mano = occhi + UnityEngine.Quaternion.LookRotation(base_ + UnityEngine.Vector3.up * 0.1f - occhi) * Partita.DallaTesta;
+                    var verso = (base_ + UnityEngine.Vector3.up * 0.12f - mano).normalized;
+                    if (UnityEngine.Physics.Raycast(mano, verso, out var urto, 7, ~0, UnityEngine.QueryTriggerInteraction.Ignore) && Erogatore.DavantiAlFuoco(urto, mano, fuoco))
+                        male.Add($"{gradi} gradi a {metri} m: {urto.collider.name} in {urto.point}");
+                    muro.SetActive(true);
+                    muro.transform.SetPositionAndRotation(mano + verso * 0.6f, UnityEngine.Quaternion.Euler(0, gradi, 0));
+                    UnityEngine.Physics.SyncTransforms();
+                    if (UnityEngine.Physics.Raycast(mano, verso, out urto, 7, ~0, UnityEngine.QueryTriggerInteraction.Ignore) && Erogatore.DavantiAlFuoco(urto, mano, fuoco)) fermati++;
+                }
+            UnityEngine.Object.Destroy(muro);
+            UnityEngine.Debug.Log($"GETTO {variante}: {posti} posti, raggio {fuoco.Raggio:0.00}, coperti {male.Count}");
+            Assert.Greater(posti, 5, "Posti da cui il fuoco è a tiro");
+            Assert.IsEmpty(male, string.Join("\n", male));
+            Assert.AreEqual(posti, fermati, "Un ostacolo vero ferma il getto");
+        }
+
         IEnumerator Gioca(string variante, bool conNaspo = false)
         {
             // Una variante per incendio con le foto di ogni passo.
