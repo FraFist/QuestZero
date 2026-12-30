@@ -1,0 +1,25 @@
+QUESTZERO - VERSIONE PER PC (senza visore)
+
+Doppio clic su QuestZero.exe. Se Windows mostra un avviso: "Ulteriori informazioni", poi "Esegui comunque".
+
+Per iniziare
+- Con il codice del formatore: "Entra in una sessione", poi scrivi le 6 cifre con la tastiera.
+- Senza codice: guarda in basso e clicca "Prova senza codice". Con i tasti da 1 a 5 scegli che cosa brucia.
+- "Inizia" per giocare da soli, "Con la guida" per farsi accompagnare.
+
+Comandi
+Mouse            guardati intorno
+W A S D          cammina (Shift: più svelto)
+C                abbassati
+Clic o E         premi, apri, prendi, lascia, tocca la spalla del collega
+T                prendi o metti via il telefono
+R                togli la sicura all'estintore
+G                lascia quello che hai in mano
+Clic tenuto      con estintore o naspo in mano: spruzza (va bene anche il tasto destro)
+F                chiedi aiuto, con la guida
+P                interrompi la partita
+F1               rivedi i comandi
+Esc              libera il mouse
+Alt+F4           esci
+
+Naspo: clic sulla lancia, clic sulla valvola, cammina verso il fuoco e spruzza.

@@ -1,0 +1,80 @@
+{
+ "modello": "Camion_VVF",
+ "triangoli": 18300,
+ "triangoli_lontano": 4888,
+ "texture": 2048,
+ "misure_m": {
+  "x": 3.08,
+  "y": 3.312,
+  "z": 8.235
+ },
+ "parti": {
+  "Carrozzeria": {
+   "padre": null,
+   "perno_unity": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "Lampeggianti": {
+   "padre": null,
+   "perno_unity": [
+    0.0,
+    3.07,
+    3.05
+   ]
+  },
+  "Fari": {
+   "padre": null,
+   "perno_unity": [
+    0.0,
+    1.03,
+    4.0
+   ]
+  },
+  "Ruota_AntSx": {
+   "padre": null,
+   "perno_unity": [
+    -1.07,
+    0.5,
+    2.55
+   ]
+  },
+  "Ruota_AntDx": {
+   "padre": null,
+   "perno_unity": [
+    1.07,
+    0.5,
+    2.55
+   ]
+  },
+  "Ruota_PostSx": {
+   "padre": null,
+   "perno_unity": [
+    -0.94,
+    0.5,
+    -1.95
+   ]
+  },
+  "Ruota_PostDx": {
+   "padre": null,
+   "perno_unity": [
+    0.94,
+    0.5,
+    -1.95
+   ]
+  }
+ },
+ "punti": {
+  "Posto_Scesa": {
+   "padre": null,
+   "pos_unity": [
+    1.9,
+    0.0,
+    1.5
+   ],
+   "avanti_unity": null
+  }
+ }
+}

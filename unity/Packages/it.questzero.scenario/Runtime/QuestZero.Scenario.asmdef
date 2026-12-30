@@ -1,0 +1,9 @@
+{
+  "name": "QuestZero.Scenario",
+  "rootNamespace": "QuestZero.Scenario",
+  "references": ["QuestZero.Tracciamento"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

@@ -1,0 +1,633 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4156576903834265133
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 677251315133227216}
+  - component: {fileID: 6792661643817842477}
+  - component: {fileID: 2185066604529836357}
+  m_Layer: 0
+  m_Name: Arco
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &677251315133227216
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4156576903834265133}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 395604376008326870}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!120 &6792661643817842477
+LineRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4156576903834265133}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 77af6174e50139c4a8f15158ea1abad9, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Positions:
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 1}
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 1
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 1}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
+    numCornerVertices: 0
+    numCapVertices: 0
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_UseWorldSpace: 1
+  m_Loop: 0
+  m_ApplyActiveColorSpace: 1
+--- !u!114 &2185066604529836357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4156576903834265133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ce0632c119eee79c44311d7f58d0dba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.ArcoElettrico
+--- !u!1 &7745468303566598124
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 395604376008326870}
+  - component: {fileID: 9159900771411938360}
+  - component: {fileID: 542310777975510191}
+  - component: {fileID: 9016522548098137055}
+  - component: {fileID: 8360032438834396033}
+  m_Layer: 0
+  m_Name: Effetti_Incendio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &395604376008326870
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7745468303566598124}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6286084502261075891}
+  - {fileID: 7450423505304264796}
+  - {fileID: 2246933082431675251}
+  - {fileID: 3710899964105747090}
+  - {fileID: 6125055197285964893}
+  - {fileID: 677251315133227216}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9159900771411938360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7745468303566598124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba6a32e55fd45698bd7a12da5cdc11d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.SceltaFuoco
+  fuochi:
+  - situazione: ciabatta-imballaggi
+    fuoco: {fileID: 8163421008196100946}
+  - situazione: cartone-uscita
+    fuoco: {fileID: 8904395916660071136}
+  - situazione: scaffalatura-estesa
+    fuoco: {fileID: 8850395306713258517}
+  - situazione: solvente-versato
+    fuoco: {fileID: 4706259620817612261}
+  - situazione: quadro-elettrico
+    fuoco: {fileID: 4433871045047594835}
+  punti: {fileID: 0}
+--- !u!114 &542310777975510191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7745468303566598124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abfa3714adedfce81d12f1bbc21d8414, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.ConseguenzeIncendio
+  arco: {fileID: 2185066604529836357}
+  fumo: {fileID: 0}
+  uscite: []
+  percorsi: {fileID: 9016522548098137055}
+  vicinoAlFuoco: 6
+--- !u!114 &9016522548098137055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7745468303566598124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5223831975fbdcfe0ad064b0b9aa2134, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.PercorsiFuga
+  zona:
+    m_Center: {x: 18, y: 2, z: -18}
+    m_Extent: {x: 22, y: 4, z: 22}
+  apribili: []
+--- !u!114 &8360032438834396033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7745468303566598124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e0f32105aedb641dad8520a5de692b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.VeloVista
+  velo: {fileID: 2100000, guid: 5f311b52671738049b3ecbc49cd65b06, type: 2}
+--- !u!1001 &1491493996733274494
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 395604376008326870}
+    m_Modifications:
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1953525148643943643, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+      propertyPath: m_Name
+      value: Fuoco_Scaffalatura
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+--- !u!4 &2246933082431675251 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 836662758538985997, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+  m_PrefabInstance: {fileID: 1491493996733274494}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8850395306713258517 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7953412194971386731, guid: a7080f23a763339408ee6606ff13c885, type: 3}
+  m_PrefabInstance: {fileID: 1491493996733274494}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!1001 &5866472566646418710
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 395604376008326870}
+    m_Modifications:
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8725836492294764734, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+      propertyPath: m_Name
+      value: Fuoco_Cartone
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+--- !u!4 &7450423505304264796 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3894730785146080586, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+  m_PrefabInstance: {fileID: 5866472566646418710}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8904395916660071136 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3097105861533693942, guid: 4d37e6e460b1b7c4182e5c7ff2df3ff6, type: 3}
+  m_PrefabInstance: {fileID: 5866472566646418710}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!1001 &6714876842089573956
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 395604376008326870}
+    m_Modifications:
+    - target: {fileID: 5177066318749531777, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_Name
+      value: Fuoco_Solvente
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+--- !u!4 &3710899964105747090 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7948795283456296150, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+  m_PrefabInstance: {fileID: 6714876842089573956}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4706259620817612261 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2053631369198158753, guid: e699a2c39acf75b4ebe8f9ce12662a3f, type: 3}
+  m_PrefabInstance: {fileID: 6714876842089573956}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!1001 &7899891160372558750
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 395604376008326870}
+    m_Modifications:
+    - target: {fileID: 3122285106701335016, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_Name
+      value: Fuoco_Ciabatta
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+--- !u!4 &6286084502261075891 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4223995654698775597, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+  m_PrefabInstance: {fileID: 7899891160372558750}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8163421008196100946 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2082986297713776844, guid: 4b6c30193549cfb4099de9ad470d4401, type: 3}
+  m_PrefabInstance: {fileID: 7899891160372558750}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!1001 &8923681538680200092
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 395604376008326870}
+    m_Modifications:
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5463834120857138684, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+      propertyPath: m_Name
+      value: Fuoco_Quadro
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+--- !u!114 &4433871045047594835 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5070788391965897935, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+  m_PrefabInstance: {fileID: 8923681538680200092}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0b9b6c602743910f06b8e8782f93e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: QuestZero.Vr::QuestZero.Vr.FuocoVr
+--- !u!4 &6125055197285964893 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3375404127455365057, guid: bb63e66319563b14b8d8fc25bcab2b1a, type: 3}
+  m_PrefabInstance: {fileID: 8923681538680200092}
+  m_PrefabAsset: {fileID: 0}

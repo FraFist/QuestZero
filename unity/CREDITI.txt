@@ -1,0 +1,11 @@
+CREDITI
+
+Suoni
+- Colpi di tosse: Massachusetts Institute of Technology, Scratch 1.4 (Cough-male, Cough-female). Licenza CC BY-SA 3.0. Tagliati, uniti e cambiati di tono; anche le versioni modificate sono CC BY-SA 3.0.
+- Passi sul cemento: swuing (freesound.org/people/swuing/sounds/38873) e ceberation (freesound.org/people/ceberation/sounds/235524). Licenza CC BY 3.0. Filtrati.
+- Passi sul metallo: Eelke (freesound.org/people/Eelke/sounds/462598). Licenza CC BY 4.0. Filtrati.
+
+Licenze: creativecommons.org/licenses/by-sa/3.0, creativecommons.org/licenses/by/3.0, creativecommons.org/licenses/by/4.0
+
+Movimenti delle persone
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
