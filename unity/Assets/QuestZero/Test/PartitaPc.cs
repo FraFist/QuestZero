@@ -135,10 +135,18 @@ namespace QuestZero.Vr.Tests
                     _q._p.Gestore = Object.FindFirstObjectByType<GestoreScenario>();
                     yield return new WaitForSeconds(0.5f);
                     yield return SulPannello("Con la guida");
-                    yield return Attendi(() => _q.G.Pratica != null || _q.G.InCorso);
-                    Assert.IsNull(_q.G.Pratica, "La guida non comincia con i comandi");
+                    yield return Attendi(() => _q.G.InPausa);
                     Foto("pc-12-guida");
-                    yield return Attendi(() => _q.G.InCorso);
+                    yield return Tasto(Key.P);
+                    yield return Attendi(() => !_q.G.InCorso);
+                    // Interrotta con la scheda aperta: ripetendo, la prima scheda torna davanti a chi gioca.
+                    yield return new WaitForSeconds(0.5f);
+                    yield return SulPannello("Ripeti con la guida");
+                    yield return Attendi(() => _q.G.InPausa);
+                    yield return new WaitForSeconds(0.5f);
+                    Assert.Less(Vector3.Distance(Object.FindFirstObjectByType<Pannello>().transform.position, Testa), 2, "La scheda è davanti a chi gioca");
+                    yield return SulPannello("Inizia");
+                    yield return Attendi(() => !_q.G.InPausa && Giocatore.Attuale.PuoMuoversi);
                     yield return Tasto(Key.P);
                     yield return Attendi(() => !_q.G.InCorso);
                 }
@@ -239,6 +247,8 @@ namespace QuestZero.Vr.Tests
                     while (_q.G.InCorso)
                     {
                         Assert.Less(Time.realtimeSinceStartup, limite, "Tempo finito: " + Dove());
+                        // Le schede si chiudono da sole; il novizio chiede aiuto finché non vede le frecce, mai «Fallo per me».
+                        if (_q.G.Guida.Pulsante != null && _q.G.Guida.Grado != QuestZero.Scenario.GradoAiuto.Strada) _q.G.Guida.ChiediAiuto();
                         var c = _q.G.Cartello;
                         if (c == null) { yield return null; continue; }
                         if (c.Id != ultimo)

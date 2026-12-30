@@ -4,7 +4,7 @@ Ogni scenario ha due file:
 
 - `<id>.catalogo.json`: ID, etichette e criteri di superamento, come da `docs/eventi-xapi.md`. Va pubblicato uguale nella tabella `scenarios`. Se cambia dopo la pubblicazione, alzare `scenarioVersion`.
 - `<id>.regia.json`: punti, risposte corrette, conseguenze e livelli. Serve solo al visore.
-- `<id>.guida.json` (facoltativo): cartelli della modalità guidata. Regole in `docs/scenari/guida.md`; controllo con `python docs/scenari/valida_guida.py unity/Assets/QuestZero/Scenari`.
+- `<id>.guida.json` (facoltativo): fasi e cartelli della modalità guidata. Regole in `docs/scenari/guida.md`; controllo con `python docs/scenari/valida_guida.py unity/Assets/QuestZero/Scenari`.
 
 Per aggiungere uno scenario sul visore, oltre ai due file:
 

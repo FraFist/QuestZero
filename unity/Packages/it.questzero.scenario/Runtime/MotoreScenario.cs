@@ -79,6 +79,10 @@ namespace QuestZero.Scenario
 
         /// <summary>Nella guidata le regole che aspettano almeno così tanto non valgono: puniscono chi sta fermo.</summary>
         const double AttesaLunga = 60;
+        /// <summary>Nella guidata: secondi dopo l'avviso in cui l'uscita si apre anche se manca qualcosa.</summary>
+        const double RiprovaUscita = 3;
+        /// <summary>Chi intanto è tornato a fare altro viene avvisato di nuovo.</summary>
+        const double DimenticaUscita = 30;
         const double Passo = 0.1; // secondi: più corto di così il fuoco non cambia in modo visibile
 
         readonly DefinizioneScenario _scenario;
@@ -102,6 +106,7 @@ namespace QuestZero.Scenario
         int _aiuti;
         bool _iniziato, _avvisando, _sottoGetto, _gettoVisto;
         string _mira, _agente;
+        double _avvisoUscita = double.NaN; // secondi dall'avviso di chi vuole uscire presto; NaN = non ancora avvisato
         string _gettoFermato; // codice dello sbaglio che lo ha fermato, finché non si rilascia la leva
         double _secondiMira;
 
@@ -201,7 +206,11 @@ namespace QuestZero.Scenario
                 Azione(() => Ferma(codice));
                 return false;
             }
-            Azione(() => Completa(id));
+            Azione(() =>
+            {
+                if (Guidata && id == PassoUscita) LasciaIndietro(id);
+                Completa(id);
+            });
             return true;
         }
 
@@ -296,6 +305,8 @@ namespace QuestZero.Scenario
         public void Avanza(double secondi)
         {
             if (!InCorso || !(secondi > 0)) return;
+            _avvisoUscita += secondi;
+            if (_avvisoUscita > DimenticaUscita) _avvisoUscita = double.NaN;
             Azione(() =>
             {
                 // La scena ha smesso di chiamare Getto senza avvisare.
@@ -412,34 +423,58 @@ namespace QuestZero.Scenario
         }
 
         /// <summary>
-        /// Perché un passo non si può ancora fare; null se si può. Ferma solo l'uscita: prima vanno finiti tutti i passi
-        /// che la precedono. La scena lo chiede per tenere chiusa la porta.
+        /// Perché conviene non uscire ancora; null se si può. Avvisa una volta sola: dopo qualche secondo si può uscire
+        /// lo stesso, e la guida finisce ciò che manca. La scena lo chiede per aprire la porta.
         /// </summary>
         /// <param name="staPerFare">Passi che si completano insieme a questo, es. il collega già accanto alla porta.</param>
         public string Impedimento(string id, params string[] staPerFare)
         {
             if (!Guidata || !InCorso || id != PassoUscita) return null;
-            var manca = DaFare.TakeWhile(o => o.Id != id).FirstOrDefault(o => !staPerFare.Contains(o.Id));
-            if (manca == null) return null;
-            return manca.SeSaltato != null && _guida.Fermati.ContainsKey(manca.SeSaltato) ? manca.SeSaltato : DefinizioneGuida.UscitaAnticipata;
+            if (_avvisoUscita >= RiprovaUscita) return null;
+            var manca = DaFare.TakeWhile(o => o.Id != id).Where(o => !staPerFare.Contains(o.Id)).ToList();
+            if (manca.Count == 0) return null;
+            // Una persona lasciata dentro viene prima di tutto il resto.
+            return manca.Select(o => o.SeSaltato).FirstOrDefault(e => e != null && _guida.Fermati.ContainsKey(e)) ?? DefinizioneGuida.UscitaAnticipata;
+        }
+
+        /// <summary>Passi finiti dalla guida perché si è usciti prima: chi ascolta li segna come aiuti.</summary>
+        internal event Action<string> LasciatoAllaGuida;
+
+        /// <summary>
+        /// Si esce anche se manca qualcosa: chi non ha spento sta evacuando, e il resto non si potrebbe più fare da fuori.
+        /// </summary>
+        void LasciaIndietro(string uscita)
+        {
+            var o = PercorsoAttivo.First(x => x.Id == uscita);
+            CambiaPercorso(o.Casi.Scegli(o, _stati).Effetti.Percorso);
+            foreach (var id in DaFare.TakeWhile(x => x.Id != uscita).Select(x => x.Id).ToList())
+            {
+                LasciatoAllaGuida?.Invoke(id);
+                Finisci(id);
+            }
         }
 
         /// <summary>Completa un passo al posto di chi gioca, telefonata e fuoco compresi.</summary>
         internal void CompletaPerMe(string id)
         {
             if (!Guidata || !Completabile(id)) return;
-            Azione(() =>
-            {
-                var scelta = Situazione.Scelte.FirstOrDefault(s => s.Multipla && s.Completa == id);
-                if (scelta != null)
-                {
-                    foreach (var o in OpzioniDisponibili(scelta.Id).Where(o => o.Corretta).ToList()) Registra(scelta, o);
-                    Chiudi(scelta);
-                }
-                else if (id == Situazione.Fuoco?.Completa && Stato(FuocoAcceso)) CambiaFuoco(-Fuoco);
-                else Completa(id);
-            });
+            Azione(() => Finisci(id));
         }
+
+        void Finisci(string id)
+        {
+            var scelta = Situazione.Scelte.FirstOrDefault(s => s.Multipla && s.Completa == id);
+            if (scelta != null)
+            {
+                foreach (var o in OpzioniDisponibili(scelta.Id).Where(o => o.Corretta).ToList()) Registra(scelta, o);
+                Chiudi(scelta);
+            }
+            else if (id == Situazione.Fuoco?.Completa && Stato(FuocoAcceso)) CambiaFuoco(-Fuoco);
+            else Completa(id);
+        }
+
+        /// <summary>I passi di questa partita, giro compreso: in fondo alla lista ci sono quelli dopo l'incendio.</summary>
+        internal IEnumerable<Obiettivo> TuttiIPassi => _percorsi[Situazione.PercorsoIniziale];
 
         /// <summary>I passi che si possono fare adesso, in ordine: durante il giro solo quelli del giro.</summary>
         internal IEnumerable<Obiettivo> DaFare => PercorsoAttivo.Where(o => Completabile(o.Id));
@@ -456,6 +491,8 @@ namespace QuestZero.Scenario
             Situazione.Fuoco != null && Situazione.Fuoco.Agenti.TryGetValue(agenteId, out var a) && a.CaricaS <= 0;
 
         internal Cartello Adatta(Cartello c) => c.Casi.Scegli(c, _stati);
+        internal Fase Adatta(Fase f) => f.Casi.Scegli(f, _stati);
+        internal string Etichetta(string id) => _scenario.Obiettivi.First(o => o.Id == id).Etichetta;
         internal int TempoMs => Trascorsi();
 
         /// <summary>Conta e registra un aiuto della guida. False se il tentativo è già finito.</summary>
@@ -473,6 +510,8 @@ namespace QuestZero.Scenario
                 _gettoFermato = codice;
                 Cambia(GettoAttivo, false);
             }
+            var compagno = PercorsoAttivo.FirstOrDefault(o => o.Id == PassoCompagno)?.SeSaltato;
+            if (double.IsNaN(_avvisoUscita) && (codice == DefinizioneGuida.UscitaAnticipata || codice == compagno)) _avvisoUscita = 0;
             Annuncia(() => SbaglioFermato?.Invoke(codice));
         }
 
