@@ -27,3 +27,8 @@ Modelli e texture fatti da noi con gli script. Carattere Inter: SIL OFL.
 ## 29/12, terza consegna
 - 15 modelli per gli oggetti ancora squadrati (`uffici.py`, più `Carrello_Elevatore_Leggero` in `magazzino.py`): 52-888 triangoli l'uno, il carrello 2962.
 - Verificati: misure e facce dei file FBX, foto guardate una per una nella bozza. Non provati in Unity da chi li ha fatti.
+
+## 30/12, quarta consegna: riempire il magazzino
+- 16 modelli nuovi (`riempimento.py`) e lista di 87 posizioni in `docs/scenari/arredi.json`, che riusa anche 12 modelli già consegnati.
+- Verificati: 51 varianti ancora superabili in pianta, spazio davanti a uscite, estintori, pulsanti, naspi, quadri, posti del collega e punti d'incendio, passaggi del soppalco, nessun contatto con gli oggetti della scena (letta dal ramo Unity f3b4630). Non provato in Unity.
+- Grafiche e simboli dei cartelli disegnati da noi.
