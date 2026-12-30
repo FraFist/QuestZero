@@ -398,6 +398,81 @@ namespace QuestZero.Vr.Tests
                     }
                 }
 
+                /// <summary>Dagli ingressi si passa camminando davvero, prima e dopo che è scoppiato l'incendio (RF-2).</summary>
+                public IEnumerator Ingressi()
+                {
+                    yield return new WaitForSeconds(0.5f);
+                    var fermi = new System.Collections.Generic.List<string>();
+                    if (_q._guidata)
+                    {
+                        yield return _q.Apri();
+                        yield return Attendi(() => _q.G.InCorso && !_q.G.InPausa && Giocatore.Attuale.PuoMuoversi);
+                        yield return Passa("prima", fermi);
+                    }
+                    yield return _q.Giro();
+                    yield return Attendi(() => _q.G.FuocoAcceso && !_q.G.InPausa && Giocatore.Attuale.PuoMuoversi, 60);
+                    yield return new WaitForSeconds(4);
+                    Object.FindFirstObjectByType<AmbienteMagazzino>().Cambiata += (n, su) => Debug.Log($"PORTA {n} {su} da {Testa}\n{System.Environment.StackTrace}");
+                    yield return Passa("dopo", fermi);
+                    // Ciò che si ha in mano non deve mai fermare chi cammina.
+                    foreach (var e in Object.FindObjectsByType<EstintoreVr>(FindObjectsSortMode.None).GroupBy(x => x.Agente).Select(g => g.First()).ToArray())
+                    {
+                        _pc.Impugna(e.GetComponent<PresaVicina>());
+                        yield return null;
+                        Assert.IsTrue(_pc.InMano, "Non ha preso " + e.name);
+                        yield return Passa("con " + e.Agente, fermi);
+                        _pc.Lascia();
+                        yield return null;
+                    }
+                    foreach (var pezzo in Object.FindObjectsByType<PezzoMobile>(FindObjectsSortMode.None).Where(x => x.GetComponent<PresaVicina>().isActiveAndEnabled).Take(4).ToArray())
+                    {
+                        _pc.Impugna(pezzo.GetComponent<PresaVicina>());
+                        yield return null;
+                        yield return Passa("con " + pezzo.name, fermi);
+                        _pc.Lascia();
+                        yield return null;
+                    }
+                    Assert.IsEmpty(fermi, string.Join("\n", fermi));
+                }
+
+                IEnumerator Passa(string quando, System.Collections.Generic.List<string> fermi)
+                {
+                    Physics.SyncTransforms();
+                    var visibili = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(r => r.enabled && !(r is ParticleSystemRenderer)).Select(r => r.bounds).ToArray();
+                    foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Where(c => c.enabled && !c.isTrigger && c.bounds.min.y < 1.6f && !c.transform.IsChildOf(Giocatore.Attuale.transform)))
+                    {
+                        var b = c.bounds;
+                        b.Expand(-0.02f);
+                        if (visibili.Any(v => v.Contains(b.center) || v.Intersects(b) && v.size.x * v.size.z < 60)) continue;
+                        Debug.Log($"INVISIBILE {quando} {c.transform.parent?.name}/{c.name} centro {c.bounds.center} misure {c.bounds.size}");
+                    }
+                    foreach (var c in Physics.OverlapBox(new Vector3(10.8f, 1, -9.06f), new Vector3(1.3f, 0.98f, 1.6f)))
+                        Debug.Log($"VANO PT1 {quando} {c.transform.parent?.name}/{c.name} centro {c.bounds.center} misure {c.bounds.size} sensore {c.isTrigger}");
+                    var corpo = Giocatore.Attuale.GetComponentInChildren<CharacterController>();
+                    Debug.Log($"CORPO raggio {corpo.radius} alto {corpo.height} centro {corpo.center} gradino {corpo.stepOffset} pelle {corpo.skinWidth}");
+                    foreach (var (nome, da, a) in new[]
+                    {
+                        ("PT1 dentro", new Vector3(10.8f, 0, -11.4f), new Vector3(10.8f, 0, -6.8f)), ("PT1 dentro a ovest", new Vector3(10.4f, 0, -11.4f), new Vector3(10.4f, 0, -6.8f)),
+                        ("PT1 dentro a est", new Vector3(11.2f, 0, -11.4f), new Vector3(11.2f, 0, -6.8f)), 
+                        ("PT1 fuori", new Vector3(10.8f, 0, -6.8f), new Vector3(10.8f, 0, -11.4f)), ("PT2 dentro", new Vector3(23.75f, 0, -9.2f), new Vector3(23.75f, 0, -5)),
+                        ("PT2 fuori", new Vector3(23.75f, 0, -5), new Vector3(23.75f, 0, -9.2f)),
+                    })
+                    {
+                        Vai(da.x, da.z, a - da);
+                        yield return null;
+                        _pc.Guarda(new Vector3(a.x, Testa.y, a.z));
+                        InputSystem.QueueStateEvent(_tasti, new KeyboardState(Key.W));
+                        for (var fine = Time.time + 6; Time.time < fine && Vector3.ProjectOnPlane(a - Testa, Vector3.up).magnitude > 0.4f;) yield return null;
+                        InputSystem.QueueStateEvent(_tasti, new KeyboardState());
+                        yield return null;
+                        if (Vector3.ProjectOnPlane(a - Testa, Vector3.up).magnitude < 0.5f) continue;
+                        Foto($"ingresso-{_q._variante}-{quando.Replace(' ', '-')}-{nome.Replace(' ', '-')}");
+                        fermi.Add($"{_q._variante} {quando}, {nome}: fermo in {Testa} vicino a " + string.Join(", ", Physics.OverlapSphere(Testa + Vector3.down * 0.8f + (a - da).normalized * 0.4f, 0.8f)
+                            .Where(c => !c.transform.IsChildOf(Giocatore.Attuale.transform)).Select(c => $"{c.transform.parent?.name}/{c.name} {c.bounds.center} {c.bounds.size} {c.isTrigger}")));
+                        Debug.Log("FERMO " + fermi.Last());
+                    }
+                }
+
                 /// <summary>Con le porte aperte si entra in ogni stanza, e al soppalco si sale con le scale.</summary>
                 public IEnumerator Stanze()
                 {
@@ -602,6 +677,13 @@ namespace QuestZero.Vr.Tests
         public IEnumerator RF48_ChiNonConosceLaMappaArrivaInFondo([Values("banco-1", "etichette-corsia", "uscita-sud", "merci-ovest", "quadro-est", "scaffale-3")] string variante)
         {
             using (var pc = new Partita.Pc(new Partita(this, variante, guidata: true))) yield return pc.SegueLaGuida();
+        }
+
+        [UnityEngine.TestTools.UnityTest]
+        [Timeout(600000)]
+        public IEnumerator RF2_SiPassaDagliIngressi([Values("banco-1", "banco-3", "banco-operativo-corsia", "etichette-imballaggi", "merci-ovest")] string variante, [Values] bool guidata)
+        {
+            using (var pc = new Partita.Pc(new Partita(this, variante, guidata: guidata))) yield return pc.Ingressi();
         }
 
         [UnityEngine.TestTools.UnityTest]

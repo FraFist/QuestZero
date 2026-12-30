@@ -394,6 +394,13 @@ namespace QuestZero.Vr
             Lascia();
         }
 
+        /// <summary>Prove automatiche: prende proprio questa cosa, dovunque sia.</summary>
+        public void Impugna(XRGrabInteractable presa)
+        {
+            if (InMano) Lascia();
+            Prendi(presa, (presa.attachTransform != null ? presa.attachTransform : presa.transform).position);
+        }
+
         public void Lascia()
         {
             Spruzza(false);
