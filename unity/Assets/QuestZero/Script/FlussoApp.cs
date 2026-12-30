@@ -215,6 +215,7 @@ namespace QuestZero.Vr
             if (_staIniziando) return; // il pulsante resta visibile durante la dissolvenza
             _staIniziando = true;
             _schedaAperta = false;
+            _fase = null; // la partita prima può essere stata interrotta con la scheda aperta: la nuova va messa davanti
             pannello.Nascondi();
             await Passa(nelloScenario: true);
             if (this == null) return;

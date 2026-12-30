@@ -72,6 +72,55 @@ namespace QuestZero.Vr
             _estintori = transform.parent.GetComponentsInChildren<EstintoreVr>(true);
             _naspi = transform.parent.GetComponentsInChildren<NaspoVr>(true);
             pulsante.onClick.AddListener(Premuto);
+            Piatte();
+        }
+
+        Transform _segnale;
+
+        /// <summary>Frecce piatte, disegnate come segni della guida e non come oggetti del magazzino, più una sopra l'oggetto.</summary>
+        void Piatte()
+        {
+            var forma = new Mesh
+            {
+                name = "Segno della guida",
+                vertices = new[] { new Vector3(-0.3f, 0, -0.3f), new Vector3(-0.3f, 0, 0.3f), new Vector3(0.3f, 0, 0.3f), new Vector3(0.3f, 0, -0.3f) },
+                uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right },
+                triangles = new[] { 0, 1, 2, 0, 2, 3 },
+            };
+            forma.RecalculateBounds();
+            var tinta = Resources.Load<Shader>("FrecciaGuida");
+            for (var i = 0; i < frecce.Length; i++) Piatta(frecce[i], forma, new Material(tinta), i * 0.12f);
+            _segnale = new GameObject("Segnale della guida").transform;
+            _segnale.SetParent(transform, false);
+            var sopra = new Material(tinta);
+            sopra.SetFloat("_Davanti", (float)UnityEngine.Rendering.CompareFunction.Always); // si vede anche dietro uno scaffale
+            Piatta(_segnale, forma, sopra, 0);
+            _segnale.gameObject.SetActive(false);
+        }
+
+        static void Piatta(Transform t, Mesh forma, Material tinta, float ritardo)
+        {
+            foreach (Transform vecchia in t) vecchia.gameObject.SetActive(false);
+            tinta.SetFloat("_Fase", ritardo);
+            t.gameObject.AddComponent<MeshFilter>().sharedMesh = forma;
+            var r = t.gameObject.AddComponent<MeshRenderer>();
+            r.sharedMaterial = tinta;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
+        /// <summary>Il segno sopra l'oggetto da raggiungere: guarda sempre chi gioca e da lontano non rimpicciolisce troppo.</summary>
+        void Segnale()
+        {
+            var serve = _mostrato != null && _oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina" or "base-fuoco" or "punto-spento" or "uscita") && Strada;
+            if (_segnale.gameObject.activeSelf != serve) _segnale.gameObject.SetActive(serve);
+            if (!serve) return;
+            var c = Centro();
+            var metri = InPiano(c, Testa);
+            _segnale.position = c + Vector3.up * (_mostrato.Evidenzia == "collega" ? 0.75f : 0.5f);
+            var verso = Vector3.ProjectOnPlane(Testa - _segnale.position, Vector3.up);
+            if (verso.sqrMagnitude > 0.01f) _segnale.rotation = Quaternion.LookRotation(Vector3.down, verso);
+            _segnale.localScale = Vector3.one * Mathf.Clamp(metri / 7, 0.45f, 2.5f);
         }
 
         void OnEnable()
@@ -133,7 +182,6 @@ namespace QuestZero.Vr
             var spiega = _g.Guida.Spiega;
             testo.text = c.Testo;
             perche.text = Strada && !string.IsNullOrEmpty(c.Semplice) ? c.Semplice : c.Perche ?? "";
-            comando.text = !spiega && _g.Guida.Dove != null ? "Dove: " + _g.Guida.Dove : "";
             sfondo.color = spiega ? sbaglio : normale;
             if (nuovo)
             {
@@ -142,10 +190,23 @@ namespace QuestZero.Vr
                 _sostaTrovata = false;
             }
             Trova();
+            ScriviDove();
             if (_visibile && (nuovo || spiega)) Posa();
             cartello.gameObject.SetActive(_visibile);
             polso.gameObject.SetActive(scritta != null);
             if (scritta != null) pulsante.GetComponentInChildren<TMP_Text>(true).text = ComandiPc.Attivo ? scritta + " (F)" : scritta;
+        }
+
+        /// <summary>
+        /// Dov'è, in parole, anche se le frecce non trovano la strada. Allarme e uscita dipendono da dove si è: li sa solo la scena.
+        /// </summary>
+        void ScriviDove()
+        {
+            var dove = _g.Guida.Dove;
+            var sigla = _mostrato.Evidenzia == "uscita" ? esodo.Uscita(Piedi, _angoli, out _)?.name
+                : _mostrato.Evidenzia == "pulsante-allarme" && _oggetto != null ? _oggetto.name.Split(' ')[^1] : null;
+            if (sigla != null && _g.TestiGuida.Luoghi.TryGetValue(sigla, out var vicino)) dove = vicino;
+            comando.text = !_g.Guida.Spiega && dove != null ? "Dove: " + dove : "";
         }
 
         void Spegni()
@@ -279,6 +340,7 @@ namespace QuestZero.Vr
             var lontano = InPiano(cartello.position, Testa);
             var arrivato = !_vicino && _oggetto != null && InPiano(Centro(), Testa) < Lontano;
             if (_visibile && Time.time - _posato > 1 && !spiega && (lontano > 4.5f || lontano < 0.35f || arrivato && _mostrato.Evidenzia is not ("telefono" or "spina"))) Posa();
+            if (_visibile) ScriviDove();
             Frecce();
             Cerchio();
             _procede = _avanza || Erogatore.Attivo != null || telefono.InLinea || NuvolaPolvere.AgliOcchi(Testa) > 0.3f;
@@ -286,20 +348,21 @@ namespace QuestZero.Vr
 
         void Frecce()
         {
+            var uscita = _mostrato.Evidenzia == "uscita";
             var usate = 0;
             var quanti = 0;
             var strada = 0f;
             if (_oggetto != null && _mostrato.Evidenzia is not ("telefono" or "spina"))
             {
                 var c = Centro();
-                quanti = percorsi.Cerca(Piedi, new Vector3(c.x, c.y > 3.7f ? 4.08f : 0, c.z), _angoli);
+                var fuoco = FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile ? FuocoVr.Attuale : null;
+                quanti = percorsi.Indica(Piedi, new Vector3(c.x, c.y > 3.7f ? 4.08f : 0, c.z), _angoli, fuoco != null ? fuoco.transform.position : null, fuoco != null ? fuoco.Raggio : 0);
             }
-            else if (_mostrato.Evidenzia == "uscita" && esodo.Uscita(Piedi, _angoli, out quanti) == null) quanti = 0;
+            else if (uscita && esodo.Uscita(Piedi, _angoli, out quanti) == null) quanti = 0;
             for (var i = 1; i < quanti; i++) strada += Vector3.Distance(_angoli[i - 1], _angoli[i]);
             _avanza = _strada > 0 && strada > 0 && _strada - strada > 0.25f;
             _strada = strada;
-            if (Strada && strada > Lontano && quanti > 1 && !(FuocoVr.Attuale != null && FuocoVr.Attuale.Visibile &&
-                Mira.PercorsoNelFuoco(_angoli, quanti, FuocoVr.Attuale.transform.position, FuocoVr.Attuale.Raggio)))
+            if (Strada && strada > (uscita ? 1 : Lontano) && quanti > 1)
             {
                 // Restano ferme finché si va dove dicono.
                 if (_avanza && frecce.Any(f => f.gameObject.activeSelf && Vector3.Distance(f.position, Piedi) < 2.5f)) return;
@@ -367,6 +430,7 @@ namespace QuestZero.Vr
 
         void LateUpdate()
         {
+            Segnale();
             if (polso.gameObject.activeSelf)
             {
                 // Sopra il pannello del polso sinistro.

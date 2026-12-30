@@ -186,6 +186,7 @@ namespace QuestZero.Scenario.Tests
             Rifiuta(g => g["fasi"][0]["obiettivo"] = "");
             Rifiuta(g => ((JObject)g["luoghi"]).Remove("QZ1"));
             Rifiuta(g => ((JObject)g["passi"]).Remove("dare-allarme"));
+            Rifiuta(g => ((JObject)g["passi"]["dare-allarme"][0]).Remove("promemoria"));
             Rifiuta(g => ((JObject)g["spiegati"]).Remove("zona-fumo-denso"));
             Rifiuta(g => ((JObject)g["fermati"]).Remove("uscita-anticipata"));
             Rifiuta(g => ((JArray)g["nonPossibili"]).Add("montacarichi-usato"));
@@ -422,6 +423,55 @@ namespace QuestZero.Scenario.Tests
         }
 
         [Test]
+        public void IlCommentoLungoVaSuPiuPagine()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Fino("abbassa-leva");
+            Tempo(2);
+            _m.CompletaObiettivo("togliere-tensione");
+            Tempo(25);
+            Assert.AreEqual("prendi-mezzo", _g.Cartello.Id);
+            Segui();
+            Tempo(25);
+            _g.ChiediAiuto();
+            Segui();
+            _g.ChiediAiuto();
+            _g.ChiediAiuto();
+            _g.ChiediAiuto();
+            Assert.IsTrue(_m.Completato("spegnere-incendio"));
+            foreach (var e in new[] { "montacarichi-usato", "getto-su-persona" })
+            {
+                _m.SegnalaErrore(e);
+                Tempo(8);
+            }
+            Fino("guarda-braci");
+            Segui();
+            Tempo(2);
+            var pagine = _lette.Where(x => x.Titolo == "Com'è andata: Spegnere o uscire").ToList();
+            Assert.AreEqual(2, pagine.Count, string.Join("\n---\n", pagine.Select(p => p.Testo)));
+            Assert.IsTrue(_lette.Where(x => x.Titolo.StartsWith("Com'è")).All(x => SchedaFinale.Righe(x.Testo) <= SchedaFinale.RighePerPagina));
+            var testo = string.Join("\n", pagine.Select(p => p.Testo));
+            foreach (var p in Testi.Fasi.First(f => f.Id == "spegnere").Passi) StringAssert.Contains(_m.Etichetta(p), testo);
+            foreach (var x in new[] { "Senza aiuti", "Con un suggerimento", "Fatto dalla guida", "Il montacarichi no.", "Non spruzzare verso le persone." }) StringAssert.Contains(x, testo);
+            StringAssert.EndsWith("un'uscita alle spalle.", testo);
+        }
+
+        [TestCase("ciabatta-imballaggi", "Togli la corrente dal quadro\nPrendi l'estintore a polvere\nTogli la sicura all'estintore")]
+        [TestCase("quadro-elettrico", "Togli la corrente dal quadro generale\nPrendi l'estintore a CO2\nTogli la sicura all'estintore")]
+        [TestCase("solvente-versato", "Prendi l'estintore a schiuma\nTogli la sicura all'estintore")]
+        [TestCase("cartone-uscita", "Prendi il naspo\nApri la valvola del naspo")]
+        public void IlPromemoriaNominaIlMezzo(string incendio, string righe)
+        {
+            Nuovo(incendio);
+            Fino(incendio is "ciabatta-imballaggi" or "quadro-elettrico" ? "abbassa-leva" : "prendi-mezzo");
+            Tempo(2);
+            StringAssert.Contains("Spegnere o uscire</b>\n" + righe + "\nSpruzza alla base del fuoco\nControlla che non riparta", _g.Promemoria);
+            Segui();
+            Tempo(0.1);
+            StringAssert.Contains(": fatto</color>\n", _g.Promemoria);
+        }
+
+        [Test]
         public void ConUnaSchedaApertaIlGiocoAspetta()
         {
             _leggi = false;
@@ -462,7 +512,7 @@ namespace QuestZero.Scenario.Tests
             Fino("dai-informazioni");
             while (!_m.Completato("chiamare-soccorsi")) Segui();
             Tempo(2);
-            var testo = _lette.Single(x => x.Titolo == "Com'è andata: Allarme e soccorsi").Testo;
+            var testo = string.Join("\n", _lette.Where(x => x.Titolo == "Com'è andata: Allarme e soccorsi").Select(x => x.Testo));
             StringAssert.Contains("<b>Senza aiuti</b>\nChiamare i soccorsi", testo);
             StringAssert.Contains("<b>Con un suggerimento</b>\nDare l'allarme", testo);
             StringAssert.Contains("Il montacarichi no.", testo);

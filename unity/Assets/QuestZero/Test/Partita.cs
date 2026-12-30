@@ -96,7 +96,7 @@ namespace QuestZero.Vr.Tests
                 {
                     if (u.name == Punto("uscitaInvasa"))
                     {
-                        if (Vector3.Distance(u.position, piedi) < 3.2f) return false;
+                        if (Vector3.Distance(u.position, piedi) < 2.2f) return false;
                         continue;
                     }
                     var n = percorsi.Cerca(piedi, u.position, angoli);

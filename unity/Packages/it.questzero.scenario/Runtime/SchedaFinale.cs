@@ -52,27 +52,37 @@ namespace QuestZero.Scenario
                 : g.Key == 1 + (int)TipoAiuto.GestoMostrato ? "Seguendo le frecce" : "Fatto dalla guida", g.Select(p => p.Etichetta))).ToList();
         }
 
-        /// <summary>Più gruppi nella stessa pagina finché ci stanno; uno lungo continua in quella dopo.</summary>
-        static IEnumerable<string> InPagine(IEnumerable<string> gruppi)
+        internal const int RighePerPagina = 11;
+
+        /// <summary>Quante righe occupa sul pannello, contando quelle lunghe che vanno a capo.</summary>
+        internal static int Righe(string testo) => testo.Split('\n').Sum(r => 1 + System.Math.Max(0, r.Length - 1) / 70);
+
+        /// <summary>Più gruppi nella stessa pagina finché ci stanno; uno lungo continua in quella dopo, con il suo titolo.</summary>
+        internal static IEnumerable<string> InPagine(IEnumerable<string> gruppi)
         {
-            const int Righe = 11;
-            var pagina = new List<string>();
+            var pagina = "";
             foreach (var g in gruppi)
             {
-                var righe = g.Split('\n');
-                for (var i = 1; i < righe.Length; i += Righe - 1)
+                if (pagina == "" || Righe(pagina) + 1 + Righe(g) <= RighePerPagina)
                 {
-                    var pezzo = righe.Skip(i).Take(Righe - 1).Prepend(righe[0]).ToList();
-                    if (pagina.Count > 0 && pagina.Count + 1 + pezzo.Count > Righe)
+                    pagina += (pagina == "" ? "" : "\n\n") + g;
+                    if (Righe(pagina) <= RighePerPagina) continue;
+                    pagina = "";
+                }
+                if (pagina != "") yield return pagina;
+                var righe = g.Split('\n');
+                pagina = righe[0];
+                foreach (var r in righe.Skip(1))
+                {
+                    if (pagina != righe[0] && Righe(pagina) + Righe(r) > RighePerPagina)
                     {
-                        yield return string.Join("\n", pagina);
-                        pagina.Clear();
+                        yield return pagina;
+                        pagina = righe[0];
                     }
-                    if (pagina.Count > 0) pagina.Add("");
-                    pagina.AddRange(pezzo);
+                    pagina += "\n" + r;
                 }
             }
-            if (pagina.Count > 0) yield return string.Join("\n", pagina);
+            if (pagina != "") yield return pagina;
         }
 
         static string Gruppo(string titolo, IEnumerable<string> passi) => $"<b>{titolo}</b>\n{string.Join("\n", passi)}";
