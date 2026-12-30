@@ -166,7 +166,7 @@ def auto():
     v = lambda i, t, x: (x, prof[i][0] * (1 - t) + prof[i + 1][0] * t, prof[i][3] * (1 - t) + prof[i + 1][3] * t + .016 + .022 * (1 - abs(x) / (prof[i][6] * (1 - t) + prof[i + 1][6] * t)))
     for i, t0, t1, w0, w1 in ((3, .05, .93, .73, .60), (6, .10, .92, .57, .65)):
         for s in (-1, 1): foglia([v(i, t0, 0), v(i, t0, s * w0), v(i, t1, s * w1), v(i, t1, 0)], vet)
-    cassa(a, "Auto", (1.0, .05, .14), (0, -2.005, .42), ner, .7, .01); cassa(a, "Auto", (1.30, .06, .16), (0, 1.99, .40), ner, .5, .01)
+    cassa(a, "Auto", (1.0, .05, .14), (0, -2.005, .42), ner, .7, .01); cassa(a, "Auto", (1.30, .06, .16), (0, 2.005, .40), ner, .5, .01)
     for y, g_ in ((-2.034, 0), (2.024, math.pi)): q = box((.50, .008, .11), (0, 0, 0)); mt = Mat("targa", "#ffffff", 0, .4, var=0, sporco=.1); etichetta_uv(q, mt, "targa_auto", .50, .11); a.add("Auto", posa(q, T((0, y, .55 if g_ else .52)) @ Ro(g_, 4, "Z")), mt, 1)
     cassa(a, "Auto", (1.35, 3.2, .06), (0, 0, .19), ner, .1); a.tutto(ao_dist=.35, viste=[dict(az=-35, el=16), dict(az=145, el=18)])
 
