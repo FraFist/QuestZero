@@ -166,6 +166,7 @@ namespace QuestZero.Vr.EditorTools
             Uffici(magazzino, fermi, vivo);
             Metallo(magazzino, fermi);
             Montacarichi(fermi, vivo);
+            Avvolgibili(fermi, vivo);
             Riempi(fermi);
         }
 
@@ -687,6 +688,61 @@ namespace QuestZero.Vr.EditorTools
             Debug.Log($"Montacarichi: {via.Length} pezzi della cabina tolti, {fatte} ante vere su {ante.Length}");
         }
 
+        /// <summary>Serranda di PT2 e portone merci: cassonetto, guide e lamelle vere sopra i pezzi di prima, che tengono movimento, urti e comandi.</summary>
+        static void Avvolgibili(Transform fermi, AmbienteMagazzino vivo)
+        {
+            foreach (var o in vivo.oggetti)
+            {
+                var lamelle = o.movimenti.Where(x => x.lamella != null).OrderBy(x => x.chiusa.y).ToArray();
+                if (lamelle.Length == 0) continue;
+                var serranda = o.nome.Contains("PT2");
+                var padre = lamelle[0].parte.parent;
+                var vecchi = padre.GetComponentsInChildren<MeshRenderer>(true).ToArray();
+                var comando = vecchi.First(x => x.name.StartsWith("Comando")).bounds.center - padre.position;
+                var m = Pezzo(fermi, serranda ? "Serranda_PT2" : "Portone_Merci", Vector3.zero, 0, 1);
+                m.position = padre.position;
+                // Il comando dice da che parte sta il fronte: quello del portone guarda l'interno, a nord.
+                var fronte = serranda ? comando.z : 1;
+                var pulsantiera = IncendioEditor.Trova(m, "Comando");
+                if ((Ingombro(pulsantiera.gameObject).center.z - m.position.z) * fronte < 0) m.rotation = Quaternion.Euler(0, 180, 0);
+                var pc = Ingombro(pulsantiera.gameObject).center - m.position;
+                foreach (var x in vecchi.Where(x => x.name.StartsWith("Cassonetto") || x.name == "Guida laterale")) Object.DestroyImmediate(x);
+                if (serranda && Vector3.Distance(pc, comando) < 0.2f)
+                    foreach (var x in vecchi.Where(x => x != null && (x.name == "Comando" || x.name == "Tasto"))) Object.DestroyImmediate(x);
+                else Object.DestroyImmediate(pulsantiera.gameObject); // resta il comando di prima, che è già al posto giusto
+
+                var modello = IncendioEditor.Trova(m, "Lamella");
+                var misure = Ingombro(modello.gameObject);
+                var barra = IncendioEditor.Trova(m, "Barra_Finale");
+                barra.position += padre.TransformVector(lamelle[0].parte.localPosition - lamelle[0].chiusa);
+                barra.SetParent(lamelle[0].parte, true);
+                foreach (var x in lamelle)
+                {
+                    var b = x.lamella.bounds;
+                    var accesa = x.lamella.enabled;
+                    var nuova = Object.Instantiate(modello.gameObject, m).transform;
+                    nuova.name = "Lamella vera";
+                    nuova.position += b.center - misure.center;
+                    nuova.SetParent(x.parte, true);
+                    Object.DestroyImmediate(x.lamella);
+                    x.lamella = nuova.GetComponentInChildren<MeshRenderer>(true);
+                    x.lamella.enabled = accesa;
+                    if (Vector3.Distance(x.lamella.bounds.size, misure.size) > 0.02f) Debug.LogError($"Avvolgibili: {x.parte.name} misura {x.lamella.bounds.size}, doveva {misure.size}");
+                }
+                Object.DestroyImmediate(modello.gameObject);
+                Debug.Log($"Avvolgibili: {o.nome}, {lamelle.Length} lamelle, comando {pc} al posto di {comando}, giro {m.eulerAngles.y}");
+            }
+            // Pulsantiere ai piani: il tasto che si preme resta il sensore di prima.
+            foreach (var x in vivo.vano.root.GetComponentsInChildren<MeshRenderer>(true).Where(x => x.name == "Pulsantiera di chiamata").ToArray())
+            {
+                var b = x.bounds;
+                var p = Pezzo(fermi, "Montacarichi_Pulsantiera_Piano", Vector3.zero, 0, 1);
+                p.SetPositionAndRotation(new Vector3(b.max.x, b.center.y, b.center.z), Quaternion.Euler(0, 90, 0));
+                Debug.Log($"Pulsantiera al piano: {Ingombro(p.gameObject)} al posto di {b}");
+                Object.DestroyImmediate(x);
+            }
+        }
+
         const string CartellaSuperfici = Radice + "/Modelli/Superfici";
         static Material Superficie(string nome, bool ritagliata = false)
         {
@@ -716,6 +772,12 @@ namespace QuestZero.Vr.EditorTools
                 b.SetMinMax(new Vector3(b.min.x, 0, b.min.z), new Vector3(b.max.x, 1, b.max.z));
                 b.Expand(new Vector3(b.size.x < b.size.z ? 0.012f : 0, 0, b.size.x < b.size.z ? 0 : 0.012f));
                 Rivestito(o, b, Superficie("Muro_Zoccolo"), new Vector2(4, 1));
+            }
+            // Il piano di sopra, ufficio compreso: stesso cemento, a lastre più piccole.
+            foreach (var r in tutti.Where(r => r != null && System.Text.RegularExpressions.Regex.IsMatch(r.name, "^(Soppalco|Solaio)")).ToArray())
+            {
+                Debug.Log($"Solaio: {r.name} {r.bounds}");
+                Riveste(o, r, Superficie("Pavimento_Cemento"), 4.1f);
             }
             foreach (var r in tutti.Where(r => r != null && r.name.StartsWith("Copertura"))) Riveste(o, r, Superficie("Soffitto_Lamiera"), 2);
 
@@ -932,19 +994,26 @@ namespace QuestZero.Vr.EditorTools
             o.SetPositionAndRotation(Posto(punto), Quaternion.Euler(0, Giro.TryGetValue(sigla, out var g) ? g : 0, 0));
         }
 
-        /// <summary>Colonnina con gli estintori appoggiati: base, pannello rosso e cartello visibile da due lati.</summary>
+        /// <summary>Quanti estintori ci sono nella postazione, e dove sta il numero "i": uno per colonnina, a 52 cm da terra.</summary>
+        static int Quanti(string sigla) => sigla == "PE7" ? 1 : 2;
+        static Vector3 Mensola(int i, int quanti) => new Vector3((i - (quanti - 1) / 2f) * 0.38f, 0.524f, -0.03f);
+
+        /// <summary>Una colonnina per estintore: piantana, mensola e cartello visibile da due lati.</summary>
         static void Postazione(Transform padre, string sigla, Vector3 posto, float gradi)
         {
             var o = Figlio(padre, "Postazione " + sigla);
+            for (var i = 0; i < Quanti(sigla); i++)
+            {
+                var m = Pezzo(o, "Colonnina_Estintore", Vector3.zero, 0, 1);
+                var punto = IncendioEditor.Trova(m, "PostoEstintore");
+                if (punto.position.z > 0) m.localRotation = Quaternion.Euler(0, 180, 0); // l'estintore sta davanti alla piantana
+                m.position += Mensola(i, Quanti(sigla)) - punto.position;
+                // L'urto è solo la piantana: una scatola attorno a tutto coprirebbe l'estintore a chi lo prende.
+                var urto = Figlio(o, "Piantana").gameObject.AddComponent<BoxCollider>();
+                urto.center = new Vector3(m.position.x, 1.03f, Mensola(i, 1).z + 0.14f);
+                urto.size = new Vector3(0.3f, 2.06f, 0.05f);
+            }
             o.SetPositionAndRotation(posto, Quaternion.Euler(0, gradi, 0));
-            const float largo = 0.84f; // al massimo due estintori
-            var rosso = new Color(0.62f, 0.05f, 0.05f);
-            Ingombro(o, Forma(o, PrimitiveType.Cube, new Vector3(0, 0.05f, -0.05f), new Vector3(largo, 0.1f, 0.36f), "Rosso antincendio", rosso));
-            Ingombro(o, Forma(o, PrimitiveType.Cube, new Vector3(0, 0.8f, 0.14f), new Vector3(largo, 1.4f, 0.03f), "Rosso antincendio", rosso));
-            foreach (var lato in new[] { -1, 1 })
-                Forma(o, PrimitiveType.Cube, new Vector3(lato * (largo / 2 - 0.03f), 1.2f, 0.17f), new Vector3(0.05f, 2.4f, 0.04f), "Grigio chiaro", new Color(0.62f, 0.64f, 0.66f));
-            Cartello(o, "iso_F001", new Vector3(0, 2.1f, 0.13f), 0, 0.42f, 0.42f);
-            Cartello(o, "iso_F001", new Vector3(0, 2.1f, 0.2f), 180, 0.42f, 0.42f);
         }
 
         /// <summary>Le uscite della pianta: oggetti vuoti appena dentro la soglia, con la freccia blu verso fuori.</summary>
@@ -987,7 +1056,8 @@ namespace QuestZero.Vr.EditorTools
                     var e = Prefab(nome, gioco);
                     e.name = nome + " " + p.Key;
                     var giro = Quaternion.Euler(0, p.Value.Gradi, 0);
-                    e.transform.SetPositionAndRotation(p.Value.Posto + giro * new Vector3((i - (agenti.Length - 1) / 2f) * 0.36f, 0.1f, -0.03f), giro);
+                    e.transform.SetPositionAndRotation(p.Value.Posto + giro * Mensola(i, agenti.Length), giro);
+                    if (agenti.Length != Quanti(p.Key)) Debug.LogError($"{p.Key}: {agenti.Length} estintori per {Quanti(p.Key)} colonnine");
                     Lontano(e, nome);
                 }
             }
