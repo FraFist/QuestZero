@@ -122,8 +122,8 @@ namespace QuestZero.Vr.EditorTools
             s.realtimeGI = false;
             s.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
             s.directionalityMode = LightmapsMode.NonDirectional;
-            s.lightmapResolution = 9;
-            s.lightmapPadding = 2;
+            s.lightmapResolution = 11;
+            s.lightmapPadding = 4; // meno macchie di colore dai pezzi vicini
             s.lightmapMaxSize = 2048;
             s.directSampleCount = 32;
             s.indirectSampleCount = 1024;
@@ -600,6 +600,12 @@ namespace QuestZero.Vr.EditorTools
 
         static void Luci(Transform radice)
         {
+            // Nella pianta fa luce una lampada alta su due, e il lato sud resta al buio: qui la fanno tutte.
+            foreach (var l in radice.GetComponentsInChildren<Light>(true).Where(l => l.name == "LED alta baia").ToArray())
+            {
+                var p = l.transform.position;
+                Object.Instantiate(l, new Vector3(p.x, p.y, p.z > -10 ? -12 : -30), l.transform.rotation, l.transform.parent).name = l.name;
+            }
             foreach (var l in radice.GetComponentsInChildren<Light>(true))
             {
                 l.lightmapBakeType = LightmapBakeType.Baked;
@@ -608,7 +614,9 @@ namespace QuestZero.Vr.EditorTools
                 // Le luci di Paola contano su un chiarore uniforme che dentro un edificio chiuso non esiste:
                 // qui il chiarore nasce dai rimbalzi, quindi le lampade devono essere forti come quelle vere.
                 var cabina = l.range < 4;
-                l.intensity *= l.type == LightType.Spot ? 34 : cabina ? 1 : l.transform.position.y > 4 ? 1 : 3; // l'ufficio è piccolo e chiaro
+                var dove = l.transform.position;
+                l.intensity *= l.type == LightType.Spot ? (dove.z > -10 ? 15 : dove.z > -20 ? 8 : 28) // a nord i muri sono vicini e chiari, sul soppalco la lampada è a 4 metri
+                    : cabina || dove.y > 4 ? 1 : dove.x < 4 ? 1.8f : 3; // ufficio e servizi sono piccoli e chiari
                 l.range *= cabina ? 1 : 2;
                 if (l.type == LightType.Spot)
                 {

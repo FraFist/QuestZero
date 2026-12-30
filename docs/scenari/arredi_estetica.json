@@ -77,7 +77,7 @@
  "TR4": {"modello": "Decalcomanie", "x": 20.2, "d": 7.95, "y": 0.018, "gradi": 0, "acceso": "Tratteggio", "ordine": 3, "zona": "segni a terra", "cosa": "Davanti al quadro elettrico: non ingombrare", "piano": 0},
  "TO1": {"modello": "Decalcomanie", "x": 12.3, "d": 28.4, "y": 0.012, "gradi": 10, "acceso": "Toppa", "ordine": 3, "zona": "segni d'uso", "cosa": "Rattoppo del pavimento", "piano": 0},
  "TO2": {"modello": "Decalcomanie", "x": 23.6, "d": 23.6, "y": 0.012, "gradi": 85, "acceso": "Toppa", "ordine": 3, "zona": "segni d'uso", "cosa": "Rattoppo del pavimento", "piano": 0},
- "TO3": {"modello": "Decalcomanie", "x": 14.0, "d": 11.2, "y": 0.012, "gradi": 40, "acceso": "Toppa", "ordine": 3, "zona": "segni d'uso", "cosa": "Rattoppo del pavimento", "piano": 0},
+ "TO3": {"modello": "Decalcomanie", "x": 19.5, "d": 11.4, "y": 0.012, "gradi": 40, "acceso": "Toppa", "ordine": 3, "zona": "segni d'uso", "cosa": "Rattoppo del pavimento", "piano": 0},
  "PP1": {"modello": "Decalcomanie", "x": 10.7, "d": 2.2, "y": 0.012, "gradi": 15, "acceso": "Macchia_Passi", "ordine": 3, "zona": "segni d'uso", "cosa": "Impronte", "piano": 0},
  "PP2": {"modello": "Decalcomanie", "x": 10.9, "d": 10.6, "y": 0.012, "gradi": 170, "acceso": "Macchia_Passi", "ordine": 3, "zona": "segni d'uso", "cosa": "Impronte", "piano": 0},
  "PP3": {"modello": "Decalcomanie", "x": 3.8, "d": 31.0, "y": 0.012, "gradi": 185, "acceso": "Macchia_Passi", "ordine": 3, "zona": "segni d'uso", "cosa": "Impronte", "piano": 0},

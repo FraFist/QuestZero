@@ -19,8 +19,8 @@ LightingSettings:
   m_LightmapMaxSize: 2048
   m_LightmapSizeFixed: 0
   m_UseMipmapLimits: 1
-  m_BakeResolution: 9
-  m_Padding: 2
+  m_BakeResolution: 11
+  m_Padding: 4
   m_LightmapCompression: 3
   m_LightmapPackingMode: 0
   m_LightmapPackingMethod: 1
