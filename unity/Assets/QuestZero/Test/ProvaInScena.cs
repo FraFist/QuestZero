@@ -94,6 +94,11 @@ namespace QuestZero.Vr.Tests
         }
 
         /// <summary>Dal codice saltato fino allo scenario in corso.</summary>
+        private protected static void Digita(string codice)
+        {
+            foreach (var cifra in codice) Premi(cifra.ToString());
+        }
+
         private protected IEnumerator Comincia()
         {
             Premi("Prova senza codice (sviluppo)");

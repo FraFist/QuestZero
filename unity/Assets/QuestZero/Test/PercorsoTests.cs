@@ -88,11 +88,6 @@ namespace QuestZero.Vr.Tests
             StringAssert.DoesNotContain("Avvicinati", Testi(), "Niente messaggi durante la partita");
         }
 
-        static void Digita(string codice)
-        {
-            foreach (var cifra in codice) Premi(cifra.ToString());
-        }
-
         static string Cifre() => string.Concat(Enumerable.Range(1, 6)
             .Select(i => GameObject.Find("Casella " + i).GetComponentInChildren<TMP_Text>().text));
 
