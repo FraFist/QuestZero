@@ -1,5 +1,5 @@
 // Crea una sessione VR e il suo codice di 6 cifre come farebbe un formatore dal sito: stesso accesso,
-// stesse chiamate e stesse regole (RLS). Serve per le prove dal vivo tra gioco e sito (RF-10, RF-49).
+// stesse chiamate e stesse regole (RLS). Serve per le prove dal vivo tra gioco e sito (RF-37, RF-49).
 //
 // Uso (da backend/). Email e password si passano dall'ambiente, mai nel codice o nei file:
 //   QZ_EMAIL=... QZ_PASSWORD=... node scripts/codice.mjs --prova                       prova solo l'accesso
