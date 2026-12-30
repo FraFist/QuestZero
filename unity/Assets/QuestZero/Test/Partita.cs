@@ -82,7 +82,7 @@ namespace QuestZero.Vr.Tests
                 return !Physics.SphereCast(mano, 0.15f, verso, out _, verso.magnitude - 1.1f, ~0, QueryTriggerInteraction.Ignore);
             }
 
-            static readonly Vector3 DallaTesta = new Vector3(0.2f, -0.35f, 0.4f);
+            static readonly Vector3 DallaTesta = new Vector3(0.27f, -0.2f, 0.62f);
 
             /// <summary>Un posto da cui si può ancora uscire senza passare dal fuoco, lontano dall'uscita piena di fumo.</summary>
             bool Sicuro(Vector3 piedi)
@@ -157,7 +157,7 @@ namespace QuestZero.Vr.Tests
             /// <summary>Dall'ingresso al fuoco acceso, sistemando con le mani i quattro pericoli.</summary>
             public IEnumerator Giro()
             {
-                if (_guidata) yield return Attendi(() => G.InCorso);
+                if (_guidata || _p.Gestore != null && G.InCorso) yield return Attendi(() => G.InCorso);
                 else yield return _conCodice ? _p.Inizia() : _p.Comincia();
                 Assert.AreEqual(_variante, M.Variante.Id);
                 Scatta("inizio");

@@ -182,8 +182,31 @@ namespace QuestZero.Vr
 
         Func<Vector3, bool> _spento;
 
+        Collider[] _architravi;
+
+        /// <summary>
+        /// Le porte sono alte 2,10 m: chi è in piedi ci passa. Il corpo prova però a salire di un gradino prima di ogni
+        /// passo e con 50 cm batteva contro l'architrave, fermandosi nel vuoto della porta aperta.
+        /// </summary>
+        void Passaggi()
+        {
+            var corpo = Giocatore.Attuale.GetComponentInChildren<CharacterController>();
+            if (corpo == null) return;
+            corpo.stepOffset = 0.3f;
+            _architravi ??= gameObject.scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Collider>(true)).Where(c =>
+            {
+                if (c.isTrigger || c is MeshCollider) return false;
+                var b = c.bounds;
+                var sotto = b.min.y > 4 ? b.min.y - 4.08f : b.min.y;
+                return sotto > 1.95f && sotto < 2.7f && Mathf.Min(b.size.x, b.size.z) < 0.2f && Mathf.Max(b.size.x, b.size.z) > 0.6f;
+            }).ToArray();
+            foreach (var c in _architravi)
+                if (c != null && c.enabled && c.gameObject.activeInHierarchy) Physics.IgnoreCollision(corpo, c);
+        }
+
         void Ripristina()
         {
+            Passaggi();
             _spento = null;
             foreach (var o in oggetti)
             {

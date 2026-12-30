@@ -49,9 +49,10 @@ namespace QuestZero.Vr
             if (g.Motore.Percorso == Scenario.MotoreScenario.Controllo) g.Completa(obiettivo);
         }
 
-        bool Ingombra(PezzoMobile p) => spazio.size == Vector3.zero
+        /// <summary>Prenderlo non basta: conta dove lo si lascia. La spina invece è staccata appena esce dalla presa.</summary>
+        bool Ingombra(PezzoMobile p) => p.InMano && chiave != "multipresa" || (spazio.size == Vector3.zero
             ? p.Spostato < metri
-            : spazio.Contains(transform.InverseTransformPoint(p.Centro));
+            : spazio.Contains(transform.InverseTransformPoint(p.Centro)));
 
         protected override void Ripristina()
         {
