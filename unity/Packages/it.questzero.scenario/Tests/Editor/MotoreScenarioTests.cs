@@ -82,6 +82,117 @@ namespace QuestZero.Scenario.Tests
             _motore.Avanza(secondi);
         }
 
+        /// <summary>Risponde all'operatore il vero, o la prima cosa falsa. False se la domanda resta aperta.</summary>
+        bool Rispondi(bool vero)
+        {
+            var d = _motore.Domanda("informazioni-chiamata");
+            var r = _motore.Risposte(d).First(x => x.Insiste == null && _motore.Vera(x) == vero);
+            return _motore.Rispondi("informazioni-chiamata", d.Id, r);
+        }
+
+        // --- Telefonata ---
+
+        [Test]
+        public void RF2_OgniDomandaHaUnaSolaRispostaVeraInOgniVersione([ValueSource(nameof(Incendi))] string incendio)
+        {
+            for (var v = 0; v < _scenario.TrovaSituazione(incendio).Varianti.Count; v++)
+            {
+                Nuovo(incendio, v);
+                Esegui("giro allarme");
+                Opzione d;
+                while ((d = _motore.Domanda("informazioni-chiamata")) != null)
+                {
+                    var r = _motore.Risposte(d);
+                    var dove = $"{_motore.Variante.Id}/{d.Id}: " + string.Join(" | ", r.Select(x => x.Testo));
+                    Assert.That(r.Count, Is.InRange(3, 4), dove);
+                    Assert.AreEqual(1, r.Count(_motore.Vera), dove);
+                    Assert.IsNotNull(r.Last().Insiste, dove);
+                    CollectionAssert.AreEqual(r, _motore.Risposte(d), "Le frasi non si spostano mentre si legge");
+                    Assert.IsTrue(Rispondi(true));
+                }
+                Assert.IsFalse(_motore.Completato("chiamare-soccorsi"), "Finché non si riaggancia");
+                Assert.IsTrue(_motore.Conferma("informazioni-chiamata"));
+                Assert.AreEqual(0, _motore.Errori);
+            }
+        }
+
+        [Test]
+        public void LaRispostaVagaNonESbagliataMaLOperatoreInsiste()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("giro allarme");
+            var d = _motore.Domanda("informazioni-chiamata");
+            var prima = _registro.Eventi.Count;
+            foreach (var r in _motore.Risposte(d).Where(x => x.Insiste != null))
+                Assert.IsFalse(_motore.Rispondi("informazioni-chiamata", d.Id, r));
+            Assert.AreEqual(d.Id, _motore.Domanda("informazioni-chiamata").Id);
+            Assert.AreEqual(prima, _registro.Eventi.Count);
+        }
+
+        [Test]
+        public void RF13_IDatiFalsiSonoUnErroreSoloESiLeggonoNellaScheda()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("giro allarme");
+            Assert.IsTrue(Rispondi(true));
+            for (var i = 0; i < 5; i++) Assert.IsTrue(Rispondi(false), "L'operatore si fida e va avanti");
+            Assert.IsNull(_motore.Domanda("informazioni-chiamata"));
+            Assert.IsTrue(_motore.Conferma("informazioni-chiamata"));
+            Assert.IsTrue(_motore.Completato("chiamare-soccorsi"));
+            CollectionAssert.AreEqual(new[] { "chiamata-incompleta" }, _avvisi.Select(a => a.Codice).ToArray());
+            Assert.AreEqual(5, _avvisi[0].Conseguenza.Split('\n').Length);
+            Assert.AreEqual(1, _registro.Eventi.Count(e => e.StartsWith("scelta informazioni-chiamata")), "Al sito arriva solo il dato vero");
+            Assert.AreEqual(1, _registro.Eventi.Count(e => e.StartsWith("errore chiamata-incompleta informazioni-chiamata")), string.Join("\n", _registro.Eventi));
+        }
+
+        [Test]
+        public void LoStadioDelFuocoSiGiudicaQuandoSiParla()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("giro allarme");
+            string Stadio() => Vere("stadio-evento");
+            Assert.AreEqual("È ancora piccolo.", Stadio());
+            while (_motore.Fuoco < 0.36) Tempo(1);
+            Assert.AreEqual("È ancora piccolo.|È grande.", Stadio());
+            while (_motore.Fuoco < 0.64) Tempo(1);
+            Assert.AreEqual("È ancora piccolo.|È grande.", Stadio());
+            while (_motore.Fuoco < 0.67) Tempo(1);
+            Assert.AreEqual("È grande.", Stadio());
+        }
+
+        string Vere(string dato) => string.Join("|", _motore.Risposte(
+            _scenario.Scelte.First(s => s.Id == "informazioni-chiamata").Opzioni.First(o => o.Id == dato)).Where(_motore.Vera).Select(r => r.Testo).OrderBy(x => x));
+
+        [Test]
+        public void ChiCeInPericoloDipendeDaDoveEIlCollega()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Esegui("giro allarme");
+            Assert.AreEqual("Sì, un collega è ancora dentro.", Vere("persone-coinvolte"));
+            _motore.Compagno(true);
+            Assert.AreEqual("Un collega è con me, stiamo uscendo.", Vere("persone-coinvolte"));
+            _motore.Compagno(false);
+            Assert.AreEqual("Sì, un collega è ancora dentro.", Vere("persone-coinvolte"));
+            Esegui("collega"); // ha già passato la porta tagliafuoco, ma si è ancora nel magazzino
+            _motore.Compagno(false);
+            Assert.AreEqual("Un collega è con me, stiamo uscendo.", Vere("persone-coinvolte"));
+        }
+
+        // --- Quando scoppia ---
+
+        [Test]
+        public void LIncendioNonScoppiaAppenaFinitoIlGiro([Values(0, 118)] int gia)
+        {
+            Nuovo("ciabatta-imballaggi");
+            foreach (var o in new[] { "multipresa", "rifiuti", "porta-tagliafuoco" }) _motore.CompletaObiettivo("segnalare-" + o);
+            if (gia > 0) Tempo(gia);
+            _motore.CompletaObiettivo("segnalare-estintore-coperto");
+            Tempo(29);
+            Assert.IsFalse(_motore.Stato(MotoreScenario.FuocoAcceso));
+            Tempo(1);
+            Assert.IsTrue(_motore.Stato(MotoreScenario.FuocoAcceso));
+        }
+
         /// <summary>Un getto a 50 fotogrammi al secondo, come nel visore.</summary>
         void Getto(string agente, string mira, double secondi, double metri = -1)
         {
@@ -104,12 +215,11 @@ namespace QuestZero.Scenario.Tests
                     case "giro":
                         foreach (var o in new[] { "multipresa", "rifiuti", "porta-tagliafuoco", "estintore-coperto" })
                             Assert.IsTrue(_motore.CompletaObiettivo("segnalare-" + o));
-                        Tempo(5);
+                        Tempo(30);
                         break;
                     case "allarme": _motore.CompletaObiettivo("dare-allarme"); break;
                     case "chiamata":
-                        foreach (var o in _motore.OpzioniDisponibili("informazioni-chiamata").Where(o => o.Corretta).ToList())
-                            _motore.Scegli("informazioni-chiamata", o.Id);
+                        while (_motore.Domanda("informazioni-chiamata") != null) Assert.IsTrue(Rispondi(true));
                         _motore.Conferma("informazioni-chiamata");
                         break;
                     case "frase": _motore.Scegli("informazioni-chiamata", parti[1]); break;
@@ -758,7 +868,7 @@ namespace QuestZero.Scenario.Tests
         [Test]
         public void RF37_UnaVariantePuoTogliereUnPasso()
         {
-            var scenario = ConVarianti("[{'id':'lontana','senza':['chiudere-porte']}]");
+            var scenario = ConVarianti("[{'id':'lontana','punti':{'innesco':'SA1'},'senza':['chiudere-porte']}]");
             Nuovo("scaffalatura-estesa", 0, scenario);
             Esegui("giro allarme chiamata evacuare");
             Assert.IsFalse(_motore.ObiettiviAttivi.Any(o => o.Id == "chiudere-porte"));

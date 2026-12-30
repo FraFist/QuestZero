@@ -73,7 +73,16 @@ namespace QuestZero.Scenario.Tests
         void Giro()
         {
             foreach (var p in Pericoli) Assert.IsTrue(_m.CompletaObiettivo(p));
-            Tempo(5);
+            Scoppia();
+        }
+
+        /// <summary>L'intervallo dopo il giro, poi chi gioca vede il fuoco.</summary>
+        void Scoppia()
+        {
+            Tempo(29.9);
+            Tempo(0.1);
+            Assert.IsTrue(_g.Cerca);
+            _g.Scoperto();
         }
 
         void Fino(string cartello)
@@ -108,9 +117,11 @@ namespace QuestZero.Scenario.Tests
                 case "componi-numero":
                 case "stacca-planimetria":
                 case "tocca-spalla": _g.Fatto(c.Id); break;
+                case "cerca-incendio": _g.Scoperto(); break;
                 case "dai-informazioni":
-                    _m.Scegli("informazioni-chiamata", _m.OpzioniDisponibili("informazioni-chiamata").First().Id);
-                    if (!_m.OpzioniDisponibili("informazioni-chiamata").Any()) _m.Conferma("informazioni-chiamata");
+                    var d = _m.Domanda("informazioni-chiamata");
+                    Assert.IsTrue(_m.Rispondi("informazioni-chiamata", d.Id, _m.Risposte(d).First(_m.Vera)));
+                    if (_m.Domanda("informazioni-chiamata") == null) _m.Conferma("informazioni-chiamata");
                     break;
                 case "prendi-mezzo":
                     _mezzo = c.Mezzo;
@@ -276,7 +287,7 @@ namespace QuestZero.Scenario.Tests
             _m.CompletaObiettivo("segnalare-porta-tagliafuoco");
             _m.CompletaObiettivo("segnalare-estintore-coperto");
             Assert.IsNull(Ora, "«C'è un incendio» prima dell'incendio");
-            Tempo(5);
+            Scoppia();
             Assert.IsTrue(_m.Stato(MotoreScenario.FuocoAcceso));
             Assert.AreEqual("premi-allarme", Ora.Id);
         }
@@ -492,7 +503,17 @@ namespace QuestZero.Scenario.Tests
             Tempo(3600);
             Assert.IsFalse(_m.Stato(MotoreScenario.FuocoAcceso), "L'incendio non scoppia mentre si legge");
             _g.Continua();
-            Tempo(5);
+            var prima = _g.Promemoria;
+            StringAssert.Contains("giro", prima);
+            Assert.IsNull(_g.Pulsante);
+            Tempo(28.4);
+            Tempo(0.1);
+            Assert.IsTrue(_m.Stato(MotoreScenario.FuocoAcceso));
+            Assert.AreEqual(prima, _g.Promemoria, "Niente svela che è scoppiato");
+            Assert.IsNull(_g.Cartello);
+            Tempo(20);
+            Assert.IsNull(_g.Scheda, "Non l'ha ancora visto");
+            _g.Scoperto();
             Tempo(1.5);
             Assert.AreEqual("Fase 2 di 5: Allarme e soccorsi", _g.Scheda.Titolo);
             StringAssert.Contains("ciabatta", _g.Scheda.Testo);
@@ -501,10 +522,65 @@ namespace QuestZero.Scenario.Tests
         }
 
         [Test]
+        public void ChiNonTrovaLIncendioVieneAiutatoPocoAllaVolta()
+        {
+            Nuovo("scaffalatura-estesa");
+            foreach (var p in Pericoli) _m.CompletaObiettivo(p);
+            _g.Scoperto();
+            Tempo(29.9);
+            Tempo(0.1);
+            Assert.IsTrue(_g.Cerca, "Prima dello scoppio non c'è niente da scoprire");
+            Tempo(24.8);
+            Assert.IsNull(_g.Cartello);
+            Tempo(0.2);
+            Assert.AreEqual("cerca-incendio", _g.Cartello.Id);
+            Assert.IsNull(_g.Dove, "La zona non si dice subito");
+            Tempo(25);
+            Assert.AreEqual(GradoAiuto.Strada, _g.Grado);
+            StringAssert.Contains("scaffali", _g.Dove);
+            var aiuti = _g.Aiuti.Count;
+            Assert.AreEqual("Fallo per me", _g.Pulsante);
+            _g.ChiediAiuto();
+            Assert.IsFalse(_g.Cerca);
+            Assert.AreEqual(aiuti, _g.Aiuti.Count);
+            Assert.IsFalse(_m.Completato("dare-allarme"));
+            Tempo(1.5);
+            StringAssert.Contains("Allarme", _lette.Last().Titolo);
+            Assert.AreEqual(GradoAiuto.Nessuno, _g.Grado);
+            Assert.AreEqual("premi-allarme", Ora.Id);
+        }
+
+        [Test]
+        public void ChiDaLAllarmeSenzaGuidaHaGiaScopertoLIncendio()
+        {
+            Nuovo("ciabatta-imballaggi");
+            foreach (var p in Pericoli) _m.CompletaObiettivo(p);
+            Tempo(30);
+            _m.CompletaObiettivo("dare-allarme");
+            Assert.IsFalse(_g.Cerca);
+            Assert.AreEqual("componi-numero", Ora.Id);
+        }
+
+        [Test]
+        public void ConLaGuidaUnDatoFalsoSiSpiegaELOperatoreRichiede()
+        {
+            Nuovo("ciabatta-imballaggi");
+            Fino("dai-informazioni");
+            Segui();
+            var d = _m.Domanda("informazioni-chiamata");
+            Assert.IsFalse(_m.Rispondi("informazioni-chiamata", d.Id, _m.Risposte(d).First(r => r.Insiste == null && !_m.Vera(r))));
+            Assert.AreEqual("chiamata-incompleta", _g.Cartello.Id);
+            Assert.AreEqual(d.Id, _m.Domanda("informazioni-chiamata").Id);
+            Assert.IsEmpty(_scena);
+            Assert.AreEqual(0, _m.Errori);
+        }
+
+        [Test]
         public void IlCommentoDiceAiutiESbagli()
         {
             Nuovo("ciabatta-imballaggi");
             Giro();
+            Tempo(2);
             Tempo(25);
             _m.CompletaObiettivo("dare-allarme");
             _m.SegnalaErrore("montacarichi-usato");

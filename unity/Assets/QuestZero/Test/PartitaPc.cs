@@ -99,6 +99,17 @@ namespace QuestZero.Vr.Tests
                 IEnumerator SulTelefono(string etichetta) =>
                     Clic(Giocatore.Attuale.Testa.GetComponent<Camera>().WorldToScreenPoint(Centro(Pulsante(etichetta))));
 
+                /// <summary>Risponde il vero a tutte le domande dell'operatore.</summary>
+                IEnumerator Rispondi()
+                {
+                    for (var i = 0; i < 6; i++)
+                    {
+                        yield return Attendi(() => Telefono.Chiede != null);
+                        yield return SulTelefono(_q.Vera(Telefono));
+                        yield return new WaitForSeconds(0.2f);
+                    }
+                }
+
                 static Vector3 Centro(Component c)
                 {
                     var t = c.GetComponentsInChildren<Collider>().Where(x => x.enabled).ToArray();
@@ -205,7 +216,7 @@ namespace QuestZero.Vr.Tests
                     Foto("pc-04-telefono");
                     yield return SulTelefono("Chiama");
                     Assert.IsTrue(Telefono.InLinea, "Il 115 risponde. Testi: " + Testi());
-                    foreach (var o in _q.G.Scenario.Scelte.First(s => s.Id == Vr.Telefono.Chiamata).Opzioni.Take(6).ToArray()) yield return SulTelefono(o.Etichetta);
+                    yield return Rispondi();
                     yield return Attendi(() => Fatto("chiamare-soccorsi"));
                     yield return new WaitForSeconds(0.3f);
                     Assert.IsFalse(_pc.InMano, "Il telefono torna alla cintura");
@@ -352,8 +363,8 @@ namespace QuestZero.Vr.Tests
                             yield return SulTelefono("Chiama");
                             break;
                         case "dai-informazioni":
-                            foreach (var f in _q.G.Scenario.Scelte.First(s => s.Id == Vr.Telefono.Chiamata).Opzioni.Take(6).ToArray()) yield return SulTelefono(f.Etichetta);
-                            yield return new WaitForSeconds(3);
+                            yield return Rispondi();
+                            yield return new WaitForSeconds(5);
                             break;
                         case "togli-sicura":
                             if (c.Evidenzia == "valvola") yield return ClicSu(o.position);
