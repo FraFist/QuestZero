@@ -9,11 +9,12 @@ for i in [*O,*E,*C,*S,*[z['id'] for z in c['zones']],*[o for x in C.values() for
 assert list(r['obiettivi'])==O and list(S)==list(r['situazioni']) and {z['id'] for z in c['zones']}==set(r['zone'])
 assert set(C)==set(r['scelte']) and set(r['errori'])<=set(E)
 liberi={'tensione','giro-valutato','getto-attivo','getto-vicino','fuoco-generalizzato','fuoco-spento','fuoco-esteso','fuoco-acceso','fuoco-affrontato','tempo-scaduto','scarica-conduttiva'}
+inneschi={v['punti']['innesco'] for s in r['situazioni'].values() for v in s['varianti']}
 def se(x,sid=None):
     for s in x:
         s=s.lstrip('!')
         if ':' in s:
-            k,i=s.split(':');assert i in {'fatto':O,'situazione':S,'percorso':['controllo','intervento','evacuazione','chiusura-intervento','chiusura-evacuazione']}[k],s
+            k,i=s.split(':');assert i in {'innesco':inneschi,'fatto':O,'situazione':S,'percorso':['controllo','intervento','evacuazione','chiusura-intervento','chiusura-evacuazione']}[k],s
         else: assert s in liberi,s
 usati={r['erroreSequenza'],'chiamata-incompleta','via-di-fuga-non-garantita','montacarichi-usato','rientro-prima-cessato-allarme','getto-su-persona'}
 for k,o in r['obiettivi'].items():
@@ -32,7 +33,25 @@ for k,x in r['scelte'].items():
 assert usati<=set(E)
 # Niente quiz: si scelgono solo le frasi della telefonata; mezzo e getto li registra il motore da ciò che si spruzza.
 assert set(C)=={'informazioni-chiamata','tipo-estintore','direzione-getto'},C
-assert all(o['corretta'] for o in r['scelte']['informazioni-chiamata']['opzioni'].values())
+tel=r['scelte']['informazioni-chiamata']
+assert all(o['corretta'] for o in tel['opzioni'].values()) and 0<len(tel['commiato'])<=90
+# L'operatore: una domanda per dato e, in ogni versione e momento, una sola risposta vera; quella vaga si può sempre dare.
+def vale(x,st): return all((t.lstrip('!') in st)!=t.startswith('!') for t in x)
+for k,o in tel['opzioni'].items():
+    assert 0<len(o['domanda'])<=90 and any(x.get('insiste') for x in o['risposte']),k
+    for x in o['risposte']:
+        assert 0<len(x['testo'])<=65 and len(x.get('insiste',''))<=90,x
+        for f in('se','unoDi','escludi'): se(x.get(f,[]))
+        assert not(x.get('insiste') and x.get('falsa'))
+    for sid,s in r['situazioni'].items():
+        for v in s['varianti']:
+            for collega in((),('fatto:assistere-collega',)):
+                for fuoco in(('fuoco-acceso',),('fuoco-acceso','fuoco-esteso'),('fuoco-acceso','fuoco-esteso','fuoco-generalizzato'),('fuoco-spento',)):
+                    st={'situazione:'+sid,'innesco:'+v['punti']['innesco'],*collega,*fuoco}
+                    si=[x for x in o['risposte'] if not any(e in st for e in x.get('escludi',[]))]
+                    vere=[x for x in si if not x.get('insiste') and not x.get('falsa') and vale(x.get('se',[]),st) and(not x.get('unoDi') or any(e in st for e in x['unoDi']))]
+                    assert len(vere)==1,(k,sid,v['id'],fuoco,vere)
+                    assert k=='indirizzo-e-telefono' or len([x for x in si if not x.get('insiste')])>=2,(k,sid,v['id'])
 tolti=['valutare-incendio','intervenire-o-evacuare','dialogo-collega','esito-appello','aiuto-vigili-del-fuoco','valore-merce','colpevole','panico-trasmesso']
 assert not [t for t in tolti if t in json.dumps([c,r])]
 punti={k:v for k,v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'punti.json'),encoding='utf-8')).items() if k[0]!='_'};giri={}

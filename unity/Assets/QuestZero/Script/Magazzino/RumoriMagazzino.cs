@@ -166,7 +166,7 @@ namespace QuestZero.Vr
 
         void SuErrore(ErroreAvvenuto e)
         {
-            if (e.Codice == "chiamata-incompleta") Suona("telefono-caduta", telefono.Corpo.position, 0.6f);
+            if (e.Codice == "chiamata-incompleta" && !Incendio.Gestore.Motore.Disponibile(Telefono.Chiamata)) Suona("telefono-caduta", telefono.Corpo.position, 0.6f);
             else if (e.Codice == "rientro-prima-cessato-allarme") Suona("tosse-grave", Testa, 0.5f, true);
             else if (e.Codice == "collega-abbandonato") _abbandonato = true;
         }

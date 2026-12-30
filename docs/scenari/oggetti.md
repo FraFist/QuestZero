@@ -12,7 +12,7 @@ Per la modellazione 3D e per il montaggio in Unity. Le sigle (BI1, PE2…) sono 
 | Pulsante di allarme a rottura vetro, a 1–1,6 m da terra | Vetrino o tasto | AL1–AL7 | `dare-allarme` | 1 |
 | Quadro generale | Sportello, interruttore generale | QG | `togliere-tensione` | 1 |
 | Quadro di zona, normale e bruciato | Sportello, interruttore | QZ1, QZ2, QR, QM | `togliere-tensione` (solo ciabatta); innesco del quadro elettrico (QZ1, QZ2, QM) | 1 |
-| Telefono aziendale con tastiera a numeri, tasto verde e tasto rosso | Tasti; dopo la risposta lo schermo mostra le sei frasi del corso | Alla cintura; si tiene in una mano o si mette in vivavoce e si riaggancia alla cintura | `chiamare-soccorsi` | 1 |
+| Telefono aziendale con tastiera a numeri, tasto verde e tasto rosso | Tasti; dopo la risposta lo schermo mostra la domanda dell'operatore e fino a quattro risposte | Alla cintura; si tiene in una mano o si mette in vivavoce e si riaggancia alla cintura | `chiamare-soccorsi` | 1 |
 | Porta tagliafuoco a due ante | Due ante, maniglioni, un elettromagnete a parete per anta, pulsante a muro, cuneo (solo se è `portaBloccata`). Adesivo: «Porta tagliafuoco a chiusura automatica. Non bloccare» | PT1 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 1 |
 | Serranda tagliafuoco | Telo avvolgibile che scende, pulsante a muro, scatoloni sotto (solo se è `portaBloccata`). Stesso adesivo, sul montante | PT2 | `chiudere-porte`, `segnalare-porta-tagliafuoco` | 2 |
 | Uscita di emergenza | Anta con maniglione a spinta | U1–U7 | `raggiungere-uscita` | 1 |
@@ -200,8 +200,8 @@ Nessun pannello con domande e nessun avviso di esito, punti o prossimo passo dur
 | Liberare l'estintore | Nessuna scatola a meno di 1 m davanti alla postazione in `estintoreCoperto` | passo `segnalare-estintore-coperto` |
 | Dare l'allarme | Il vetrino è premuto a fondo | passo `dare-allarme` |
 | Telefonare | Composto 115 o 112 e tasto verde. Con un altro numero si sente «numero inesistente» e si ricompone: non è un errore | nessuna |
-| Dire una frase | Si tocca la frase sullo schermo: chi gioca la dice a voce e la frase resta segnata come detta. L'operatore risponde solo «Sì» o «Va bene». Dopo 6 secondi di silenzio può chiedere «Mi dica altro» | scelta `informazioni-chiamata`, opzione toccata |
-| Riagganciare | Tasto rosso, quando si vuole. Con tutte e sei le frasi dette l'operatore saluta e la chiamata si chiude da sola. Se chi gioca esce con la linea ancora aperta, la linea cade | `Conferma("informazioni-chiamata")` quando si riaggancia o la chiamata si chiude. All'uscita con la linea aperta non serve nulla: ci pensa il motore (sei frasi nessun errore, da una a cinque `chiamata-incompleta`, nessuna `soccorsi-non-chiamati`) |
+| Rispondere | L'operatore chiede un dato alla volta (`Motore.Domanda`) e si tocca una risposta (`Motore.Risposte`, `Motore.Rispondi`). Dopo 12 secondi di silenzio ripete la domanda | scelta `informazioni-chiamata`, opzione del dato: giusta se la risposta è vera, sbagliata con `chiamata-incompleta` se non lo è, nessun evento se è vaga |
+| Riagganciare | Tasto rosso, quando si vuole. Con tutti e sei i dati l'operatore saluta e la chiamata si chiude da sola. Se chi gioca esce con la linea ancora aperta, la linea cade | `Conferma("informazioni-chiamata")` quando si riaggancia o la chiamata si chiude. All'uscita con la linea aperta non serve nulla: ci pensa il motore (sei dati veri nessun errore, da uno a cinque o uno non vero `chiamata-incompleta`, nessuno `soccorsi-non-chiamati`) |
 | Togliere la corrente | La leva dell'interruttore è abbassata | passo `togliere-tensione` |
 | Prendere il mezzo | Estintore staccato dal supporto, o lancia del naspo in mano | passo `raggiungere-estintore`. Nessun errore se poi si rimette giù |
 | Preparare il mezzo | Spina tolta, oppure valvola aperta e tubo srotolato | passo `preparare-mezzo` |

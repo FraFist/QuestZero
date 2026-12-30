@@ -28,6 +28,10 @@ def varianti(x):
             if q['se']==['situazione:'+s]: y={**y,**q};break
         yield s,y
 visti=set()
+# L'incendio lo scopre chi gioca: finché non lo vede, il promemoria non deve svelare nulla e la zona c'è in ogni versione.
+sc=g['scoperta'];testi(sc,'scoperta');visti.add(sc['id'])
+assert not re.search(r'fuoco|fumo|incendio|allarme',sc['promemoria'].lower()) and all(sc.get(k) for k in('testo','perche','semplice','evidenzia'))
+assert all(v['punti'][sc['dove']] in g['luoghi'] for s in r['situazioni'].values() for v in s['varianti'])
 assert all(k+str(i) in g['luoghi'] for k in ('AL','U') for i in range(1,8)),'la scena scrive il pulsante di allarme e l\'uscita più vicini'
 for p,cartelli in g['passi'].items():
     assert cartelli,p

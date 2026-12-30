@@ -58,6 +58,8 @@ namespace QuestZero.Scenario
         public string Introduzione { get; private set; }
         /// <summary>Le fasi, in ordine. Insieme contengono tutti i passi del catalogo.</summary>
         public IReadOnlyList<Fase> Fasi { get; private set; }
+        /// <summary>L'incendio è scoppiato ma chi gioca non l'ha ancora visto: si aiuta a cercarlo, senza annunciarlo.</summary>
+        public Cartello Scoperta { get; private set; }
         /// <summary>Sigla di un punto del magazzino → dov'è, in parole.</summary>
         public IReadOnlyDictionary<string, string> Luoghi { get; private set; }
         /// <summary>Passo del catalogo → i suoi cartelli, in ordine.</summary>
@@ -72,7 +74,7 @@ namespace QuestZero.Scenario
         public static DefinizioneGuida Leggi(string json, DefinizioneScenario s)
         {
             var g = JObject.Parse(json);
-            DefinizioneScenario.SoloCampi(g, "scenarioId", "tempi", "introduzione", "fasi", "luoghi", "passi", "fermati",
+            DefinizioneScenario.SoloCampi(g, "scenarioId", "tempi", "introduzione", "scoperta", "fasi", "luoghi", "passi", "fermati",
                 "spiegati", "nonPossibili");
             Verifica(DefinizioneScenario.Testo(g, "scenarioId") == s.Id, "è di un altro scenario");
             var t = DefinizioneScenario.Campo(g, "tempi");
@@ -88,6 +90,7 @@ namespace QuestZero.Scenario
                 Titolo = DefinizioneScenario.Testo(i, "titolo"),
                 Introduzione = DefinizioneScenario.Testo(i, "testo"),
                 Fasi = DefinizioneScenario.Campo(g, "fasi").Select(f => LeggiFase(f, s)).ToList(),
+                Scoperta = Leggi(DefinizioneScenario.Campo(g, "scoperta"), s, true),
                 Luoghi = Voci(g, "luoghi").ToDictionary(p => p.Name, p => (string)p.Value),
                 Passi = Voci(g, "passi").ToDictionary(p => p.Name,
                     p => (IReadOnlyList<Cartello>)p.Value.Select(c => Leggi(c, s, true)).ToList()),
@@ -101,11 +104,12 @@ namespace QuestZero.Scenario
             Verifica(d.Passi.Values.All(c => Forme(c[0]).All(x => !string.IsNullOrWhiteSpace(x.Promemoria))), "ogni passo deve avere il suo promemoria");
             Verifica(d.Fasi.SelectMany(f => f.Passi).SequenceEqual(s.Obiettivi.Select(o => o.Id)),
                 "le fasi devono contenere tutti i passi del catalogo, nello stesso ordine");
-            var dove = d.Passi.Values.SelectMany(c => c).SelectMany(Forme).Select(c => c.Dove).Where(x => x != null).Distinct().ToList();
+            Verifica(!string.IsNullOrWhiteSpace(d.Scoperta.Promemoria), "manca il promemoria della scoperta");
+            var dove = d.Passi.Values.SelectMany(c => c).Append(d.Scoperta).SelectMany(Forme).Select(c => c.Dove).Where(x => x != null).Distinct().ToList();
             var senzaNome = s.Situazioni.SelectMany(x => x.Varianti).SelectMany(v => dove.Where(v.Punti.ContainsKey).Select(x => v.Punti[x]))
                 .Concat(dove.Where(x => !s.Situazioni.Any(y => y.Varianti.Any(v => v.Punti.ContainsKey(x))))).FirstOrDefault(x => !d.Luoghi.ContainsKey(x));
             Verifica(senzaNome == null, "luogo senza nome: " + senzaNome);
-            var id = d.Passi.Values.SelectMany(c => c).Select(c => c.Id).ToList();
+            var id = d.Passi.Values.SelectMany(c => c).Append(d.Scoperta).Select(c => c.Id).ToList();
             Verifica(id.Distinct().Count() == id.Count, "cartelli con lo stesso ID");
             // Ogni sbaglio va in un gruppo solo: dimenticarne uno vorrebbe dire non spiegarlo.
             var divisi = d.Fermati.Keys.Where(c => c != UscitaAnticipata).Concat(d.Spiegati.Keys)

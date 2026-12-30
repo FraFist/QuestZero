@@ -5,6 +5,15 @@
     "titolo": "Partita con la guida",
     "testo": "Una simulazione vera, divisa in fasi. All'inizio di ogni fase il gioco si ferma e ti dico che cosa succede, che cosa fare e perché. Poi tocca a te. Se ti blocchi arriva un aiuto, oppure chiedilo tu."
   },
+  "scoperta": {
+    "id": "cerca-incendio",
+    "promemoria": "Fai ancora un giro del magazzino",
+    "testo": "Senti odore di fumo: cerca da dove viene.",
+    "perche": "Prima di dare l'allarme bisogna sapere che cosa succede, senza avvicinarsi troppo.",
+    "semplice": "Guarda in alto e in fondo alle corsie: il fumo sale e si vede da lontano.",
+    "evidenzia": "innesco",
+    "dove": "innesco"
+  },
   "fasi": [
     {
       "id": "giro",
@@ -13,14 +22,14 @@
       "situazione": "Sei l'addetto antincendio e il turno è appena cominciato. Per ora non brucia niente.",
       "obiettivo": "Gira il magazzino e sistema quattro pericoli: una ciabatta con troppe spine, dei rifiuti sul passaggio, una porta tagliafuoco bloccata, un estintore coperto.",
       "perche": "Un pericolo sistemato adesso può evitare un incendio, o lasciare libera la strada quando serve.",
-      "fine": "Passaggi liberi, porte che si chiudono ed estintori in vista: in un incendio fanno guadagnare tempo."
+      "fine": "Passaggi liberi, porte che si chiudono ed estintori in vista. Il turno continua: fai ancora un giro."
     },
     {
       "id": "allarme",
       "titolo": "Allarme e soccorsi",
       "passi": ["dare-allarme", "chiamare-soccorsi"],
       "situazione": "È scoppiato un incendio nel magazzino.",
-      "obiettivo": "Premi il pulsante rosso di allarme più vicino. Poi chiama il 115 e di' dove sei, che cosa brucia e se c'è qualcuno in pericolo.",
+      "obiettivo": "Premi il pulsante rosso di allarme più vicino. Poi chiama il 115 e rispondi all'operatore con quello che hai visto davvero.",
       "perche": "Prima di tutto si avvisano gli altri. Se poi il fuoco cresce, le persone stanno già uscendo e i soccorsi stanno già arrivando.",
       "fine": "Allarme e telefonata vengono prima dell'estintore, anche quando il fuoco sembra piccolo.",
       "casi": [
@@ -85,6 +94,16 @@
     "PT2": "alla serranda della ricarica carrelli",
     "QZ1": "sul muro ovest, in fondo verso sud",
     "QZ2": "sul muro est, in fondo verso sud",
+    "QM": "al quadro del montacarichi, sul muro est",
+    "SA1": "fra gli scaffali, lungo il muro ovest",
+    "SA2": "fra gli scaffali, dal lato ovest",
+    "SA3": "fra gli scaffali, al centro",
+    "SA4": "fra gli scaffali, al centro",
+    "SA5": "fra gli scaffali, dal lato est",
+    "SA6": "fra gli scaffali, lungo il muro est",
+    "MT1": "fra i pallet in attesa, davanti agli scaffali",
+    "MT2": "fra i pallet in attesa, davanti agli scaffali",
+    "MT3": "vicino al portone merci, sul muro sud",
     "QG": "nel locale servizi, vicino all'uscita U1",
     "C1": "nel reparto imballaggi",
     "C2": "in fondo a una corsia fra gli scaffali",
@@ -136,7 +155,7 @@
     ],
     "chiamare-soccorsi": [
       { "id": "componi-numero", "promemoria": "Chiama il 115", "testo": "Prendi il telefono alla cintura e chiama il 115.", "perche": "Sono i Vigili del Fuoco. Va bene anche il 112.", "semplice": "Tocca 1, 1, 5 e poi il tasto verde.", "evidenzia": "telefono" },
-      { "id": "dai-informazioni", "testo": "Tocca una alla volta le frasi da dire.", "perche": "I soccorsi devono sapere dove andare e che cosa trovano.", "semplice": "Tocca tutte e sei le frasi, in qualsiasi ordine. Poi la chiamata si chiude da sola.", "evidenzia": "telefono" }
+      { "id": "dai-informazioni", "testo": "Rispondi alle domande dell'operatore.", "perche": "I soccorsi vanno dove dici tu e portano i mezzi per il fuoco che descrivi.", "semplice": "Di' solo quello che hai visto. Se non lo sai, guarda di nuovo da lontano: la linea resta aperta.", "evidenzia": "telefono" }
     ],
     "togliere-tensione": [
       { "id": "abbassa-leva", "promemoria": "Togli la corrente dal quadro", "testo": "Togli la corrente: abbassa la leva del quadro elettrico.", "perche": "La ciabatta che brucia è in tensione: non si tocca. Si stacca da qui, lontano dal fuoco, poi si spegne.", "semplice": "Tocca lo sportello per aprirlo, poi tocca la leva per abbassarla.", "evidenzia": "quadro", "dove": "quadro",
@@ -202,7 +221,7 @@
   "spiegati": {
     "allarme-non-dato": { "testo": "Prima si dà l'allarme, poi si spegne.", "perche": "Se il fuoco cresce, gli altri devono già saperlo." },
     "alimentazione-non-intercettata": { "testo": "La corrente è ancora attaccata.", "perche": "La polvere e la CO2 non la conducono, ma va tolta prima di spegnere." },
-    "chiamata-incompleta": { "testo": "Non riagganciare: manca ancora qualcosa.", "perche": "Tocca le frasi che non hai ancora detto." },
+    "chiamata-incompleta": { "testo": "Rispondi a ogni domanda con quello che hai visto davvero.", "perche": "I soccorsi vanno dove dici tu e si preparano per il fuoco che descrivi." },
     "estinguente-non-adatto": { "testo": "La CO2 non basta per il cartone.", "perche": "Le fiamme calano, ma le braci restano accese e il fuoco riparte. Usa la polvere.",
       "casi": [
         { "se": ["situazione:cartone-uscita"], "perche": "Le fiamme calano, ma le braci restano accese e il fuoco riparte. Usa il naspo." },

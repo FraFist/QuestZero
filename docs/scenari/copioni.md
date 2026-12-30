@@ -11,7 +11,7 @@ Richiesta di Fra: niente quiz e niente messaggi di esito durante la partita.
 
 - **Nessuna domanda.** Il visore capisce le decisioni da ciò che si fa: chi spruzza ha deciso di intervenire, chi esce ha deciso di evacuare. Prendere un estintore e poi rimetterlo giù non è un errore.
 - **Nessun «giusto» o «sbagliato»**, nessun punto, spiegazione o prossimo passo. Un errore si vede dalle sue conseguenze nel magazzino.
-- **Una sola eccezione:** al telefono si toccano le frasi da dire, perché è l'unico momento in cui il corso scrive che cosa dire (D3, «Schema di richiesta di soccorso (dati essenziali)»). Le frasi sono sei e vengono tutte da lì. Nessuna è sbagliata: conta averle dette tutte prima di riagganciare.
+- **Una sola eccezione:** al telefono si toccano le frasi da dire, perché è l'unico momento in cui il corso scrive che cosa dire (D3, «Schema di richiesta di soccorso (dati essenziali)»). I dati sono sei e vengono tutti da lì. L'operatore li chiede uno alla volta e si risponde con ciò che si è visto davvero. Non dice mai se una risposta è vera: si vede quando arrivano i soccorsi, e si legge solo alla fine.
 - **Prima di cominciare** si legge una sola istruzione: chi si è e che si deve controllare il magazzino.
 - **I risultati** stanno solo nella scheda finale: esito, passi fatti e mancati, errori con la spiegazione, tempo, punti e livello.
 - **Le schede del corso** sono manifesti appesi nel magazzino: li legge chi si avvicina, non si apre nulla.
@@ -57,7 +57,7 @@ Uguale per tutti gli incendi. Chi gioca è l'addetto antincendio di turno, gira 
 | Porta tagliafuoco bloccata aperta | Toglie il cuneo sotto un'anta (PT1) o gli scatoloni sotto la serranda (PT2) | Cuneo lontano, o spazio libero sotto la serranda | La porta non si può chiudere | D2; cuneo e scatoloni: N |
 | Estintore nascosto dalla merce | Sposta le scatole | Spazio libero davanti all'estintore | L'estintore resta coperto | D2 |
 
-L'incendio parte 5 secondi dopo il quarto pericolo sistemato, oppure dopo 2 minuti (N). Con meno di due pericoli sistemati si prende un errore non grave, che si legge solo alla fine (N).
+L'incendio parte 30 secondi dopo il quarto pericolo sistemato, mentre il turno continua, oppure dopo 2 minuti se ne manca qualcuno (N). Niente lo annuncia: lo si scopre dal fumo, dal rumore e dalle fiamme. Vale anche con la guida, che ne parla solo quando chi gioca l'ha visto. Con meno di due pericoli sistemati si prende un errore non grave, che si legge solo alla fine (N).
 
 Le due porte tagliafuoco stanno aperte perché ci passano i carrelli, ma sono a chiusura automatica, come dice il corso (D2): due ante tenute da elettromagneti (PT1) e una serranda sospesa sopra il vano (PT2). Cuneo e scatoloni sono un pericolo perché impediscono di chiuderle. Toglierli non le chiude: le rende di nuovo libere.
 
@@ -71,7 +71,7 @@ Non tutti gli incendi hanno tutti i passi: nella scaffalatura non si spegne null
 | Passo | Azione | Come la riconosce il visore | Conseguenza se sbaglia o lo salta | Fonte |
 |---|---|---|---|---|
 | Allarme | Preme il pulsante rosso più vicino, prima di tutto | Vetrino premuto | Nessuna sirena, gli altri non sanno nulla. Se comincia a spruzzare o esce senza averlo dato è un errore e la prova **non è superata** | D3; non superata: N (per A è grave, non critico) |
-| Soccorsi | Prende il telefono, compone 115 o 112, dice le sei informazioni e riaggancia | Numero composto, frasi toccate, tasto rosso | Se riaggancia, o esce, prima di averle dette tutte, i soccorsi arrivano tardi e nel posto sbagliato: un errore. Se esce senza aver chiamato: errore, e fuori non c'è nessuno | D3 (il corso cita solo il 115); 112: N |
+| Soccorsi | Prende il telefono, compone 115 o 112, risponde alle sei domande dell'operatore | Numero composto, risposte toccate, tasto rosso | Se riaggancia, o esce, prima di aver detto tutto, o dà un dato non vero, i soccorsi arrivano tardi e nel posto sbagliato: un errore. Se esce senza aver chiamato: errore, e fuori non c'è nessuno | D3 (il corso cita solo il 115); 112: N |
 | Intervenire o uscire | Usa un mezzo sul fuoco, oppure va verso l'uscita | Getto cominciato, oppure uscita raggiunta | Getto cominciato su un fuoco ormai troppo esteso: non ha effetto ed è un errore | D3 |
 | Prendere e preparare il mezzo | Lo stacca dal supporto e toglie la spina, oppure apre la valvola e srotola il tubo | Mezzo in mano; spina tolta o valvola aperta | Senza prepararlo non esce nulla. Non è un errore | D4 |
 | Spegnere | Tiene l'uscita alle spalle e mira alla base | Mezzo usato, punto colpito, distanza, fiamme sul percorso verso l'uscita | Getto sulle fiamme o sul fumo: il fuoco non cala, errore. Fiamme tra sé e l'uscita libera più vicina per 2 secondi mentre spruzza: **errore critico**. Getto addosso a una persona: errore (N) | D3, D4; critico: A; 2 secondi: N |
@@ -84,7 +84,13 @@ Non tutti gli incendi hanno tutti i passi: nella scaffalatura non si spegne null
 
 Se fuori non si fa nulla per 3 minuti, la partita si chiude da sola con i due errori dell'appello e dei Vigili del Fuoco (N).
 
-**Che cosa si dice al telefono.** Le voci della dispensa, una frase ciascuna: indirizzo e numero di telefono; tipo di emergenza; persone coinvolte; reparto coinvolto; stadio dell'evento; materiali coinvolti. Si dicono in qualsiasi ordine. L'operatore non dice mai se manca qualcosa di preciso: al massimo chiede «Mi dica altro». Il corso cita anche le indicazioni sul percorso, ma solo per i luoghi difficili da trovare: qui non servono.
+**Che cosa si dice al telefono.** Le voci della dispensa, una domanda ciascuna: indirizzo e numero di telefono; tipo di emergenza; persone coinvolte; reparto coinvolto; stadio dell'evento; materiali coinvolti. Dopo qualche squillo l'operatore risponde e chiede. Le risposte (3 o 4) stanno nella regia, con la condizione che le rende vere in quel momento (N):
+
+- **vera**: l'operatore passa alla domanda dopo;
+- **vaga** («Dal magazzino, venite subito!»): non è uno sbaglio, l'operatore insiste. Se non si sa rispondere si può andare a guardare: la linea resta aperta;
+- **non vera**: l'operatore si fida e va avanti. Vale `chiamata-incompleta`, una volta sola, e i soccorsi arrivano tardi e nel posto sbagliato.
+
+L'indirizzo è inventato. Dopo 12 secondi di silenzio l'operatore ripete la domanda. Il corso cita anche le indicazioni sul percorso, ma solo per i luoghi difficili da trovare: qui non servono.
 
 Prima l'allarme e poi i soccorsi è l'ordine del corso, ma chiamare il 115 prima dell'allarme non è un errore (N). Dare l'allarme, o togliere la tensione, quando il getto è già cominciato invece è un errore (A). Gli altri passi si possono fare in ordine diverso, se non è pericoloso.
 
