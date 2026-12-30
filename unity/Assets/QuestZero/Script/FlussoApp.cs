@@ -140,7 +140,16 @@ namespace QuestZero.Vr
             }
             // Se il backend non conosce la guida Guidata è null: non si offre.
             _conGuida = client.Sessione.Guidata == true && _gestore.TestiGuida != null;
-            var eventi = client.CreaRegistratore(_gestore.Scenario.Versione);
+            RegistratoreEventi eventi;
+            try
+            {
+                eventi = client.CreaRegistratore(_gestore.Scenario.Versione);
+            }
+            catch (Exception e)
+            {
+                NonPartito(e);
+                return;
+            }
             _registro = eventi;
             if (!client.Sessione.PrivacyRichiesta)
             {
@@ -182,6 +191,28 @@ namespace QuestZero.Vr
         /// <summary>Carica la scena dello scenario, spenta, mentre il partecipante è ancora davanti al pannello.</summary>
         async Awaitable<bool> CaricaScenario(string scenarioId)
         {
+            try
+            {
+                return await Carica(scenarioId);
+            }
+            catch (Exception e)
+            {
+                if (this == null) return false; // l'app si sta chiudendo
+                _gestore = null;
+                NonPartito(e);
+                return false;
+            }
+        }
+
+        /// <summary>Qualcosa è andato storto prima di cominciare: si torna indietro con un avviso, senza restare in attesa.</summary>
+        void NonPartito(Exception e)
+        {
+            Debug.LogException(e);
+            ingresso.CodiceRifiutato("Non è stato possibile caricare lo scenario: riprova o torna indietro");
+        }
+
+        async Awaitable<bool> Carica(string scenarioId)
+        {
             if (_gestore != null && _gestore.Scenario.Id == scenarioId) return true;
             ingresso.MostraAttesa("Caricamento del magazzino…");
             if (_gestore != null)
@@ -192,7 +223,7 @@ namespace QuestZero.Vr
             }
             if (Application.CanStreamedLevelBeLoaded(scenarioId))
             {
-                await SceneManager.LoadSceneAsync(scenarioId, LoadSceneMode.Additive);
+                if (!SceneManager.GetSceneByName(scenarioId).isLoaded) await SceneManager.LoadSceneAsync(scenarioId, LoadSceneMode.Additive);
                 if (this == null) return false;
                 _gestore = SceneManager.GetSceneByName(scenarioId).GetRootGameObjects()
                     .Select(o => o.GetComponent<GestoreScenario>()).FirstOrDefault(g => g != null);
