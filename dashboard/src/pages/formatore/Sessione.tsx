@@ -1,6 +1,6 @@
 // Pagina di una sessione del formatore: codice per il visore (RF-11), prova dal vivo (RF-16),
 // esito dell'ultimo tentativo, chiusura (RF-23) e, a prova finita, "Nuova prova" per la stessa
-// persona o "Fai entrare un'altra persona" (punto 11 di docs/da-fare.md). Una sessione chiusa
+// persona o "Fai entrare un'altra persona". Una sessione chiusa
 // non si riapre: la nuova prova è una sessione nuova, con un codice nuovo, stessa classe.
 // La dashboard non comanda il visore: finché la sessione è aperta lo studente può ripetere da lì.
 import { useEffect, useRef, useState } from 'react'
@@ -143,7 +143,7 @@ function PaginaSessione({ id }: { id: string }) {
     )
   }
 
-  // Nome e cognome se lo studente li ha (punto 1), altrimenti il codice; il codice resta accanto.
+  // Nome e cognome se lo studente li ha, altrimenti il codice; il codice resta accanto.
   const who = participantName(session)
   const code = participantLabel(session)
   const guest = session.participant_id === null

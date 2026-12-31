@@ -1,4 +1,4 @@
-// Sessioni VR del formatore (RF-16, RF-17, punto 10 di docs/da-fare.md). In alto le sessioni
+// Sessioni VR del formatore (RF-16, RF-17). In alto le sessioni
 // dal vivo, con il tempo che scorre; sotto le altre, divise per giorno, 20 alla volta, con
 // l'esito dell'ultimo tentativo e gli errori. Filtri per classe, esito e ricerca.
 // Si aggiorna con Realtime quando cambia una sessione o un tentativo.

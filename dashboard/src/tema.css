@@ -1,5 +1,5 @@
 /*
-  Veste della dashboard (regole in DESIGN.md): carta bianca su fondo neutro, linee sottili al
+  Veste della dashboard: carta bianca su fondo neutro, linee sottili al
   posto delle ombre, nessun pastello. Il colore dice solo due cose: blu dove si agisce, verde e
   rosso per gli esiti. Questo file si carica dopo index.css e ne aggiorna le fondamenta.
 */
@@ -946,7 +946,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Pagina di accesso: tiene la veste del 16/12, preferita da Francesco (22/12). Angoli più
+   Pagina di accesso: tiene la veste del 16/12. Angoli più
    morbidi e ombra del pulsante valgono solo qui, non nelle pagine interne.
    --------------------------------------------------------------------------- */
 .accesso {

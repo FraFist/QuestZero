@@ -1,4 +1,4 @@
-// Carta di una classe nella home dello studente (docs/da-fare-studente.md, punto 1): etichetta
+// Carta di una classe nella home dello studente: etichetta
 // sulla copertina, lezioni seguite e la prossima cosa da fare, con il suo pulsante. Le lezioni
 // sono facoltative: si propongono, non si chiedono (niente "da fare" né scadenze). Testi senza
 // maschile o femminile. Funzioni pure, testate in homeStudente.test.ts.

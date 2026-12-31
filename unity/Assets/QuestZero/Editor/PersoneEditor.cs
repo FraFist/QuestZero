@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace QuestZero.Vr.EditorTools
 {
-    /// <summary>Importa le persone come Humanoid, prepara i clip e le mette in scena (vedi PERSONE-CAMION.md).</summary>
+    /// <summary>Importa le persone come Humanoid, prepara i clip e le mette in scena.</summary>
     static class PersoneEditor
     {
         const string Modelli = "Assets/QuestZero/Modelli/", Regista = "Assets/QuestZero/Modelli/Persone_Animazioni/Persone.controller";

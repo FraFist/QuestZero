@@ -1,4 +1,4 @@
-// Classe dello studente (docs/da-fare-studente.md, punto 3; anteprima definitive/studente/classe.html):
+// Classe dello studente:
 // stessa testata della classe del formatore (copertina, nome, corso), senza pennello né azioni, e
 // le schede Bacheca, Lezioni (RF-24, ripasso RF-25), Partecipanti (RF-31) e Risultati (RF-21). Uno scenario fatto fuori
 // dalle classi ha solo Lezioni e Risultati. I dati comuni si caricano qui e passano alle schede.

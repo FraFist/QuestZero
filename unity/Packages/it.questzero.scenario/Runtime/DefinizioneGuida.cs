@@ -17,7 +17,7 @@ namespace QuestZero.Scenario
         public string Promemoria;
         /// <summary>Voce di "punti" della variante, o sigla di "luoghi", per dire dov'è; null se non serve.</summary>
         internal string Dove;
-        /// <summary>Oggetto da illuminare: lo trova la scena (docs/scenari/guida.md).</summary>
+        /// <summary>Oggetto da illuminare: lo trova la scena.</summary>
         public string Evidenzia;
         /// <summary>Mezzo consigliato: polvere, co2, schiuma o naspo; null negli altri cartelli.</summary>
         public string Mezzo;

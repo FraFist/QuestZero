@@ -1,5 +1,5 @@
 -- Test della migrazione 31: partita guidata.
--- Requisiti: RF-48, RF-49, RF-50, RF-18, RF-22; contratto docs/eventi-xapi.md 0.12.
+-- Requisiti: RF-48, RF-49, RF-50, RF-18, RF-22; contratto degli eventi 0.12.
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 
 begin;

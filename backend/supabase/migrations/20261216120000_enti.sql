@@ -1,5 +1,5 @@
 -- Migrazione 14: enti (organizzazioni clienti) e corsi offerti da ciascun ente.
--- Requisiti: RF-36, RF-22, RF-32, RNF-11 (docs/requisiti.md).
+-- Requisiti: RF-36, RF-22, RF-32, RNF-11.
 --
 -- Un ente (es. "Poliba") raggruppa i propri formatori; studenti e classi stanno nell'ente
 -- del loro formatore, quindi non serve una colonna in più su studenti e classi. I contenuti

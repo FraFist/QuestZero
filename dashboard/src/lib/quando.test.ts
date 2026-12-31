@@ -18,7 +18,7 @@ describe('quando', () => {
     expect(relDay('2026-12-18T09:00:00+01:00', now)).toBe('18 dicembre')
     expect(relDay('2027-01-07T14:00:00+01:00', now)).toBe('giovedì 7 gennaio 2027')
   })
-  it('nei sette giorni dopo il giorno della settimana, poi anche la data (punto 1b)', () => {
+  it('nei sette giorni dopo il giorno della settimana, poi anche la data', () => {
     expect(relDay('2026-12-24T14:00:00+01:00', now)).toBe('giovedì')
     expect(relDay('2026-12-27T14:00:00+01:00', now)).toBe('domenica')
     expect(relDay('2026-12-28T14:00:00+01:00', now)).toBe('lunedì 28 dicembre')

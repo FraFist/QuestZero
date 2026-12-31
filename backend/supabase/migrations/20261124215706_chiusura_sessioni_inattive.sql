@@ -1,5 +1,5 @@
 -- Migrazione 9: chiusura delle sessioni, dal formatore o automatica dopo 30 minuti di inattività.
--- Requisiti: RF-23, RNF-9, RNF-11 (docs/requisiti.md); contratto: docs/eventi-xapi.md
+-- Requisiti: RF-23, RNF-9, RNF-11; contratto degli eventi
 -- (bozza 0.7, "Chiusura della sessione").
 --
 -- Inattività = nessun evento ricevuto dal visore e nessun abbinamento. Conta l'ora del server

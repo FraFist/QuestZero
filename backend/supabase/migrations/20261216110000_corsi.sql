@@ -1,5 +1,5 @@
 -- Migrazione 13: corsi per livello, quiz d'ingresso e incontri della classe.
--- Requisiti: RF-32, RF-33, RF-34, RF-22, RNF-11, RNF-14 (docs/requisiti.md).
+-- Requisiti: RF-32, RF-33, RF-34, RF-22, RNF-11, RNF-14.
 --
 -- Un corso è un modello (es. "Addetto antincendio, livello 2"): quali lezioni del materiale
 -- di studio si fanno e quando, le domande del quiz d'ingresso, i moduli VR. È un JSON come

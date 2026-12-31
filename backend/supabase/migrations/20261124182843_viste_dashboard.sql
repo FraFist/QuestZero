@@ -1,5 +1,5 @@
 -- Migrazione 6: viste e funzioni di lettura per la dashboard.
--- Requisiti: RF-17, RF-18, RF-21, RF-22, RNF-14 (docs/requisiti.md).
+-- Requisiti: RF-17, RF-18, RF-21, RF-22, RNF-14.
 --
 -- Le etichette arrivano sempre dal catalogo dello scenario: la dashboard non ne contiene
 -- (RNF-14). Le viste usano security_invoker, quindi valgono le regole RLS di chi le legge.

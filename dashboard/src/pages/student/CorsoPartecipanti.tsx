@@ -1,4 +1,4 @@
-// Scheda Partecipanti della classe dello studente (docs/da-fare-studente.md; RF-44, RF-45, migrazioni 24 e 25):
+// Scheda Partecipanti della classe dello studente (RF-44, RF-45, migrazioni 24 e 25):
 // due gruppi, Formatori e Studenti, con il numero accanto e la ricerca per nome. Solo nome e cognome:
 // mai codici né risultati dei compagni (RNF-11, RNF-19). Il nome apre il profilo, con i contatti del formatore. Gli esiti stanno nella scheda Risultati.
 import { useEffect, useMemo, useState } from 'react'

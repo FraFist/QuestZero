@@ -1,5 +1,4 @@
-// Una lezione dell'area di studio (RF-24), una schermata alla volta e a tutto schermo
-// (docs/da-fare-studente.md, punto 5): prima la lettura, una parte per schermata; poi "Hai finito
+// Una lezione dell'area di studio (RF-24), una schermata alla volta e a tutto schermo: prima la lettura, una parte per schermata; poi "Hai finito
 // di leggere" con le parti da riaprire; poi il test, una domanda alla volta con la spiegazione;
 // infine il risultato. Dopo un errore nel visore la prima schermata dice quale errore la lezione
 // spiega (RF-25). Si salva una volta sola, all'ultima domanda: chi esce a metà non salva. La

@@ -1,5 +1,4 @@
--- Migrazione 22: immagine propria nel banner della classe e immagine del profilo (punti 5 e 7 di
--- docs/da-fare.md). Requisiti: RF-31, RF-22, RNF-11.
+-- Migrazione 22: immagine propria nel banner della classe e immagine del profilo. Requisiti: RF-31, RF-22, RNF-11.
 --
 -- Due spazi file privati di Supabase Storage, solo JPG, PNG e WebP:
 -- - copertine: <id della classe>/<file>, fino a 10 MB. Le carica e le toglie il formatore della

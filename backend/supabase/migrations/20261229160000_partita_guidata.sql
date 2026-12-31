@@ -1,6 +1,6 @@
 -- Migrazione 31: partita guidata (RF-48, RF-49, RF-50).
--- Contratto: docs/eventi-xapi.md 0.12 ("guided" in pair e scenario.started, help.given,
--- "helps" in scenario.ended). Regole: docs/scenari/guida.md.
+-- Contratto degli eventi 0.12 ("guided" in pair e scenario.started, help.given,
+-- "helps" in scenario.ended).
 --
 -- Il formatore sceglie se la sessione comincia con la guida. Ogni tentativo dice da sé se è
 -- guidato: nella stessa sessione ce ne possono essere di guidati e no. Un tentativo guidato è un

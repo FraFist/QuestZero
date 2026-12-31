@@ -16,7 +16,7 @@ function err(attempt_id: string, code: string, kind = 'error', label: string | n
   return { event_id: `${attempt_id}-${code}-${Math.random()}`, session_id: 's', attempt_id, occurred_at: '', kind, code, label, related_choice_id: null } as AttemptError
 }
 
-describe('buildGroupSummary con i nomi (punto 1)', () => {
+describe('buildGroupSummary con i nomi', () => {
   it('nome accanto al codice, in ordine di cognome', () => {
     const s = buildGroupSummary(
       [attempt('a1', 'p1', 'A-001'), attempt('a2', 'p2', 'B-002')],

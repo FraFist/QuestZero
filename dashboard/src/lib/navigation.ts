@@ -43,7 +43,7 @@ export const ADMIN_MENU: MenuItem[] = [
   { to: '/report', label: 'Report', icon: 'report' },
 ]
 
-/** Menu dello studente (docs/da-fare-studente.md, punto 2). */
+/** Menu dello studente. */
 export const STUDENT_MENU: MenuItem[] = [
   { to: '/', label: 'Classi', icon: 'classi', also: ['/classi', '/percorso', '/studio'] },
   { to: '/calendario', label: 'Calendario', icon: 'calendario' },

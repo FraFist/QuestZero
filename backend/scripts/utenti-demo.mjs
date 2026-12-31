@@ -6,8 +6,7 @@
 //   formatore@questzero.test       / prova-formatore-locale   (ente Poliba)
 //   formatore2@questzero.test      / prova-formatore-locale   (per verificare RF-22: non vede i dati del primo)
 //   amministratore@questzero.test  / prova-admin-locale
-// Lo script si rifiuta di funzionare se l'indirizzo non è locale: online gli account si creano a mano
-// (docs/stato.md, passaggi manuali 3 e 4).
+// Lo script si rifiuta di funzionare se l'indirizzo non è locale: online gli account si creano a mano.
 import { execSync } from "node:child_process";
 
 const USERS = [

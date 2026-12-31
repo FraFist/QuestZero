@@ -1,4 +1,4 @@
-// Lettura di nome e codice degli studenti (punto 1). La RLS restituisce solo quelli del formatore.
+// Lettura di nome e codice degli studenti. La RLS restituisce solo quelli del formatore.
 import { supabase } from './supabase'
 import { tutteLeRighe } from './righe'
 import { PERSON_COLUMNS, personaDa, type Persona } from './nomi'

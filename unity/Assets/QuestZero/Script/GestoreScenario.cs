@@ -58,7 +58,7 @@ namespace QuestZero.Vr
         /// <summary>Solo per prove e foto: gioca questa variante invece di estrarla.</summary>
         public static string VarianteDiProva;
 
-        // --- Modalità guidata (docs/scenari/guida.md) ---
+        // --- Modalità guidata ---
 
         /// <summary>Null se lo scenario non la offre.</summary>
         public DefinizioneGuida TestiGuida { get; private set; }

@@ -1,5 +1,5 @@
 -- Migrazione 2: catalogo degli scenari.
--- Requisiti: RNF-14, RNF-15, RF-18 (docs/requisiti.md); contratto: docs/eventi-xapi.md,
+-- Requisiti: RNF-14, RNF-15, RF-18; contratto degli eventi,
 -- sezione "Catalogo dello scenario".
 --
 -- Il catalogo è il JSON scritto insieme allo scenario Unity. Il database ne controlla solo
@@ -27,7 +27,7 @@ create table public.scenarios (
   constraint scenarios_catalog_matches_key
     check (coalesce(catalog ->> 'scenarioId' = scenario_id
                 and catalog ->> 'scenarioVersion' = version, false)),
-  -- Forma minima del catalogo (docs/eventi-xapi.md).
+  -- Forma minima del catalogo (contratto degli eventi).
   constraint scenarios_catalog_shape
     check (coalesce(jsonb_typeof(catalog -> 'name') = 'string'
                 and jsonb_typeof(catalog -> 'objectives') = 'array'

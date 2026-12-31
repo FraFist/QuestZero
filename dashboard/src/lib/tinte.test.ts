@@ -20,7 +20,7 @@ describe('classLook', () => {
   })
 })
 
-describe('lookOf (punto 4)', () => {
+describe('lookOf', () => {
   it('usa colore e disegno salvati', () => {
     expect(lookOf({ id: 'x', cover_tint: 4, cover_drawing: 1 })).toEqual({ tinta: 4, disegno: 'd1' })
   })

@@ -1,5 +1,5 @@
 -- Migrazione 17: nome e cognome degli studenti.
--- Requisiti: RF-20, RF-22, RNF-19 (docs/requisiti.md); punti 1 e 17 di docs/da-fare.md.
+-- Requisiti: RF-20, RF-22, RNF-19.
 --
 -- Nelle pagine del formatore lo studente si riconosce dal nome, non solo dal codice. Il nome
 -- resta però dentro la dashboard: visore, eventi e xAPI continuano a usare solo il codice

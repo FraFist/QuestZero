@@ -1,10 +1,10 @@
-// Pagina di una classe del formatore (RF-31), sul modello di anteprime/definitive/classe.html:
+// Pagina di una classe del formatore (RF-31):
 // banner con la tinta della classe, quattro schede (Bacheca, Lezioni, Partecipanti, Risultati) e le
 // azioni della classe. Il formatore principale fa tutto; un collega
 // aggiunto alla classe gestisce incontri, annunci e risultati (RF-46, RLS, RF-22); l'amministratore usa
-// ancora la pagina di prima. Niente avanzamento nelle lezioni (punto 8): il quiz d'ingresso resta.
-// Una classe archiviata si elimina dai tre puntini, con una conferma (punto 2). Il pennello sul
-// banner cambia colore e disegno (punto 4). Annunci e foto arrivano nei passi successivi: fino ad
+// ancora la pagina di prima. Niente avanzamento nelle lezioni: il quiz d'ingresso resta.
+// Una classe archiviata si elimina dai tre puntini, con una conferma. Il pennello sul
+// banner cambia colore e disegno. Annunci e foto arrivano nei passi successivi: fino ad
 // allora i loro pulsanti non ci sono.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
@@ -234,16 +234,16 @@ function Pagina({ dati, scheda, canEdit, me, reload }: { dati: Dati; scheda: Sch
   const { cls } = dati
   const avviso = useAvviso()
   const navigate = useNavigate()
-  // Aspetto mostrato: cambia subito al clic sul pennello, poi si salva (punto 4).
+  // Aspetto mostrato: cambia subito al clic sul pennello, poi si salva.
   const [look, setLook] = useState<Aspetto>(() => lookOf(cls))
   const [pen, setPen] = useState(false)
-  // Immagine propria del banner (punto 5): percorso e posizione salvati, link firmato per vederla.
+  // Immagine propria del banner: percorso e posizione salvati, link firmato per vederla.
   const [cover, setCover] = useState({ path: cls.cover_image, pos: cls.cover_position })
   const [coverBusy, setCoverBusy] = useState(false)
   const [coverError, setCoverError] = useState<string | null>(null)
   const coverUrl = useSignedUrls('copertine', [cover.path]).get(cover.path ?? '')
   const posTimer = useRef<number | undefined>(undefined)
-  // Con l'immagine i pulsanti tornano blu (DESIGN.md, Tinte delle classi).
+  // Con l'immagine i pulsanti tornano blu.
   const tinta = TINTE[cover.path ? 0 : look.tinta]
   const archived = Boolean(cls.archived_at)
   const attiva = canEdit && !archived
@@ -510,7 +510,7 @@ function Bacheca({ dati, attiva, canEdit, reload }: { dati: Dati; attiva: boolea
       trainerFeed({
         members: dati.members.map((m) => ({ participantId: m.id, code: etichetta(m), addedAt: m.addedAt })),
         sessions: dati.sessions.map((s) => ({ id: s.id, createdAt: s.createdAt, participantCode: s.participantCode })),
-        // Nel testo delle attività lo studente si chiama per nome, se ce l'ha (punto 1).
+        // Nel testo delle attività lo studente si chiama per nome, se ce l'ha.
         attempts: dati.attempts.map((a) => {
           const m = dati.members.find((x) => x.id === a.participant_id)
           return m ? { ...a, participant_code: etichetta(m) } : a

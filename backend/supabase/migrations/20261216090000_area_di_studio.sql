@@ -1,5 +1,5 @@
 -- Migrazione 11: area di studio del partecipante (formazione ibrida).
--- Requisiti: RF-24, RF-25, RF-26, RNF-11, RNF-14 (docs/requisiti.md).
+-- Requisiti: RF-24, RF-25, RF-26, RNF-11, RNF-14.
 --
 -- Il materiale di studio di uno scenario (lezioni e domande di autoverifica) è un JSON,
 -- come il catalogo: un nuovo scenario porta il suo materiale inserendo una riga, senza

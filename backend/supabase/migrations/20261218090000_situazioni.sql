@@ -1,5 +1,5 @@
 -- Migrazione 15: situazione scelta dal formatore, variante scelta dal visore (RF-37).
--- Requisiti: RF-37, RNF-14 (docs/requisiti.md); contratto: docs/eventi-xapi.md 0.9
+-- Requisiti: RF-37, RNF-14; contratto degli eventi 0.9
 -- ("Situazione" e "Variante" in Concetti, "Avvio sul visore", scenario.started, catalogo).
 --
 -- Situazione = cosa prende fuoco nel magazzino (es. "ciabatta-imballaggi"). L'elenco sta nel

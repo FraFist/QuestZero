@@ -1,5 +1,5 @@
 // Quiz d'ingresso del corso (RF-33), a tutto schermo e una domanda alla volta, come il test della
-// lezione (docs/da-fare-studente.md, punto 5). Prima dice che non è un voto e che il formatore vede
+// lezione. Prima dice che non è un voto e che il formatore vede
 // il risultato; alla fine mostra le lezioni delle risposte sbagliate e tutte le risposte. Si salva
 // una volta sola, all'ultima domanda; si può rifare e vale l'ultima volta.
 import { useState } from 'react'

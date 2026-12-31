@@ -1,4 +1,4 @@
-// Controllo degli eventi del visore secondo il contratto docs/eventi-xapi.md (schemaVersion 1).
+// Controllo degli eventi del visore secondo il contratto degli eventi (schemaVersion 1).
 // Requisiti: RF-12, RNF-13. Nessuna logica di scenario: gli ID sono stringhe opache (RNF-14).
 
 export const SCHEMA_VERSION = 1;

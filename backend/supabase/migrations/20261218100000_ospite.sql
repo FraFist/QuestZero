@@ -1,5 +1,5 @@
 -- Migrazione 16: sessione con ospite, senza account (RF-38).
--- Requisiti: RF-38, RNF-19 (docs/requisiti.md); contratto: docs/eventi-xapi.md 0.9 ("Ospite").
+-- Requisiti: RF-38, RNF-19; contratto degli eventi 0.9 ("Ospite").
 --
 -- Il formatore può far provare il visore a una persona che non ha un account: per esempio in
 -- una demo o in fiera. La sessione non ha uno studente (participant_id null).

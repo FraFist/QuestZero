@@ -1,4 +1,4 @@
-// Menu "Altre azioni" (tre puntini), come nelle anteprime: un <details> che si chiude con un
+// Menu "Altre azioni" (tre puntini): un <details> che si chiude con un
 // clic fuori, con Esc (il fuoco torna sul pulsante) e dopo aver scelto una voce.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { FIcona } from './FIcona'

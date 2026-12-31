@@ -1,6 +1,6 @@
 -- Migrazione 4: tentativi ed eventi del visore, Realtime per la dashboard.
 -- Requisiti: RF-4, RF-8, RF-12, RF-13, RF-14, RF-16, RF-17, RF-21, RF-22, RNF-4, RNF-9,
--- RNF-13 (docs/requisiti.md); contratto: docs/eventi-xapi.md.
+-- RNF-13; contratto degli eventi.
 --
 -- Scrive solo il backend (Edge Function "events", con la service role).
 -- Nessun legame rigido con la versione dello scenario: se il visore usa una versione non

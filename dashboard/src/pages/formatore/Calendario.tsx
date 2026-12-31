@@ -1,8 +1,8 @@
-// Calendario del formatore (RF-41, RF-34), sul modello di anteprime/definitive/calendario.html:
+// Calendario del formatore (RF-41, RF-34):
 // gli incontri di tutte le classi non archiviate, in una griglia del mese (schermi larghi) o in
 // un elenco per giorno (telefono e tablet). Da qui si aggiunge, si modifica e si elimina un
 // incontro; la RLS lascia toccare solo gli incontri delle proprie classi (RF-22).
-// Lo stesso calendario serve allo studente in sola lettura (docs/da-fare-studente.md, punto 6):
+// Lo stesso calendario serve allo studente in sola lettura:
 // gli incontri delle sue classi, senza "Nuovo incontro", "+", "Modifica" ed "Elimina".
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'

@@ -1,8 +1,7 @@
-// Studenti del formatore (RF-20, RF-22, RF-31; punto 16 di docs/da-fare.md), sul modello di
-// anteprime/definitive/studenti.html: elenco a gruppi secondo "Ordina per", 25 alla volta, con
+// Studenti del formatore (RF-20, RF-22, RF-31): elenco a gruppi secondo "Ordina per", 25 alla volta, con
 // classi, esito dell'ultima prova e il visore che apre Nuova sessione VR con lo studente già
 // scelto. La registrazione è in un pop-up. La RLS restituisce solo gli studenti del formatore.
-// Niente avanzamento nelle lezioni (punto 8) e nessuna email in pagina (RNF-19).
+// Niente avanzamento nelle lezioni e nessuna email in pagina (RNF-19).
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../../lib/supabase'

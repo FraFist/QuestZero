@@ -1,4 +1,4 @@
-// Il proprio nome di formatori e amministratori (punto 6 di docs/da-fare.md): nome e cognome,
+// Il proprio nome di formatori e amministratori: nome e cognome,
 // che insieme formano il nome mostrato nella dashboard. Le regole vere sono nel database
 // (migrazione 20, funzione set_my_name); qui solo i controlli prima dell'invio e i testi.
 /** Come per gli studenti (lib/students.ts): massimo 40 caratteri per campo. */

@@ -1,8 +1,8 @@
-// Cornice delle pagine del formatore e dello studente (DESIGN.md, Layout): menu chiaro a sinistra;
+// Cornice delle pagine del formatore e dello studente: menu chiaro a sinistra;
 // in fondo Impostazioni e il proprio nome, che apre il pop-up del profilo. Formatore: Classi,
 // Calendario, Sessioni, Studenti e Report; sul telefono una barra in basso con cinque voci, Report
-// e Impostazioni dentro Profilo (RF-40 per la password). Studente (docs/da-fare-studente.md,
-// punto 2): Classi e Calendario; sul telefono Classi, Calendario e Profilo.
+// e Impostazioni dentro Profilo (RF-40 per la password). Studente:
+// Classi e Calendario; sul telefono Classi, Calendario e Profilo.
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { supabase } from '../../lib/supabase'
@@ -50,7 +50,7 @@ function Cornice({ studente }: { studente: boolean }) {
   const { pathname } = useLocation()
   const [pop, setPop] = useState(false)
   const [settings, setSettings] = useState(false)
-  // Impostazioni aperte dalla matita del profilo, direttamente sul modulo del nome (punto 6).
+  // Impostazioni aperte dalla matita del profilo, direttamente sul modulo del nome.
   const [editName, setEditName] = useState(false)
   const [ente, setEnte] = useState<string | null | undefined>(undefined)
   const [open, setOpen] = useState(0)
@@ -64,7 +64,7 @@ function Cornice({ studente }: { studente: boolean }) {
   const code = profile?.participant_code ?? ''
   const name = studente ? studentName || code || 'Studente' : profile?.display_name?.trim() || 'Formatore'
   const sigla = initials(name)
-  // Immagine del profilo (punto 7): link firmato, perché lo spazio file è privato.
+  // Immagine del profilo: link firmato, perché lo spazio file è privato.
   const avatarPath = profile?.avatar_path ?? null
   const avatarUrl = useSignedUrls('profili', [avatarPath]).get(avatarPath ?? '') ?? null
 

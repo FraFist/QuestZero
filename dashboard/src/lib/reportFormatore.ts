@@ -1,4 +1,4 @@
-// Report del formatore in una pagina sola (punto 18 di docs/da-fare.md; RF-29, RF-30, RF-18):
+// Report del formatore in una pagina sola (RF-29, RF-30, RF-18):
 // periodo, frase di riassunto, classi o studenti, errori più frequenti. Funzioni pure, testate in
 // reportFormatore.test.ts. Contano solo le prove finite nel visore; l'esito è quello del visore (RF-8).
 import { outcomeOf, type AttemptError, type AttemptOverview } from './results'

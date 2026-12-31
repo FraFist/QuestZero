@@ -1,4 +1,4 @@
-// Annunci nella bacheca della classe (RF-42, punto 3 di docs/da-fare.md): avviso, nuovo incontro
+// Annunci nella bacheca della classe (RF-42): avviso, nuovo incontro
 // (un vero incontro, RF-34) e lezione consigliata. Le regole vere sono nel database
 // (migrazione 21); qui tipi, testi e controlli prima dell'invio. Funzioni pure.
 import type { Meeting } from './courses'

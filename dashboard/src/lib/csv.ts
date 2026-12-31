@@ -1,5 +1,5 @@
 // Export CSV dei tentativi (RF-29), da aprire con Excel o caricare in un gestionale.
-// Funzioni pure, testate in csv.test.ts. Codice, nome e cognome dello studente (punto 1), mai
+// Funzioni pure, testate in csv.test.ts. Codice, nome e cognome dello studente, mai
 // l'email (RNF-19).
 // Formato pensato per Excel in italiano: separatore ";" e BOM UTF-8 (lettere accentate corrette).
 import { outcomeOf, type AttemptOverview } from './results'
@@ -48,7 +48,7 @@ export function toCsv(rows: (string | number | boolean | null | undefined)[][]):
 
 /**
  * Tentativi → righe CSV, dal più vecchio al più recente. Niente avanzamento nelle lezioni: il
- * formatore non lo vede (punto 8, deciso il 21/12/2026). Né le partite guidate, che non sono prove (RF-50).
+ * formatore non lo vede (deciso il 21/12/2026). Né le partite guidate, che non sono prove (RF-50).
  */
 export function attemptsCsv(attempts: AttemptOverview[], people: Map<string, Persona> = new Map()): string {
   const sorted = daSolo(attempts).sort((a, b) => a.started_at.localeCompare(b.started_at))

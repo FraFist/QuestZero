@@ -62,7 +62,7 @@ export function participantLabel(row: {
   return row.participant?.participant_code ?? 'Studente spostato'
 }
 
-/** Come sopra, ma con nome e cognome dello studente se li ha (punto 1): mai nel visore. */
+/** Come sopra, ma con nome e cognome dello studente se li ha: mai nel visore. */
 export function participantName(row: {
   participant_id: string | null
   participant: { participant_code: string | null; first_name?: string | null; last_name?: string | null } | null

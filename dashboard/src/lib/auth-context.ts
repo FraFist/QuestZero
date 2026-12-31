@@ -10,7 +10,7 @@ export interface Profile {
   /** Nome e cognome (migrazioni 17 e 20); per formatori e amministratori formano display_name. */
   first_name: string | null
   last_name: string | null
-  /** Immagine del profilo nello spazio file profili (punto 7); null = iniziali. */
+  /** Immagine del profilo nello spazio file profili; null = iniziali. */
   avatar_path?: string | null
   /** Studente: il formatore che segue (RF-36); il nome si legge dalla migrazione 23. */
   trainer_id?: string | null
@@ -31,7 +31,7 @@ export function useAuth(): AuthState {
   return useContext(AuthContext)
 }
 
-/** Rilegge il profilo dal database, per esempio dopo aver cambiato il proprio nome (punto 6). */
+/** Rilegge il profilo dal database, per esempio dopo aver cambiato il proprio nome. */
 export const ReloadProfileContext = createContext<() => Promise<void>>(async () => {})
 
 export function useReloadProfile(): () => Promise<void> {

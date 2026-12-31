@@ -1,4 +1,4 @@
-// Lezioni della classe dello studente (docs/da-fare-studente.md, punto 3, prova D "Corso"; RF-24,
+// Lezioni della classe dello studente (RF-24,
 // RF-25, RF-33). In alto la lezione da cui riprendere: dopo una simulazione, quella consigliata per
 // gli errori. Sotto il programma in blocchi che si aprono e chiudono; a destra l'andamento e le
 // lezioni consigliate. Le lezioni sono facoltative: niente scadenze né "da fare". Non si nomina

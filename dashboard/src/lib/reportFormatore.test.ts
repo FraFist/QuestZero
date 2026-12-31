@@ -26,7 +26,7 @@ const prova = (p: Partial<AttemptOverview> & { attempt_id: string; participant_i
     ...p,
   }) as AttemptOverview
 
-describe('periodo del report (punto 18)', () => {
+describe('periodo del report', () => {
   it('7 e 30 giorni contano oggi, quest’anno parte dal 1° gennaio', () => {
     expect(giorniDel('7', '2026-12-21', '', '')).toEqual({ from: '2026-12-15', to: '2026-12-21' })
     expect(giorniDel('30', '2026-12-21', '', '')).toEqual({ from: '2026-11-22', to: '2026-12-21' })

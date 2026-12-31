@@ -1,4 +1,4 @@
-// Classe dello studente (docs/da-fare-studente.md, punto 3): programma delle lezioni, lezioni
+// Classe dello studente: programma delle lezioni, lezioni
 // consigliate, prove nel visore e traguardi. Tutto si calcola dai dati che ci sono già (lezioni
 // seguite, quiz d'ingresso, tentativi, errori): niente da salvare nel database. Punti e livello
 // non decidono mai l'esito (RF-8) e non ci sono classifiche. Testi senza maschile o femminile.

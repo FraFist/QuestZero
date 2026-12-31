@@ -1,5 +1,5 @@
 // Finestra della parte del formatore: un <dialog> nativo aperto con showModal, così il fuoco
-// resta dentro, Esc la chiude e il resto della pagina non si può toccare (DESIGN.md, Finestre).
+// resta dentro, Esc la chiude e il resto della pagina non si può toccare.
 import { useEffect, useRef, type ReactNode } from 'react'
 
 export function Finestra({

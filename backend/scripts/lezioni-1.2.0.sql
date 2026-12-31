@@ -1,8 +1,8 @@
--- Descrizioni e immagini delle lezioni (docs/da-fare-studente.md, decisione di Francesco del 22/12/2026).
+-- Descrizioni e immagini delle lezioni (decisione del 22/12/2026).
 -- Aggiunge a ogni lezione del materiale di studio una frase "description" e un'immagine "image", come in seed.sql.
 -- Non è una migrazione: cambia solo i dati. Il materiale pubblicato non si modifica, quindi si
 -- pubblica la versione 1.2.0, uguale alla 1.1.0 con in più descrizioni e immagini. Si può rilanciare.
--- Testi scritti per lo sviluppo: vanno riletti da Francesco e dall'esperto di sicurezza (D2).
+-- Testi scritti per lo sviluppo: vanno riletti dal gruppo e dall'esperto di sicurezza (D2).
 with d(id, description, image) as (values
     ('come-nasce-un-incendio', 'Che cosa serve perché un fuoco parta e come si riconoscono le classi di fuoco.', '/lezioni/triangolo-del-fuoco.svg'),
     ('fumo-gas-e-calore', 'Perché in un incendio il fumo è più pericoloso delle fiamme e come proteggersi.', '/lezioni/fumo.svg'),

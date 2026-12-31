@@ -1,7 +1,7 @@
 -- Dati di prova SOLO per il database locale: li carica `npx supabase db reset`.
 -- Non vengono mai inviati al progetto online (`db push` porta solo le migrazioni).
 -- I contenuti reali dello scenario li fornisce l'esperto di sicurezza (D2):
--- questi ID ed etichette sono segnaposto (docs/eventi-xapi.md).
+-- questi ID ed etichette sono segnaposto (contratto degli eventi).
 
 insert into public.privacy_notices (version, content) values
   ('2026-12-01', 'Informativa di prova: testo da sostituire con quello definitivo.');

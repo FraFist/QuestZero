@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace QuestZero.Tracciamento.Unity
 {
-    /// <summary>Unico punto in cui si sceglie l'indirizzo del backend, online o locale (docs/guida-unity.md).</summary>
+    /// <summary>Unico punto in cui si sceglie l'indirizzo del backend, online o locale.</summary>
     [CreateAssetMenu(menuName = "QuestZero/Configurazione backend", fileName = "ConfigurazioneBackend")]
     public sealed class ConfigurazioneBackend : ScriptableObject
     {

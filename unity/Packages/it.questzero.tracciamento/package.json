@@ -2,7 +2,7 @@
   "name": "it.questzero.tracciamento",
   "version": "0.1.0",
   "displayName": "QuestZero - Tracciamento",
-  "description": "Abbinamento del visore, coda degli eventi su disco e invio al backend (docs/eventi-xapi.md).",
+  "description": "Abbinamento del visore, coda degli eventi su disco e invio al backend (contratto degli eventi).",
   "unity": "6000.0",
   "dependencies": {
     "com.unity.modules.unitywebrequest": "1.0.0",

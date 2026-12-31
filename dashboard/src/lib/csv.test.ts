@@ -38,7 +38,7 @@ describe('attemptsCsv (RF-29)', () => {
     expect(lines[2]).toContain(';interrotto;')
   })
 
-  it('niente avanzamento nelle lezioni (punto 8)', () => {
+  it('niente avanzamento nelle lezioni', () => {
     expect(lines[0]).not.toContain('lezioni')
   })
 

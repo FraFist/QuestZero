@@ -1,7 +1,7 @@
 // Visore finto: fa quello che farà il client Unity, per provare la dashboard senza visore.
 // Si abbina con il codice di 6 cifre (funzione "pair") e gioca l'incendio scelto dal formatore
 // (o estratto a caso), un evento alla volta con una pausa, verso la funzione "events".
-// Segue docs/eventi-xapi.md (contratto 0.12). Passi, scelte ed errori vengono dagli stessi file
+// Segue il contratto degli eventi (0.12). Passi, scelte ed errori vengono dagli stessi file
 // del visore (scripts/scenario/): qui non c'è nessun ID.
 //
 // Uso (da backend/, con `npm start` già fatto):

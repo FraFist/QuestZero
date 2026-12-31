@@ -1,5 +1,5 @@
-// Scheda dello studente nella parte del formatore (punto 17 di docs/da-fare.md, RF-17): prove nel
-// visore, errori da rivedere insieme e classi. Niente avanzamento nelle lezioni (punto 8).
+// Scheda dello studente nella parte del formatore (RF-17): prove nel
+// visore, errori da rivedere insieme e classi. Niente avanzamento nelle lezioni.
 // Esito e indicatori sono quelli del visore (RF-8). Funzioni pure, testate in schedaStudente.test.ts.
 import { esitoDi, esitoTesto, type Esito } from './elencoSessioni'
 import { plural } from './cerca'

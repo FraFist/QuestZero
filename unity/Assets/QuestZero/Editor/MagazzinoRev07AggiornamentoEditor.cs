@@ -1,7 +1,7 @@
 // QuestZero - aggiornamento incrementale Rev07 della scena di lavoro del magazzino.
-// Fonte: docs/magazzino/rev07/QuestZero_Verifica_Rev07.md e verifica_rev07.py (5532b09).
+// Fonte: pianta Rev07 del magazzino e relativa verifica.
 // Coordinate: (x, quota, -d), metri. Simboli = centro; blocchi = angolo nord-ovest.
-// Questa fase non implementa esiti, AI, fuoco, audio o interazioni di gioco.
+// Questa fase non implementa esiti, personaggi, fuoco, audio o interazioni di gioco.
 using System;
 using System.Collections.Generic;
 using UnityEditor;

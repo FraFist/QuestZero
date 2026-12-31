@@ -1,6 +1,6 @@
 // Pagina "Stile" (solo in sviluppo): la stessa schermata in tre direzioni grafiche da confrontare.
 // Dati finti ma realistici. Non usa né cambia gli stili delle pagine vere: tutto vive in stile.css.
-// Seguendo Impeccable (modalità Operate) ogni direzione cambia solo carattere, colori, densità
+// Ogni direzione cambia solo carattere, colori, densità
 // e un tratto distintivo; controlli e navigazione restano quelli standard.
 import { useState } from 'react'
 import '@fontsource/barlow/400.css'
@@ -43,7 +43,7 @@ const ATTEMPTS = [
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 export function Stile() {
-  // ?v=b apre direttamente una variante (serve anche al rilevatore di Impeccable)
+  // ?v=b apre direttamente una variante
   const [v, setV] = useState<Variant>(() => {
     const q = new URLSearchParams(window.location.search).get('v')
     return q === 'b' || q === 'c' || q === 'd' ? q : 'a'

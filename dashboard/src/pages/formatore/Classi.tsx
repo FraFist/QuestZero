@@ -1,7 +1,7 @@
 // Le tue classi (RF-31), pagina iniziale del formatore: carte con copertina, ricerca, prime 12
 // e poi "Mostra tutte". Le classi archiviate stanno in un pop-up, dove si riattivano o si eliminano
-// con una conferma (punto 2, RF-31).
-// "Nuova classe" (punto 20 di docs/da-fare.md) mostra la copertina, ore e lezioni del corso,
+// con una conferma (RF-31).
+// "Nuova classe" mostra la copertina, ore e lezioni del corso,
 // controlla i nomi doppi e poi apre la scheda Studenti della classe nuova.
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -29,7 +29,7 @@ const PRIME = 12
 export function Classi() {
   const avvisa = useAvviso()
   const [classes, setClasses] = useState<ClassItem[] | null>(null)
-  // Immagini proprie dei banner (punto 5), con link firmati.
+  // Immagini proprie dei banner, con link firmati.
   const covers = useSignedUrls('copertine', (classes ?? []).map((c) => c.cover_image))
   const fotoOf = (c: ClassItem) => {
     const url = c.cover_image ? covers.get(c.cover_image) : undefined
@@ -302,10 +302,10 @@ function NuovaClasse({
   const navigate = useNavigate()
   // L'id si sceglie subito: la copertina che si vede qui è quella che avrà la classe.
   const [id] = useState(() => crypto.randomUUID())
-  // Colore e disegno partono in automatico; il pennello li cambia (punto 4).
+  // Colore e disegno partono in automatico; il pennello li cambia.
   const [look, setLook] = useState(() => classLook(id))
   const [pen, setPen] = useState(false)
-  // Immagine propria (punto 5): si vede qui e si carica dopo aver creato la classe.
+  // Immagine propria: si vede qui e si carica dopo aver creato la classe.
   const [foto, setFoto] = useState<{ blob: Blob; url: string; pos: number } | null>(null)
   const [fotoError, setFotoError] = useState<string | null>(null)
   const avvisa = useAvviso()

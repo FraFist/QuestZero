@@ -1,4 +1,4 @@
--- Migrazione 27: interruttore dell'allenamento nel browser (decisione di Francesco del 21 e
+-- Migrazione 27: interruttore dell'allenamento nel browser (decisione del 21 e
 -- 22/12/2026). Requisiti: RF-47, RF-8, RNF-14.
 --
 -- - browser_builds: dove si apre la versione browser di uno scenario. È un dato: quando chi lavora

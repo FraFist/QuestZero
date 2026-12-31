@@ -1,5 +1,5 @@
-// Schermate a tutto schermo della lezione, del test e del quiz d'ingresso (docs/da-fare-studente.md,
-// punto 5): in alto la X per uscire, il titolo e la barra di avanzamento; in basso Indietro e il
+// Schermate a tutto schermo della lezione, del test e del quiz d'ingresso:
+// in alto la X per uscire, il titolo e la barra di avanzamento; in basso Indietro e il
 // pulsante per andare avanti. Una domanda alla volta: si sceglie, "Controlla", poi giusto o
 // sbagliato con la spiegazione, scritto anche a parole. Dopo "Controlla" la risposta non si cambia.
 import { useEffect, useRef, type FormEvent, type ReactNode } from 'react'

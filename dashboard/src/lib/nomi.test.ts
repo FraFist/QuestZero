@@ -5,7 +5,7 @@ const anna = { code: 'P-2', firstName: 'Anna', lastName: 'Neri' }
 const bruno = { code: 'P-1', firstName: 'Bruno', lastName: 'Neri' }
 const senza = { code: 'P-0', firstName: null, lastName: null }
 
-describe('nome e cognome degli studenti (punto 1, RF-20)', () => {
+describe('nome e cognome degli studenti (RF-20)', () => {
   it('il nome se c’è, altrimenti il codice', () => {
     expect(nomeCompleto(anna)).toBe('Anna Neri')
     expect(nomeCompleto(senza)).toBeNull()

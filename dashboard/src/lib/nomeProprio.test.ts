@@ -1,4 +1,4 @@
-// Proprio nome di formatori e amministratori (punto 6, RF-22).
+// Proprio nome di formatori e amministratori (RF-22).
 import { describe, expect, it } from 'vitest'
 import { controllaNome, nomeIniziale } from './nomeProprio'
 

@@ -1,7 +1,7 @@
 # QuestZero - Tracciamento
 
 Collega lo scenario VR al backend: abbinamento con il codice di 6 cifre, coda degli eventi su disco, invio.
-Segue il contratto [`docs/eventi-xapi.md`](../../../docs/eventi-xapi.md). Non contiene logica di scenario:
+Segue il contratto degli eventi del progetto, lo stesso controllato dal backend in `backend/supabase/functions/_shared/contract.ts`. Non contiene logica di scenario:
 punti, errori, indicatori ed esito li calcola lo scenario e li passa qui.
 
 È un pacchetto dentro `unity/Packages/`: Unity lo carica da solo quando `unity/` è la cartella del progetto.

@@ -1,4 +1,4 @@
-// Elenco sessioni: esito dell'ultimo tentativo e sessioni dal vivo (punto 10, RF-16, RF-17).
+// Elenco sessioni: esito dell'ultimo tentativo e sessioni dal vivo (RF-16, RF-17).
 import { describe, expect, it } from 'vitest'
 import { durata, esitoDi, esitoTesto, isLive, perGiorno } from './elencoSessioni'
 

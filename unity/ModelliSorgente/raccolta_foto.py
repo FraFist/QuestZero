@@ -25,7 +25,7 @@ for n, x, y, v, k, f in (("Vigile_Caposquadra", -5.2, 4.9, 190, "TendeMano", 55)
     nu = carica(f"{D}{n}/{n}.fbx", use_anim=False); ar = [o for o in nu if o.type == "ARMATURE"][0]; az = [a for a in bpy.data.actions if k in a.name.split(".")[0].split("|")][0]; ar.animation_data_create(); ar.animation_data.action = az
     if len(az.slots): ar.animation_data.action_slot = az.slots[0]
     bpy.context.scene.frame_set(f); posa(nu, x, y, v - 90, mat(n), lambda o: o.name.split(".")[0].endswith("LOD0"))
-S = "/mnt/project-files/rush-vr/modelli/finiti/Cartelli/"
+S = os.environ.get("QZ_CARTELLI", D + "Cartelli/")
 if os.path.exists(S + "Cartelli.fbx"):
     nu = carica(S + "Cartelli.fbx"); m = vedi.materiale("cart", S + "Cartelli_Colore.png"); o = [o for o in nu if "Punto_Raccolta_Grande" in o.name][0]; me = o.data.copy(); me.transform(Matrix.Diagonal((*o.matrix_world.to_scale(), 1))); me.transform(o.matrix_world.to_quaternion().to_matrix().to_4x4()); me.materials.clear(); me.materials.append(m); q = bpy.data.objects.new("cart", me); bpy.context.collection.objects.link(q); d = math.radians(-45); q.location = (-10.55 + .045 * math.cos(d), 8.55 + .045 * math.sin(d), 2.49); q.rotation_euler = (0, 0, d - math.pi / 2); [bpy.data.objects.remove(o) for o in nu]
 bpy.context.scene.view_settings.exposure = .5

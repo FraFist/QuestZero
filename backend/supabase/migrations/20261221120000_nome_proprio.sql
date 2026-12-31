@@ -1,4 +1,4 @@
--- Migrazione 20: formatori e amministratori cambiano il proprio nome (punto 6 di docs/da-fare.md).
+-- Migrazione 20: formatori e amministratori cambiano il proprio nome.
 -- Requisiti: RF-22, RNF-11.
 --
 -- Come per gli studenti (migrazione 17), il nome è in due campi, nome e cognome. Per chi non è

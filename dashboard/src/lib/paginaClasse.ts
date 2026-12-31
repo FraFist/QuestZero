@@ -1,6 +1,6 @@
-// Pagina della classe del formatore (RF-31), sul modello di anteprime/definitive/classe.html:
+// Pagina della classe del formatore (RF-31):
 // il riassunto della scheda Risultati.
-// Niente avanzamento nelle lezioni (punto 8). Funzioni pure, testate in paginaClasse.test.ts.
+// Niente avanzamento nelle lezioni. Funzioni pure, testate in paginaClasse.test.ts.
 import { outcomeOf } from './results'
 
 interface ProvaLike {

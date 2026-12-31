@@ -39,7 +39,7 @@ namespace QuestZero.Scenario
     /// <summary>
     /// La modalità guidata di un tentativo, come un istruttore: a ogni fase il gioco si ferma, si dice che cosa succede,
     /// che cosa fare e perché; poi si gioca da soli, e l'aiuto arriva se si tarda o lo si chiede; alla fine un commento.
-    /// Regole in docs/scenari/guida.md. Il motore decide cosa è fatto e cosa è impedito; la scena riferisce i gesti a
+    /// Il motore decide cosa è fatto e cosa è impedito; la scena riferisce i gesti a
     /// metà di un passo (Fatto).
     /// </summary>
     public sealed class Guida

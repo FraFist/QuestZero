@@ -1,8 +1,7 @@
-// Scheda dello studente del formatore (punto 17 di docs/da-fare.md, RF-17), sul modello di
-// anteprime/definitive/scheda-studente.html: nome e codice, prove nel visore, errori da rivedere
+// Scheda dello studente del formatore (RF-17): nome e codice, prove nel visore, errori da rivedere
 // insieme e classi. Nome e cognome si cambiano con "Modifica dati" (RF-20, funzione
 // set_student_name); il codice no, perché collega lo studente alle sue prove. Niente avanzamento
-// nelle lezioni (punto 8). Uno studente si toglie da una classe solo dalla pagina della classe.
+// nelle lezioni. Uno studente si toglie da una classe solo dalla pagina della classe.
 // La RLS restituisce solo gli studenti e le sessioni del formatore (RF-22).
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'

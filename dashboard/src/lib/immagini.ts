@@ -1,4 +1,4 @@
-// Immagini caricate dal formatore (punti 5 e 7 di docs/da-fare.md): banner della classe fino a
+// Immagini caricate dal formatore: banner della classe fino a
 // 10 MB, profilo fino a 5 MB, solo JPG, PNG o WebP. Funzioni pure: controlli e nomi dei file.
 // Le regole vere sono nel database e in Storage (migrazione 22).
 

@@ -7,7 +7,7 @@ import { OUTCOME_LABELS, outcomeOf, yesNo, type AttemptOverview, type ErrorItem 
 
 export interface ReportSession {
   participantCode: string
-  /** Nome e cognome dello studente, se li ha (punto 1). Nel file resta il solo codice. */
+  /** Nome e cognome dello studente, se li ha. Nel file resta il solo codice. */
   participantName?: string | null
   scenarioName: string
   status: 'waiting' | 'active' | 'closed'

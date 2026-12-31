@@ -1,6 +1,5 @@
--- Migrazione 19: colore e disegno della classe (punto 4 di docs/da-fare.md, RF-31).
--- Ogni classe ha una tinta e un disegno della copertina, scelti fra 6 e 6 (DESIGN.md, "Tinte
--- delle classi"). Si assegnano in automatico alla creazione e il formatore li cambia con il
+-- Migrazione 19: colore e disegno della classe (RF-31).
+-- Ogni classe ha una tinta e un disegno della copertina, scelti fra 6 e 6. Si assegnano in automatico alla creazione e il formatore li cambia con il
 -- pennello; li modifica solo lui, con la regola classes_update_own che c'è già (RF-22).
 
 alter table public.classes

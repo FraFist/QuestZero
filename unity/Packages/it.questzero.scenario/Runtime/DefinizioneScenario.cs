@@ -245,7 +245,7 @@ namespace QuestZero.Scenario
 
     /// <summary>
     /// Uno scenario letto da due file JSON (RNF-14):
-    /// - il catalogo del contratto (docs/eventi-xapi.md), uguale a quello pubblicato nel database:
+    /// - il catalogo del contratto degli eventi, uguale a quello pubblicato nel database:
     ///   ID, etichette e criteri di superamento (RNF-15);
     /// - la regia, che serve solo al visore: situazioni, percorsi, punti, conseguenze, fuoco.
     /// Un file incoerente viene rifiutato subito, non a metà scenario.
@@ -638,7 +638,7 @@ namespace QuestZero.Scenario
                 case "fatto": return Obiettivi.Any(o => o.Id == nome);
                 case "situazione": return Situazioni.Any(s => s.Id == nome);
                 case "percorso": return Situazioni.Any(s => s.Percorsi.ContainsKey(nome));
-                case "innesco": return true; // non ogni catalogo brucia dappertutto: i nomi li controlla docs/scenari/valida_scenari.py
+                case "innesco": return true; // non ogni catalogo brucia dappertutto: i nomi non si controllano qui
                 case "variante": return Situazioni.Any(s => s.Varianti.Any(v => v.Id == nome));
                 default: return false;
             }

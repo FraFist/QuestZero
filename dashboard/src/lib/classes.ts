@@ -12,11 +12,11 @@ export interface ClassItem {
   archived_at: string | null
   /** Allenamento nel browser acceso per la classe (RF-47). */
   browser_training: boolean
-  /** Tinta della copertina, 0-5 (punto 4, migrazione 19). */
+  /** Tinta della copertina, 0-5 (migrazione 19). */
   cover_tint: number
-  /** Disegno della copertina, 0-5 (punto 4, migrazione 19). */
+  /** Disegno della copertina, 0-5 (migrazione 19). */
   cover_drawing: number
-  /** Immagine propria del banner (punto 5, migrazione 22): percorso nello spazio copertine. */
+  /** Immagine propria del banner (migrazione 22): percorso nello spazio copertine. */
   cover_image: string | null
   /** Posizione verticale dell'immagine, 0-100. */
   cover_position: number

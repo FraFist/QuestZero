@@ -1,4 +1,4 @@
--- Migrazione 25: descrizione ed email di contatto del formatore (decisione di Francesco del
+-- Migrazione 25: descrizione ed email di contatto del formatore (decisione del
 -- 22/12/2026). Requisiti: RF-45, RF-44, RNF-11.
 --
 -- Il formatore scrive, se vuole, una breve descrizione e un'email per farsi contattare. Le vedono

@@ -1,5 +1,5 @@
 // Date dette come le diciamo a voce, sempre nel fuso di Roma: l'unico posto che scrive le date
-// delle pagine (docs/da-fare-studente.md, punto 1b). "oggi alle 9", "domani alle 14:30",
+// delle pagine. "oggi alle 9", "domani alle 14:30",
 // "giovedì alle 14" nei sette giorni dopo, poi "giovedì 7 gennaio alle 14"; l'anno solo se non è
 // quello in corso. Funzioni pure, testate in quando.test.ts.
 

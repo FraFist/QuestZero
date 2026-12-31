@@ -5,7 +5,19 @@ Suoni
 - Passi sul cemento: swuing (freesound.org/people/swuing/sounds/38873) e ceberation (freesound.org/people/ceberation/sounds/235524). Licenza CC BY 3.0. Filtrati.
 - Passi sul metallo: Eelke (freesound.org/people/Eelke/sounds/462598). Licenza CC BY 4.0. Filtrati.
 
+I passi vengono dal pacchetto C-Dogs SDL 2.0.0. Tutti gli altri suoni sono generati da unity/Strumenti/genera_suoni.py.
+
 Licenze: creativecommons.org/licenses/by-sa/3.0, creativecommons.org/licenses/by/3.0, creativecommons.org/licenses/by/4.0
 
 Movimenti delle persone
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+I movimenti segnati "CMU" non si possono rivendere così come sono.
+
+Persone
+Corpi, pelli, capelli, abiti e scarpe di partenza: MakeHuman, licenza CC0. Rimodellati e ricolorati.
+
+Cartelli di sicurezza
+Simboli ISO 7010 E001, E002, E007, F001, F002, F005, W012 e W021: autore MaxxL, Wikimedia Commons, pubblico dominio. Presi dal pacchetto npm @iso-safety-signs/assets 2.0.0 (licenza MIT).
+
+Caratteri
+Inter: SIL Open Font License. Liberation Sans: SIL Open Font License, testo in Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt.

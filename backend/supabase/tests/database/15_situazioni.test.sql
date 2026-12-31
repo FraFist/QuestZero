@@ -1,5 +1,5 @@
 -- Test della migrazione 15: situazione scelta dal formatore, variante scelta dal visore.
--- Requisiti: RF-37, RF-39, RNF-14; contratto docs/eventi-xapi.md 0.9 ("Avvio sul visore",
+-- Requisiti: RF-37, RF-39, RNF-14; contratto degli eventi 0.9 ("Avvio sul visore",
 -- scenario.started, "situations" nel catalogo).
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 

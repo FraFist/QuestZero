@@ -1,4 +1,4 @@
-// Risultati della classe dello studente (docs/da-fare-studente.md, punto 3; RF-21, RF-25, RF-26):
+// Risultati della classe dello studente (RF-21, RF-25, RF-26):
 // "Prove nel visore" in una tabella, dalla più recente; un clic sulla riga apre il pop-up con i
 // numeri della prova accanto a quelli della precedente e gli errori con la lezione che li spiega.
 // Sotto, i traguardi calcolati dai dati che ci sono già. La RLS restituisce solo i tentativi dello

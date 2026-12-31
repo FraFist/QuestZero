@@ -54,7 +54,7 @@ describe('registerErrorFromResponse (risposte di invite-participant)', () => {
   })
 })
 
-describe('validateStudentForm con nome e cognome (RF-20, punto 1)', () => {
+describe('validateStudentForm con nome e cognome (RF-20)', () => {
   it('chiede nome e cognome quando il modulo li ha', () => {
     expect(validateStudentForm('P-1', '', '', { firstName: ' ', lastName: '' })).toEqual({
       firstName: 'Scrivi il nome.',

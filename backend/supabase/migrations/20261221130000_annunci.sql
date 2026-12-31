@@ -1,4 +1,4 @@
--- Migrazione 21: annunci nella bacheca della classe (punto 3 di docs/da-fare.md).
+-- Migrazione 21: annunci nella bacheca della classe.
 -- Requisiti: RF-42 (nuovo), RF-31, RF-34, RF-22, RNF-11.
 --
 -- Il formatore della classe scrive tre tipi di annuncio:
@@ -8,7 +8,7 @@
 -- - lezione: consiglia una lezione del materiale di studio, con un messaggio facoltativo. La
 --   lezione resta facoltativa: è solo un suggerimento.
 -- Gli iscritti alla classe leggono gli annunci; nessuno li modifica. Il formatore li elimina:
--- eliminando l'annuncio di un incontro si elimina anche l'incontro (decisione di Francesco,
+-- eliminando l'annuncio di un incontro si elimina anche l'incontro (decisione del gruppo,
 -- 21/12/2026) e, al contrario, eliminando l'incontro dal Calendario sparisce il suo annuncio.
 -- In una classe archiviata non si scrivono annunci.
 

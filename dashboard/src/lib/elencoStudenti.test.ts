@@ -15,7 +15,7 @@ const riga = (p: Partial<RigaStudente> & { id: string }): RigaStudente => ({
 const A = { id: 'a', name: 'Alfa' }
 const B = { id: 'b', name: 'Beta' }
 
-describe('ultima prova dello studente (punto 16)', () => {
+describe('ultima prova dello studente', () => {
   const base = { ended_at: '2026-12-20T10:10:00Z', end_reason: 'completed', errors_total: 0, guided: false }
   it('vale la più recente, con il suo esito ed errori', () => {
     const m = ultimaProva(

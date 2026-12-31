@@ -1,6 +1,5 @@
-// Scelta di colore e disegno della copertina di una classe (punto 4 di docs/da-fare.md), come nel
-// pannello del pennello delle anteprime classi.html e classe.html: 6 tinte e 6 disegni.
-// Sotto, l'immagine propria (punto 5): con l'immagine, colore e disegno non si vedono.
+// Scelta di colore e disegno della copertina di una classe: 6 tinte e 6 disegni.
+// Sotto, l'immagine propria: con l'immagine, colore e disegno non si vedono.
 import type { CSSProperties } from 'react'
 import { DISEGNI, TINTE, tintVars, type Aspetto } from '../../lib/tinte'
 import { COVER_MAX_MB, IMAGE_TYPES } from '../../lib/immagini'
@@ -55,7 +54,7 @@ export function SceltaAspetto({
 }
 
 /**
- * Immagine propria del banner (punto 5): caricarla, spostarla in alto o in basso, toglierla.
+ * Immagine propria del banner: caricarla, spostarla in alto o in basso, toglierla.
  * Il file si controlla qui (tipo e peso); caricamento e salvataggio li fa chi usa il componente.
  */
 export function SceltaImmagine({

@@ -1,5 +1,5 @@
 -- Test della migrazione 16: sessione con ospite senza account.
--- Requisiti: RF-38, RF-22, RNF-19; contratto docs/eventi-xapi.md 0.9 ("Ospite").
+-- Requisiti: RF-38, RF-22, RNF-19; contratto degli eventi 0.9 ("Ospite").
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 
 begin;

@@ -1,5 +1,5 @@
 // Edge Function "events": riceve gli eventi del visore e li salva.
-// Contratto: docs/eventi-xapi.md, sezione "Trasporto". Requisiti: RF-12, RF-15, RF-16,
+// Contratto degli eventi, sezione "Trasporto". Requisiti: RF-12, RF-15, RF-16,
 // RNF-9, RNF-11, RNF-12, RNF-13.
 // Non richiede il login di Supabase (verify_jwt = false in config.toml): il visore si
 // identifica con il token ricevuto all'abbinamento.

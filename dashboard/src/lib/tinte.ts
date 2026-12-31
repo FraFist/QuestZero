@@ -1,5 +1,5 @@
-// Tinte e disegni delle copertine (DESIGN.md, "Tinte delle classi"). Ogni classe ha i suoi,
-// salvati nel database (punto 4, migrazione 19) e scelti con il pennello; per le classi già
+// Tinte e disegni delle copertine. Ogni classe ha i suoi,
+// salvati nel database (migrazione 19) e scelti con il pennello; per le classi già
 // create la migrazione ha salvato quelli che prima si ricavavano dall'id (classLook). Gli scenari hanno un disegno proprio dedotto dalla situazione; uno scenario
 // nuovo senza disegno usa quello generico. Funzioni pure, testate in tinte.test.ts.
 

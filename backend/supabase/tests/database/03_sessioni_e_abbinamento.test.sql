@@ -1,5 +1,5 @@
 -- Test della migrazione 3: sessioni, codice di abbinamento e token del visore.
--- Requisiti: RF-11, RF-21, RF-22, RNF-9, RNF-11, RNF-19; contratto docs/eventi-xapi.md
+-- Requisiti: RF-11, RF-21, RF-22, RNF-9, RNF-11, RNF-19; contratto degli eventi
 -- ("Avvio sul visore").
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 

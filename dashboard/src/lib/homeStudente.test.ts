@@ -1,4 +1,4 @@
-// Carte della home dello studente (docs/da-fare-studente.md, punto 1; RF-24, RF-25, RF-33).
+// Carte della home dello studente (RF-24, RF-25, RF-33).
 import { describe, expect, it } from 'vitest'
 import { cartaStudente } from './homeStudente'
 import type { Lesson, StudyMaterial } from './study'

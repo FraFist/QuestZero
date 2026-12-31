@@ -11,7 +11,7 @@ function att(id: string, over: Partial<AttemptOverview>): AttemptOverview {
 }
 const err = (code: string, label = code): AttemptError => ({ attempt_id: 'a', kind: 'error', code, label }) as AttemptError
 
-describe('scheda dello studente (punto 17, RF-17)', () => {
+describe('scheda dello studente (RF-17)', () => {
   it('prove dalla più recente, con esito del visore', () => {
     const list = prove([
       att('a', { started_at: '2026-12-18T10:00:00Z', outcome: 'failed', errors_total: 3 }),

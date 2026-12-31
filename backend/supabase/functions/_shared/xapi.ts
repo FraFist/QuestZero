@@ -1,5 +1,5 @@
 // Traduzione degli eventi del visore in statement xAPI (profilo xAPI-SG).
-// Requisiti: RF-15, RNF-5, RNF-13, RNF-19. Fonte: docs/eventi-xapi.md, "Mappatura in xAPI".
+// Requisiti: RF-15, RNF-5, RNF-13, RNF-19. Fonte: contratto degli eventi, "Mappatura in xAPI".
 //
 // IRI verificati il 24/11/2026 sul profilo xAPI-SG ufficiale (contratto, bozza 0.6).
 // Dalla bozza 0.8: passed/failed sullo scenario, score.scaled e homePage configurabile.

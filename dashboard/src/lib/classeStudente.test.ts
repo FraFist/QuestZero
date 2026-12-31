@@ -1,4 +1,4 @@
-// Classe dello studente (docs/da-fare-studente.md, punto 3; RF-21, RF-24, RF-25, RF-26, RF-33).
+// Classe dello studente (RF-21, RF-24, RF-25, RF-26, RF-33).
 import { describe, expect, it } from 'vitest'
 import { blocchi, circaMinuti, consigliate, erroriProva, esitoProva, nomeProva, traguardi } from './classeStudente'
 import type { AttemptError, AttemptOverview } from './results'

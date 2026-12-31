@@ -22,7 +22,7 @@ export const NAME_MAX = 40
 
 /**
  * Controlla il modulo prima dell'invio; restituisce un errore per campo, vuoto se va tutto bene.
- * `name`: nome e cognome, obbligatori quando il modulo li chiede (RF-20, punto 1).
+ * `name`: nome e cognome, obbligatori quando il modulo li chiede (RF-20).
  */
 export function validateStudentForm(
   participantCode: string,

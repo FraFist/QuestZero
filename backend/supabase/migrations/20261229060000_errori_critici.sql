@@ -1,5 +1,5 @@
 -- Migrazione 30: errori critici e situazione giocata nei risultati (RF-13, RF-14, RF-37).
--- Contratto: docs/eventi-xapi.md 0.10 (campi facoltativi "critical" e "indicators.criticalErrors").
+-- Contratto degli eventi 0.10 (campi facoltativi "critical" e "indicators.criticalErrors").
 --
 -- Un errore critico, da solo, fa ripetere la prova. Lo decide il visore con i criteri del
 -- catalogo: qui si salva il numero che manda e non si ricalcola l'esito (RF-8, RF-14).

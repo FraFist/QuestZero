@@ -1,6 +1,6 @@
 -- Migrazione 7: salvataggio degli eventi del visore.
--- Requisiti: RF-4, RF-12, RF-13, RF-14, RF-15, RF-16, RNF-9, RNF-18 (docs/requisiti.md);
--- contratto: docs/eventi-xapi.md (tipi di evento, sezione "Trasporto").
+-- Requisiti: RF-4, RF-12, RF-13, RF-14, RF-15, RF-16, RNF-9, RNF-18;
+-- contratto degli eventi (tipi di evento, sezione "Trasporto").
 --
 -- La chiama solo l'Edge Function "events", dopo aver controllato token e forma degli eventi.
 -- p_items è un array di { "event": <evento come da contratto>, "statements": [<statement xAPI>] }.

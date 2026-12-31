@@ -1,5 +1,5 @@
 // Edge Function "pair": abbina il visore a una sessione con il codice di 6 cifre.
-// Contratto: docs/eventi-xapi.md, sezione "Avvio sul visore". Requisiti: RNF-11, RNF-12, RNF-19.
+// Contratto degli eventi, sezione "Avvio sul visore". Requisiti: RNF-11, RNF-12, RNF-19.
 // Non richiede il login di Supabase (verify_jwt = false in config.toml): il visore non ha
 // un account, si identifica solo con il codice. I codici sbagliati si contano per rete (migrazione 29).
 

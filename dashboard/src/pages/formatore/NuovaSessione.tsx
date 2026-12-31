@@ -1,5 +1,4 @@
-// Creazione di una sessione VR (RF-11), sul modello dato da Francesco (PDF del 18/12), con
-// l'aspetto nuovo di anteprime/definitive/nuova-sessione.html (la struttura non cambia):
+// Creazione di una sessione VR (RF-11):
 // 1. Chi entra: menu della classe (RF-31) e ricerca sulla stessa riga, poi la tabella degli
 //    studenti (codice, nome se c'è, classe, ultima sessione) che scorre in verticale nel riquadro;
 //    sotto, il link per un ospite senza account (RF-38).

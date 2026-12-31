@@ -21,12 +21,6 @@ unity/*.csproj
 unity/*.sln
 unity/*.slnx
 
-# Configurazione degli assistenti (resta solo in locale)
-CLAUDE.local.md
-.claude/
-.agents/
-skills-lock.json
-
 # Sistema operativo ed editor
 .DS_Store
 Thumbs.db

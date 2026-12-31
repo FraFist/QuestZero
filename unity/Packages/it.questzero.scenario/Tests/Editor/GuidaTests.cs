@@ -8,7 +8,7 @@ using NUnit.Framework;
 namespace QuestZero.Scenario.Tests
 {
     /// <summary>
-    /// Modalità guidata (docs/scenari/guida.md) sui JSON veri: fasi, aiuti che crescono, fuoco che aspetta,
+    /// Modalità guidata sui JSON veri: fasi, aiuti che crescono, fuoco che aspetta,
     /// gesti fermati. RF-2, RF-10, RNF-16.
     /// </summary>
     public class GuidaTests

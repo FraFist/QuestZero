@@ -1,6 +1,6 @@
 // Riepilogo di gruppo per l'azienda (RF-30): esiti ed errori più frequenti del gruppo,
 // da allegare al fascicolo del corso. Funzioni pure, testate in riepilogo.test.ts.
-// Codice e, se c'è, nome dello studente (punto 1); mai l'email (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
+// Codice e, se c'è, nome dello studente; mai l'email (RNF-19). Esiti e indicatori sono quelli del visore (RF-8, RF-13).
 import { formatDuration } from './format'
 import { OUTCOME_LABELS, outcomeOf, type AttemptOverview, type AttemptError } from './results'
 import { daSolo } from './guida'

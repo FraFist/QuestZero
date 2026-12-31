@@ -1,5 +1,5 @@
 -- Migrazione 12: classi del formatore (RF-31).
--- Requisiti: RF-31, RF-22, RNF-11 (docs/requisiti.md).
+-- Requisiti: RF-31, RF-22, RNF-11.
 --
 -- Una classe è un gruppo di studenti di UN formatore che segue UNO scenario
 -- (es. "Magazzino Rossi, gennaio"). Uno studente può stare in più classi: così chi fa più

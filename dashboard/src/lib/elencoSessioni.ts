@@ -1,5 +1,5 @@
-// Elenco delle sessioni del formatore (punto 10 di docs/da-fare.md): esito dell'ultimo tentativo
-// (deciso da Francesco), sessioni dal vivo in alto, le altre divise per giorno.
+// Elenco delle sessioni del formatore: esito dell'ultimo tentativo
+//, sessioni dal vivo in alto, le altre divise per giorno.
 // Funzioni pure, testate in elencoSessioni.test.ts. L'esito è quello del visore (RF-8).
 import { outcomeOf } from './results'
 import type { AttemptSummary } from './sessionList'

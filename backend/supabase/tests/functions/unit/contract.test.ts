@@ -1,5 +1,5 @@
 // Test unitari del controllo eventi (supabase/functions/_shared/contract.ts).
-// Requisiti: RF-12, RNF-13. Esempi presi da docs/eventi-xapi.md.
+// Requisiti: RF-12, RNF-13. Esempi presi dal contratto degli eventi.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { outcomeProblem, validateEvent, type VrEvent } from "../../../functions/_shared/contract.ts";

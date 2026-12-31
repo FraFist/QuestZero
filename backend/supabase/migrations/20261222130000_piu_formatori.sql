@@ -1,4 +1,4 @@
--- Migrazione 26: più formatori per classe (decisione di Francesco del 22/12/2026).
+-- Migrazione 26: più formatori per classe (decisione del 22/12/2026).
 -- Requisiti: RF-46, RF-22, RF-31, RF-44, RNF-11.
 --
 -- La classe ha sempre un formatore principale (classes.trainer_id), che la crea, iscrive i propri

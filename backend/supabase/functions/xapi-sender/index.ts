@@ -1,5 +1,5 @@
 // Edge Function "xapi-sender": invia all'LRS gli statement in coda (xapi_outbox).
-// Requisiti: RF-15, RNF-5. Contratto: docs/eventi-xapi.md, "Mappatura in xAPI".
+// Requisiti: RF-15, RNF-5. Contratto degli eventi, "Mappatura in xAPI".
 //
 // La chiama ogni minuto il database (pg_cron, migrazione 8), mai i client.
 // Accetta solo chiamate con la chiave service role (verify_jwt = false in config.toml,

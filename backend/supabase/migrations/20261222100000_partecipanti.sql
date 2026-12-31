@@ -1,5 +1,5 @@
--- Migrazione 24: scheda Partecipanti della classe dello studente (decisione di Francesco del
--- 22/12/2026, docs/da-fare-studente.md). Requisiti: RF-31, RNF-11, RNF-19.
+-- Migrazione 24: scheda Partecipanti della classe dello studente (decisione del
+-- 22/12/2026). Requisiti: RF-31, RNF-11, RNF-19.
 --
 -- Lo studente vede chi c'è nella sua classe: il formatore e i compagni, solo con nome e cognome.
 -- Mai il codice (identifica lo studente nel visore e nei risultati) e mai i risultati dei compagni.

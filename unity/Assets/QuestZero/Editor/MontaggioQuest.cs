@@ -17,7 +17,7 @@ using Object = UnityEngine.Object;
 namespace QuestZero.Vr.EditorTools
 {
     /// <summary>
-    /// Mette nel magazzino leggero gli oggetti dello scenario, dalle coordinate di docs/scenari/punti.json. Ciò che sta
+    /// Mette nel magazzino leggero gli oggetti dello scenario, dalle coordinate di Strumenti/scenario/punti.json. Ciò che sta
     /// fermo (Arreda) si unisce al resto e prende le luci precalcolate; ciò che si usa (Monta) va nell'oggetto "Gioco".
     /// Lo chiama MagazzinoQuest.Genera: non si lancia da solo.
     /// </summary>
@@ -101,7 +101,7 @@ namespace QuestZero.Vr.EditorTools
         // Postazioni che nella pianta di Paola non ci sono, con il verso: la parete sta alle spalle.
         static readonly Dictionary<string, float> EstintoriNuovi = new Dictionary<string, float> { ["PE8"] = 180, ["PE9"] = 90, ["PE10"] = 270 };
 
-        static JObject LeggiPunti() => JObject.Parse(File.ReadAllText("../docs/scenari/punti.json"));
+        static JObject LeggiPunti() => JObject.Parse(File.ReadAllText("Strumenti/scenario/punti.json"));
 
         static Vector3 Posto(JToken p, float quota = 0) => new Vector3((float)p["x"], quota, -(float)p["d"]);
 
@@ -173,12 +173,12 @@ namespace QuestZero.Vr.EditorTools
             Riempi(magazzino, fermi, "arredi_estetica");
         }
 
-        /// <summary>Gli arredi di docs/scenari/arredi.json e arredi_estetica.json: stesse coordinate di punti.json, un urto a scatola per chi sta a terra.</summary>
+        /// <summary>Gli arredi di Strumenti/scenario/arredi.json e arredi_estetica.json: stesse coordinate di punti.json, un urto a scatola per chi sta a terra.</summary>
         static void Riempi(Transform magazzino, Transform fermi, string elenco)
         {
             var o = Figlio(fermi, elenco);
             var quanti = 0;
-            foreach (var p in JObject.Parse(File.ReadAllText($"../docs/scenari/{elenco}.json")).Properties().Where(p => p.Value is JObject))
+            foreach (var p in JObject.Parse(File.ReadAllText($"Strumenti/scenario/{elenco}.json")).Properties().Where(p => p.Value is JObject))
             {
                 var a = (JObject)p.Value;
                 var nome = (string)a["modello"];
@@ -848,7 +848,7 @@ namespace QuestZero.Vr.EditorTools
             return m;
         }
 
-        /// <summary>Cemento, pannelli e strisce gialle ai lati dei percorsi; il verde resta davanti alle uscite e sulla corsia dei carrelli (LUCI-E-MATERIALI.md).</summary>
+        /// <summary>Cemento, pannelli e strisce gialle ai lati dei percorsi; il verde resta davanti alle uscite e sulla corsia dei carrelli.</summary>
         static void Superfici(Transform magazzino, Transform fermi)
         {
             var o = Figlio(fermi, "Superfici");
@@ -1022,7 +1022,7 @@ namespace QuestZero.Vr.EditorTools
             o.gameObject.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
 
-        /// <summary>Piazzale, facciata, recinzione e dintorni (ESTERNO.md) al posto della lastra provvisoria, che resta come pavimento.</summary>
+        /// <summary>Piazzale, facciata, recinzione e dintorni al posto della lastra provvisoria, che resta come pavimento.</summary>
         static void Esterno(Transform magazzino)
         {
             var vecchio = magazzino.GetComponentsInChildren<Transform>(true).First(t => t.name == "02_Piazzale");

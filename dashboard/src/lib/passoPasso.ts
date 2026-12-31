@@ -1,5 +1,4 @@
-// Lezione, test e quiz d'ingresso una schermata alla volta (docs/da-fare-studente.md, punto 5;
-// RF-24, RF-25, RF-33). Funzioni pure, testate in passoPasso.test.ts. Testi senza genere.
+// Lezione, test e quiz d'ingresso una schermata alla volta (RF-24, RF-25, RF-33). Funzioni pure, testate in passoPasso.test.ts. Testi senza genere.
 import { lessonsForReview, type ErrorRef, type StudyMaterial } from './study'
 
 /** "Nessuna risposta giusta su 5", "Una risposta giusta su 5", "3 risposte giuste su 5". */

@@ -1,5 +1,4 @@
-// A che punto è una sessione, per la pagina della sessione del formatore (RF-11, RF-16, RF-23,
-// punto 11 di docs/da-fare.md). Funzioni pure, testate in statoSessione.test.ts.
+// A che punto è una sessione, per la pagina della sessione del formatore (RF-11, RF-16, RF-23). Funzioni pure, testate in statoSessione.test.ts.
 import type { Catalog, LiveAttempt } from './live'
 
 export type Stato = 'codice' | 'collegato' | 'viva' | 'ok' | 'ko' | 'in' | 'gu' | 'annullata'
@@ -13,7 +12,7 @@ export interface TentativoBreve extends LiveAttempt {
  * - codice: in attesa del visore;
  * - collegato: visore abbinato, scenario non ancora iniziato;
  * - viva: tentativo in corso (in una sessione aperta);
- * - ok / ko / in: esito dell'ultimo tentativo (deciso da Francesco);
+ * - ok / ko / in: esito dell'ultimo tentativo;
  * - gu: partita guidata completata, senza esito (RF-50);
  * - annullata: chiusa senza che lo scenario sia mai iniziato.
  */

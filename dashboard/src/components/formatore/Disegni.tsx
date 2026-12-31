@@ -1,5 +1,5 @@
-// Disegni delle copertine (DESIGN.md): sei per le classi (d0…d5) e quelli degli scenari
-// (s0 casuale, s1 ciabatta, s2 quadro elettrico, s3 cartone, s4 scaffalatura, s5 liquido, sg generico per scenari senza disegno, punto 14).
+// Disegni delle copertine: sei per le classi (d0…d5) e quelli degli scenari
+// (s0 casuale, s1 ciabatta, s2 quadro elettrico, s3 cartone, s4 scaffalatura, s5 liquido, sg generico per scenari senza disegno).
 // Si disegnano una volta sola nella pagina e si richiamano con <use>, colorati dalle variabili
 // --a, --b, --d della copertina.
 import type { CSSProperties, ReactNode } from 'react'
@@ -120,7 +120,7 @@ export function DisegniDefs() {
   )
 }
 
-/** Copertina con sfumatura e disegno (DESIGN.md, Copertine). */
+/** Copertina con sfumatura e disegno. */
 export function Copertina({
   aspetto,
   className,
@@ -129,7 +129,7 @@ export function Copertina({
 }: {
   aspetto: Aspetto
   className?: string
-  /** Immagine propria (punto 5): al posto del disegno, spostata in alto o in basso. */
+  /** Immagine propria: al posto del disegno, spostata in alto o in basso. */
   foto?: { url: string; pos: number } | null
   children?: ReactNode
 }) {

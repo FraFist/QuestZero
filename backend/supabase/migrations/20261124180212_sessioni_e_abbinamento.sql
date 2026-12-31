@@ -1,6 +1,6 @@
 -- Migrazione 3: sessioni, codice di abbinamento e token del visore.
--- Requisiti: RF-11, RF-21, RF-22, RNF-9, RNF-11, RNF-12, RNF-19 (docs/requisiti.md);
--- contratto: docs/eventi-xapi.md, sezione "Avvio sul visore".
+-- Requisiti: RF-11, RF-21, RF-22, RNF-9, RNF-11, RNF-12, RNF-19;
+-- contratto degli eventi, sezione "Avvio sul visore".
 --
 -- Codici e token non si salvano mai in chiaro: solo la loro impronta SHA-256.
 -- Le tabelle di codici, token e tentativi sbagliati non sono leggibili da nessun client:

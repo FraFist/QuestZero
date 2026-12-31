@@ -1,5 +1,5 @@
 -- Migrazione 23: lo studente vede il nome del suo formatore e cambia il proprio nome
--- (decisioni di Francesco del 22/12/2026, docs/da-fare-studente.md). Requisiti: RF-20, RF-22, RF-31,
+-- (decisioni del 22/12/2026). Requisiti: RF-20, RF-22, RF-31,
 -- RF-42, RNF-11, RNF-19.
 --
 -- 1. Lo studente legge il profilo dei formatori delle sue classi e di chi scrive nelle sue bacheche,

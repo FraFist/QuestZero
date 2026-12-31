@@ -1,4 +1,4 @@
-// Bacheca della classe dello studente (docs/da-fare-studente.md, punto 3; RF-31, RF-34, RF-42):
+// Bacheca della classe dello studente (RF-31, RF-34, RF-42):
 // a sinistra i prossimi incontri e il formatore (migrazione 23), a destra gli annunci del formatore, solo da leggere. "Apri la
 // lezione" in un annuncio apre la lezione. Uno scenario fuori dalle classi non ha bacheca: si
 // vedono subito le lezioni.

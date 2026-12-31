@@ -1,4 +1,4 @@
-// Salvataggio del proprio nome (punto 6): funzione set_my_name della migrazione 20.
+// Salvataggio del proprio nome: funzione set_my_name della migrazione 20.
 import { supabase } from './supabase'
 import type { NomeProprio } from './nomeProprio'
 

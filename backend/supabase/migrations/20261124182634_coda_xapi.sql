@@ -1,5 +1,5 @@
 -- Migrazione 5: coda degli statement xAPI da inviare all'LRS.
--- Requisiti: RF-15, RNF-5, RNF-19 (docs/requisiti.md); contratto: docs/eventi-xapi.md,
+-- Requisiti: RF-15, RNF-5, RNF-19; contratto degli eventi,
 -- sezione "Mappatura in xAPI".
 --
 -- L'Edge Function "events" traduce gli eventi in statement e li mette qui; l'Edge Function

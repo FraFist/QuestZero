@@ -1,6 +1,6 @@
-// Elenco Studenti del formatore (punto 16 di docs/da-fare.md): esito dell'ultima prova, gruppi
+// Elenco Studenti del formatore: esito dell'ultima prova, gruppi
 // secondo "Ordina per", filtri. Funzioni pure, testate in elencoStudenti.test.ts.
-// Nome e cognome arrivano con il punto 1: finché mancano si usa il codice (decisione di Francesco).
+// Finché mancano nome e cognome si usa il codice.
 import { esitoDi, OPEN_WINDOW_MS, type Esito } from './elencoSessioni'
 import { matchesWords } from './cerca'
 import { dayKey, relDay } from './quando'

@@ -1,5 +1,5 @@
 -- Test della migrazione 30: errori critici e situazione giocata nei risultati.
--- Requisiti: RF-13, RF-14, RF-17, RF-37; contratto docs/eventi-xapi.md (scenario.ended, catalogo).
+-- Requisiti: RF-13, RF-14, RF-17, RF-37; contratto degli eventi (scenario.ended, catalogo).
 -- Tutto avviene dentro una transazione annullata alla fine: il database non cambia.
 
 begin;

@@ -1,4 +1,4 @@
-// Lezione e quiz una schermata alla volta (docs/da-fare-studente.md, punto 5; RF-24, RF-25, RF-33).
+// Lezione e quiz una schermata alla volta (RF-24, RF-25, RF-33).
 import { describe, expect, it } from 'vitest'
 import { erroriSpiegati, pulsanteTest, risposteGiuste, risposteSalvate } from './passoPasso'
 import type { StudyMaterial } from './study'

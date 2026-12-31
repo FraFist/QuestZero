@@ -1,5 +1,5 @@
 /*
-  Stile nuovo della parte del formatore (DESIGN.md, anteprime in anteprime/definitive/).
+  Stile della parte del formatore.
   Tutto sta dentro la classe .fo e i nomi iniziano per f-: così le pagine dello studente,
   dell'amministratore e l'accesso, ancora con lo stile vecchio (index.css, tema.css), non
   cambiano, e le regole vecchie sugli elementi (h1, p, a) non entrano nelle pagine nuove.
@@ -2519,7 +2519,7 @@ select.f-campo {
 }
 
 /* ---------------------------------------------------------------------------
-   Studenti (punto 16): gruppi secondo "Ordina per", tondo con la tinta della prima classe
+   Studenti: gruppi secondo "Ordina per", tondo con la tinta della prima classe
    --------------------------------------------------------------------------- */
 .f-stu .f-filtri label {
   flex: 1 1 0;
@@ -2681,7 +2681,7 @@ select.f-campo {
 }
 
 /* ---------------------------------------------------------------------------
-   Report in una pagina sola (punto 18)
+   Report in una pagina sola
    --------------------------------------------------------------------------- */
 .f-rep .f-capo .f-btn:disabled {
   background: #ededee;
@@ -3588,7 +3588,7 @@ select.f-campo {
   color: var(--g);
 }
 
-/* Scheda dello studente (anteprime/definitive/scheda-studente.html) */
+/* Scheda dello studente */
 .f-sch-capo {
   display: flex;
   flex-wrap: wrap;
@@ -3836,7 +3836,7 @@ select.f-campo {
   }
 }
 
-/* Eliminare una classe archiviata (punto 2) */
+/* Eliminare una classe archiviata */
 .f-aa {
   display: flex;
   align-items: center;
@@ -3869,7 +3869,7 @@ select.f-campo {
   margin-top: 0;
 }
 
-/* Colore e disegno della classe (punto 4): pennello e scelte */
+/* Colore e disegno della classe: pennello e scelte */
 .f-scelta h3 {
   font-size: 1rem;
   margin: 18px 0 10px;
@@ -3961,7 +3961,7 @@ select.f-campo {
   }
 }
 
-/* Matita del pop-up del profilo (punto 6): apre "Modifica il profilo" */
+/* Matita del pop-up del profilo: apre "Modifica il profilo" */
 .f-kpen {
   position: absolute;
   right: 14px;
@@ -3980,7 +3980,7 @@ select.f-campo {
   background: #dfdfe1;
 }
 
-/* Annunci nella bacheca (RF-42, punto 3): modulo e annunci, come in classe.html */
+/* Annunci nella bacheca (RF-42): modulo e annunci */
 .fo {
   --ann0: #7b3fd0;
   --ann1: #0b7894;
@@ -4194,7 +4194,7 @@ a.f-alleg:hover {
   }
 }
 
-/* Immagine propria nel banner (punto 5) */
+/* Immagine propria nel banner */
 .f-cop > .f-foto,
 .f-testa > .f-foto {
   position: absolute;
@@ -4242,7 +4242,7 @@ a.f-alleg:hover {
   width: 100%;
 }
 
-/* Immagine del profilo (punto 7) */
+/* Immagine del profilo */
 .f-av > img {
   width: 100%;
   height: 100%;
@@ -4272,7 +4272,7 @@ label.f-carica {
   margin: 0;
 }
 
-/* Home dello studente (docs/da-fare-studente.md, punto 1) */
+/* Home dello studente */
 .f-sga {
   list-style: none;
   margin: 36px 0 0;
@@ -4434,7 +4434,7 @@ label.f-carica {
   }
 }
 
-/* Classe dello studente (docs/da-fare-studente.md, punto 3) */
+/* Classe dello studente */
 .f-tag {
   display: inline-block;
   margin-top: 6px;
@@ -4970,7 +4970,7 @@ label.f-carica {
   }
 }
 
-/* Lezione, test e quiz d'ingresso a tutto schermo (docs/da-fare-studente.md, punto 5) */
+/* Lezione, test e quiz d'ingresso a tutto schermo */
 .f-pp {
   position: fixed;
   inset: 0;

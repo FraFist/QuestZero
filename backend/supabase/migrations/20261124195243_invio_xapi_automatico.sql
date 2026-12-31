@@ -1,5 +1,5 @@
 -- Migrazione 8: invio automatico degli statement xAPI ogni minuto.
--- Requisiti: RF-15 (docs/requisiti.md); contratto: docs/eventi-xapi.md, "Mappatura in xAPI".
+-- Requisiti: RF-15; contratto degli eventi, "Mappatura in xAPI".
 --
 -- pg_cron (timer) chiama ogni minuto trigger_xapi_sender(), che con pg_net (chiamate web)
 -- avvia l'Edge Function "xapi-sender" solo se ci sono statement da inviare.

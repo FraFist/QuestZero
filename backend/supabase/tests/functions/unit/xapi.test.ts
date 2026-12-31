@@ -1,5 +1,5 @@
 // Test unitari della traduzione in xAPI (supabase/functions/_shared/xapi.ts).
-// Requisiti: RF-8, RF-15, RNF-5, RNF-19. Riferimento: docs/eventi-xapi.md, "Mappatura in xAPI".
+// Requisiti: RF-8, RF-15, RNF-5, RNF-19. Riferimento: contratto degli eventi, "Mappatura in xAPI".
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import type { VrEvent } from "../../../functions/_shared/contract.ts";
@@ -36,7 +36,7 @@ Deno.test("RF-15: lo statement di fine scenario coincide con l'esempio del contr
     verb: { id: "http://adlnet.gov/expapi/verbs/passed", display: { "it-IT": "ha superato" } },
   });
 
-  // Esempio di docs/eventi-xapi.md ("Statement di fine scenario"), più id e objectType.
+  // Esempio del contratto degli eventi ("Statement di fine scenario"), più id e objectType.
   assertEquals(statement, {
     id: "id-fisso",
     actor: { objectType: "Agent", account: { homePage: "https://questzero.it", name: "P-0042" } },

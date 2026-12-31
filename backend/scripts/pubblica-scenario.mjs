@@ -3,7 +3,7 @@
 // ogni errore (RF-25, RF-26) e quali incendi prevede il corso (RF-39).
 // "materiale" e "corsi" si mettono in collegamenti.json solo se anche lezioni o corsi cambiano versione.
 // Uso (da backend/): npm run scenario:sql   → scrive supabase/seed-scenario-<versione>.sql
-// In locale li carica `db reset`, dal più vecchio. I file delle versioni già online non si toccano. Online si esegue lo stesso file, solo con l'ok di Francesco.
+// In locale li carica `db reset`, dal più vecchio. I file delle versioni già online non si toccano. Online si esegue lo stesso file.
 // Le versioni pubblicate non si modificano: l'SQL aggiunge soltanto e si può rilanciare.
 import { readFileSync, writeFileSync } from "node:fs";
 

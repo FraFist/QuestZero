@@ -22,7 +22,7 @@ export interface GroupReportInfo {
   /** Chi lo genera: nome del formatore o "Amministratore". */
   author: string
   generatedAt: string
-  /** Report di tutte le classi: quanti hanno superato in ogni classe (punto 18). */
+  /** Report di tutte le classi: quanti hanno superato in ogni classe. */
   classRows?: { name: string; superato: number; iscritti: number; senzaProve: number }[]
   /** Frase del periodo già scritta ("Dal 22 novembre al 21 dicembre 2026"). */
   periodText?: string

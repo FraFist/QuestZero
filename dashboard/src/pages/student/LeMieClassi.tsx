@@ -1,4 +1,4 @@
-// Home dello studente (docs/da-fare-studente.md, punto 1; anteprima definitive/studente/home.html):
+// Home dello studente:
 // il saluto con il nome, poi le classi in carte grandi, due per riga. Ogni carta ha la copertina
 // scelta dal formatore con un'etichetta (prossimo incontro o esito), le lezioni seguite e la
 // prossima cosa da fare con il suo pulsante (RF-24, RF-25, RF-31, RF-33). Le classi archiviate

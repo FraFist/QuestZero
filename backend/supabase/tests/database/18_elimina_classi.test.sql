@@ -82,7 +82,7 @@ select is(pg_temp.elimina('00000000-0000-0000-0000-0000000c1a51'), 1, 'RF-31: il
 select is(pg_temp.elimina('00000000-0000-0000-0000-0000000c1a53'), 1, 'RF-31: e una sua classe archiviata vuota');
 
 -- ---------------------------------------------------------------------------
--- Cosa resta (punto 2 di docs/da-fare.md)
+-- Cosa resta
 -- ---------------------------------------------------------------------------
 select is(
   (select class_id from public.sessions where id = '00000000-0000-0000-0000-000000005e51'),

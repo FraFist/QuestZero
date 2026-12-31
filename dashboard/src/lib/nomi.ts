@@ -1,4 +1,4 @@
-// Nome e cognome degli studenti nelle pagine del formatore (punto 1 di docs/da-fare.md, RF-20).
+// Nome e cognome degli studenti nelle pagine del formatore (RF-20).
 // Gli studenti registrati prima hanno solo il codice: finché il nome non viene aggiunto si mostra
 // quello. Il nome resta nella dashboard, nel PDF e nel file per Excel: mai nel visore né in xAPI
 // (RNF-19). Funzioni pure, testate in nomi.test.ts; la lettura dal database è in nomiData.ts.

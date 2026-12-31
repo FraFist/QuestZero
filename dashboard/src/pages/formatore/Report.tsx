@@ -1,9 +1,8 @@
-// Report del formatore in una pagina sola (punto 18 di docs/da-fare.md; RF-18, RF-29, RF-30),
-// sul modello di anteprime/definitive/report.html: filtri per classe e periodo, una frase di
+// Report del formatore in una pagina sola (RF-18, RF-29, RF-30): filtri per classe e periodo, una frase di
 // riassunto, le classi (o gli studenti di una classe) e gli errori più frequenti. "Scarica Excel"
 // (un CSV, che Excel apre) e "Scarica PDF" seguono i filtri. La RLS restituisce solo le prove dei
 // propri studenti (RF-22); "Tutti i formatori" usa frequent_errors, che dà solo conteggi.
-// Niente avanzamento nelle lezioni (punto 8).
+// Niente avanzamento nelle lezioni.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../../lib/supabase'

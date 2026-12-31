@@ -35,7 +35,7 @@ export async function createClass(
   courseId: string | null = null,
   /** Id scelto prima di salvare, così la copertina mostrata nel pop-up è quella vera. */
   id?: string,
-  /** Colore e disegno scelti nel pop-up (punto 4); senza, il database ne sceglie uno a caso. */
+  /** Colore e disegno scelti nel pop-up; senza, il database ne sceglie uno a caso. */
   look?: Aspetto,
 ): Promise<string | null> {
   const cover = look ? { cover_tint: look.tinta, cover_drawing: drawingIndex(look.disegno) } : {}
@@ -47,7 +47,7 @@ export async function createClass(
   return error || !data ? null : data.id
 }
 
-/** Cambia colore e disegno della copertina (punto 4): solo il formatore della classe (RF-22). */
+/** Cambia colore e disegno della copertina: solo il formatore della classe (RF-22). */
 export async function saveClassLook(classId: string, look: Aspetto): Promise<boolean> {
   const { data, error } = await supabase
     .from('classes')
@@ -111,7 +111,7 @@ export async function removeTrainer(classId: string, trainerId: string): Promise
 }
 
 /**
- * Elimina una classe archiviata (punto 2, RF-31): spariscono iscrizioni e incontri, le sessioni
+ * Elimina una classe archiviata (RF-31): spariscono iscrizioni e incontri, le sessioni
  * restano senza classe. Il database elimina solo le classi archiviate del formatore (RF-22).
  */
 export async function deleteClass(classId: string): Promise<boolean> {

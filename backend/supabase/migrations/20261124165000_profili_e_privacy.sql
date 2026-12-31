@@ -1,5 +1,5 @@
 -- Migrazione 1: profili, ruoli e informativa privacy.
--- Requisiti: RF-20, RF-21, RF-22, RNF-11, RNF-18, RNF-19 (docs/requisiti.md).
+-- Requisiti: RF-20, RF-21, RF-22, RNF-11, RNF-18, RNF-19.
 --
 -- Regole generali di tutte le migrazioni:
 -- - RLS attiva su ogni tabella: senza una regola (policy) che lo permette, nessuno legge o scrive.
@@ -203,7 +203,7 @@ as $$
 $$;
 
 -- Vero se il partecipante deve ancora accettare la versione corrente (RNF-18).
--- La usa l'abbinamento del visore (campo privacyRequired, docs/eventi-xapi.md).
+-- La usa l'abbinamento del visore (campo privacyRequired, contratto degli eventi).
 create function public.privacy_required(student_id uuid)
 returns boolean
 language sql

@@ -1,5 +1,5 @@
 // Simbolo QuestZero che si disegna all'apertura, come prevede la guida del logo
-// (brand/logo/GUIDA-LOGO.md, "Movimento"): il punto compare, la linea percorre la Z,
+// (guida del logo, "Movimento"): il punto compare, la linea percorre la Z,
 // la freccia scatta a destra. Una volta sola; con "riduci animazioni" è già completo.
 // Tracciati identici a brand/logo/kit/simbolo/questzero-simbolo-bianco.svg, divisi in tre parti.
 import { useId } from 'react'

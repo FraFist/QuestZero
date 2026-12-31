@@ -2,8 +2,6 @@
 
 Sono 48 file `.wav` mono a 24 kHz, 2,6 MB in tutto. Fuoco, getti, spina, valvola e scarica elettrica c'erano già in `Incendio/Suoni`; la sirena d'allarme la genera `SuoniMagazzino`. Nessun suono dice se si fa bene o male.
 
-**Non ancora ascoltati:** durata, volume, giunte e spettro sono controllati, l'orecchio no. Prima di montarli conviene sentirli tutti nell'editor.
-
 ## Come si montano
 - Dal mondo: `spatialBlend` 1, distanza minima 1,5 m, massima 25 (come `Particelle.Suono`). Ambiente e tosse di chi gioca: `spatialBlend` 0.
 - Il volume in tabella è quello di `AudioSource.volume`, pensato rispetto alla sirena a 0,25 e al fuoco a 1. Va ritoccato a orecchio.
@@ -60,4 +58,4 @@ Tutto ciò che non è in tabella è calcolato da `unity/Strumenti/genera_suoni.p
 | `passo-cemento-*` | swuing, freesound.org/people/swuing/sounds/38873, e ceberation, freesound.org/people/ceberation/sounds/235524; presi da C-Dogs SDL 2.0.0 | CC BY 3.0 | Filtrati, volume |
 | `passo-metallo-*` | Eelke, freesound.org/people/Eelke/sounds/462598; preso da C-Dogs SDL 2.0.0 | CC BY 4.0 | Filtrati, volume |
 
-I nomi vanno messi nei crediti del gioco. La tosse modificata resta CC BY-SA 3.0: vale per quei file, non per il gioco. Le licenze sono quelle dichiarate nei pacchetti Ubuntu `scratch` e `cdogs-sdl-data`; le pagine di freesound non le ho potute aprire.
+I nomi vanno messi nei crediti del gioco. La tosse modificata resta CC BY-SA 3.0: vale per quei file, non per il gioco. Le licenze sono quelle dichiarate nei pacchetti Ubuntu `scratch` e `cdogs-sdl-data`.

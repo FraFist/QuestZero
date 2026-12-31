@@ -1,4 +1,4 @@
--- Migrazione 18: eliminare una classe archiviata (punto 2 di docs/da-fare.md, RF-31, RF-22).
+-- Migrazione 18: eliminare una classe archiviata (RF-31, RF-22).
 -- Si elimina solo una classe archiviata, e solo dal suo formatore. Con la classe spariscono
 -- iscrizioni e incontri (già "on delete cascade"); studenti, sessioni e tentativi restano, con le
 -- sessioni senza classe. Prima una classe con sessioni non si poteva eliminare.

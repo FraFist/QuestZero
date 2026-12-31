@@ -1,7 +1,6 @@
-// Impostazioni del formatore: finestra al centro con profilo, email, password ed ente
-// (DESIGN.md, Finestre). La password si cambia davvero, controllando quella attuale (RF-40).
-// "Modifica" cambia nome e cognome (punto 6, funzione set_my_name): lo stesso modulo si apre anche
-// dalla matita del pop-up del profilo, insieme all'immagine del profilo (punto 7): si sceglie,
+// Impostazioni del formatore: finestra al centro con profilo, email, password ed ente. La password si cambia davvero, controllando quella attuale (RF-40).
+// "Modifica" cambia nome e cognome (funzione set_my_name): lo stesso modulo si apre anche
+// dalla matita del pop-up del profilo, insieme all'immagine del profilo: si sceglie,
 // si vede subito nel cerchio e si salva con Salva.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'

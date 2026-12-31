@@ -1,7 +1,7 @@
 // Test completo contro Supabase locale (serve `npm start` acceso): formatore, invito,
 // sessione, abbinamento del visore, invio eventi, tentativo, coda xAPI.
 // Requisiti: RF-11, RF-12, RF-14, RF-15, RF-20, RF-22, RF-50, RNF-9, RNF-11, RNF-13, RNF-19.
-// Contratto: docs/eventi-xapi.md (bozza 0.12).
+// Contratto degli eventi (bozza 0.12).
 // Crea utenti di prova con nomi unici e li cancella alla fine.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
